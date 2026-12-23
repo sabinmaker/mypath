@@ -1,0 +1,29 @@
+import { useEffect, useState } from 'react';
+import { ESPACIOS, mirarEspacio, type Espacio, type EstadoEspacio } from '../guardado/almacen';
+import type { ResumenPartida } from '../guardado/formato';
+import { enAnios } from './textos';
+import { almacen } from './plataforma';
+
+const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+
+export function useEspacios(): Record<Espacio, EstadoEspacio> | null {
+  const [espacios, setEspacios] = useState<Record<Espacio, EstadoEspacio> | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    void Promise.all(ESPACIOS.map((e) => mirarEspacio(almacen, e))).then(([uno, dos]) => {
+      if (vigente) setEspacios({ 1: uno!, 2: dos! });
+    });
+    return () => { vigente = false; };
+  }, []);
+  return espacios;
+}
+
+export function DatosPartida({ resumen }: { resumen: ResumenPartida }) {
+  return (
+    <>
+      <strong>{resumen.nombre}</strong>
+      <span>{resumen.viva ? `${enAnios(resumen.edad)}, en ${resumen.anio}` : `Vivió ${resumen.edad === 1 ? '1 año' : `${resumen.edad} años`}, hasta ${resumen.anio}`}</span>
+      <small>Guardada el {fecha.format(new Date(resumen.guardadaEn))}</small>
+    </>
+  );
+}

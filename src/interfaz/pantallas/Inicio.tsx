@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react';
+import { ESPACIOS, type Espacio } from '../../guardado/almacen';
+import { DatosPartida, useEspacios } from '../espacios';
+import { ARBOLES, enSuelo, pintarArbol, pintarFondo } from '../paisaje';
+import { pc } from '../plataforma';
+
+/** En pantallas estrechas caben cuatro árboles. */
+const TODOS = ARBOLES.map((_, i) => i), POCOS = [0, 2, 4, 5];
+const salir = (t: number) => 1 - (1 - t) ** 4;
+
+/** Pinta el paisaje a la medida de la pantalla. Al abrir el juego, los árboles brotan uno tras otro. */
+function Paisaje() {
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const caja = lienzo.current!, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cuadro = 0, nacidos = quieto;
+    const pintar = () => {
+      cancelAnimationFrame(cuadro);
+      const px = Math.min(2, devicePixelRatio), w = caja.clientWidth, h = caja.clientHeight;
+      if (!w || !h) return;
+      const lamina = (f: (c: CanvasRenderingContext2D) => void) => { const l = document.createElement('canvas'); l.width = Math.round(w * px); l.height = Math.round(h * px); const c = l.getContext('2d')!; c.scale(px, px); f(c); return l; };
+      const cuales = w < 720 ? POCOS : TODOS, sitio = (i: number) => (i + 0.52) / cuales.length, alto = Math.min(h, (w / cuales.length) * 2.35);
+      const fondo = lamina((c) => pintarFondo(c, w, h)), arboles = cuales.map((n, i) => lamina((c) => pintarArbol(c, n, sitio(i) * w, enSuelo(sitio(i)) * h, alto, sitio(i))));
+      caja.width = fondo.width; caja.height = fondo.height;
+      const c = caja.getContext('2d')!, empieza = performance.now();
+      const paso = (ahora: number) => {
+        const t = nacidos ? 9 : (ahora - empieza) / 1000;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(fondo, 0, 0);
+        arboles.forEach((a, i) => { const k = salir(Math.max(0, Math.min(1, (t - i * 0.13) / 1))), y = (enSuelo(sitio(i)) * h + 4) * px, x = sitio(i) * w * px; if (k > 0) { c.setTransform(k, 0, 0, k, x * (1 - k), y * (1 - k)); c.drawImage(a, 0, 0); } });
+        c.setTransform(px, 0, 0, px, 0, 0);
+        c.font = "750 15px 'Mona Sans Variable', sans-serif"; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.92)';
+        cuales.forEach((n, i) => c.fillText(String(ARBOLES[n]!.edad), sitio(i) * w, enSuelo(sitio(i)) * h + 34));
+        if (t < 2) cuadro = requestAnimationFrame(paso); else nacidos = true;
+      };
+      paso(empieza);
+    };
+    const mira = new ResizeObserver(pintar);
+    mira.observe(caja);
+    return () => { mira.disconnect(); cancelAnimationFrame(cuadro); };
+  }, []);
+  return <canvas ref={lienzo} aria-hidden />;
+}
+
+export function Inicio({ alEmpezar, alCargar }: { alEmpezar: () => void; alCargar: (e: Espacio, copia: boolean) => Promise<void> }) {
+  const espacios = useEspacios();
+  const [error, setError] = useState<string | null>(null);
+  const abrir = (e: Espacio, copia = false) =>
+    alCargar(e, copia).catch((x: unknown) => setError(x instanceof Error ? x.message : 'No se ha podido cargar la partida.'));
+
+  return (
+    <main className="inicio">
+      <header className="paisaje">
+        <Paisaje />
+        <h1>MyPath</h1>
+        <p>Naces, decides, envejeces. Cada vida es distinta.</p>
+      </header>
+      <section>
+        <div className="empezar">
+          <button className="boton principal grande" onClick={alEmpezar}>Nueva vida</button>
+          {pc && <button className="boton suave" onClick={() => pc!.salir()}>Salir</button>}
+        </div>
+        <div className="guardadas">
+          <h2>Cargar partida</h2>
+          <div className="espacios">
+            {espacios && ESPACIOS.map((e) => {
+              const estado = espacios[e];
+              if (estado.tipo === 'partida') {
+                return (
+                  <button key={e} className="espacio" onClick={() => abrir(e)}>
+                    <em>Espacio {e}</em><DatosPartida resumen={estado.resumen} />
+                  </button>
+                );
+              }
+              if (estado.tipo === 'error') {
+                return (
+                  <div key={e} className="espacio danado">
+                    <em>Espacio {e}</em><span>{estado.mensaje}</span>
+                    {estado.copia && (
+                      <button className="boton" onClick={() => abrir(e, true)}>
+                        Recuperar la anterior ({estado.copia.nombre}, {estado.copia.anio})
+                      </button>
+                    )}
+                  </div>
+                );
+              }
+              return <div key={e} className="espacio vacio"><em>Espacio {e}</em><span>Vacío</span></div>;
+            })}
+          </div>
+          {error && <p className="error" role="alert">{error}</p>}
+        </div>
+      </section>
+    </main>
+  );
+}

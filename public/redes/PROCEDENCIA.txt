@@ -1,0 +1,9 @@
+Logotipos originales de cada red, sin redibujar. Son marcas de sus dueños y aquí solo sirven para reconocer cada plataforma.
+Descargados el 23 de diciembre de 2026 de Wikimedia Commons, que conserva copias de los archivos oficiales.
+
+youtube.svg     YouTube full-color icon (2017). Marca de Google.
+twitch.svg      Twitch Glitch Logo Purple, tomado de brand.twitch.tv. Marca de Twitch Interactive.
+instagram.svg   Instagram logo 2022. Marca de Meta.
+tiktok.svg      TikTok logo, tomado de tiktok.com. Marca de TikTok. Está encuadrado en el icono; los trazos no cambian.
+x.svg           X logo 2023, tomado de x.com. Marca de X Corp.
+facebook.svg    2023 Facebook icon. Marca de Meta.

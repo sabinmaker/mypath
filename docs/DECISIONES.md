@@ -1,0 +1,553 @@
+# Decisiones
+
+Decisiones importantes del proyecto. Solo figura como aprobado lo que ha aprobado el usuario.
+
+## Aprobadas el 22 de diciembre de 2026
+
+### D-01. TypeScript, React y Vite
+Permiten usar el mismo juego en PC y móvil y encajan con una interfaz de menús, tarjetas y texto.
+**Descartado:** Godot y Unity, más orientados a gráficos y acción.
+
+### D-02. Electron para PC
+Crea una aplicación de Windows que guarda en archivos.
+**Descartado:** Tauri, que ocupa menos pero exige instalar más herramientas; y usar solo una página web en PC, porque el navegador puede borrar las partidas.
+
+### D-03. Motor separado de la interfaz
+Las reglas funcionan sin pantallas, lo que permite probarlas de forma masiva.
+
+### D-04. Sistemas comunicados mediante eventos
+Cada sistema modifica solo sus datos y anuncia lo importante. Así se añaden sistemas sin rehacer los existentes.
+
+### D-05. Tres niveles de detalle para los personajes
+Cercanos, conocidos y población. Mantiene un mundo autónomo sin volver lento el juego.
+
+### D-06. El protagonista es una persona más
+Facilita cambiar de generación conservando el mundo.
+
+### D-07. Contenido en fichas con país y fechas
+Permite añadir contenido y épocas sin cambiar las reglas.
+
+### D-08. Guardado seguro, con versión y azar guardado
+Protege las partidas y permite conservarlas cuando el juego crezca. Recargar y repetir las mismas decisiones da el mismo resultado.
+
+### D-09. Empezar por España en la época actual
+Los demás países se añadieron en la fase 7. Las otras épocas quedan para una ampliación futura (D-22).
+
+### D-10. Doce fases de desarrollo
+El orden está en `PROGRESO.md`.
+
+### D-11. Cambios sobre la imagen de inspiración
+Inicio centrado en el año en curso, Envejecer siempre visible y menú inferior en móvil.
+
+### D-12. Plataformas: PC con Windows y iPhone
+Indicado por el usuario. Las partidas son independientes en cada dispositivo.
+**Efecto:** Capacitor, propuesto antes de saber que el móvil era un iPhone, queda en suspenso. Instalar así una aplicación de forma estable suele requerir un Mac y una cuenta de pago de Apple.
+
+### D-13. No publicar nada por ahora
+Indicado por el usuario. El proyecto se queda en su PC: no se sube a GitHub, a Claude ni a ningún otro servicio.
+**Efecto:** la instalación en iPhone (P-01) queda aplazada. Mientras tanto, la versión móvil se prueba en el PC con tamaño de iPhone.
+
+### D-14. Talentos ocultos
+El talento se descubre practicando. Ayuda, pero la constancia pesa tanto o más.
+
+### D-15. Una acción por persona y año
+Da valor a cada elección y evita repetir la misma acción para subir la cercanía.
+
+### D-16. Las relaciones se enfrían si no se cuidan
+Las amistades pueden perderse. La familia se enfría, pero no desaparece.
+
+## Pedidas por el usuario al probar la fase 3
+
+### D-17. Retratos realistas en lugar de dibujos
+**Sustituida por D-72.**
+El usuario pidió personajes más realistas, trabajados y variados. Cada cara sale de un modelo en tres dimensiones con piel fotográfica, y el pelo se genera hebra a hebra. El resultado se muestra como una foto fija.
+- **Variedad:** 25 colores de pelo, 16 de ojos, 38 peinados, 4 texturas, 7 barbas, 9 tonos de piel, 4 gafas y 27 rasgos de cara.
+- **Descartado:** fotos hechas por inteligencia artificial, porque no pueden envejecer ni heredar rasgos sin conexión; y peinados ya hechos, porque parecían de plástico.
+- **Licencias:** modelo, pieles y ropa de MakeHuman mediante `ara3d-data` (CC0, uso libre); `three` (MIT); tipografía Mona Sans (OFL). Todo va dentro del juego y funciona sin conexión.
+- **Coste:** unos 5 MB más. Las fotos se hacen en segundo plano y se ve una silueta hasta que están listas.
+
+### D-18. Diseño propio
+El usuario pidió que el diseño no copiara la imagen y la mejorara. Sustituye al del paisaje y el menú lateral de la fase 2.
+- **Idea:** una vida es un día. Cada edad tiene su luz, del rosa del amanecer al violeta de la noche, y tiñe todo el juego.
+- El personaje aparece en grande delante del número de su edad. Al abrir la ficha de otra persona, ocupa ese lugar.
+- **Perfil** muestra la misma cara en distintas edades; el resumen final, la vida entera.
+- En la creación se ve al personaje a cualquier edad. Si se elige la cara, padres y abuelos se le parecen.
+
+## Detalles de la fase 2, aceptados por el usuario al darla por buena
+
+- **Nombre «Mi Vida»:** provisional, tomado de la imagen de inspiración. **Sustituido por D-99.**
+- **Felicidad** junto a la salud, para que las decisiones tengan más consecuencias que las físicas.
+- **Huellas:** consecuencias duraderas, como fumar o tener perro, que influyen cada año.
+- **Un suceso no mata por sí solo:** empeora la salud y eso aumenta el riesgo de morir.
+- **Paisaje que envejece:** sustituido por D-18, que conserva la idea del amanecer a la noche.
+- **Diario básico en Perfil** desde esta fase; se ampliará en la 3.
+
+## Detalles de la fase 3, aceptados por el usuario al darla por buena
+
+- **Romance y edades:** solo entre adultos, o entre adolescentes de 14 a 17 años con dos de diferencia como mucho. Convivir, casarse y tener hijos, desde los 18.
+- **Orientación:** el jugador nunca tiene límites; los demás personajes tienen la suya, oculta, y pueden decir que no por ese motivo.
+- **Conocer gente:** un intento al año, además de los encuentros casuales, con un máximo de 14 amistades y conocidos activos.
+- **Hasta tres rasgos** por persona. Algunos abren opciones propias en las decisiones.
+- **Adopción:** un proceso que puede tardar varios años.
+- **Diario:** los detalles del día a día se borran a los tres años; lo importante queda siempre.
+- **Romper y cortar el contacto** piden confirmación.
+
+### D-19. Dinero realista
+Aprobado por el usuario con la fase 4: con un sueldo bajo cuesta llegar a fin de mes e independizarse es un esfuerzo.
+
+## Detalles de la fase 4, aceptados por el usuario al darla por buena
+
+- **Precios sin inflación:** todo se expresa en euros de 2026, también dentro de décadas, para que un sueldo se entienda siempre igual.
+- **Impuestos:** sustituido por D-51. El juego ya no tiene ninguno.
+- **Tres entrevistas al año**, y una sola petición a la empresa (aumento o ascenso).
+- **Tres niveles de vida:** ajustado, normal y holgado. Afectan al ánimo, y en números rojos solo cabe el ajustado.
+- **Pareja que convive:** cada uno tiene sus cuentas y los gastos comunes se reparten según lo que gana.
+- **Deudas:** si no puedes pagar, vuelves con tus padres o a una habitación. En el peor caso, un juez cancela la deuda y ningún banco te presta en años.
+- **Jubilación:** a los 65 o 67 años según lo cotizado, anticipada desde los 63 con 35 años cotizados, y obligatoria a los 70.
+- **En el móvil**, los apartados Vida profesional y Patrimonio se abrevian como «Trabajo» y «Dinero» para que quepan.
+
+### D-20. Salud realista
+Aprobado por el usuario con la fase 5: lo grave es poco frecuente, pero puede tocarle a cualquiera, también si es joven o se cuida.
+
+## Detalles de la fase 5
+
+- **Huecos de tiempo libre (sustituidos por la energía, D-23):** 3 al año de niño y 5 después. Trabajar a jornada completa, estudiar, esforzarse a fondo, tener hijos menores de 10 años, entrenar en serio o estar enfermo quitan uno cada uno; jubilarse o dormir poco dan uno.
+- **Los síntomas pueden aparecer antes que el diagnóstico.** Una revisión lo adelanta; la privada acierta más.
+- **Sanidad pública o privada:** la pública es gratis y solo pierde eficacia el primer año, por la espera. Lo crónico se trata sin preguntar.
+- **Baja e incapacidad:** de baja se cobra el 75 % del sueldo. Dos años seguidos muy enfermo dan derecho a una pensión por incapacidad.
+- **Adicciones:** tabaco, alcohol, apuestas, tranquilizantes y pantallas. Se puede intentar dejarlas una vez al año y hay riesgo de recaer durante cinco.
+- **Hasta los 18 años paga la familia** las aficiones y los planes, y decide sobre las mascotas.
+- **En el móvil** y en ventanas estrechas de PC, «Vida profesional» y «Patrimonio» se abrevian para que quepan los seis apartados.
+
+### D-21. Negocios e inversiones realistas
+Aprobado por el usuario con la fase 6: se puede ganar mucho y también perderlo, y hacerse rico es raro.
+
+## Detalles de la fase 6
+
+- **Vivienda:** entrada mínima del 20 %, un 10 % de gastos de compraventa al comprar y un 4 % de gastos al vender. El banco mira cuánto ganas. Si dejas de poder pagar, antes de perder la casa se venden inversiones, objetos, otras casas y vehículos.
+- **Los menores** no pagan los gastos de lo que heredan.
+- **Hipoteca de quien muere joven:** antes de los 75 años, un seguro de vida la cancela.
+- **Vehículos:** sin marcas reales. Llevarlos al taller cuesta más de lo que sube su precio, para que arreglar y revender no sea un negocio.
+- **Inversiones:** todas menos los depósitos pueden tener años malos. Los fondos mundiales crecen de media, con caídas fuertes algunos años. Las empresas y monedas son inventadas.
+- **Negocios:** cuanto menos tiempo les dedicas, peor van. Los trabajadores y el alquiler se pagan aunque se venda poco.
+- **Herencias:** los hijos tienen derecho a dos tercios y el testamento solo decide el resto. Sin hijos, decides todo.
+- **Matrimonio:** al casarse se elige entre compartir lo que se gane o mantener cuentas separadas. Eso decide el reparto al separarse.
+- **Referencias usadas para ajustar las cifras:** [precio de la vivienda usada](https://www.idealista.com/news/etiquetas/precio-vivienda-usada), [hipotecas, INE](https://www.ine.es/dyngs/Prensa/H0826.pdf), [supervivencia de empresas, INE](https://ine.es/dyngs/Prensa/DAE2024.pdf) y [riqueza de los hogares, CaixaBank Research](https://www.caixabankresearch.com/es/economia-y-mercados/mercado-laboral-y-demografia/encuesta-financiera-familias-espana-no-pais-0).
+
+### D-22. Primera versión solo en la época actual
+Decidido por el usuario: las épocas de 1970-1990 y 1900-1930 se dejan para una ampliación futura. La estructura sigue preparada para añadirlas (D-07).
+
+### D-23. La energía sustituye a los huecos de tiempo libre
+Encargada por el usuario en «Fase 2: motor central de simulación y sistema de tiempo». Va de 0 a 100. Mantener además los huecos limitaría dos veces lo mismo, así que desaparecen.
+
+### D-24. Tres clases de acontecimientos
+Encargadas por el usuario: cotidianos, importantes y extraordinarios. Los importantes ofrecen entre 3 y 5 opciones. Los pequeños van en el resultado y no interrumpen.
+
+## Detalles del motor central
+
+Elegidos al construirlo; el usuario puede cambiarlos.
+
+- **Repetir en el mismo año:** una afición hasta tres veces; con cada persona, tres cosas distintas; los planes, según cada uno. Cada repetición enseña y alegra menos.
+- **Descansar** devuelve 15 de energía una vez al año.
+- **Hasta los 5 años** no se eligen actividades.
+- **Reputación:** nueva, de 0 a 100. Empieza en 50 y con los años vuelve poco a poco hacia ahí. Se ve en Perfil desde los 12 años. Influye en entrevistas, relaciones y algunos acontecimientos.
+- **Suerte:** hay una parte fija de cada vida y otra que cambia cada año. No se muestra como número, solo en el resumen del año cuando destaca. Inclina los resultados sin decidirlos.
+- **Noticias:** inventadas y sin personas ni partidos reales. Algunas cambian precios, empleo, ánimo o salud mientras duran.
+- **El año del calendario** ya no aparece junto al personaje. Sigue en el diario, donde sirve para situarse.
+- **Consecuencias aplazadas:** si la persona implicada ya no está o la situación ya no encaja, no ocurren.
+
+### D-25. Sin cambio de divisas
+Encargado por el usuario: al mudarse no cambia ninguna cantidad, solo el símbolo. Para que tenga sentido, todos los países usan una escala parecida a la del euro. Con la escala real, 50.000 € serían una miseria en yenes.
+
+### D-26. Ciudades reales y ciudades propias
+Encargado por el usuario: además de la lista, se puede escribir una ciudad que no esté. Se elige su tamaño, su entorno y su nivel de vida.
+
+### D-27. El mundo se hace solo para la época actual
+Decidido por el usuario al empezar el encargo del mundo, que pedía tres épocas. Confirma D-22: las fichas quedan preparadas con fechas y ninguna pantalla enseña las otras épocas.
+
+### D-28. Los demás también emigran
+Encargado por el usuario al revisar el mundo: hermanos, amigos y otros personajes pueden irse a otro país por su cuenta, sin que el jugador se mude.
+
+### D-29. Todos los países, con bandera
+El usuario pidió añadir todos los países, aunque alguno tenga una sola ciudad, y dejó a criterio técnico las banderas. Se incluyen: ocupan unos 120 KB en total y funcionan sin conexión. Vienen del paquete `country-flag-icons`, de licencia libre (MIT), que se guarda junto a ellas.
+
+### D-30. Diversidad demográfica
+Encargo del usuario «Generación de personajes y diversidad demográfica». El aspecto depende del país, la región y la familia, con tendencias y nunca reglas absolutas: hay minorías, inmigración y familias mixtas, y los hijos se parecen a sus padres sin copiarlos.
+
+### D-31. Amistades sin límite y clases completas
+Petición del usuario. No hay tope de conocidos ni de amigos, y se puede salir a conocer gente las veces que se quiera: solo frena la energía. Cada etapa de estudios tiene una clase entera, con una cantidad de alumnos realista. Se añaden planes en grupo para poder cuidar muchas amistades a la vez.
+
+### D-32. Nombres variados
+Petición del usuario. Los compañeros pueden parecerse de una vida a otra, pero no llamarse siempre igual. Se amplían las listas de todas las culturas y se evita repetir nombre entre la gente que ya conoces.
+
+### D-33. Las amistades hay que ganárselas
+Petición del usuario. Nadie se hace amigo por el paso del tiempo ni por un suceso con alguien a quien nunca has tratado. Hay dos caminos: tratarse hasta llegar a 55 de cercanía, o pedirlo desde 25 y que la otra persona acepte. Cuanto mejor os lleváis, más fácil es que diga que sí.
+
+## Detalles del mundo
+
+Elegidos al construirlo; el usuario puede cambiarlos.
+
+- **Permisos:** quien es de una zona común vive en ella sin pedirlos. Los demás necesitan trabajo, estudios (hasta los 35 años), pareja o ahorros. A los 5 años llega la residencia permanente. Si se pierde el motivo, hay 2 años para arreglarlo.
+- **Mudarse** cuesta dinero y energía, más cuanto más lejos. La pareja puede negarse si la relación no es fuerte.
+- **Buscar trabajo fuera** se puede hacer hasta 3 veces al año, antes de mudarse.
+- **Menores:** no pueden mudarse por su cuenta hasta los 18 años.
+- **La familia en la que naces no se elige.** Limita las actividades que se pueden permitir en casa, y puede mejorar o empeorar con los años.
+- **Países:** 199 (D-29).
+
+## Encargo «Creación del personaje, atributos, personalidad y talentos»
+
+### D-34. Límites distintos para cada persona y habilidad
+Pedido por el usuario. Cada habilidad tiene un techo que depende del talento, con un pequeño matiz propio en cada actividad. La práctica acerca al techo, pero no lo sube. El juego avisa de un talento al descubrirlo y no dice cuánto falta para saberlo.
+
+### D-35. Personalidad que cambia en parte
+Pedido por el usuario. Lo que se hace a menudo acaba formando un rasgo nuevo, que puede sustituir a otro. El primer rasgo, el fondo de cada uno, no se pierde nunca.
+
+### D-62. Redes sociales
+Decidido por el usuario: las seis redes, sus logotipos oficiales, verificación difícil, ingresos en el momento de publicar y sin desglose, sin pago de fin de año, sin mensajes privados ni publicaciones ajenas.
+
+Elegido al construirlo: una cuenta por red, desde los 14 años; se cobra desde los 18; entre 8 y 18 publicaciones al año por red, según te dediques a esto.
+
+### D-63. Popularidad
+Decidido por el usuario: es una característica general, distinta de los seguidores y de la reputación, y baja con el tiempo. Elegido al construirlo: cien mil seguidores todavía no dan fama; un millón da algo; diez millones, mucha.
+
+### D-64. Creador de contenidos
+Elegido al construirlo: la profesión que ya existía por cuenta propia pasa a exigir una cuenta que gane dinero, y ya no paga a fin de año. En partidas anteriores se crea una cuenta con su público.
+
+### D-65. Países reales e inventados en las noticias
+Decidido por el usuario: ni políticos ni gobiernos reales como protagonistas, ni hechos reales actuales. Elegido al construirlo: los conflictos, y también las elecciones, constituciones y protestas de fuera, ocurren en países inventados. Los países reales aparecen en economía, naturaleza, salud, ciencia, deporte y acuerdos neutros. La política del país donde vives usa los partidos ficticios de siempre.
+
+### D-66. Cuántas noticias
+Elegido al construirlo: entre tres y seis al año de media, más las que tienen que ver contigo. Lo pequeño se olvida a los doce años; lo importante y lo tuyo se conserva.
+
+### D-67. Leyes
+Elegido al construirlo: cada ley cambia una sola cosa que ya existía en el juego. Solo hay una vigente por asunto y no se vuelve a tocar hasta seis años después. Ninguna habla de impuestos.
+
+### D-68. Normas reales de cada país
+Aprobado por el usuario: que el juego refleje las restricciones reales, sobre todo en África y Asia, contadas con respeto. Elegido al construirlo:
+- Son las de finales de 2026, simplificadas. No se nombran gobiernos ni movimientos.
+- Donde decide un familiar, depende de cómo os llevéis: con una relación de 45 o más, da el visto bueno.
+- Cada norma tiene un 0,6 % de probabilidad al año de levantarse; una levantada, un 2 % de volver.
+- Lo aprendido por cuenta propia no da título hasta que se vive donde se puede estudiar.
+- El asilo se concede entre el 39 % y el 60 % de las veces, según el país. Es una cifra del juego, no un dato real.
+
+**Fuentes, consultadas el 23 de diciembre de 2026:** ONU Mujeres (Afganistán), informe de Human Rights Watch de 2023 sobre tutela masculina en Oriente Medio y el norte de África, datos del Banco Mundial en Our World in Data (trabajo de las mujeres) y Wikipedia (próximas elecciones). **De conocimiento general, sin comprobar en esa consulta:** prohibición del alcohol, clases separadas, visto bueno para casarse, países sin partidos, acompañante y música en Afganistán, y los nombres de los exámenes.
+
+### D-69. Dónde se llama bachillerato
+Pedido por el usuario. Se conserva en España, Colombia, Ecuador, El Salvador, Guinea Ecuatorial, Honduras y Uruguay.
+
+### D-70. Servicio militar obligatorio y dejar la escuela por dinero
+Pedido por el usuario. Elegido al construirlo:
+- Hay servicio en 64 países. Se aplaza por estudios hasta los 27 años, y se puede ir, pedir la exención, hacer el servicio civil donde existe o negarse, que es delito.
+- Donde existe en la ley pero no se llama a nadie, o el dato no estaba claro (Venezuela, Libia, China, Chile), no aparece.
+- Dejar la escuela solo puede surgir en países pobres y en familias con apuros. Es más probable al acabar primaria. Hasta los 18 años se puede volver.
+
+**Fuentes, consultadas el 23 de diciembre de 2026:** Wikipedia, «Military service», «Conscription in North Korea», «Education in North Korea», «Human rights in North Korea», «Internet in North Korea» y «Human rights in Eritrea». **Sin confirmar:** la edad de llamada, el servicio civil y, sobre todo, qué parte de los jóvenes es llamada en cada país. Son estimaciones.
+
+### D-71. Delitos y justicia
+Pedido por el usuario: delitos de ocho clases, investigación, abogado gratuito o uno de tres, sentencia, prisión y antecedentes, todo breve y sin procedimientos técnicos. Elegido al construirlo:
+- Una detención se resuelve en el mismo año con dos decisiones: quién te defiende y qué declaras.
+- Lo muy grave con pruebas de 70 o más sobre 100 acaba en condena al menos el 97 % de las veces, con cualquier abogado.
+- Lo leve se paga con multa o trabajos para la comunidad, y solo lleva a prisión si se repite. Una condena de hasta dos años sin antecedentes puede no cumplirse dentro.
+- Los delitos se pueden cometer desde los 14 años y los más graves desde los 18. A los menores les toca un centro de menores, siguen estudiando y no les quedan antecedentes.
+- Los antecedentes duran 2, 6 o 15 años desde el final de la condena, según la gravedad.
+- La dureza, las sustancias y la pena máxima cambian por países de forma aproximada. Son cifras del juego, no códigos penales.
+- **Fuera a propósito:** delitos sexuales, víctimas menores, violencia contra la pareja, fraude fiscal (no hay impuestos), pena de muerte y cadena perpetua.
+
+## Detalles de ese encargo
+
+Aceptados por el usuario al dar por buena la versión 0.8.0.
+
+- **Rasgos:** hasta 4 por persona, sin contrarios a la vez. Entre dos cambios pasan al menos 7 años.
+- **Talentos elegidos al crear:** 3 como máximo, y nacen ocultos igualmente.
+- **Estrés:** cuando es alto (desde 48 a 58, según lo que toque) afecta al ánimo, la salud, el aprendizaje, las notas y el trabajo.
+- **Apariencia:** depende de los rasgos, la edad, la salud, la forma física y los cuidados. Nunca del tono de piel ni del origen.
+- **Cambio de imagen:** hay edades mínimas para teñirse y se paga, salvo que lo pague la familia.
+- **Avatar:** hasta la cintura.
+
+## Encargo «Personajes secundarios, autonomía del mundo y generación de NPC»
+
+### D-36. Nadie que hayas conocido desaparece
+Pedido por el usuario. Quien deja de coincidir contigo ya no se olvida: se conserva resumido, su vida sigue y puede volver.
+
+### D-37. Seguir la partida con un hijo
+Pedido por el usuario. Al morir se puede elegir a cualquier hijo vivo, biológico o adoptado y de cualquier edad. El mundo no se reinicia.
+
+### D-38. Familia y trabajo de todos a la vista
+Pedido por el usuario al aprobar la 0.9.0. De cada personaje se ve si está casado, con quién, quiénes son sus hijos y de qué trabaja, igual que con la familia. Los sobrinos y los nietos salen en Relaciones con su propio apartado.
+
+## Detalles de ese encargo
+
+Elegidos al construirlo y aceptados por el usuario al dar por buena la versión 0.9.0.
+
+- **Propuestas:** como mucho una al año y no todos los años. No se repite el mismo motivo hasta pasados entre 2 y 6 años.
+- **Decir que no** enfría un poco la relación, salvo en trabajo y reencuentros.
+- **Sitios:** se vuelven habituales a la segunda visita. Tras 3 años sin ir se pierde el trato, y al volver están quienes sigan allí.
+- **Amistades:** se mantiene D-33. Coincidir en un sitio no hace amigos por sí solo.
+- **Herencia al seguir con un hijo:** la casa o el negocio forman parte de lo heredado, no se suman a ello.
+- **Amistades de tus padres:** el hijo las conoce de nombre, no son amigas suyas.
+
+## Encargo «Familia, amistades y relaciones personales»
+
+### D-39. Relación individual y sin selector de crianza
+Con cada persona hay afinidad, confianza, cercanía emocional, respeto, roces sin resolver y contacto. Una conversación es una sola acción con resultado inmediato. No se elige un estilo de crianza: cuenta lo que haces con cada hijo. **Origen:** encargo del usuario.
+
+## Detalles de ese encargo
+
+Elegidos al construirlo y aceptados por el usuario al dar por buena la versión 0.10.0.
+
+- **Planes al año:** 5 con la pareja y cada hijo, 3 con los demás.
+- **Tipo de familia al nacer:** padres juntos 74 %, separados 11 %, un solo progenitor 7 %, reconstituida 8 %. Se puede elegir.
+- **Régimen de la boda:** compartidos, separación o mixto. En el mixto se compensa la mitad de la diferencia.
+- **Custodia:** los hermanos no se separan. Desde los 12 años cuenta lo que quieren.
+- **Adopción:** desde los 25 años (30 en solitario en algunos países) hasta los 55, con evaluación, tasas y espera de 1 a 5 años.
+- **Intimidad:** solo entre adultos, de mutuo acuerdo y sin descripciones.
+- **Embarazo:** se decide si criarlo en pareja, por separado, no hacerse cargo o darlo en adopción. No existe la opción de interrumpirlo por decisión propia.
+- **Interrupción espontánea del embarazo:** acontecimiento aleatorio, pedido por el usuario. Es más probable con la edad y con mala salud. Baja la felicidad de los dos, o solo la de la madre si el padre se había desentendido.
+- **D-33 se mantiene:** nadie se hace amigo tuyo sin que hagas nada.
+
+## Encargo «Educación y salud»
+
+### D-40. Lo heredado inclina, no decide
+Cada persona tiene nueve predisposiciones, parecidas a las de sus padres. Suben o bajan el riesgo de enfermar, la resistencia y cómo se envejece, pero nadie está condenado ni a salvo. No hay edad de muerte fijada.
+
+### D-41. Lo cotidiano no es una enfermedad
+Estrés, ansiedad, ánimo y cansancio emocional suben y bajan con lo que vives. Solo es un diagnóstico cuando lo pone el sistema de enfermedades.
+
+### D-42. Dependencias sin detalles
+Se cuentan sus consecuencias y cómo se dejan. Nunca hay instrucciones ni descripciones gráficas, tampoco en accidentes y operaciones.
+
+## Detalles de ese encargo
+
+Elegidos al construirlo y aceptados por el usuario al pasar al siguiente encargo con la versión 0.11.0.
+
+- **Escuela de cada país:** edades, etapas, nombres, examen de acceso y duración aproximados, no leyes exactas.
+- **Ayuda de lo que estudias aparte:** suma como mucho 1,2 puntos a la nota del curso.
+- **Suspender:** con una nota cercana al aprobado se puede recuperar antes de repetir.
+- **Dejar unos estudios:** los cursos aprobados se guardan. Con los años o en otro país se reconocen algo menos.
+- **Mudanza en familia:** de niño, una probabilidad del 1,2 % al año entre los 4 y los 15 años.
+- **Hábitos:** el 40 % del efecto es lo que haces hoy y el 60 %, lo que llevas haciendo años.
+- **Lesiones:** impiden el esfuerzo físico hasta recuperarte bastante. La rehabilitación acorta el plazo.
+- **Sanidad:** hay seguro completo en todos los países. Estar sin seguro solo es posible donde hace falta uno.
+- **Operaciones:** en la vía normal, un año de lista de espera desde que empieza el tratamiento.
+
+## Encargo «Trabajos y carreras profesionales»
+
+### D-43. Primero la candidatura, después la entrevista
+Presentarse no asegura que llamen. Cuenta lo que piden, tu experiencia, tu prestigio, los contactos, el paro del país y cuánta gente quiere el puesto. En el ejército, la política y los puestos públicos se entra por su propio camino.
+
+### D-44. Ejército sin combate
+Se cuentan la instrucción, la especialidad, los rangos, los destinos y las misiones de ayuda. No hay instrucciones tácticas, operativas ni detalles de combate.
+
+### D-45. Partidos siempre inventados
+Cada país tiene los suyos, con nombres que no existen. Una prueba compara los nombres con una lista de partidos reales. Los cargos dependen de cómo se gobierna cada país.
+
+### D-46. Autónomos sin sistema empresarial
+Trabajar por tu cuenta es clientela, precios y gastos. Las empresas y la bolsa completas llegaron en la versión 0.14.0.
+
+## Detalles de ese encargo
+
+Elegidos al construirlo. Aceptados por el usuario al dar por buena la versión 0.12.0.
+
+- **Límites del año:** siete candidaturas y tres entrevistas.
+- **Media jornada:** para quien tiene hijos menores de 12 años o ha cumplido 55, con contrato indefinido.
+- **Jubilarte y seguir unas horas:** hasta los 75 años, con la parte de la pensión que permite cada país. Con un cargo político a jornada completa, la pensión queda en suspenso.
+- **Salario mínimo:** ningún recorte ni oferta baja de él.
+- **Ejército:** contratos de cuatro años y plaza permanente a los doce de servicio. No se puede estar a la vez en un partido.
+- **Política:** llegar a jefe de gobierno es muy raro. Los países sin elecciones nombran los cargos.
+- **Condiciones de cada país:** horas, vacaciones, permisos y años para la pensión son aproximados, no leyes exactas.
+
+## Encargo «Deportes y carreras deportivas»
+
+### D-47. Clubes reales, personas inventadas
+Los clubes de las cinco grandes ligas y de la NBA son reales. Jugadores, entrenadores y rivales son inventados, porque el juego avanza décadas. Sin selecciones nacionales. Los escudos se dibujan con formas y colores, sin usar los oficiales.
+
+### D-48. Dos entrenamientos
+Solo físico y técnico, como pidió el usuario. Cada uno permite elegir qué trabajar.
+
+### D-49. Combates sin violencia gráfica
+Boxeo y artes marciales se resuelven con decisiones generales, sin describir daño ni enseñar a causarlo.
+
+### D-50. Fichar fuera es mudarse
+La mudanza es automática. La pareja y los hijos no se mudan siempre: depende de su vida y de lo que decidas.
+
+## Detalles de ese encargo
+
+Elegidos al construirlo. Aceptados por el usuario al dar por buena la versión 0.13.0.
+
+- **Contratos profesionales** desde los 18 años.
+- **Competiciones** solo del sexo del protagonista.
+- **Ligas inventadas** solo en el país donde se vive, además de las segundas divisiones de las cinco grandes.
+- **Quien asciende** se refuerza hasta quedar algo por debajo de los que se salvaron.
+
+**Fuentes, consultadas el 22 de diciembre de 2026:** equipos de las cinco ligas y de la NBA, participantes de la Champions 2026-27, puntos de los torneos de tenis de 500 y 1000, y primas de la UFC. Sin consultar: organizaciones y pesos del boxeo, calendarios de los deportes simplificados y colores de los clubes.
+
+### D-51. Sin impuestos
+El juego no tiene impuestos de ningún tipo, tampoco al heredar. Los sueldos que se ven son lo que llega al bolsillo, a la misma altura que antes, para que la vida no cueste más ni menos.
+
+### D-52. Sin gastos cotidianos
+No existen la compra del supermercado, los recibos ni el transporte público. Quedan la vivienda, los hijos, los vehículos, las cuotas, los seguros y el nivel de vida elegido.
+
+### D-53. Una sola cuenta y un número que no cambia
+Hay una única cuenta abstracta. Al mudarse cambia el símbolo, no la cantidad: 50.000 € pasan a ser 50.000 $. Los sueldos y precios sí son los de cada país.
+
+### D-54. El dinero de la empresa no es tuyo
+Cada empresa tiene su caja. Solo pasa a tu cuenta lo que se reparte y solo pasa a la empresa lo que pones.
+
+### D-55. Bolsa y empresas ficticias
+Ningún nombre de la bolsa corresponde a una empresa real.
+
+### D-56. Al cambiar de generación no desaparece nada
+Las casas, las empresas y las inversiones pasan a los herederos. Las empresas se reparten en porcentajes.
+
+### D-57. Lotería
+Pedida por el usuario: boletos de 20 en todos los países, probabilidades de lotería de verdad y premios inventados, no solo el grande.
+
+Elegido al construirla: desde los 18 años, sorteo al momento, hasta 1.000 boletos de una vez y premios que devuelven cerca de la mitad de lo jugado. La tabla está en `src/datos/loteria.ts`.
+
+## Detalles del encargo de economía
+
+Elegidos al construirlo. Pendientes de que el usuario dé por buena la versión 0.14.0.
+
+- **Quién manda:** decide quien tiene la mitad o más. Con menos, solo cobras tu parte.
+- **Negocios pequeños:** rara vez dan para pagar a un director. El juego avisa antes de contratarlo.
+- **Bolsa:** 30 empresas de 10 sectores. Como mucho se puede comprar el 49 % de una, para no tener que dirigirla.
+- **Impagos:** el primer año hay recargo y aviso; el segundo se venden bienes. Si no basta, un juez perdona el resto y ningún banco presta en seis años.
+- **Préstamos entre conocidos:** sin intereses. Pueden decir que no y pueden no devolverlo.
+
+## Encargo «Actividades, ocio, viajes y mascotas»
+
+### D-58. Qué se puede comprar
+Decidido por el usuario: instrumentos, regalos, artículos de lujo, coleccionables y accesorios de valor. Ni ropa ni tecnología. Los aparatos comprados en partidas anteriores se conservan, pero ya no se venden.
+
+### D-59. El anillo
+Decidido por el usuario: un anillo comprado antes sirve para pedir matrimonio. Elegido al construirlo: ayuda a que acepte, pasa a ser de tu pareja si dice que sí y te lo quedas si dice que no. También se puede pedir sin anillo.
+
+### D-60. Viajes
+Decidido por el usuario: se elige país, compañía, transporte, clase del vuelo y alojamiento, y solo se pagan transporte y alojamiento. Ciudad, duración y experiencias son automáticas.
+
+### D-61. Mascotas
+Decidido por el usuario: adopción o compra, animales comunes y exóticos, y cuidados generales, no diarios. Elegido al construirlo: 26 especies, hasta cinco mascotas a la vez, y lo básico de cada día se paga solo una vez al año.
+
+## Detalles de ese encargo
+- Los animales difíciles de encontrar aparecen unos años sí y otros no.
+- Los grandes o silvestres piden una casa propia. Los requisitos legales reales de cada país no se simulan.
+- Un regalo perecedero se pierde si no se entrega.
+- Cada cuidado se hace una vez al año por mascota.
+
+### D-72. Personajes dibujados por el propio juego
+Al probar la 0.19.0, al usuario le parecieron feos los personajes hechos con un modelo descargado y pidió bases propias. Cara, pelo, barba, gafas y ropa se dibujan ahora desde cero con código, con volumen y luz pero con rasgos ilustrados.
+- **Se conserva todo:** los mismos colores, peinados, barbas, gafas, prendas y rasgos. Las partidas guardadas siguen valiendo; cada persona mantiene su ficha y cambia solo cómo se ve.
+- **Se elimina:** el modelo, las pieles y la ropa de MakeHuman, `ara3d-data` y `three`. El juego pesa unos 5 MB menos y los retratos salen al instante, sin silueta de espera.
+
+### D-73. El inicio no muestra personas
+El usuario no quería personajes en la pantalla de inicio. En su lugar hay un paisaje que va del amanecer a la noche, con un árbol que crece del brote a la vejez: la idea de D-18 y el motivo del icono.
+
+### D-74. La familia se ordena por el lado del que viene
+Al probar la 0.20.0, el usuario no podía saber si un tío era de parte de padre o de madre. La familia extensa se reparte ahora en «Por parte de tu madre», «Por parte de tu padre» y la familia política. Cada tarjeta y cada ficha dicen el parentesco exacto («Hermano de tu madre, Carmen») y la ficha enseña también a los hermanos, con lo que cada uno es de ti. Las partidas no cambian: sale de los datos que ya había.
+
+### D-75. Si una pantalla falla, la partida sigue
+En la revisión general se vio que un fallo al dibujar una sola pantalla dejaba el juego entero en blanco. Ahora falla solo esa pantalla: sale un aviso, el resto de apartados sigue funcionando y se puede guardar.
+
+### D-76. Gemelos y mellizos
+Pedido por el usuario. Al crear la vida se puede elegir o dejar al azar. Los idénticos comparten sexo y rasgos; los mellizos se parecen como cualquier hermano.
+
+### D-77. Funerales
+Pedido por el usuario. Solo se decide sobre la gente cercana, para que una vida larga no se llene de entierros. Las deudas y la casa se deciden después del entierro.
+
+### D-78. Vida de colegio
+Pedido por el usuario. El acoso se trata con cuidado: pedir ayuda es lo que mejor funciona y nunca se muestra violencia gráfica. Quien se mete con alguien puede pedir perdón.
+
+### D-79. Citas
+Pedido por el usuario. Desde los 18 años y según las normas de cada país. Sin contenido sexual.
+
+### D-80. Juegos con reglas dentro del juego
+Pedido por el usuario. Casino desde los 18 y solo donde es legal; la banca tiene ventaja y jugar mucho engancha. El teórico de conducir se aprueba con 4 de 5. En la entrevista las respuestas influyen, pero no lo deciden todo.
+
+### D-81. Robos y atracos
+El usuario pidió más tipos de robo y dio permiso para cambiar esa parte. Los atracos son un apartado propio, desde los 18 años. Se elige cuánto arriesgar y con quién; lo robado que no es dinero se vende después. Sigue vigente D-71: no se explica cómo se hace nada y no hay heridos.
+
+### D-82. Diez ideas nuevas, en dos tandas
+El usuario las aprobó el 23-12-2026. Primera tanda (0.22.0): banda criminal, vida en la cárcel, demandas y vecinos. Segunda, cuando haya probado la primera: realeza (solo países con monarquía y con familia inventada), subastas y coleccionismo, y concursos de televisión. Aplazadas a otra versión: casas con historia y retos de vida. Descartada: secretos de familia.
+
+### D-83. Banda y cárcel sin instrucciones ni violencia gráfica
+Sigue vigente D-71: encargos, peleas, trapicheos y fugas se cuentan, pero no se explica cómo se hace nada. Los nombres de las bandas son inventados.
+
+### D-84. Demandas
+Nacen de algo que ha pasado de verdad en la partida: un despido, una operación que salió mal, un accidente o un vecino. Se puede dejar, pactar o ir a juicio, y también te pueden demandar a ti.
+
+### D-85. Cada vida tiene sus propios acontecimientos
+Pedido por el usuario: siempre salía el brócoli a los 2 años. A cada vida le tocan solo algunos acontecimientos y cada uno puede llegar a una edad distinta. Con pocos donde elegir, es más fácil que ese año no pase nada.
+
+### D-86. Lo que decides en una actividad cambia el resultado
+Pedido por el usuario. En un partido se decide si se gana, si se llega a la final y si se gana la liga. Algunas decisiones acaban en detención.
+
+### D-87. Botón de volver
+Pedido por el usuario: «Volver» lleva al inicio desde cualquier momento, para cambiar entre las dos partidas. Si hay cambios sin guardar, pregunta antes.
+
+### D-88. Realeza
+Aprobada por el usuario. Solo en países que hoy tienen monarquía, y siempre con una familia inventada: nombres, casa y sucesos no salen de ninguna familia real de verdad.
+- Se puede nacer en ella en «Vida a medida», o entrar por matrimonio tras conocer a alguien en una gala.
+- La corona pasa por orden de nacimiento, sin distinguir entre hombres y mujeres, en todos los países. Es una simplificación.
+- Quien hereda siendo menor espera con una regencia. Con poco cariño, el país puede votar si quiere corona.
+- Mientras se reina no se puede tener otro trabajo, y mudarse a otro país hace perder la corona.
+- Está en Trabajo, en el apartado «Realeza».
+
+### D-89. Subastas y colección
+Aprobadas por el usuario. Están en Dinero, en «Subastas». Hay copias entre los lotes, y consultar a una experta ayuda sin acertar siempre. La colección cuenta en el patrimonio, se hereda y se pierde en un embargo.
+
+### D-90. Concursos de televisión
+Aprobados por el usuario. Están en Ocio, en «Concursos»: preguntas, cocina y convivencia. Los programas son inventados. Quien gana uno no puede volver a él: al medirlo, una persona que acertaba casi todo ganaba cuatro en una vida.
+
+### D-91. El juego, dibujado
+Aprobado por el usuario (era P-04), todo a la vez y con los personajes y colores de siempre: Ocio se abre con la ciudad, Patrimonio y la ciudad llevan a la casa por dentro, cada decisión ocurre en un sitio, Perfil empieza con el álbum, y subastas y concursos tienen su sala. El álbum se monta con el diario: no guarda nada nuevo y pone como mucho una foto por año.
+
+### D-92. Más maneras de tratar a la gente
+Pedidas por el usuario. Hay 32 acciones nuevas, repartidas en conversar, hacer algo juntos, salir, tener un detalle, como su familia y malas maneras. Para que se puedan usar, el tope al año pasa de 3 a 4 cosas por persona y de 5 a 6 con la pareja y los hijos.
+
+### D-93. Redes sociales desde los 12 con permiso
+Decisión del usuario: la edad sigue siendo 14, y desde los 12 con permiso de los padres. Se pide una vez al año, y la respuesta depende del trato, la confianza y la forma de ser.
+
+### D-94. Los atributos crecen con lo que haces
+Pedido por el usuario. Cada atributo tiene su propio alcance por encima de lo que se traía al nacer: la inteligencia hasta 24 puntos, la disciplina hasta 100, y los demás entre 32 y 40. Cuanto más cerca del tope, más despacio. Lo que se deja de trabajar dos años baja poco a poco hasta lo de nacimiento. Los números están en `src/datos/crecimiento.ts`.
+
+## Encargo «Recuperar energía»
+
+### D-95. Más formas de recuperar energía
+Elegidas por el usuario (23-12-2026) entre las propuestas, todas menos desconectar del móvil: dormir mejor unas semanas, siesta, meditar o yoga suave, tarde con alguien querido, tarde con tu mascota, masaje, escapada de fin de semana y días libres en el trabajo. Se suman a descansar unos días. Cada descanso del mismo año devuelve menos que el anterior, para que la energía siga siendo limitada. Los días libres no se cobran. En prisión solo valen los que se hacen sin salir.
+
+### D-96. Deporte y estudios gastan menos, y ser profesional no es más fácil
+El usuario pidió que gastaran menos y que se comprobara que eso no facilitaba llegar a profesional. Las aficiones deportivas gastan un 16 % menos, entrenar pasa de 15 y 13 a 13 y 11, y las acciones de estudio y el propio curso también bajan. A cambio, en los deportes de equipo:
+- Para un primer contrato se pide un nivel mínimo: 50, o el nivel medio de los clubes del país si es más bajo. A quien sale de una cantera se le perdonan 5 puntos.
+- Ir a los entrenamientos del equipo sin entrenar por tu cuenta enseña la mitad.
+
+### D-97. Icono: un dado con un corazón
+Elegido por el usuario (23-12-2026) entre cuatro propuestas, que están en `docs/propuesta-icono/`. Sustituye al árbol en el programa de Windows y es el que sale al añadir el juego a la pantalla de inicio del iPhone. Se dibuja con `plataformas/icono.mjs`.
+
+### D-98. Los personajes se quedan como están
+El usuario valoró pasar a personajes 3D al estilo de su imagen de referencia y decidió dejar los actuales (23-12-2026).
+
+### D-99. El juego se llama MyPath
+Elegido por el usuario (23-12-2026). Por dentro se conservan la carpeta de partidas y las claves con el nombre anterior, para que nada guardado se pierda.
+
+## Pendientes
+
+### P-01. Cómo instalar el juego en el iPhone
+El usuario ha propuesto dos vías y aún no se ha elegido ninguna.
+
+| | Web instalable mediante GitHub | App desde Claude |
+|---|---|---|
+| Sin conexión | Sí, tras la primera carga | No garantizado: las páginas de Claude bloquean la función habitual para ello |
+| Partidas | En el iPhone, si no se borran los datos de la web | El almacenamiento local de esas páginas no está pensado para datos que deban durar |
+| Privacidad | Quien tenga el enlace puede abrir el juego, no las partidas. Con cuenta gratuita, el código suele tener que ser público | Privada por defecto |
+
+**Recomendación:** web instalable mediante GitHub, porque cumple el requisito de jugar sin conexión.
+**Conflicto que debe resolver el usuario:** el encargo dice que el juego no se publicará, y esta vía lo deja accesible en una dirección de Internet.
+**Por comprobar:** condiciones actuales de GitHub, conservación de partidas en iPhone y si la opción beta de Claude funciona en iPhone.
+**Estado:** aplazada por D-13. Se retomará cuando el usuario quiera instalar el juego en el iPhone.
+
+### P-02. Copia de seguridad de partidas
+Propuesta sin aprobar: un botón para exportar e importar una partida como archivo. Protegería sobre todo las partidas del iPhone. No sería una sincronización.
+
+### P-03. Interfaz nueva
+**Estado:** aplazada a una versión futura por decisión del usuario (23-12-2026). De momento se queda la interfaz actual.
+La propuesta está en `docs/propuesta-interfaz.png` y el código de la muestra en `docs/propuesta-interfaz/`: paisaje con árbol y persona, línea de vida, familia como árbol genealógico y menú de seis apartados (Hoy, Gente, Ocio, Trabajo, Dinero y Mundo).

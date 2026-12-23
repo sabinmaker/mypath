@@ -1,0 +1,161 @@
+# Documento maestro
+
+Requisitos y funcionalidades acordadas del simulador de vida. Si algo no aparece aquí, no está acordado.
+
+Última actualización: 22 de diciembre de 2026.
+
+## 1. Visión
+
+Simulador de vida profundo y realista, con muchos sistemas conectados. Se inspira en parte en BitLife, pero busca una profundidad mucho mayor.
+
+- Es para uso personal: no se publicará ni se comercializará.
+- La prioridad es que sea profundo y funcional. Cada apartado que se implemente debe tener una función real; no se aceptan botones que no hagan nada.
+
+## 2. Plataformas
+
+- Se jugará en **PC con Windows** y en **iPhone**.
+- Es el mismo juego en ambos, con la interfaz adaptada a cada pantalla.
+- No hay sincronización entre dispositivos.
+
+## 3. Principios obligatorios
+
+- Funcionar sin conexión a Internet.
+- Guardar las partidas en el propio dispositivo.
+- No usar APIs de pago, servidores propios ni servicios con costes recurrentes.
+- Usar tecnologías gratuitas siempre que sea posible.
+- Mantener una arquitectura modular y ampliable.
+- Evitar complejidad que no aporte valor jugable.
+- No eliminar ni recortar funcionalidades por ser difíciles. Se propone una alternativa que conserve su finalidad y se consulta antes de reducir el alcance.
+
+## 4. Inicio de la vida
+
+Toda vida comienza en el nacimiento. Hay tres modos:
+
+- Completamente aleatoria.
+- Personalizada: aparece una persona completa y se puede cambiar todo.
+- Parcialmente personalizada: se elige lo que se quiera y el resto queda al azar.
+
+**La primera versión se centra solo en la época actual** (D-22).
+
+Quedan reservadas para una ampliación futura otras dos épocas de nacimiento:
+
+- Entre 1970 y 1990.
+- Entre 1900 y 1930.
+
+Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben ser coherentes con cada periodo.
+
+## 5. Ritmo de juego
+
+- Un botón hace avanzar un año.
+- Cada año hay una energía limitada para realizar varias actividades. Se recupera según la edad, la salud, el descanso y las obligaciones, y durante el año con varias formas de descansar, cada una con menos efecto que la anterior.
+- Pueden surgir acontecimientos al envejecer y mientras se hace algo. Los importantes piden una decisión, con consecuencias que pueden durar años.
+- La suerte y la reputación influyen, sin decidir por sí solas.
+- Al terminar el año se resume lo que ha cambiado.
+- El mundo y los personajes secundarios evolucionan por su cuenta.
+
+## 6. Guardado
+
+- Dos espacios independientes en PC y otros dos en iPhone.
+- Un guardado manual por espacio.
+- Confirmación antes de sobrescribir una partida.
+
+## 7. Sistemas del juego
+
+- 199 países con ciudades reales y bandera, y ciudades escritas por el jugador.
+- Personas con aspecto, altura y complexión coherentes con su país, su región y su familia, con minorías y mezclas.
+- Mudanzas, permisos de residencia, nacionalidad e idiomas.
+- Situación económica de la familia en la que se nace.
+- Economía adaptada a cada país y ciudad, sin cambio de divisas al mudarse (D-25).
+- Educación propia de cada país, a cualquier edad: escuela, formación profesional, universidad, cursos, exámenes y becas.
+- Sistemas laborales.
+- Familia, amistades y relaciones, también entre los demás personajes: conversaciones, parejas, bodas, divorcios, infidelidades, exparejas, embarazos, adopción, hijos y custodia.
+- Trabajo por cuenta ajena, por cuenta propia, en el ejército o en la política, siempre con partidos inventados y sin detalles de combate.
+- Sitios habituales con dueño, trabajadores y clientes.
+- Salud, herencia, enfermedades, sanidad de cada país, lesiones, envejecimiento y fallecimiento.
+- Bienestar emocional, hábitos y dependencias, tratados de forma narrativa y sin detalles prácticos.
+- Empresas, inversiones y patrimonio.
+- Propiedades, vehículos y objetos.
+- Actividades, aficiones y viajes.
+- Deportes y carreras profesionales.
+- Redes sociales y creación de contenido, a los 14 años o desde los 12 con permiso de los padres.
+- Política y carrera militar.
+- Delincuencia y consecuencias judiciales, tratadas de forma narrativa.
+- Noticias y acontecimientos ficticios de la época actual, locales, nacionales, internacionales y mundiales, con un mundo que cambia solo y consecuencias en la vida del personaje. Los históricos llegarán con las otras épocas.
+- Normas reales de cada país que limitan estudios, trabajo, ocio, viajes o matrimonio, con formas de salir adelante y cambios con los años.
+
+Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las oportunidades laborales, el patrimonio al nivel de vida y las relaciones a las decisiones personales.
+
+## 8. Personajes
+
+- Tienen atributos, personalidad, talentos, habilidades y potencial.
+- Los atributos crecen con lo que se hace. Nacer con poca inteligencia sigue pesando, aunque estudiar mucho la sube; la disciplina crece más y puede llegar a 100 con constancia.
+- Atributos de 0 a 100: felicidad, salud, inteligencia, apariencia, carisma, disciplina, creatividad, condición física, estrés y habilidades sociales.
+- La personalidad es independiente de los atributos, combina varios rasgos y cambia en parte con lo que se vive.
+- Los talentos están ocultos hasta que se practica. Cada persona tiene un límite distinto en cada habilidad, y la práctica no elimina esas diferencias.
+- El aspecto evoluciona con la edad y se puede cambiar: peinado, color de pelo, barba, gafas y ropa.
+- El talento no garantiza el éxito. También cuentan preparación, disciplina, experiencia, oportunidades, circunstancias y suerte.
+- Los personajes secundarios tienen vida, relaciones, trabajo, familia y evolución propios.
+- Con cada persona hay una relación propia, que mejora o empeora por lo que se hace y por lo que se deja de hacer.
+- Los hijos tienen voluntad propia, y su carácter depende en parte de cómo se les trate.
+- Las personas conocidas no desaparecen: siguen su vida y pueden reaparecer años después.
+- Al morir se puede seguir la partida con un hijo.
+- Las personas y los acontecimientos relevantes se conservan aunque el jugador cambie de generación.
+
+## 9. Deportes
+
+- Competiciones simuladas, decisiones en determinados partidos, estadísticas, clasificaciones, premios y evolución de equipos y deportistas.
+- Equipos reales en las cinco grandes ligas europeas de fútbol y todos los equipos reales de la NBA.
+- Otras ligas pueden usar equipos ficticios.
+- Equipos y deportistas tienen niveles de fuerza que afectan a su probabilidad de ganar. Barcelona y Real Madrid superan a clubes más modestos cuando corresponda.
+- La fuerza se muestra con indicadores segmentados de color verde.
+- El tenis también tiene valoraciones de nivel y fuerza.
+- Carrera completa en fútbol, baloncesto, tenis, boxeo y artes marciales mixtas, y simplificada en otros diez deportes. Boxeo y artes marciales, sin violencia gráfica.
+- No todo el mundo llega a profesional. Cuentan talento, entrenamiento, edad, lesiones y oportunidades.
+- **Fuera de la primera versión:** selecciones nacionales, reservadas para una ampliación futura.
+
+### Justicia
+
+- Delitos leves, graves y muy graves, que se eligen o llegan por lo que pasa. También los cometen los demás.
+- No todo se descubre. Cuentan la gravedad, las pruebas y el país.
+- Un buen abogado ayuda cuando hay dudas; no salva lo muy grave con pruebas.
+- La condena afecta al trabajo, al dinero, a la reputación y a cada relación por separado. Después se puede rehacer la vida.
+- Todo es breve y narrativo, sin procedimientos ni detalles gráficos.
+- Robos y atracos permiten elegir el riesgo, ir con alguien, reaccionar a imprevistos, vender o devolver lo robado y entregarse.
+
+### Gemelos, despedidas, colegio, citas y casino
+
+- Puede haber gemelos idénticos y mellizos en cualquier familia.
+- Cuando muere alguien cercano hay despedida, y su tumba se puede visitar.
+- En el colegio hay grupos, travesuras, acoso y baile de fin de curso.
+- Desde los 18 años se puede ligar por una aplicación o a ciegas, y jugar al casino donde sea legal.
+- El examen teórico de conducir y las entrevistas de trabajo tienen preguntas.
+- Hay vida dentro de la cárcel, bandas criminales, demandas y vecinos con los que tratar.
+- En los países con monarquía se puede nacer en una familia real inventada, casarse con alguien de ella, reinar y abdicar.
+- Hay subastas con piezas auténticas y copias, y una colección propia que se puede vender, exponer y heredar.
+- Hay tres concursos de televisión: preguntas, cocina y convivencia.
+- Los acontecimientos cambian de una vida a otra, y lo que se decide en ellos tiene consecuencias.
+
+## 10. Interfaz
+
+- Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.
+- La imagen aportada es inspiración, no un diseño que haya que copiar. Hay libertad para mejorarla y reorganizarla.
+- El juego se ve dibujado: ciudad, casa por dentro, decisiones como escenas, álbum de fotos, subasta y plató, con los personajes de siempre.
+- Navegación principal: Perfil, Relaciones, Actividades, Vida profesional, Patrimonio, Redes sociales, Noticias y Envejecer.
+- El diario está dentro de Perfil.
+- «Volver» lleva al inicio para cambiar de partida.
+- El diseño es propio, no una copia de la imagen. De ella se conservan las fotos de cada persona, el resumen del personaje y el botón destacado de envejecer.
+- El personaje es el centro: ocupa un lado de la pantalla, delante del número de su edad, y el color de todo el juego cambia con los años.
+- Los personajes están dibujados por el propio juego y son variados: muchos colores de pelo y de ojos, peinados, barbas, rasgos y tonos de piel. Envejecen y se parecen a su familia.
+- El inicio se centra en el año en curso: primero las decisiones pendientes y los sucesos.
+- Envejecer está siempre visible, también en el móvil.
+- En el móvil, el menú va en la parte inferior.
+
+## 11. Forma de trabajo
+
+- El desarrollo va por fases (ver `PROGRESO.md`).
+- Cada fase define objetivos, funcionalidades, dependencias, criterios de cierre, pruebas y comprobación de que lo anterior sigue funcionando.
+- No se pasa de fase si la anterior tiene errores importantes.
+- Se prueba lo necesario para saber que no hay errores, sin repetir las mismas pruebas muchas veces.
+- Los avances se explican sin dar por sabidos conceptos de programación.
+- Se consultan las decisiones que afecten al resultado final.
+- Los cuatro documentos se actualizan al completar una fase o cambiar una decisión.

@@ -1,0 +1,38 @@
+import { useEffect, useRef } from 'react';
+import type { Momento } from '../datos/sucesos';
+import { protagonista } from '../motor/consultas';
+import type { Mundo } from '../motor/tipos';
+import { Escenario, figura } from './escenas/Escenario';
+import { genteDeDecision, lugarDeDecision } from './escenas/lugares';
+import { nombreRasgo } from './textos';
+
+const DONDE: Record<Momento, string> = {
+  viaje: 'Ha surgido durante el viaje.', vacaciones: 'Ha surgido durante las vacaciones.', restaurante: 'Ha surgido mientras cenabas fuera.', deporte: 'Ha surgido mientras hacías deporte.',
+  fiesta: 'Ha surgido en mitad de la noche.', trabajo: 'Ha surgido en el trabajo.', entrevista: 'Ha surgido en la entrevista.', cultura: 'Ha surgido mientras lo pasabas bien.', arte: 'Ha surgido por tu afición.',
+  estudio: 'Ha surgido por tu afición.', naturaleza: 'Ha surgido al aire libre.', casa: 'Ha surgido en casa.', solidario: 'Ha surgido mientras ayudabas.', juego: 'Ha surgido en plena partida.', descanso: 'Ha surgido mientras descansabas.', mascota: 'Ha surgido en pleno paseo.', redes: 'Ha surgido mientras publicabas.', compras: 'Ha surgido mientras comprabas.',
+};
+
+/** Lo que hay que decidir, siempre arriba del todo, estés en el apartado que estés. */
+export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcionId: string) => void }) {
+  const { pendiente } = mundo.datos.sucesos;
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const clave = pendiente ? `${mundo.anio}-${pendiente.sucesoId}` : null;
+  // Si surge haciendo algo más abajo en la página, hay que llevar hasta aquí la vista y el teclado.
+  useEffect(() => { if (pendiente?.momento) { titulo.current?.scrollIntoView({ block: 'center' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
+  if (!pendiente) return null;
+  const lugar = lugarDeDecision(mundo, pendiente);
+  return (
+    <section className="decision" aria-labelledby="pregunta" key={clave}>
+      <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />
+      <h2 id="pregunta" ref={titulo} tabIndex={-1}>{pendiente.texto}</h2>
+      {pendiente.momento && <p>{DONDE[pendiente.momento]}</p>}
+      <div className="caminos">
+        {pendiente.opciones.map((o) => (
+          <button key={o.id} disabled={!!o.no} onClick={() => alDecidir(o.id)}>
+            {o.texto}{(o.no ?? o.detalle) && <small>{o.no ? `${o.detalle ? `${o.detalle}. ` : ""}${o.no}` : o.detalle}</small>}{o.rasgo && <small>Por ser {nombreRasgo(o.rasgo, protagonista(mundo).sexo).toLowerCase()}</small>}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

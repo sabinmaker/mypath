@@ -1,0 +1,29 @@
+/** Hipotecas: tipo medio del INE en 2026 (3 %). El precio del metro cuadrado está en la ficha de cada país. */
+export type TipoCasa = 'estudio' | 'piso' | 'atico' | 'adosado' | 'chalet';
+export type Zona = 'centro' | 'barrio' | 'afueras';
+export const CASAS: Record<TipoCasa, { nombre: string; metros: [number, number]; factor: number; peso: number; zonas: Zona[]; animo: number }> = {
+  estudio: { nombre: 'Estudio', metros: [28, 42], factor: 1.12, peso: 3, zonas: ['centro', 'barrio'], animo: 0 },
+  piso: { nombre: 'Piso', metros: [55, 110], factor: 1, peso: 12, zonas: ['centro', 'barrio', 'afueras'], animo: 0.5 },
+  atico: { nombre: 'Ático', metros: [65, 120], factor: 1.22, peso: 2, zonas: ['centro', 'barrio'], animo: 1.2 },
+  adosado: { nombre: 'Casa adosada', metros: [105, 170], factor: 0.84, peso: 4, zonas: ['barrio', 'afueras'], animo: 1.2 },
+  chalet: { nombre: 'Chalet', metros: [160, 340], factor: 0.9, peso: 2, zonas: ['afueras'], animo: 1.8 },
+};
+export const ZONAS: Record<Zona, { nombre: string; factor: number }> = {
+  centro: { nombre: 'en el centro', factor: 1.2 }, barrio: { nombre: 'en un barrio tranquilo', factor: 0.95 }, afueras: { nombre: 'en las afueras', factor: 0.78 },
+};
+
+/** Euros por metro que resta cada punto de deterioro, y lo que cuesta recuperarlo: reformar para revender nunca sale gratis. */
+export const VALOR_ESTADO = 9;
+export const COSTE_ESTADO = 10.5;
+export const REFORMAS = {
+  repaso: { nombre: 'Pintar y arreglar', hasta: 72 },
+  integral: { nombre: 'Reforma integral', hasta: 96 },
+} as const;
+export type Reforma = keyof typeof REFORMAS;
+
+/** Agencia, notaría y registro al comprar; agencia y trámites al vender. */
+export const GASTOS_COMPRA = 0.05;
+export const GASTOS_VENTA = 0.04;
+export const ENTRADAS = [0.2, 0.4, 0.6, 1];
+export const PLAZOS = [15, 20, 25, 30];
+export const MAXIMO_CASAS = 6;

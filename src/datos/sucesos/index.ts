@@ -1,0 +1,24 @@
+import { ACTIVIDADES } from './actividades';
+import { ACTUALIDAD } from './actualidad';
+import { ADULTEZ } from './adultez';
+import { CARACTER } from './caracter';
+import { CONSECUENCIAS } from './consecuencias';
+import { DEPORTE } from './deporte';
+import { EXTRAORDINARIOS } from './extraordinarios';
+import { FORMACION } from './formacion';
+import { GEMELOS } from './gemelos';
+import { INFANCIA } from './infancia';
+import { JUSTICIA } from './justicia';
+import { JUVENTUD } from './juventud';
+import { OCUPACION } from './ocupacion';
+import { PARTIDOS } from './partidos';
+import { PRIMEROS } from './primeros';
+import { PROFESION } from './profesion';
+import { SUCESOS_REDES } from './redes';
+import { RELACIONES } from './relaciones';
+import { SALUD } from './salud';
+import { VIDA } from './vida';
+
+export * from './fichas';
+export * from './ritmo';
+export const SUCESOS = [...VIDA, ...PRIMEROS, ...INFANCIA, ...JUVENTUD, ...ADULTEZ, ...PARTIDOS, ...RELACIONES, ...OCUPACION, ...PROFESION, ...DEPORTE, ...FORMACION, ...SALUD, ...ACTIVIDADES, ...SUCESOS_REDES, ...EXTRAORDINARIOS, ...CONSECUENCIAS, ...CARACTER, ...ACTUALIDAD, ...JUSTICIA, ...GEMELOS];

@@ -1,0 +1,323 @@
+import { motivoPrision } from './ausencia';
+import {
+  CASAS, COSTE_ESTADO, ENTRADAS, GASTOS_COMPRA, GASTOS_VENTA, MAXIMO_CASAS, PLAZOS, REFORMAS, VALOR_ESTADO, ZONAS, type Reforma, type TipoCasa, type Zona,
+} from '../datos/viviendas';
+import { edadDe, persona, protagonista } from '../motor/consultas';
+import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { ciudadPorId } from '../datos/paises';
+import { porLey } from './legislacion';
+import { conviviente, puedePedir, type Linea } from './dinero';
+import { alquilerMetro, aqui, obra, redondo, ventaMetro } from './lugar';
+import { enMoneda } from './textos';
+import { ingresoPrevisto } from './trabajo';
+import { elOtro, parejaActual } from './parentesco';
+
+/** Sigue siendo tu pareja, aunque ahora viváis en ciudades distintas. */
+const conPareja = (mundo: Mundo, id: string) => { const p = parejaActual(mundo, mundo.protagonistaId); return !!p && p.tipo !== 'noviazgo' && elOtro(p, mundo.protagonistaId) === id; };
+
+export interface Edificio { tipo: TipoCasa; metros: number; zona: Zona; estado: number; ciudadId: string; /** Lo que no se ve en el anuncio: luz, vecinos, ruido. */ encanto: number }
+export interface Hipoteca { pendiente: number; cuota: number; interes: number }
+export type Uso = 'hogar' | 'alquilada' | 'vacia';
+export interface Vivienda extends Edificio {
+  id: number;
+  /** Lo que costó entera, y lo gastado después en reformas. */
+  compra: number;
+  reformas: number;
+  desde: number;
+  /** Con quién la compraste a medias. */
+  con: string | null;
+  hipoteca: Hipoteca | null;
+  uso: Uso;
+  /** Años que has vivido en ella. */
+  vivida: number;
+  heredada?: true;
+}
+export interface OfertaCasa extends Edificio { id: number; precio: number }
+export interface Compra { ofertaId: number; entrada: number; plazo: number; uso: 'hogar' | 'inversion'; aMedias: boolean }
+
+declare module '../motor/tipos' {
+  interface DatosSistemas {
+    viviendas: { tuyas: Vivienda[]; ofertas: OfertaCasa[]; siguiente: number };
+  }
+  interface Eventos {
+    'vivienda.comprar': Compra;
+    'vivienda.vender': { id: number };
+    'vivienda.reformar': { id: number; reforma: Reforma };
+    'vivienda.usar': { id: number; uso: Uso };
+    'vivienda.amortizar': { id: number };
+  }
+}
+
+export function valorCasa(mundo: Mundo, e: Edificio): number {
+  const bueno = ventaMetro(e.ciudadId, mundo.anio) * ZONAS[e.zona].factor * CASAS[e.tipo].factor * e.encanto * mundo.datos.mercado.vivienda;
+  return Math.round((e.metros * Math.max(bueno * 0.4, bueno - (80 - e.estado) * VALOR_ESTADO * obra(e.ciudadId, mundo.anio))) / 500) * 500;
+}
+export const tuParte = (v: Vivienda) => (v.con ? 0.5 : 1);
+/** Lo que vale tu parte y lo que debes por ella. */
+export const valorViviendas = (mundo: Mundo) => mundo.datos.viviendas.tuyas.reduce((n, v) => n + valorCasa(mundo, v) * tuParte(v), 0);
+export const deudaHipotecas = (mundo: Mundo) => Math.round(mundo.datos.viviendas.tuyas.reduce((n, v) => n + (v.hipoteca?.pendiente ?? 0) * tuParte(v), 0));
+export const hogar = (mundo: Mundo): Vivienda | null => mundo.datos.viviendas.tuyas.find((v) => v.uso === 'hogar') ?? null;
+export const describirCasa = (e: Edificio) => `${CASAS[e.tipo].nombre} de ${e.metros} m² ${ZONAS[e.zona].nombre}`;
+
+/** Comunidad, seguro y arreglos del año. */
+export const costeCasa = (mundo: Mundo, e: Edificio) => Math.round((250 + e.metros * 9) * obra(e.ciudadId, mundo.anio) + valorCasa(mundo, e) * 0.0016);
+export function alquilerCasa(mundo: Mundo, e: Edificio): number {
+  const grande = e.metros > 90 ? (90 / e.metros) ** 0.35 : 1;
+  return Math.round(alquilerMetro(e.ciudadId, mundo.anio) * (1 + porLey(mundo, ciudadPorId(e.ciudadId).paisId, 'alquiler')) * e.metros * 12 * ZONAS[e.zona].factor * CASAS[e.tipo].factor * (0.78 + e.estado * 0.0028) * grande * (0.6 + 0.4 * mundo.datos.mercado.vivienda) / 60) * 60;
+}
+const ESPERADO = 0.92;
+
+export const cuotaHipoteca = (importe: number, plazo: number, interes: number) => Math.round((importe * interes) / (1 - (1 + interes) ** -plazo));
+
+/** Lo que tus casas cobran y pagan en un año normal. Los gastos de tu hogar van en las cuentas de casa, porque se comparten. */
+export function lineasViviendas(mundo: Mundo): Linea[] {
+  let hipoteca = 0, gastos = 0, rentas = 0;
+  for (const v of mundo.datos.viviendas.tuyas) {
+    const mia = tuParte(v);
+    if (v.hipoteca) hipoteca += Math.min(v.hipoteca.cuota, v.hipoteca.pendiente * (1 + v.hipoteca.interes)) * mia;
+    if (v.uso !== 'hogar') gastos += costeCasa(mundo, v) * mia;
+    if (v.uso === 'alquilada') rentas += alquilerCasa(mundo, v) * ESPERADO * mia;
+  }
+  return [{ concepto: 'Alquileres cobrados', importe: Math.round(rentas) }, { concepto: 'Hipoteca', importe: -Math.round(hipoteca) }, { concepto: 'Gastos de otras casas', importe: -Math.round(gastos) }].filter((l) => l.importe);
+}
+
+const general = (mundo: Mundo): string | null =>
+  protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, protagonista(mundo)) < 18 ? 'Podrás decidirlo a los 18 años'
+    : motivoPrision(mundo) ?? (mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null);
+
+/** Lo que costaría comprar así una casa. */
+export function presupuesto(mundo: Mundo, precio: number, entrada: number, plazo: number, aMedias: boolean) {
+  const mia = aMedias ? 0.5 : 1, hipoteca = Math.round(precio * (1 - entrada));
+  return { alFirmar: Math.round((precio * (entrada + GASTOS_COMPRA)) * mia), gastos: Math.round(precio * GASTOS_COMPRA * mia), hipoteca, cuota: hipoteca ? cuotaHipoteca(hipoteca, plazo, mundo.datos.mercado.interes) * mia : 0 };
+}
+
+export function motivoNoAMedias(mundo: Mundo, precio: number, entrada: number): string | null {
+  const pareja = conviviente(mundo);
+  if (!pareja) return 'Para comprar a medias tienes que vivir en pareja';
+  const { alFirmar } = presupuesto(mundo, precio, entrada, 25, true), { nombre } = persona(mundo, pareja);
+  return (mundo.datos.riqueza[pareja]?.ahorros ?? 0) < alFirmar ? `${nombre} no tiene ahorrada su mitad` : null;
+}
+
+export function motivoNoComprar(mundo: Mundo, { ofertaId, entrada, plazo, aMedias }: Omit<Compra, 'uso'>): string | null {
+  const comun = general(mundo);
+  if (comun) return comun;
+  const { tuyas, ofertas } = mundo.datos.viviendas, oferta = ofertas.find((o) => o.id === ofertaId);
+  if (!oferta || !ENTRADAS.includes(entrada) || !PLAZOS.includes(plazo)) return 'Esa casa ya no está a la venta';
+  if (tuyas.length >= MAXIMO_CASAS) return `No puedes llevar más de ${MAXIMO_CASAS} casas a la vez`;
+  const p = presupuesto(mundo, oferta.precio, entrada, plazo, aMedias);
+  if (aMedias) { const no = motivoNoAMedias(mundo, oferta.precio, entrada); if (no) return no; }
+  if (p.alFirmar > mundo.datos.dinero.efectivo) return `Al firmar necesitas ${enMoneda(mundo, p.alFirmar)}`;
+  if (!p.hipoteca) return null;
+  const edad = edadDe(mundo, protagonista(mundo));
+  if (edad + plazo > 75) return 'El banco exige acabar de pagar antes de los 75 años';
+  const banco = puedePedir(mundo);
+  if (banco) return banco;
+  // Además de lo que ya pagas, la cuota no puede pasar de un tercio de lo que ganas. El alquiler de otras casas cuenta a medias.
+  const { cuotas, ingresos } = cargas(mundo);
+  return cuotas + p.cuota > ingresos * 0.36 ? `La cuota de ${enMoneda(mundo, p.cuota / 12)} al mes es demasiado alta para tus ingresos` : null;
+}
+/** Lo que cobras al año y lo que ya se va en cuotas, a ojos del banco. */
+export function cargas(mundo: Mundo): { cuotas: number; ingresos: number } {
+  const lineas = lineasViviendas(mundo), de = (c: string) => Math.abs(lineas.find((l) => l.concepto === c)?.importe ?? 0);
+  return { cuotas: mundo.datos.dinero.prestamos.reduce((n, p) => n + p.cuota, 0) + de('Hipoteca'), ingresos: (ingresoPrevisto(mundo)?.neto ?? 0) + mundo.datos.empresas.tuyas.reduce((n, e) => n + (e.historial.length >= 2 ? Math.max(0, e.cobrado) : 0), 0) + de('Alquileres cobrados') * 0.5 };
+}
+
+/** Cuentas de una venta: lo tuyo ya sin gastos ni hipoteca. */
+export function alVenderCasa(mundo: Mundo, v: Vivienda, factor = 1): { precio: number; tuyo: number; suyo: number } {
+  const precio = Math.round(valorCasa(mundo, v) * factor), mia = tuParte(v), limpio = precio * (1 - GASTOS_VENTA);
+  const queda = limpio - (v.hipoteca?.pendiente ?? 0);
+  return { precio, tuyo: Math.round(queda * mia), suyo: v.con ? Math.round(queda * 0.5) : 0 };
+}
+/** Quita la casa de tus manos y da su parte al otro dueño. Quien llama ingresa la tuya. */
+export function entregarCasa(mundo: Mundo, v: Vivienda, factor = 1): { precio: number; tuyo: number } {
+  const venta = alVenderCasa(mundo, v, factor), otro = v.con && mundo.datos.riqueza[v.con];
+  if (otro) otro.ahorros = Math.max(0, otro.ahorros + venta.suyo);
+  mundo.datos.viviendas.tuyas = mundo.datos.viviendas.tuyas.filter((x) => x !== v);
+  if (v.uso === 'hogar') mundo.datos.dinero.vivienda = 'alquiler';
+  return venta;
+}
+
+export function motivoNoVenderCasa(mundo: Mundo, v: Vivienda): string | null {
+  const comun = general(mundo);
+  if (comun) return comun;
+  const { tuyo } = alVenderCasa(mundo, v);
+  return tuyo < 0 && mundo.datos.dinero.efectivo < -tuyo ? `La venta no cubre la hipoteca: te faltarían ${enMoneda(mundo, -tuyo)}` : null;
+}
+export const costeReforma = (mundo: Mundo, v: Vivienda, r: Reforma) => redondo(Math.max(0, REFORMAS[r].hasta - v.estado) * v.metros * COSTE_ESTADO * obra(v.ciudadId, mundo.anio) * tuParte(v));
+export function motivoNoReformar(mundo: Mundo, v: Vivienda, r: Reforma): string | null {
+  if (REFORMAS[r].hasta - v.estado < 5) return 'No le hace falta';
+  const comun = general(mundo), coste = costeReforma(mundo, v, r);
+  return comun ?? (mundo.datos.dinero.efectivo < coste ? `Cuesta ${enMoneda(mundo, coste)}` : null);
+}
+export function motivoNoUsar(mundo: Mundo, v: Vivienda, uso: Uso): string | null {
+  if (v.uso === uso) return 'Ya está así';
+  const comun = general(mundo);
+  if (comun) return comun;
+  if (uso === 'hogar' && v.ciudadId !== protagonista(mundo).ciudadId) return 'Está en otra ciudad: primero tendrías que mudarte allí';
+  if (v.uso === 'hogar') return 'Antes tienes que mudarte a otro sitio';
+  return uso === 'alquilada' && v.estado < 40 ? 'Está demasiado estropeada para alquilarla' : null;
+}
+
+/** Quien se va de su casa la deja vacía. */
+export function desalojar(mundo: Mundo) {
+  for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
+}
+/** Te muda a una casa tuya. La anterior, si era tuya, queda vacía. */
+export function habitar(mundo: Mundo, v: Vivienda) {
+  desalojar(mundo);
+  v.uso = 'hogar';
+  mundo.datos.dinero.vivienda = 'propia';
+}
+/** Añade una casa que ya es tuya: heredada, por ejemplo. */
+export function recibirCasa(mundo: Mundo, e: Edificio, hipoteca: Hipoteca | null, datos: Partial<Vivienda> = {}): Vivienda {
+  const d = mundo.datos.viviendas;
+  const { tipo, metros, zona, estado, ciudadId, encanto } = e;
+  const v: Vivienda = { tipo, metros, zona, estado, ciudadId, encanto, id: d.siguiente++, compra: valorCasa(mundo, e), reformas: 0, desde: mundo.anio, con: null, hipoteca, uso: 'vacia', vivida: 0, ...datos };
+  d.tuyas.push(v);
+  return v;
+}
+
+const MINIMO_DEUDA = 50;
+function pasarAnio(ctx: Contexto, v: Vivienda) {
+  const { mundo, azar } = ctx, mia = tuParte(v);
+  const coste = costeCasa(mundo, v);
+  if (v.hipoteca) {
+    const { pendiente, interes, cuota } = v.hipoteca, debe = pendiente * (1 + interes), paga = Math.min(cuota, debe);
+    ctx.emitir('dinero.mueve', { concepto: 'Hipoteca', importe: -Math.round(paga * mia) });
+    v.hipoteca.pendiente = Math.round(debe - paga);
+    if (v.hipoteca.pendiente < MINIMO_DEUDA) {
+      v.hipoteca = null;
+      ctx.emitir('diario.anotar', { texto: 'Has pagado la última cuota de la hipoteca. La casa es tuya, hasta el último ladrillo.', importante: true, tipo: 'dinero' });
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 10 });
+    }
+  }
+  // Lo que hereda un menor se lo mantiene su familia.
+  if (v.uso !== 'hogar' && edadDe(mundo, protagonista(mundo)) >= 18) ctx.emitir('dinero.mueve', { concepto: 'Gastos de otras casas', importe: -coste * mia });
+  if (v.uso === 'alquilada') {
+    let cobra = alquilerCasa(mundo, v);
+    if (azar.ocurre(0.03)) {
+      cobra *= 0.35;
+      v.estado = Math.max(10, v.estado - 8);
+      ctx.emitir('diario.anotar', { texto: 'Tu inquilino ha dejado de pagar en primavera y se ha ido en invierno, dejándote una lavadora y un sofá roto.', tipo: 'dinero' });
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -5 });
+    } else if (azar.ocurre(0.09)) {
+      cobra *= 0.6;
+      ctx.emitir('diario.anotar', { texto: 'Tu piso en alquiler ha estado varios meses vacío entre un inquilino y otro.', tipo: 'dinero', menor: true });
+    }
+    ctx.emitir('dinero.mueve', { concepto: 'Alquileres cobrados', importe: cobra * mia });
+  }
+  v.estado = Math.max(5, v.estado - (v.uso === 'alquilada' && azar.ocurre(0.4) ? 2 : 1));
+  if (v.uso !== 'hogar') return;
+  v.vivida += 1;
+  const gusto = CASAS[v.tipo].animo + (v.estado < 30 ? -2 : v.estado < 45 ? -0.8 : v.estado > 75 ? 0.5 : 0);
+  if (gusto) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: Math.round(gusto * 10) / 10 });
+}
+
+function anunciar(ctx: Contexto) {
+  const { mundo, azar } = ctx, d = mundo.datos.viviendas, { ciudadId } = protagonista(mundo);
+  const tipos = (Object.keys(CASAS) as TipoCasa[]).map((tipo) => ({ tipo, peso: CASAS[tipo].peso }));
+  d.ofertas = Array.from({ length: 8 }, (_, i) => {
+    // Siempre hay algo pequeño y algo por reformar.
+    const tipo = i === 0 ? 'estudio' as const : i < 4 ? 'piso' as const : azar.elegirPorPeso(tipos).tipo, [min, max] = CASAS[tipo].metros;
+    const e: Edificio = {
+      tipo, metros: i === 1 ? azar.entero(45, 65) : azar.entero(min, max), zona: i === 1 ? 'afueras' : azar.elegir(CASAS[tipo].zonas), ciudadId,
+      estado: i === 1 ? azar.entero(20, 45) : azar.entero(30, 92), encanto: Math.round((0.86 + azar.decimal() * 0.28) * 100) / 100,
+    };
+    return { ...e, id: d.siguiente++, precio: Math.round((valorCasa(mundo, e) * (0.97 + azar.decimal() * 0.1)) / 1000) * 1000 };
+  }).sort((a, b) => a.precio - b.precio);
+}
+
+const suya = (mundo: Mundo, id: number) => {
+  const v = mundo.datos.viviendas.tuyas.find((x) => x.id === id);
+  if (!v) throw new Error('Esa casa no es tuya');
+  return v;
+};
+
+export const viviendas: Sistema = {
+  id: 'viviendas',
+  propio: true,
+
+  iniciar: ({ mundo }) => void (mundo.datos.viviendas = { tuyas: [], ofertas: [], siguiente: 1 }),
+
+  anual(ctx) {
+    const { mundo } = ctx, yo = protagonista(mundo);
+    if (yo.fallecimiento) return;
+    for (const v of [...mundo.datos.viviendas.tuyas]) {
+      // Una casa compartida con quien ya no está contigo no puede seguir así.
+      if (v.con && v.con !== conviviente(mundo) && mundo.datos.romance.separados?.con !== v.con && !conPareja(mundo, v.con)) {
+        const { tuyo } = entregarCasa(mundo, v);
+        ctx.emitir('dinero.mueve', { concepto: 'Venta de una casa', importe: tuyo });
+        ctx.emitir('diario.anotar', { texto: `Habéis vendido la casa que teníais a medias. Te han quedado ${enMoneda(mundo, tuyo)}.`, importante: true, tipo: 'dinero' });
+      } else pasarAnio(ctx, v);
+    }
+    if (edadDe(mundo, yo) >= 18) anunciar(ctx);
+  },
+
+  escucha: {
+    'residencia.cambia': (ctx) => anunciar(ctx),
+
+    'vivienda.comprar'(ctx, compra) {
+      const { mundo } = ctx, d = mundo.datos.viviendas;
+      const motivo = motivoNoComprar(mundo, compra);
+      if (motivo) throw new Error(motivo);
+      const oferta = d.ofertas.find((o) => o.id === compra.ofertaId)!, pareja = compra.aMedias ? conviviente(mundo) : null;
+      const p = presupuesto(mundo, oferta.precio, compra.entrada, compra.plazo, compra.aMedias);
+      const interes = mundo.datos.mercado.interes;
+      const primera = !d.tuyas.length;
+      const v = recibirCasa(mundo, oferta, p.hipoteca ? { pendiente: p.hipoteca, interes, cuota: cuotaHipoteca(p.hipoteca, compra.plazo, interes) } : null, { compra: oferta.precio, con: pareja });
+      d.ofertas = d.ofertas.filter((o) => o !== oferta);
+      if (pareja) mundo.datos.riqueza[pareja]!.ahorros -= p.alFirmar;
+      ctx.emitir('dinero.mueve', { concepto: 'Compra de una casa', importe: -p.alFirmar });
+      if (compra.uso === 'hogar') habitar(mundo, v);
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: compra.uso === 'hogar' ? 14 : 4 });
+      const que = `${describirCasa(oferta).replace(/^./, (c) => c.toLowerCase())} por ${enMoneda(mundo, oferta.precio)}`;
+      ctx.emitir('diario.anotar', {
+        texto: pareja ? `{persona} y tú habéis comprado a medias: ${que}. Os han dado un manojo de llaves y ninguna abre a la primera.` : `Has comprado ${oferta.tipo === 'adosado' ? 'una' : 'un'} ${que}. ${compra.uso !== 'hogar' ? 'No es para ti: es para sacarle partido.' : primera ? 'La primera noche has dormido en un colchón en el suelo, y ha sido la mejor en años.' : 'Tocan cajas, otra vez.'}`,
+        importante: true, tipo: 'dinero', ...(pareja && { personas: [pareja] }),
+      });
+    },
+
+    'vivienda.vender'(ctx, { id }) {
+      const { mundo } = ctx, v = suya(mundo, id);
+      const motivo = motivoNoVenderCasa(mundo, v);
+      if (motivo) throw new Error(motivo);
+      const era = v.uso === 'hogar', { precio, tuyo } = entregarCasa(mundo, v);
+      ctx.emitir('dinero.mueve', { concepto: 'Venta de una casa', importe: tuyo });
+      if (era) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -3 });
+      ctx.emitir('diario.anotar', { texto: `Has vendido ${v.vivida >= 3 ? `la casa en la que has vivido ${v.vivida} años` : 'una casa'} por ${enMoneda(mundo, precio)}. ${tuyo >= 0 ? `Tras pagar todo, te quedan ${enMoneda(mundo, tuyo)}.` : `Has tenido que poner ${enMoneda(mundo, -tuyo)} para cerrar la hipoteca.`}${era ? ' De momento, vives de alquiler.' : ''}`, importante: true, tipo: 'dinero' });
+    },
+
+    'vivienda.reformar'(ctx, { id, reforma }) {
+      const { mundo } = ctx, v = suya(mundo, id);
+      const motivo = motivoNoReformar(mundo, v, reforma);
+      if (motivo) throw new Error(motivo);
+      const coste = costeReforma(mundo, v, reforma);
+      ctx.emitir('dinero.mueve', { concepto: 'Reformas', importe: -coste });
+      v.reformas += Math.round(coste / tuParte(v));
+      v.estado = REFORMAS[reforma].hasta;
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: v.uso === 'hogar' ? (reforma === 'integral' ? 5 : 3) : 0 });
+      ctx.emitir('diario.anotar', { texto: reforma === 'integral' ? 'Has hecho una reforma integral. Iba a durar dos meses y ha durado seis, pero parece otra casa.' : 'Has pintado y arreglado la casa. Huele a nuevo y falta un enchufe por poner.', menor: reforma === 'repaso', tipo: 'dinero' });
+    },
+
+    'vivienda.usar'(ctx, { id, uso }) {
+      const { mundo } = ctx, v = suya(mundo, id);
+      const motivo = motivoNoUsar(mundo, v, uso);
+      if (motivo) throw new Error(motivo);
+      if (uso === 'hogar') {
+        habitar(mundo, v);
+        ctx.emitir('dinero.mueve', { concepto: 'Entrada y mudanza', importe: -aqui(mundo, 300) });
+        ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 4 });
+      } else v.uso = uso;
+      ctx.emitir('diario.anotar', { texto: uso === 'hogar' ? `Te has mudado a una casa tuya: ${describirCasa(v).replace(/^./, (c) => c.toLowerCase())}.` : uso === 'alquilada' ? 'Has puesto una casa en alquiler. Has hecho las fotos en el único día de sol del mes.' : 'Has retirado una casa del alquiler.', menor: uso !== 'hogar', tipo: 'dinero' });
+    },
+
+    'vivienda.amortizar'(ctx, { id }) {
+      const { mundo } = ctx, v = suya(mundo, id), falta = Math.round((v.hipoteca?.pendiente ?? 0) * tuParte(v));
+      if (general(mundo) || !v.hipoteca || v.con || mundo.datos.dinero.efectivo < falta) throw new Error('Ahora no puedes cancelar la hipoteca');
+      ctx.emitir('dinero.mueve', { concepto: 'Cancelar la hipoteca', importe: -falta });
+      v.hipoteca = null;
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 8 });
+      ctx.emitir('diario.anotar', { texto: 'Has cancelado la hipoteca de golpe. En el banco te han ofrecido un café con cierta tristeza.', importante: true, tipo: 'dinero' });
+    },
+  },
+};
