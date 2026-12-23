@@ -1289,3 +1289,104 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await foto('5-escena');
   await sinDesbordes(page);
 });
+
+test('lo propio del oficio, el arte, la identidad y el origen de cada persona', async ({ page }, info) => {
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-${nombre}.png`, fullPage: true });
+  const ir = (nombre: string) => page.getByRole('navigation').getByRole('button', { name: nombre, exact: true }).click();
+  await abrirPartida(page, 'artista');
+  await ir('Vida profesional');
+  await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo', exact: true }).click();
+  const propio = page.locator('.ajuste', { has: page.getByRole('heading', { name: /^Lo propio de tu oficio/ }) });
+  await expect(propio.getByRole('button')).toHaveCount(3);
+  await propio.getByRole('button').first().scrollIntoViewIfNeeded();
+  await propio.locator('button:enabled').first().click();
+  await libre(page);
+  await expect(propio.locator('button:disabled').first()).toBeVisible();
+  await sinDesbordes(page);
+  await foto('1-oficio');
+
+  await page.getByRole('button', { name: 'Tu arte', exact: true }).click();
+  await expect(page.getByText('La casa de sal').first()).toBeVisible();
+  await page.getByRole('button', { name: /^Canción/ }).click();
+  await page.getByLabel('Título').fill('Canción de prueba');
+  await page.getByRole('button', { name: 'Ponerte a ello' }).click();
+  await libre(page);
+  await expect(page.locator('.listado strong', { hasText: 'Canción de prueba' })).toBeVisible();
+  await sinDesbordes(page);
+  await foto('2-musica');
+  await page.getByRole('button', { name: 'Interpretación', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Audiciones de este año' })).toBeVisible();
+  await page.getByRole('button', { name: /^Ir a probar/ }).first().click();
+  await libre(page);
+  await sinDesbordes(page);
+  await foto('3-audiciones');
+
+  await ir('Perfil');
+  await page.getByRole('button', { name: 'Imagen', exact: true }).click();
+  await page.getByRole('group', { name: 'Quién te gusta' }).getByRole('button', { name: 'Las mujeres', exact: true }).click();
+  await page.getByRole('button', { name: 'Cambiar de nombre' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('Nombre').fill('Noa');
+  await foto('4-nombre');
+  await dialogo.getByRole('button', { name: 'Cambiar de nombre' }).click();
+  await expect(page.locator('.placa h1')).toContainText('Noa');
+  await page.getByRole('button', { name: /^Tatuarte por/ }).click();
+  await libre(page);
+  await expect(page.getByRole('button', { name: /^Borrar el tatuaje/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Nariz más fina/ }).click();
+  await foto('5-cirugia');
+  await dialogo.getByRole('button', { name: 'Pensarlo mejor' }).click();
+  await sinDesbordes(page);
+  await foto('6-identidad');
+
+  await ir('Relaciones');
+  await page.locator('.lista .tarjeta').first().click();
+  await expect(page.getByRole('heading', { name: 'Su origen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sus estudios' })).toBeVisible();
+  await page.getByRole('heading', { name: 'Su origen' }).scrollIntoViewIfNeeded();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-7-origen.png` });
+});
+
+test('el final de una vida, su título y la copia de seguridad', async ({ page }, info) => {
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-final-${nombre}.png` });
+  await abrirPartida(page, 'ultimo');
+  await envejecer(page).click();
+  await expect(page.getByText(/^Nace /)).toBeVisible();
+  await foto('1-nace');
+  await expect(page.locator('.pasa')).not.toHaveText(/^Nace /, { timeout: 6000 });
+  await page.waitForTimeout(600);
+  await foto('2-pasa');
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await expect(page.getByText(/^Aquí termina la vida de/)).toBeVisible();
+  await expect(page.getByText(/Título nuevo\. Llevas 1 de \d+ títulos/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Seguir con/ }).first()).toBeVisible();
+  await page.waitForTimeout(2200);
+  await sinDesbordes(page);
+  await foto('3-titulo');
+  await page.getByRole('button', { name: 'Ver el resumen de su vida' }).click();
+  await expect(page.getByRole('heading', { name: 'Su vida, paso a paso' })).toBeVisible();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-final-4-resumen.png`, fullPage: true });
+
+  // Sacar la copia, volver al inicio y abrirla desde el archivo.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); });
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await foto('5-guardar');
+  const [descarga] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Guardar en un archivo' }).click()]);
+  expect(descarga.suggestedFilename()).toMatch(/^MyPath - .+\.json$/);
+  const archivo = await descarga.path();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Volver al inicio' }).click();
+  await page.getByRole('button', { name: 'Continuar sin guardar' }).click();
+  await page.locator('.titulos summary').click();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-final-6-titulos.png`, fullPage: true });
+  const [selector] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Abrir una copia desde un archivo' }).click()]);
+  await selector.setFiles({ name: 'otra.json', mimeType: 'application/json', buffer: Buffer.from('{"hola":1}') });
+  await expect(page.getByRole('alert')).toContainText('no es una copia de MyPath');
+  await page.locator('input[type=file]').setInputFiles(archivo);
+  await expect(page.getByRole('heading', { name: 'Su vida, paso a paso' })).toBeVisible();
+  await page.getByRole('button', { name: /^Seguir con/ }).first().click();
+  await expect(envejecer(page)).toBeVisible();
+});

@@ -11,6 +11,7 @@ import { Libro } from '../escenas/Libro';
 import { Album } from '../Retrato';
 import { Caracter } from './Caracter';
 import { Imagen } from './Imagen';
+import { Identidad } from './Identidad';
 import { TuLugar } from './Lugar';
 import { enAnios } from '../textos';
 import { enMoneda } from '../../sistemas/textos';
@@ -77,7 +78,7 @@ function Antepasados({ mundo }: { mundo: Mundo }) {
       {mundo.datos.linaje.vidas.toReversed().map((v) => (
         <article key={v.id}>
           <h3>{v.nombre}</h3>
-          <p className="nota">{v.desde} – {v.hasta}{v.oficio && `. ${v.oficio}`}. Dejó {enMoneda(mundo, Math.max(0, v.patrimonio))}.</p>
+          <p className="nota">{v.titulo && `${v.titulo}. `}{v.desde} – {v.hasta}{v.oficio && `. ${v.oficio}`}. Dejó {enMoneda(mundo, Math.max(0, v.patrimonio))}.</p>
           {(v.casas.length > 0 || v.negocios.length > 0) && <p>{[v.casas.length > 0 && `Tenía ${v.casas.map((c) => c[0]!.toLowerCase() + c.slice(1)).join(', ')}`, v.negocios.length > 0 && `Llevó ${v.negocios.map((n) => `${n.nombre} (${n.desde}–${n.hasta})`).join(', ')}`].filter(Boolean).join('. ')}.</p>}
           <details><summary>Lo más importante de su diario</summary><Hitos hitos={v.momentos} /></details>
         </article>
@@ -117,7 +118,7 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar }: { mundo: Mundo; 
         <button aria-pressed={parte === 'lugar'} onClick={() => setParte('lugar')}>Lugar</button>
         {mundo.datos.linaje.vidas.length > 0 && <button aria-pressed={parte === 'antes'} onClick={() => setParte('antes')}>Tu familia</button>}
       </div>
-      {parte === 'antes' ? <Antepasados mundo={mundo} /> : parte === 'diario' ? <Diario mundo={mundo} /> : parte === 'lugar' ? <TuLugar mundo={mundo} alCambiar={alCambiar} /> : parte === 'imagen' ? <Imagen mundo={mundo} alCambiar={alCambiar} /> : <Caracter mundo={mundo} />}
+      {parte === 'antes' ? <Antepasados mundo={mundo} /> : parte === 'diario' ? <Diario mundo={mundo} /> : parte === 'lugar' ? <TuLugar mundo={mundo} alCambiar={alCambiar} /> : parte === 'imagen' ? <><Imagen mundo={mundo} alCambiar={alCambiar} /><Identidad mundo={mundo} alCambiar={alCambiar} /></> : <Caracter mundo={mundo} />}
     </div>
   );
 }

@@ -26,6 +26,7 @@ import { Perfil, type PartePerfil } from './pantallas/Perfil';
 import { Redes } from './pantallas/Redes';
 import { Relaciones } from './pantallas/Relaciones';
 import { Resumen } from './pantallas/Resumen';
+import { Final } from './pantallas/Final';
 import { VidaProfesional } from './pantallas/VidaProfesional';
 
 type Apartado = 'anio' | 'perfil' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio';
@@ -68,10 +69,13 @@ export function App() {
   }, [aviso]);
   useEffect(() => { contenido.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [apartado, elegida, mundo?.anio]);
 
+  /** La vida acaba de terminar y todavía se está viendo cómo se va. */
+  const [final, setFinal] = useState(false);
   const cambiar = useCallback((nuevo: Mundo) => {
+    setFinal(!!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento);
     setMundo(nuevo);
     setSinGuardar(true);
-  }, []);
+  }, [mundo]);
 
   const empezar = (opciones: OpcionesVida) => {
     cambiar(nuevaVida(semillaNueva(), new Date().getFullYear(), opciones));
@@ -84,7 +88,7 @@ export function App() {
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
-    else { setMundo(null); setSinGuardar(false); setCreando(destino === 'nueva' && 'modo'); }
+    else { setMundo(null); setFinal(false); setSinGuardar(false); setCreando(destino === 'nueva' && 'modo'); }
   };
   const pedir = (destino: Salida) => (sinGuardar ? setSalida(destino) : irA(destino));
 
@@ -109,7 +113,7 @@ export function App() {
         </Dialogo>
       )}
       {guardando && (
-        <DialogoGuardar alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
+        <DialogoGuardar mundo={mundo!} alAvisar={setAviso} alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
       )}
       <div className="aviso" role="status">{aviso && <span>{aviso}</span>}</div>
     </>
@@ -133,6 +137,7 @@ export function App() {
             setSinGuardar(copia);
             ir('anio');
           }}
+          alImportar={(m) => { setMundo(m); setFinal(false); setSinGuardar(true); ir('anio'); setAviso('Copia abierta. Guárdala en un espacio para conservarla.'); }}
         />
         {dialogos}
       </>
@@ -140,6 +145,8 @@ export function App() {
   }
 
   const viva = !protagonista(mundo).fallecimiento;
+  const seguir = (id: string) => { cambiar(seguirCon(mundo, id)); ir('anio'); };
+  if (final && !viva) return <><Final mundo={mundo} alVer={() => { setFinal(false); ir('anio'); }} alSeguir={seguir} alEmpezar={() => pedir('nueva')} />{dialogos}</>;
   const bloqueo = motivoBloqueo(mundo);
   const avanzar = () => { cambiar(envejecer(mundo)); ir('anio'); };
 
@@ -207,7 +214,7 @@ export function App() {
             <Patrimonio key={visita} mundo={mundo} inicio={partePatrimonio} alAbrirPersona={(id) => ir('relaciones', id)} alMascotas={() => irAActividades('mascotas')} alCambiar={cambiar} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} />
           )
           : viva ? <EsteAnio mundo={mundo} alAbrirPersona={(id) => ir('relaciones', id)} alIr={ir} alActividades={irAActividades} />
-          : <Resumen mundo={mundo} alEmpezar={() => pedir('nueva')} alSeguir={(id) => { cambiar(seguirCon(mundo, id)); ir('anio'); }} />}
+          : <Resumen mundo={mundo} alEmpezar={() => pedir('nueva')} alSeguir={seguir} />}
         </Red>
       </main>
 

@@ -85,7 +85,7 @@ export function sueldoDe(azar: Azar, o: Oficio, puesto: number, pais: Pais, ciud
 }
 
 /** Cuándo empieza alguien los estudios que ha elegido tras la enseñanza común. */
-const inicioPlan = (e: Escuela, nivel: Nivel) => { const { bach, fin } = edadesDe(e); return RANGO[nivel] >= 3 ? fin : Math.max(16, bach); };
+export const inicioPlan = (e: Escuela, nivel: Nivel) => { const { bach, fin } = edadesDe(e); return RANGO[nivel] >= 3 ? fin : Math.max(16, bach); };
 
 function trazarPlan({ mundo, azar }: Contexto, p: Persona, { potencial }: Caracter = caracterDe(mundo, p.id)): Plan {
   const suyo = suPais(mundo, p);

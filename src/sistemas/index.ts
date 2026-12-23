@@ -102,9 +102,14 @@ import type { TipoConcurso } from '../datos/concursos';
 import { coleccion, type ViaVenta } from './coleccion';
 import { concursos } from './concursos';
 import { realeza } from './realeza';
+import { faenas } from './faenas';
+import { obras } from './obras';
+import { identidad } from './identidad';
+import type { Arte } from '../datos/obras';
+import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, atleta, deportes, madurez, apariencia, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, atleta, deportes, madurez, apariencia, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -195,6 +200,16 @@ export const gestionarTrabajo = (mundo: Mundo, tipo: Gestion): Mundo => motor.en
 export const solicitar = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'trabajo.solicitar', { ofertaId });
 export const buscarSector = (mundo: Mundo, sector: Sector): Mundo => motor.enviar(mundo, 'trabajo.buscar', { sector });
 export const enElTrabajo = (mundo: Mundo, id: AccionTrabajo): Mundo => motor.enviar(mundo, 'carrera.accion', { id });
+/** Lo propio de cada oficio. */
+export const hacerFaena = (mundo: Mundo, oficio: string, cual: number): Mundo => motor.enviar(mundo, 'faena.hacer', { oficio, cual });
+export const crearObra = (mundo: Mundo, arte: Arte, tipo: string, titulo: string, genero: string): Mundo => motor.enviar(mundo, 'obra.crear', { arte, tipo, titulo, genero });
+export const irAudicion = (mundo: Mundo, cual: number, ensayo: boolean): Mundo => motor.enviar(mundo, 'obra.audicion', { cual, ensayo });
+export const meGustan = (mundo: Mundo, orientacion: Orientacion): Mundo => motor.enviar(mundo, 'identidad.gusta', { orientacion });
+export const contarEnCasa = (mundo: Mundo): Mundo => motor.enviar(mundo, 'identidad.contar', {});
+export const cambiarNombre = (mundo: Mundo, nombre: string, apellidos: string): Mundo => motor.enviar(mundo, 'identidad.nombre', { nombre, apellidos });
+export const tatuarse = (mundo: Mundo, motivo: MotivoTatuaje, sitio: SitioTatuaje, tamano: TamanoTatuaje): Mundo => motor.enviar(mundo, 'identidad.tatuar', { motivo, sitio, tamano });
+export const borrarTatuaje = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'identidad.borrar', { id });
+export const operarEstetica = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'identidad.operar', { id });
 export const empezarPorTuCuenta = (mundo: Mundo, id: string, dedicacion: Dedicacion): Mundo => motor.enviar(mundo, 'autonomo.abrir', { id, dedicacion });
 export const ajustarTuCuenta = (mundo: Mundo, cambios: { tarifa?: Tarifa; dedicacion?: Dedicacion }): Mundo => motor.enviar(mundo, 'autonomo.ajustar', cambios);
 export const buscarClientes = (mundo: Mundo): Mundo => motor.enviar(mundo, 'autonomo.clientes', {});

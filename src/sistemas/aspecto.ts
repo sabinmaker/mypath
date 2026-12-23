@@ -48,6 +48,8 @@ export interface Aspecto {
   looks?: Look[];
 }
 
+/** Lo que ha cambiado la cirugía, sumado: `rasgos` por su posición en `RASGOS_CARA`. No se hereda. */
+export interface Retoques { rasgos: Record<number, number>; peso: number; pelo: boolean; gracia: number }
 /** Un cambio de imagen: desde qué edad y qué cambió. Lo que no figura sigue como estaba. */
 export interface Look {
   desde: number;
@@ -57,13 +59,14 @@ export interface Look {
   barba?: Barba;
   gafas?: number;
   estilo?: Estilo;
+  retoques?: Retoques;
   /** Prenda y color preferidos; `null` vuelve a variar dentro del estilo. */
   ropa?: { prenda: Prenda; tela: string } | null;
 }
 /** Cómo va alguien a una edad, contando los cambios que ya había hecho. */
-export interface Imagen { peinado: Peinado; pelo: Pelo; tenido: boolean; barba: Barba; gafas: number; estilo: Estilo; ropa: { prenda: Prenda; tela: string } | null; /** El peinado lo ha elegido el jugador durante la vida. */ elegido: boolean }
+export interface Imagen { peinado: Peinado; pelo: Pelo; tenido: boolean; barba: Barba; gafas: number; estilo: Estilo; ropa: { prenda: Prenda; tela: string } | null; /** El peinado lo ha elegido el jugador durante la vida. */ elegido: boolean; retoques: Retoques | null }
 export function imagenA(a: Aspecto, edad: number): Imagen {
-  const r: Imagen = { peinado: a.peinado, pelo: a.pelo, tenido: false, barba: a.barba, gafas: a.gafas, estilo: a.estilo, ropa: null, elegido: false };
+  const r: Imagen = { peinado: a.peinado, pelo: a.pelo, tenido: false, barba: a.barba, gafas: a.gafas, estilo: a.estilo, ropa: null, elegido: false, retoques: null };
   for (const l of a.looks ?? []) {
     if (l.desde > edad) break;
     if (l.peinado) { r.peinado = l.peinado; r.elegido = true; }
@@ -72,6 +75,7 @@ export function imagenA(a: Aspecto, edad: number): Imagen {
     if (l.gafas !== undefined) r.gafas = l.gafas;
     if (l.estilo) { r.estilo = l.estilo; r.ropa = null; }
     if (l.ropa !== undefined) r.ropa = l.ropa;
+    if (l.retoques) r.retoques = l.retoques;
   }
   return r;
 }

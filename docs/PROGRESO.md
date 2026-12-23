@@ -1,8 +1,24 @@
 # Progreso
 
-Última actualización: 23 de diciembre de 2026.
+Última actualización: 24 de diciembre de 2026.
 
 ## Estado actual
+
+**Versión 0.26.0 (guardado 28): el final de una vida, funciones de cada trabajo, artes, identidad y copias.** Terminada, a falta de que el usuario la revise. Decisiones: D-102 a D-106.
+- Final animado, 42 títulos de vida con su colección y resumen por etapas con cifras.
+- Copia de la partida en un archivo, para sacarla y abrirla.
+- Tres funciones propias en 169 oficios. Los otros cinco (deporte, ejército y política) ya tenían las suyas.
+- Artes: obras, giras, audiciones, críticas, fama y premios.
+- Identidad: orientación, cambio de nombre, tatuajes y cirugía estética.
+- Origen y estudios en la ficha de cada persona.
+- La interfaz no se ha rediseñado: hay una propuesta para simplificarla, a la espera de que el usuario elija.
+- Medido en España a los 65 años, con unas 32 vidas por caso: patrimonio mediano de 497.000 € con las funciones nuevas y 496.000 € sin ellas. Es más que los 295.000 € de las 200 vidas medidas en versiones anteriores, y no viene de esta versión; queda por revisar.
+- Probado: las reglas, las vidas completas en España y en todos los países, los recorridos en PC e iPhone simulado y el programa de Windows.
+- Sin comprobar en un iPhone real: el menú de compartir al sacar la copia.
+
+**Siguiente:** lo que el usuario decida. Aplazadas: restaurante a fondo, casas con historia, retos de vida e interfaz nueva.
+
+### Versión 0.25.0
 
 **Versión 0.25.0 (guardado 27): más formas de recuperar energía.** Terminada, a falta de que el usuario la revise. Decisiones: D-95 y D-96.
 - Ocho formas nuevas de recuperar energía, en el cuadro de energía de Actividades, que ahora sale también en Deporte.
@@ -13,8 +29,6 @@
 - El juego se llama MyPath (D-99) y está publicado en GitHub (D-100). Funciona sin conexión tras la primera visita. Comprobado en la dirección real con un iPhone simulado; falta uno real.
 
 **Después de la 0.25.0:** los textos nombran a los mayores de la familia por su parentesco (D-101). Hay seis propuestas para simplificar la interfaz (ficha de persona, Relaciones, Trabajo, Perfil, menú y tarjetas); el usuario las aplaza de momento.
-
-**Siguiente:** lo que el usuario decida. Aplazadas: casas con historia, retos de vida e interfaz nueva.
 
 ### Versión 0.24.0
 

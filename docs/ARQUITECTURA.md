@@ -242,6 +242,14 @@ Una actividad futura, como un mitin o un partido, solo necesita su ficha y ese a
 - `ejercito.ts` y `politica.ts` son caminos aparte (`aparte` en el oficio). Piden los cambios de puesto con `trabajo.entra`, `trabajo.sube` y `trabajo.deja`.
 - `partidos.ts` guarda los partidos y las elecciones del país, participe o no el protagonista.
 - `autonomo.ts` lleva el trabajo por cuenta propia, que se puede compaginar con un empleo.
+- `datos/faenas.ts` tiene las tres funciones de cada oficio y `sistemas/faenas.ts` las resuelve. Un oficio nuevo necesita las suyas: una prueba lo comprueba.
+- `sistemas/obras.ts` lleva las obras, las audiciones, las críticas y la gala anual. La fama que dan la suma `popularidad.ts`.
+
+### Identidad, procedencia y títulos
+
+- `sistemas/identidad.ts` guarda nombres anteriores, tatuajes y operaciones. Lo operado va en `aspecto` como retoques con la edad en que se hicieron, aparte de los rasgos que se heredan.
+- `sistemas/procedencias.ts` deduce el origen y los estudios de cualquiera a partir de lo ya guardado: no guarda nada.
+- `sistemas/titulosVida.ts` elige el título con la primera regla que se cumple. La colección se guarda en el aparato (`mi-vida-titulos`), fuera de la partida.
 
 ### Deportes
 - `datos/deportes/` guarda clubes, competiciones, disciplinas y encuentros. Añadir un deporte es añadir su ficha.
@@ -404,8 +412,9 @@ Las fichas se validan automáticamente para detectar datos incompletos o contrad
 
 - Dos espacios por dispositivo, con guardado manual y confirmación antes de sobrescribir.
 - **Escritura segura:** se escribe una copia, se verifica y después se sustituye la anterior.
-- **Versión:** cada partida indica con qué versión se creó, para poder convertirla cuando el juego crezca. La actual es la 25; hay una partida de ejemplo de cada versión en `pruebas/partidas`.
+- **Versión:** cada partida indica con qué versión se creó, para poder convertirla cuando el juego crezca. La actual es la 28; hay una partida de ejemplo de cada versión en `pruebas/partidas`.
 - **Azar:** se guarda su estado. Recargar y repetir las mismas decisiones produce el mismo resultado.
+- **Copia en un archivo:** `interfaz/copia.ts` usa el mismo formato que los espacios. Al abrirla se comprueba y se convierte igual que una partida guardada.
 - **Aviso al salir** cuando haya cambios sin guardar.
 - El formato es el mismo en PC y iPhone. Solo cambia dónde se escribe: en PC, en archivos (`%APPDATA%\Mi Vida\partidas`), donde también queda el guardado anterior por si el último se daña; en iPhone, según la vía de instalación elegida. En el navegador se guarda comprimida, porque hay poco sitio.
 
@@ -426,11 +435,11 @@ Se prueba lo que cambia y, al cerrar cada fase, una única comprobación general
 |---|---|
 | `npm test` | Reglas, partidas antiguas, 200 vidas en España y dos en cada país |
 | `npm run mil-vidas` | Mil vidas en ocho lotes a la vez, y la comparación entre cuidarse y descuidarse (solo si hace falta afinar porcentajes) |
-| `npm run empaquetar` | Crea el programa de Windows en `programa/` |
+| `npm run empaquetar` | Crea el programa de Windows en `programa/`. Con el juego abierto no se puede sustituir: se le da otra carpeta y se prueba con `MYPATH_PROGRAMA` |
 | `npm run pantallas` | Recorridos en PC, tamaño iPhone y programa de Windows (exige empaquetar antes) |
 | `npm run comprobar` | Todo lo anterior seguido |
 
-Cada versión del formato de guardado añade una partida a `pruebas/partidas`. Esas partidas no se regeneran nunca. `pareja.json`, `estudiante.json`, `salud.json`, `autonomo.json` y `militar.json` son aparte: partidas preparadas para los recorridos de pantallas.
+Cada versión del formato de guardado añade una partida a `pruebas/partidas`. Esas partidas no se regeneran nunca. `pareja.json`, `estudiante.json`, `salud.json`, `autonomo.json`, `militar.json`, `artista.json` y `ultimo.json` son aparte: partidas preparadas para los recorridos de pantallas.
 
 ## 11. Riesgos
 

@@ -30,6 +30,8 @@ export async function hastaElFinal(p: Page) {
   const final = p.getByRole('button', { name: 'Empezar otra vida' });
   for (let i = 0; i < 130 && !(await final.count()); i++) await unAnio(p);
   await expect(final).toBeVisible();
+  await p.getByRole('button', { name: 'Ver el resumen de su vida' }).click();
+  await expect(p.getByRole('heading', { name: 'En cifras' })).toBeVisible();
 }
 
 export async function sinDesbordes(p: Page) {

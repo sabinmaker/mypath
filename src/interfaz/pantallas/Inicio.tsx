@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { deTexto, ErrorPartida } from '../../guardado/formato';
+import type { Mundo } from '../../motor/tipos';
+import { TITULOS_VIDA } from '../../sistemas/titulosVida';
+import { titulosConseguidos } from '../titulosGuardados';
 import { ESPACIOS, type Espacio } from '../../guardado/almacen';
 import { DatosPartida, useEspacios } from '../espacios';
 import { ARBOLES, enSuelo, pintarArbol, pintarFondo } from '../paisaje';
@@ -41,11 +45,32 @@ function Paisaje() {
   return <canvas ref={lienzo} aria-hidden />;
 }
 
-export function Inicio({ alEmpezar, alCargar }: { alEmpezar: () => void; alCargar: (e: Espacio, copia: boolean) => Promise<void> }) {
+/** La colección de títulos de vida. Los que faltan dan una pista. */
+function Titulos() {
+  const [ya] = useState(titulosConseguidos), cuantos = Object.keys(ya).length;
+  if (!cuantos) return null;
+  return (
+    <details className="titulos">
+      <summary>Títulos de tus vidas: {cuantos} de {TITULOS_VIDA.length}</summary>
+      <ul>{TITULOS_VIDA.toSorted((a, b) => Number(!!ya[b.id]) - Number(!!ya[a.id])).map((t) => { const x = ya[t.id]; return <li key={t.id} className={x ? '' : 'falta-titulo'}><strong>{x ? x.nombre : 'Por descubrir'}</strong><small>{x ? `${x.quien}, ${x.anio}` : t.pista}</small></li>; })}</ul>
+    </details>
+  );
+}
+
+export function Inicio({ alEmpezar, alCargar, alImportar }: { alImportar: (m: Mundo) => void; alEmpezar: () => void; alCargar: (e: Espacio, copia: boolean) => Promise<void> }) {
   const espacios = useEspacios();
   const [error, setError] = useState<string | null>(null);
   const abrir = (e: Espacio, copia = false) =>
     alCargar(e, copia).catch((x: unknown) => setError(x instanceof Error ? x.message : 'No se ha podido cargar la partida.'));
+
+  const elegir = useRef<HTMLInputElement>(null);
+  const importar = async (archivo: File | undefined) => {
+    if (!archivo) return;
+    setError(null);
+    try { alImportar(deTexto(await archivo.text()).mundo); } catch (x) {
+      setError(x instanceof ErrorPartida && x.motivo === 'futura' ? 'Esta copia se hizo con una versión más nueva del juego. Actualízalo y vuelve a probar.' : 'Este archivo no es una copia de MyPath o está dañado.');
+    }
+  };
 
   return (
     <main className="inicio">
@@ -86,8 +111,13 @@ export function Inicio({ alEmpezar, alCargar }: { alEmpezar: () => void; alCarga
               return <div key={e} className="espacio vacio"><em>Espacio {e}</em><span>Vacío</span></div>;
             })}
           </div>
+          <div className="opciones">
+            <button className="boton suave" onClick={() => elegir.current!.click()}>Abrir una copia desde un archivo</button>
+            <input ref={elegir} type="file" accept=".json,application/json,text/plain" hidden aria-label="Archivo de la copia" onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = ''; }} />
+          </div>
           {error && <p className="error" role="alert">{error}</p>}
         </div>
+        <Titulos />
       </section>
     </main>
   );

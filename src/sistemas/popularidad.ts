@@ -2,6 +2,7 @@
 import { edadDe, persona } from '../motor/consultas';
 import type { Mundo, Sistema } from '../motor/tipos';
 import { famaReal } from './corona';
+import { famaObras } from './obras';
 import { audienciaDe, verificadaEn } from './redes';
 import { limitar } from './salud';
 import { vinculoCon } from './vinculos';
@@ -37,6 +38,8 @@ export function motivosFama(mundo: Mundo, id: string): [texto: string, puntos: n
   if (porTrabajo) lista.push(['Tu trabajo', porTrabajo]);
   const casa = famaReal(mundo, id);
   if (casa) lista.push(['La familia real', casa]);
+  const obra = id === mundo.protagonistaId ? famaObras(mundo) : 0;
+  if (obra >= 1) lista.push(['Tus obras', obra]);
   const { total, anios } = audienciaDe(mundo, id), redes = famaPorAudiencia(total);
   if (redes) lista.push(['Tu audiencia en redes', Math.round(redes + (redes > 12 ? Math.min(8, anios) : 0) + (verificadaEn(mundo, id) ? 4 : 0))]);
   return lista;

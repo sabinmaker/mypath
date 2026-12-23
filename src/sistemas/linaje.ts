@@ -26,6 +26,7 @@ import { lazosDe, type Lazo } from './sociedad';
 import { buscarOfertas, incorporarse } from './trabajo';
 import { describirCasa, habitar, recibirCasa, tuParte, valorCasa, type Vivienda } from './viviendas';
 import { tratoInicial } from './trato';
+import { tituloDeVida } from './titulosVida';
 import { AMIGO, esFamilia, esMiPareja, presentar, unir, vinculoCon, type Vinculo } from './vinculos';
 
 /** Lo que queda escrito de alguien con quien ya jugaste. */
@@ -41,6 +42,8 @@ export interface VidaPasada {
   casas: string[];
   negocios: { nombre: string; desde: number; hasta: number }[];
   heredero: string;
+  /** Cómo se la recuerda. Las vidas anteriores a la versión 0.26 no lo tienen. */
+  titulo?: string;
   dejado: { nombre: string; importe: number }[];
 }
 interface Traspaso {
@@ -241,7 +244,7 @@ export const linaje: Sistema = {
       momentos: d.diario.filter((x) => x.importante).slice(-MOMENTOS).map(({ anio, edad, texto }) => ({ anio, edad, texto })),
       casas: d.viviendas.tuyas.map((v) => `${describirCasa(v)} en ${ciudadPorId(v.ciudadId).nombre}`),
       negocios: [...d.empresas.pasadas.map(({ nombre, desde, hasta }) => ({ nombre, desde, hasta })), ...d.empresas.tuyas.map((e) => ({ nombre: e.nombre, desde: e.desde, hasta: mundo.anio }))],
-      heredero: siguienteId, dejado: dejado.map(({ nombre, importe }) => ({ nombre, importe })),
+      titulo: tituloDeVida(mundo).nombre, heredero: siguienteId, dejado: dejado.map(({ nombre, importe }) => ({ nombre, importe })),
     });
     // La casa a medias se la queda quien enviuda; tu mitad ya va en el reparto.
     for (const v of d.viviendas.tuyas) {

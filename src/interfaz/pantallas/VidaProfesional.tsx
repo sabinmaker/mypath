@@ -28,6 +28,9 @@ import { laboralDe } from '../../datos/lugares/laboral';
 import { esProfesional } from '../../sistemas/atleta';
 import { Caminos } from './Caminos';
 import { Realeza } from './Realeza';
+import { Faenas } from './Faenas';
+import { TuArte } from './Obra';
+import { tusArtes } from '../../sistemas/obras';
 import { hayRealeza } from '../../sistemas/realeza';
 import { Deportes } from './Deportes';
 import { BuscarEnSector, Condiciones, DetalleOficio, EnElTrabajo, FilaOferta, JORNADA, probable } from './Empleo';
@@ -112,6 +115,7 @@ function Trabajo({ mundo, ...a }: Props) {
             <Opciones nombre="Esfuerzo en el trabajo" valor={esfuerzo} opciones={ESFUERZOS} alElegir={(v) => a.alEsforzarse('trabajo', v)} />
             <p className="tranquilo">{{ poco: 'Vives más tranquilo, pero tu rendimiento bajará.', normal: 'Cumples sin llevarte el trabajo a casa.', mucho: 'Rendirás más a cambio de ánimo.' }[esfuerzo]}</p>
           </div>
+          <Faenas mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <EnElTrabajo mundo={mundo} alCambiar={a.alCambiar} />
           <div className="peticiones">
             <div>
@@ -348,12 +352,12 @@ function Explorar({ mundo }: { mundo: Mundo }) {
 
 export function VidaProfesional(props: Props) {
   const { mundo } = props, { atleta } = mundo.datos, deportista = esProfesional(mundo) || atleta.historia.length > 0 || atleta.ofertas.length > 0;
-  const [elegida, setParte] = useState<'trabajo' | 'deporte' | 'estudios' | 'caminos' | 'oficios' | 'realeza'>(() => (mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
-  const hayCorona = hayRealeza(mundo), parte = (elegida === 'deporte' && !deportista) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
+  const [elegida, setParte] = useState<'trabajo' | 'deporte' | 'arte' | 'estudios' | 'caminos' | 'oficios' | 'realeza'>(() => (mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
+  const hayCorona = hayRealeza(mundo), hayArte = tusArtes(mundo).length > 0, parte = (elegida === 'arte' && !hayArte) || (elegida === 'deporte' && !deportista) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
   return (
     <div className="perfil">
-      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(deportista ? [['deporte', 'Deporte'] as ['deporte', string]] : []), ['estudios', 'Estudios'], ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
-      {parte === 'trabajo' ? <Trabajo {...props} /> : parte === 'deporte' ? <Deportes mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
+      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(deportista ? [['deporte', 'Deporte'] as ['deporte', string]] : []), ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
+      {parte === 'trabajo' ? <Trabajo {...props} /> : parte === 'deporte' ? <Deportes mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
     </div>
   );
 }

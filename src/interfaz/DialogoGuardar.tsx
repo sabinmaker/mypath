@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { ESPACIOS, type Espacio } from '../guardado/almacen';
+import type { Mundo } from '../motor/tipos';
+import { sacarCopia } from './copia';
 import { Dialogo } from './Dialogo';
 import { DatosPartida, useEspacios } from './espacios';
 
-export function DialogoGuardar({ alGuardar, alCerrar }: { alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
+export function DialogoGuardar({ mundo, alAvisar, alGuardar, alCerrar }: { mundo: Mundo; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
   const espacios = useEspacios();
   const [confirmar, setConfirmar] = useState<Espacio | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -57,6 +59,10 @@ export function DialogoGuardar({ alGuardar, alCerrar }: { alGuardar: (e: Espacio
         })}
       </div>
       {fallo}
+      <div className="copia-archivo">
+        <p>También puedes sacar una copia en un archivo, para llevarla a otro aparato o por si acaso.</p>
+        <button className="boton" disabled={ocupado} onClick={() => sacarCopia(mundo).then((x) => { if (x === 'hecha') alAvisar('Copia de la partida lista'); }, () => setError(true))}>Guardar en un archivo</button>
+      </div>
       <div className="acciones"><button className="boton suave" onClick={alCerrar}>Cancelar</button></div>
     </Dialogo>
   );

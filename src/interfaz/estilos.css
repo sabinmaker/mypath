@@ -147,9 +147,9 @@ dd { margin: 0; font-weight: 650; }
 .filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
 .fichas { display: flex; flex-wrap: wrap; gap: 7px; }
 .diario li { grid-template-columns: 78px minmax(0, 1fr); gap: 4px 22px; padding: 16px 0; }
-.diario h3 { display: grid; justify-items: center; align-self: start; background: var(--fondo); color: var(--tinta); border-radius: 12px; padding: 9px 0 7px; }
-.diario h3 b { font-size: 1.7rem; font-weight: 850; line-height: 1; letter-spacing: -.03em; }
-.diario h3 small { color: inherit; font-weight: 500; letter-spacing: 0; }
+.diario li :is(h3, h4) { display: grid; justify-items: center; align-self: start; background: var(--fondo); color: var(--tinta); border-radius: 12px; padding: 9px 0 7px; }
+.diario li :is(h3, h4) b { font-size: 1.7rem; font-weight: 850; line-height: 1; letter-spacing: -.03em; }
+.diario li :is(h3, h4) small { color: inherit; font-weight: 500; letter-spacing: 0; }
 .diario li > div { display: grid; gap: 10px; align-content: center; }
 .diario p { max-width: 65ch; }
 .diario p span, .sucesos li span { display: block; font-size: .95rem; font-weight: 400; color: var(--texto-2); }
@@ -583,7 +583,7 @@ dialog p { margin-bottom: 14px; }
   .tarjetas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 12px; }
   .tarjeta:not(.fila) strong { font-size: .95rem; }
   .diario li { grid-template-columns: 62px minmax(0, 1fr); gap: 4px 14px; }
-  .diario h3 b { font-size: 1.4rem; }
+  .diario li :is(h3, h4) b { font-size: 1.4rem; }
   .album li { flex-basis: 100px; }
   .partes button { padding: 0 15px; }
   .partes:has(> :nth-child(4)) { flex-wrap: nowrap; justify-self: stretch; }
@@ -913,3 +913,36 @@ dialog h3.antes { margin: 18px 0 10px; }
 @keyframes levantar { from { translate: 0 60%; } }
 .listado.lotes li { grid-template-columns: 64px minmax(0, 1fr) auto; }
 .lotes .dibujo-pieza { width: 64px; height: 66px; }
+
+/* Lo último de una vida: pasa por delante y se hace de noche */
+.final { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo); color: var(--tinta); transition: background-color 900ms; overflow: auto; }
+.final .plato { min-height: 240px; }
+.final .plato .numero { transition: color 900ms; }
+.final .momento { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms; }
+.final .momento[data-va] { opacity: 1; }
+.final.de-noche .momento { filter: grayscale(.85) brightness(.8); transition: opacity 420ms, filter 1800ms; }
+.final .pie { display: grid; gap: 10px; justify-items: center; align-content: center; text-align: center; padding: 22px 24px max(28px, env(safe-area-inset-bottom)); min-height: 190px; position: relative; background: var(--fondo); transition: background-color 900ms; }
+.final .pasa { font-size: 1.32rem; font-weight: 650; line-height: 1.3; max-width: 44ch; text-wrap: balance; animation: llegar 420ms var(--salir); }
+.final h1 { font-size: clamp(2.1rem, 6vw, 4rem); outline: none; text-wrap: balance; }
+.final .frase { font-size: 1.22rem; line-height: 1.4; max-width: 46ch; text-wrap: balance; }
+.final .cuenta { font-size: .95rem; }
+.final .opciones { justify-content: center; margin-top: 10px; }
+.final .boton { background: oklch(1 0 0 / .9); color: oklch(.24 .03 280); }
+.final .boton.principal { background: #fff; }
+.final.de-noche .pie > * { animation: llegar 700ms var(--salir) backwards; }
+.final.de-noche .pie > :nth-child(2) { animation-delay: 500ms; }
+.final.de-noche .pie > :nth-child(3) { animation-delay: 900ms; }
+.final.de-noche .pie > :nth-child(n+4) { animation-delay: 1200ms; }
+.titulo-vida { font-size: 1.15rem; margin: 10px 0 14px; max-width: 52ch; }
+.titulo-vida strong { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -.015em; }
+.etapa + .etapa { margin-top: 26px; }
+.nombre-etapa { font-size: 1.12rem; font-weight: 700; margin-top: 14px; }
+.copia-archivo { display: grid; gap: 10px; justify-items: start; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.titulos { grid-column: 1 / -1; }
+.titulos summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+.titulos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 24px; margin-top: 10px; }
+.titulos strong, .titulos small { display: block; }
+.falta-titulo strong { color: var(--texto-2); font-weight: 550; }
+.estudios-de small { white-space: normal; }
+@media (max-width: 480px) { .final .opciones .boton { width: 100%; } }
+dialog .campo + .campo, dialog .campo + p { margin-top: 14px; }

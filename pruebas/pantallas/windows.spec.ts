@@ -10,7 +10,7 @@ test('el programa de Windows guarda en archivos y avisa al cerrar', async () => 
   const procesos: ReturnType<Awaited<ReturnType<typeof _electron.launch>>['process']>[] = [];
   const abrir = async () => {
     const app = await _electron.launch({
-      executablePath: path.resolve('programa/MyPath-win32-x64/MyPath.exe'),
+      executablePath: path.resolve(process.env.MYPATH_PROGRAMA ?? 'programa/MyPath-win32-x64', 'MyPath.exe'),
       env: { ...process.env, MI_VIDA_DATOS: datos } as Record<string, string>,
     });
     // Sin conexión: cualquier petición a Internet haría fallar la prueba.

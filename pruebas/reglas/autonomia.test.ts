@@ -59,8 +59,8 @@ describe('la gente de tu vida', () => {
       vidas.push(vivir(s, (m) => {
         revisar(m);
         for (const p of [...Object.values(m.personas), ...Object.values(m.datos.pasado.gente).map((r) => r.p)]) {
-          const clave = `${p.nombre} ${p.apellidos} ${p.sexo} ${p.nacimiento.dia}/${p.nacimiento.mes}/${p.nacimiento.anio}`, k = `${s}:${p.id}`;
-          if (identidad.has(k) && identidad.get(k) !== clave) throw new Error(`${k} ha cambiado de identidad: ${identidad.get(k)} → ${clave}`);
+          const suyo = p.id === m.protagonistaId && m.datos.identidad.nombres.length ? "con otro nombre" : `${p.nombre} ${p.apellidos}`, clave = `${suyo} ${p.sexo} ${p.nacimiento.dia}/${p.nacimiento.mes}/${p.nacimiento.anio}`, k = `${s}:${p.id}`;
+          if (identidad.has(k) && suyo !== "con otro nombre" && identidad.get(k) !== clave) throw new Error(`${k} ha cambiado de identidad: ${identidad.get(k)} → ${clave}`);
           identidad.set(k, clave);
         }
         // Nadie que hayas tratado se esfuma.

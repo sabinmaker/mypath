@@ -1,3 +1,8 @@
+import { ARTES } from '../src/datos/obras';
+import { CIRUGIAS } from '../src/datos/identidad';
+import { motivoNoFaena, oficiosDeFaena } from '../src/sistemas/faenas';
+import { motivoNoAudicion, motivoNoObra, tituloPropuesto, tusArtes } from '../src/sistemas/obras';
+import { motivoNoBorrar, motivoNoContar, motivoNoNombre, motivoNoOperar as motivoNoEstetica, motivoNoTatuar } from '../src/sistemas/identidad';
 import { DELITOS } from '../src/datos/justicia';
 import { motivoNoDelito, victimasPosibles } from '../src/sistemas/justicia';
 import { DEPORTES } from '../src/datos/deportes/deportes';
@@ -324,6 +329,27 @@ function competir(m: Mundo, semilla: number, turno: number): Mundo {
   return m;
 }
 
+/** Lo propio del oficio, las obras y los cambios de identidad. */
+export function oficioArteIdentidad(m: Mundo, semilla: number, turno: number): Mundo {
+  if (protagonista(m).fallecimiento) return m;
+  for (const { oficio } of oficiosDeFaena(m)) { const i = turno % 3; if (!motivoNoFaena(m, oficio, i)) m = resolver(juego.hacerFaena(m, oficio, i)); }
+  const artes = tusArtes(m), arte = artes[turno % Math.max(1, artes.length)];
+  if (arte === 'actor') { if (!motivoNoAudicion(m, turno % 3, turno % 2 === 0)) m = resolver(juego.irAudicion(m, turno % 3, turno % 2 === 0)); }
+  else if (arte) { const t = ARTES[arte].tipos.findLast((x) => !motivoNoObra(m, arte, x.id) && x.coste * 8 < m.datos.dinero.efectivo + 1); if (t) m = resolver(juego.crearObra(m, arte, t.id, tituloPropuesto(m, arte), ARTES[arte].generos[turno % ARTES[arte].generos.length]!)); }
+  const con = m.datos.dinero.efectivo;
+  if (semilla % 5 === 1 && m.anio - protagonista(m).nacimiento.anio === 17) { m = juego.meGustan(m, (['hombres', 'mujeres', 'ambos'] as const)[turno % 3]!); if (motivoNoContar(m) === null) m = resolver(juego.contarEnCasa(m)); }
+  if (semilla % 3 === 1 && con > 9000 && turno % 6 === 0) {
+    if (!motivoNoTatuar(m, 'brazo', 'pequeno')) m = resolver(juego.tatuarse(m, 'ola', 'brazo', 'pequeno'));
+    const c = CIRUGIAS.filter((x) => !x.solo || x.solo === protagonista(m).sexo)[turno % 9]!;
+    if (con > 40_000 && !motivoNoEstetica(m, c)) m = resolver(juego.operarEstetica(m, c.id));
+    const t = m.datos.identidad.tatuajes[0];
+    if (t?.pesa && !motivoNoBorrar(m)) m = resolver(juego.borrarTatuaje(m, t.id));
+  }
+  // Un nombre distinto cada vez: ponerse el que ya se tiene no se puede.
+  if (semilla % 11 === 4 && turno % 13 === 0 && con > 3000 && !motivoNoNombre(m)) m = resolver(juego.cambiarNombre(m, protagonista(m).nombre === 'Alma' ? 'Noa' : 'Alma', 'Prueba'));
+  return m;
+}
+
 /** Nadie forma un hogar sin tener con qué pagarlo. */
 const sensato = (m: Mundo, accion: string) => !['convivir', 'casarse', 'hijo'].includes(accion) || !!m.datos.trabajo.empleo || !!m.datos.trabajo.jubilacion || m.datos.dinero.efectivo > 15_000;
 
@@ -358,6 +384,7 @@ export function vivirDesde(mundo: Mundo, semilla: number, cadaPaso?: (mundo: Mun
     mundo = ganarseLaVida(mundo, semilla, turno);
     mundo = administrar(mundo, semilla, turno);
     if (destinos.length) mundo = emigrarSiPuede(mundo, destinos);
+    mundo = oficioArteIdentidad(mundo, semilla, turno);
     // Las vidas pares quieren formar una familia: cuidan a su pareja y dan pasos con ella.
     if (semilla % 2 === 0) {
       for (const id of Object.keys(mundo.datos.vinculos.con)) {

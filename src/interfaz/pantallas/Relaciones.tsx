@@ -1,4 +1,5 @@
 import { objetoPorId } from '../../datos/objetos';
+import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
 import { ArrowLeft, PartyPopper, UserPlus, Zap } from 'lucide-react';
@@ -207,6 +208,8 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir }: { mundo: 
           <ol className="historia">{anteriores.map((e, i) => <li key={i}><small>{e.anio}</small><p>{e.texto}</p></li>)}</ol>
         </section>
       )}
+      <DeDondeEs mundo={mundo} id={id} />
+      <SusEstudios mundo={mundo} id={id} />
       {hitos.length > 0 && <section><h3>Su vida</h3><Hitos hitos={hitos} /></section>}
       {(suyos.length > 0 || lazos.length > 0) && (
         <section>

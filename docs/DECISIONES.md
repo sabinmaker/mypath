@@ -535,10 +535,22 @@ Pedido por el usuario (23-12-2026). Sustituye a D-13 y resuelve P-01. El código
 ### D-101. A los mayores de la familia, por su parentesco
 Pedido por el usuario (23-12-2026). Los textos dicen «tu madre», «tu abuela» o «tu tío» en vez del nombre. Con padres, abuelos, bisabuelos y tíos. Hermanos, primos, hijos, pareja y amistades siguen por su nombre. Si algo ocurre y tienes dos abuelas o varios tíos, se añade el nombre para saber de quién se habla. Lo ya escrito en el diario no cambia.
 
-## Pendientes
+### D-102. El final de una vida y su título
+Pedido por el usuario (24-12-2026). Al morir se ve pasar la vida y se hace de noche. Después aparece un título según cómo se ha vivido, y se elige entre ver el resumen, seguir con un hijo o empezar otra vida. Los títulos conseguidos se coleccionan en cada aparato. No hay logros.
 
-### P-02. Copia de seguridad de partidas
-Propuesta sin aprobar: un botón para exportar e importar una partida como archivo. Protegería sobre todo las partidas del iPhone. No sería una sincronización.
+### D-103. Copia de la partida en un archivo
+Aprobado por el usuario (24-12-2026). Resuelve P-02. Se saca desde «Guardar» y se abre desde el inicio. Al abrirla no se sobrescribe ningún espacio. No es una sincronización.
+
+### D-104. Cada trabajo tiene sus propias funciones
+Pedido por el usuario (24-12-2026). Tres por oficio, una vez al año cada una. Deportistas, militares y políticos conservan las que ya tenían en su apartado. El cine, la música y las demás artes tienen obras, audiciones, críticas, giras y premios inventados. El restaurante a fondo queda para más adelante.
+
+### D-105. Identidad e imagen
+Pedido por el usuario (24-12-2026). Orientación desde los 13 años; cambio de nombre y cirugía estética, de adultos. Los tatuajes no se dibujan en el retrato. Lo operado no se hereda ni cambia las fotos anteriores.
+
+### D-106. Origen y estudios de cada persona
+Pedido por el usuario (24-12-2026). La ficha dice dónde nació cada uno, de dónde vienen sus antepasados y qué ha estudiado.
+
+## Pendientes
 
 ### P-03. Interfaz nueva
 **Estado:** aplazada a una versión futura por decisión del usuario (23-12-2026). De momento se queda la interfaz actual.

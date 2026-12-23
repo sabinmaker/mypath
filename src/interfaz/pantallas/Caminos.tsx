@@ -18,6 +18,7 @@ import { Dialogo } from '../Dialogo';
 import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
+import { Faenas } from './Faenas';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 
@@ -76,6 +77,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
           <p className="tranquilo">{TARIFAS[tuya.tarifa].detalle}</p>
         </div>
         {!ratos && <div className="ajuste"><h3>Tu dedicación</h3><Opciones<Dedicacion> nombre="Tu dedicación" valor={dedica} opciones={[['ratos', DEDICACION.ratos.nombre], ['completa', DEDICACION.completa.nombre]]} alElegir={(dedicacion) => alCambiar(ajustarTuCuenta(mundo, { dedicacion }))} /></div>}
+        <Faenas mundo={mundo} propio alCambiar={alCambiar} />
         <div className="ajuste"><div className="elecciones">{acciones.map(([n, d, no, hacer]) => <button key={n} disabled={!!no} onClick={hacer}><strong>{n}</strong><small>{no ?? d}</small></button>)}</div></div>
         <div className="ajuste"><Dejar texto="Dejarlo" titulo="¿Dejar de trabajar por tu cuenta?" detalle="Perderás tus clientes. Lo que has aprendido se queda contigo." alDejar={() => alCambiar(cerrarTuCuenta(mundo))} /></div>
       </section>

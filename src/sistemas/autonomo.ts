@@ -33,6 +33,8 @@ declare module '../motor/tipos' {
     'autonomo.ajustar': { tarifa?: Tarifa; dedicacion?: Dedicacion };
     'autonomo.clientes': Record<string, never>;
     'autonomo.encargo': Record<string, never>;
+    /** La gente habla de cómo trabajas y la agenda lo nota. */
+    'autonomo.agenda': { puntos: number };
     'autonomo.cerrar': Record<string, never>;
   }
 }
@@ -172,6 +174,7 @@ export const autonomo: Sistema = {
       ctx.emitir('diario.anotar', { texto: bien ? azar.elegir(p.encargo) : 'Has aceptado un encargo grande y se te ha complicado. Lo has entregado tarde y has cobrado una parte.', menor: true });
       ctx.emitir('actividad.hecha', { clave: 'autonomo:encargo', momentos: ['trabajo'] });
     },
+    'autonomo.agenda'({ mundo }, { puntos }) { const a = mundo.datos.autonomo.actual; if (a && a.id !== CREADOR) a.clientes = Math.round(limitar(a.clientes + puntos, 2, 100) * 10) / 10; },
     'autonomo.cerrar'(ctx) {
       if (!ctx.mundo.datos.autonomo.actual) throw new Error('No trabajas por tu cuenta');
       cerrar(ctx, ctx.mundo.datos.autonomo.actual.id === CREADOR ? 'Has dejado de vivir de las redes. Lo has anunciado en las redes.' : 'Has dejado de trabajar por tu cuenta. Has avisado a tus clientes uno por uno, y dos te han dado las gracias.');

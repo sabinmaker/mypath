@@ -58,6 +58,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Dos espacios independientes en PC y otros dos en iPhone.
 - Un guardado manual por espacio.
 - Confirmación antes de sobrescribir una partida.
+- Copia de la partida en un archivo, para llevarla a otro aparato o conservarla.
 
 ## 7. Sistemas del juego
 
@@ -73,6 +74,9 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Sitios habituales con dueño, trabajadores y clientes.
 - Salud, herencia, enfermedades, sanidad de cada país, lesiones, envejecimiento y fallecimiento.
 - Bienestar emocional, hábitos y dependencias, tratados de forma narrativa y sin detalles prácticos.
+- Funciones propias en cada trabajo.
+- Cine, música, libros y demás artes, con audiciones, obras, críticas, giras y premios inventados.
+- Identidad e imagen: orientación, cambio de nombre, tatuajes y cirugía estética.
 - Empresas, inversiones y patrimonio.
 - Propiedades, vehículos y objetos.
 - Actividades, aficiones y viajes.
@@ -98,7 +102,8 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Con cada persona hay una relación propia, que mejora o empeora por lo que se hace y por lo que se deja de hacer.
 - Los hijos tienen voluntad propia, y su carácter depende en parte de cómo se les trate.
 - Las personas conocidas no desaparecen: siguen su vida y pueden reaparecer años después.
-- Al morir se puede seguir la partida con un hijo.
+- La ficha de cada persona dice de dónde es, de dónde vienen sus antepasados y qué ha estudiado.
+- Al morir se ve pasar la vida y se recibe un título según cómo se ha vivido. Después se puede ver el resumen, seguir con un hijo o empezar otra vida.
 - Las personas y los acontecimientos relevantes se conservan aunque el jugador cambie de generación.
 
 ## 9. Deportes

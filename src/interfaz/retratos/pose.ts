@@ -56,6 +56,9 @@ function corteDe(a: Aspecto, sexo: Sexo, edad: number): { corte: Corte; largo: n
 
 export function poseDe(suyo: Aspecto, sexo: Sexo, edad: number, fijo = false): Pose {
   const imagen = imagenA(suyo, edad), a: Aspecto = { ...suyo, peinado: imagen.peinado, pelo: imagen.pelo, barba: imagen.barba, gafas: imagen.gafas };
+  // Lo operado se ve desde que se operó, no en las fotos de antes.
+  const { retoques } = imagen;
+  if (retoques) Object.assign(a, { rasgos: a.rasgos.map((x, i) => Math.max(-100, Math.min(100, x + (retoques.rasgos[i] ?? 0)))), peso: Math.max(-80, a.peso + retoques.peso), ...(retoques.pelo && { calvicie: 0 }) });
   // Los rasgos personales se van marcando al crecer.
   const adulto = edad >= 13, marca = 0.45 + 0.55 * tramo(edad, 3, 18), r = Object.fromEntries(RASGOS_CARA.map((x, i) => [x.id, ((a.rasgos[i] ?? 0) / 100) * marca]));
   const c = corteDe(fijo ? { ...a, semilla: 1 } : a, sexo, edad);

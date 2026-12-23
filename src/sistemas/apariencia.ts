@@ -10,7 +10,7 @@ import { aqui } from './lugar';
 import { limitar, saludDe } from './salud';
 import { enMoneda } from './textos';
 
-export type Cambio = Omit<Look, 'desde'>;
+export type Cambio = Omit<Look, 'desde' | 'retoques'>;
 declare module '../motor/tipos' {
   interface Eventos {
     'imagen.cambiar': Cambio;
@@ -25,13 +25,13 @@ export function aparienciaDe(mundo: Mundo, id: string): number {
   const anios = edad < 16 ? 0 : edad < 30 ? 3 : 3 - (edad - 30) * 0.28;
   const reciente = a.looks?.length ? Math.max(0, 6 - (edad - a.looks.at(-1)!.desde) * 1.5) : 0;
   const duerme = id === mundo.protagonistaId ? [-4, 0, 2][mundo.datos.habitos.grado.sueno]! : 0;
-  return Math.round(limitar(a.gracia + anios + (saludDe(mundo, id) - 70) * 0.12 + ((caracterDe(mundo, id).atributos.fisico ?? 50) - 50) * 0.14 + (edad >= 13 ? ESTILOS[i.estilo].gracia : 0) + reciente + duerme, 3, 99));
+  return Math.round(limitar(a.gracia + (i.retoques?.gracia ?? 0) + anios + (saludDe(mundo, id) - 70) * 0.12 + ((caracterDe(mundo, id).atributos.fisico ?? 50) - 50) * 0.14 + (edad >= 13 ? ESTILOS[i.estilo].gracia : 0) + reciente + duerme, 3, 99));
 }
 
 /** El aspecto con un cambio ya hecho a una edad. Dos cambios del mismo año se suman. */
-export function conCambio(a: Aspecto, edad: number, cambio: Cambio): Aspecto {
+export function conCambio(a: Aspecto, edad: number, cambio: Omit<Look, 'desde'>): Aspecto {
   const looks = [...(a.looks ?? [])], ultimo = looks.at(-1);
-  const limpio = Object.fromEntries(Object.entries(cambio).filter(([, v]) => v !== undefined)) as Cambio;
+  const limpio = Object.fromEntries(Object.entries(cambio).filter(([, v]) => v !== undefined)) as Omit<Look, 'desde'>;
   if (!Object.keys(limpio).length) return a;
   if (ultimo?.desde === edad) looks[looks.length - 1] = { ...ultimo, ...(limpio.estilo && { ropa: null }), ...limpio };
   else looks.push({ desde: edad, ...limpio });
