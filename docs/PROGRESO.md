@@ -10,9 +10,9 @@
 - Llegar a profesional, medido hasta los 27 años en España, con unas 57 vidas de fútbol y tenis por caso y unas 42 de los demás, sin elegir talento. Fútbol entrenando todo lo posible: del 90 % al 32 %. Fútbol entrenando poco: del 68 % al 25 %. Tenis (16 % y 5 %) y boxeo, igual; baloncesto y golf, un caso de diferencia. Con mucho talento para el deporte se llega siempre al fútbol profesional.
 - Corregido en las pruebas: una usaba a una persona que estaba en prisión.
 - Icono nuevo, un dado con un corazón, en Windows y en el iPhone (D-97).
-- El juego se puede probar en el iPhone por la wifi de casa con `vite preview --host`, con el PC encendido. Comprobado solo en un iPhone simulado.
+- El juego se llama MyPath (D-99) y está publicado en GitHub (D-100). Funciona sin conexión tras la primera visita. Comprobado en la dirección real con un iPhone simulado; falta uno real.
 
-**Siguiente:** lo que el usuario decida. Aplazadas: casas con historia, retos de vida, interfaz nueva e instalación en el iPhone.
+**Siguiente:** lo que el usuario decida. Aplazadas: casas con historia, retos de vida e interfaz nueva.
 
 ### Versión 0.24.0
 

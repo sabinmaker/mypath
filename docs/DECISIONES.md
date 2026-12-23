@@ -529,21 +529,10 @@ El usuario valoró pasar a personajes 3D al estilo de su imagen de referencia y 
 ### D-99. El juego se llama MyPath
 Elegido por el usuario (23-12-2026). Por dentro se conservan la carpeta de partidas y las claves con el nombre anterior, para que nada guardado se pierda.
 
+### D-100. El juego se publica en GitHub
+Pedido por el usuario (23-12-2026). Sustituye a D-13 y resuelve P-01. El código es público en `github.com/sabinmaker/mypath` y se juega en `sabinmaker.github.io/mypath`. Las partidas no salen del dispositivo. Cada subida a `main` publica la versión nueva sola. La primera visita guarda el juego entero para usarlo sin conexión.
+
 ## Pendientes
-
-### P-01. Cómo instalar el juego en el iPhone
-El usuario ha propuesto dos vías y aún no se ha elegido ninguna.
-
-| | Web instalable mediante GitHub | App desde Claude |
-|---|---|---|
-| Sin conexión | Sí, tras la primera carga | No garantizado: las páginas de Claude bloquean la función habitual para ello |
-| Partidas | En el iPhone, si no se borran los datos de la web | El almacenamiento local de esas páginas no está pensado para datos que deban durar |
-| Privacidad | Quien tenga el enlace puede abrir el juego, no las partidas. Con cuenta gratuita, el código suele tener que ser público | Privada por defecto |
-
-**Recomendación:** web instalable mediante GitHub, porque cumple el requisito de jugar sin conexión.
-**Conflicto que debe resolver el usuario:** el encargo dice que el juego no se publicará, y esta vía lo deja accesible en una dirección de Internet.
-**Por comprobar:** condiciones actuales de GitHub, conservación de partidas en iPhone y si la opción beta de Claude funciona en iPhone.
-**Estado:** aplazada por D-13. Se retomará cuando el usuario quiera instalar el juego en el iPhone.
 
 ### P-02. Copia de seguridad de partidas
 Propuesta sin aprobar: un botón para exportar e importar una partida como archivo. Protegería sobre todo las partidas del iPhone. No sería una sincronización.
