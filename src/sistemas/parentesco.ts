@@ -68,6 +68,16 @@ export function parentesco(mundo: Mundo, yo: string, otro: string): string | nul
   return p.progenitores.filter((x) => mios.includes(x)).length < Math.min(2, mios.length) ? `medio ${nombre}`.replace('medio hermana', 'media hermana') : nombre;
 }
 
+/** A tu madre o a tu abuelo no los llamas por su nombre. */
+const SIN_NOMBRE = /^(padre|madre|abuel[oa]|bisabuel[oa]|tí[oa])$/;
+/** Cómo nombras a alguien al contar algo: «tu abuela», «Lucía». Con `precisa`, si tienes dos abuelas se dice cuál. */
+export function comoLlamas(mundo: Mundo, id: string, precisa = false): string {
+  const yo = mundo.protagonistaId, p = persona(mundo, id), que = id === yo ? null : parentesco(mundo, yo, id);
+  if (!que || !SIN_NOMBRE.test(que)) return p.nombre;
+  const otros = precisa && Object.values(mundo.personas).some((x) => x.id !== id && x.id !== yo && !x.fallecimiento && x.sexo === p.sexo && parentesco(mundo, yo, x.id) === que);
+  return `tu ${que}${otros ? ` ${p.nombre}` : ''}`;
+}
+
 /** Vínculo de pareja, por matrimonio de un familiar o por la familia de tu pareja. */
 export function afinidad(mundo: Mundo, yo: string, otro: string): string | null {
   const sexo = persona(mundo, otro).sexo === 'hombre' ? 0 : 1;

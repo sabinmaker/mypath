@@ -9,7 +9,7 @@ import { exposicion } from './habitos';
 import { aqui, eficaciaMedica, paisDe } from './lugar';
 import { genDe, limitar } from './salud';
 import { enMoneda } from './textos';
-import { etiqueta, vinculoCon } from './vinculos';
+import { vinculoCon, tuPersona } from './vinculos';
 
 export type Via = 'publica' | 'privada';
 export interface Dolencia {
@@ -113,7 +113,7 @@ const DURADERAS = ENFERMEDADES.filter((e) => !['leve', 'lesion'].includes(e.tipo
 const PASAJERAS = ENFERMEDADES.filter((e) => ['leve', 'lesion'].includes(e.tipo));
 
 const importa = (mundo: Mundo, id: string) => (vinculoCon(mundo, id)?.cercania ?? 0) >= 45 && !persona(mundo, id).fallecimiento;
-const quien = (mundo: Mundo, id: string) => `tu ${etiqueta(mundo, id)} ${persona(mundo, id).nombre}`;
+const quien = (mundo: Mundo, id: string) => tuPersona(mundo, id);
 
 function dejarSecuela(mundo: Mundo, id: string, e: FichaEnfermedad) {
   if (!e.secuela) return;

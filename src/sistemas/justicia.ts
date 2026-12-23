@@ -14,7 +14,7 @@ import { servicioDe } from './ejercito';
 import { ciudadDe, escuelaDe, paisDe, redondo, renta } from './lugar';
 import { nombreLocal, sortearApellidos, sortearCultura, sortearNombre } from './nombres';
 import { rentaFamiliar } from './ocupaciones';
-import { grado, parejaActual } from './parentesco';
+import { grado, parejaActual, comoLlamas } from './parentesco';
 import { tuCargo } from './politica';
 import { CONOCIDO, popularidadDe } from './popularidad';
 import { lejosDeTi } from './residencia';
@@ -24,7 +24,7 @@ import { planVetado } from './normas';
 import { conSuerte } from './suerte';
 import { enMoneda } from './textos';
 import { terminarPareja } from './familias';
-import { esFamilia, esMiPareja, etiqueta, vinculoCon } from './vinculos';
+import { esFamilia, esMiPareja, vinculoCon, tuPersona } from './vinculos';
 
 export interface Caso { id: number; delito: string; anio: number; culpable: boolean; pruebas: number; ganado: number; victimaId?: string; /** Quien lo hizo contigo. */ complice?: string; seEntrega?: true }
 /** Lo que se está haciendo ahora mismo. */
@@ -164,7 +164,7 @@ function cometer(ctx: Contexto, d: Delito, objetivo: Objetivo, personaId?: strin
   if (sale && ES_GOLPE.has(d.categoria)) datos(mundo).golpes += 1;
   if (con) { ctx.emitir('vinculo.cambia', { personaId: con, cercania: sale ? 6 : -6, suceso: true }); ctx.emitir('persona.efecto', { personaId: con, felicidad: sale ? 2 : -5 }); }
   const mata = d.id === 'homicidio' && sale, cuenta = d.id === 'homicidio' && !sale ? `Has intentado matar a ${victima}. Ha sobrevivido, y sabe quién ha sido.` : d.cuenta.replace('{victima}', victima);
-  ctx.emitir('diario.anotar', { texto: `${cuenta}${ganado ? ` Has sacado ${enMoneda(mundo, ganado)}${con ? `, después de repartir con ${persona(mundo, con).nombre}` : ''}.` : saca ? ` Lo tienes escondido: vale unos ${enMoneda(mundo, saca)}.` : d.gana ? ' No has sacado nada.' : ''}`, importante: d.gravedad > 1, ...(personaId && { personas: [personaId] }) });
+  ctx.emitir('diario.anotar', { texto: `${cuenta}${ganado ? ` Has sacado ${enMoneda(mundo, ganado)}${con ? `, después de repartir con ${comoLlamas(mundo, con, true)}` : ''}.` : saca ? ` Lo tienes escondido: vale unos ${enMoneda(mundo, saca)}.` : d.gana ? ' No has sacado nada.' : ''}`, importante: d.gravedad > 1, ...(personaId && { personas: [personaId] }) });
   if (ganado) ctx.emitir('dinero.mueve', { concepto: 'Dinero de origen ilegal', importe: ganado });
   const conciencia = ['responsable', 'leal', 'generoso'].some((r) => tieneRasgo(mundo, yo.id, r));
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -[2, 5, 14][d.gravedad - 1]! * (conciencia ? 1.6 : 1) });
@@ -243,7 +243,7 @@ function elegirAbogado(ctx: Contexto, opcionId: string) {
     opciones: [
       { id: 'juicio', texto: e.caso.culpable ? 'Negarlo e ir a juicio' : 'Decir la verdad: no fuiste tú', detalle: 'Te pueden absolver o condenar' },
       { id: 'reconocer', texto: e.caso.culpable ? 'Reconocer lo que hiciste' : 'Aceptar un acuerdo para acabar cuanto antes', detalle: 'Condena segura, pero más corta' },
-      ...(e.caso.complice && mundo.personas[e.caso.complice] && !persona(mundo, e.caso.complice).fallecimiento ? [{ id: 'delatar', texto: `Reconocerlo y decir que ${persona(mundo, e.caso.complice).nombre} iba contigo`, detalle: 'Condena más corta todavía. No te lo perdonará' }] : []),
+      ...(e.caso.complice && mundo.personas[e.caso.complice] && !persona(mundo, e.caso.complice).fallecimiento ? [{ id: 'delatar', texto: `Reconocerlo y decir que ${comoLlamas(mundo, e.caso.complice, true)} iba contigo`, detalle: 'Condena más corta todavía. No te lo perdonará' }] : []),
     ],
   });
 }
@@ -417,7 +417,7 @@ function ajenos(ctx: Contexto) {
     d.ajeno = { personaId: id, delito: f.id, coste };
     return ctx.emitir('decision.plantear', {
       origen: 'justicia', sucesoId: 'ajeno', personaId: id, espera: true,
-      texto: `Han detenido a tu ${etiqueta(mundo, id)} ${p.nombre}. Le acusan de ${ajeno(f)}. ¿Qué haces?`,
+      texto: `Han detenido a ${tuPersona(mundo, id)}. Le acusan de ${ajeno(f)}. ¿Qué haces?`,
       opciones: [
         { id: 'apoyar', texto: 'Estar a su lado' },
         { id: 'pagar', texto: 'Pagarle un buen abogado', detalle: `Cuesta ${enMoneda(mundo, coste)}`, ...(mundo.datos.dinero.efectivo < coste && { no: 'No puedes pagarlo' }) },

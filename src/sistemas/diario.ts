@@ -2,7 +2,7 @@ import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consulta
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { gemeloDe, palabraGemelo, parentesco, segundoDelParto } from './parentesco';
 import { porCausa, rellenar } from './textos';
-import { esMiPareja, etiqueta, vinculoCon } from './vinculos';
+import { esMiPareja, etiqueta, vinculoCon, tuPersona } from './vinculos';
 
 export type TipoEntrada = 'vida' | 'familia' | 'amor' | 'amistad' | 'salud' | 'dinero';
 
@@ -43,13 +43,13 @@ function anotar({ mundo }: Contexto, { texto, importante = false, decision, tipo
   // El mundo sigue el año de tu muerte, pero ya no lo escribes tú.
   if (protagonista(mundo).fallecimiento && !final) return;
   mundo.datos.diario.push({
-    anio: mundo.anio, edad: edadDe(mundo, protagonista(mundo)), texto: rellenar(texto, mundo, personas?.[0]), importante, tipo,
+    anio: mundo.anio, edad: edadDe(mundo, protagonista(mundo)), texto: rellenar(texto, mundo, personas?.[0], !menor), importante, tipo,
     ...(decision && { decision }), ...(personas && { personas }), ...(menor && { menor: true }),
   });
 }
 
 /** «Tu hermana Lucía». */
-const quien = (mundo: Mundo, id: string) => `tu ${etiqueta(mundo, id)} ${persona(mundo, id).nombre}`;
+const quien = (mundo: Mundo, id: string) => tuPersona(mundo, id);
 const INTIMOS = new Set(['padre', 'madre', 'hijo', 'hija', 'hermano', 'hermana', 'nieto', 'nieta', 'medio hermano', 'media hermana']);
 const intimo = (mundo: Mundo, id: string) => INTIMOS.has(parentesco(mundo, mundo.protagonistaId, id) ?? '');
 

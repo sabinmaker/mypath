@@ -13,7 +13,7 @@ import { caracterDe, oxidar, practicarAlgo, tieneRasgo } from './caracter';
 import { prestigioDe } from './carrera';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { efectoMundo, sinFiestas } from './noticias';
-import { hijosDe, parejaActual } from './parentesco';
+import { hijosDe, parejaActual, comoLlamas } from './parentesco';
 import { aqui } from './lugar';
 import { reputacionDe } from './reputacion';
 import { aparecido } from '../datos/epocas';
@@ -233,7 +233,7 @@ export const ocio: Sistema = {
       const motivoFiesta = p.pide === 'celebracion' ? `Has celebrado ${queCelebrar(mundo)}. ` : '';
       // La misma frase no se escribe dos veces en un año.
       const ya = mundo.datos.diario.some((e) => e.anio === mundo.anio && e.texto.startsWith(base.slice(0, 30)));
-      const texto = ya ? `Has repetido plan${solo1 ? ` con ${persona(mundo, solo1).nombre}` : ''}: ${p.nombre.toLowerCase()}. ${bien ? 'Ha vuelto a merecer la pena.' : 'Esta vez no ha tenido gracia.'}` : `${motivoFiesta}${base}${nombres}`;
+      const texto = ya ? `Has repetido plan${solo1 ? ` con ${comoLlamas(mundo, solo1)}` : ''}: ${p.nombre.toLowerCase()}. ${bien ? 'Ha vuelto a merecer la pena.' : 'Esta vez no ha tenido gracia.'}` : `${motivoFiesta}${base}${nombres}`;
       ctx.emitir('diario.anotar', {
         texto: `${texto}${redondo ? ` ${azar.elegir(REDONDO[p.categoria])}` : mal ? ` ${mal.texto}` : ''}`, menor: !redondo && !p.organiza,
         ...(van.length && { personas: van, tipo: solo1 && esMiPareja(mundo, solo1) ? 'amor' : van.every((x) => esFamilia(mundo, x) || esMiPareja(mundo, x)) ? 'familia' : 'amistad' }),

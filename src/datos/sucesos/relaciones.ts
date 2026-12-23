@@ -4,8 +4,8 @@ import { elige, pasa, type FichaSuceso } from './fichas';
 export const RELACIONES: FichaSuceso[] = [
   // Familia
   pasa('hermano-secreto', 5, 16, '{persona} y tú tenéis un idioma secreto. Nadie más en casa lo entiende.', { con: 'hermano', cercania: 9, felicidad: 5 }),
-  pasa('abuelo-cuento', 3, 14, 'Tu <abuelo|abuela> {persona} te ha contado cómo era todo cuando tenía tu edad. Has pedido otra historia.', { con: 'abuelo', cercania: 9, felicidad: 6, peso: 1.5 }),
-  pasa('abuelo-receta', 8, 30, 'Tu <abuelo|abuela> {persona} te ha enseñado su receta secreta. Has jurado no contarla.', { con: 'abuelo', cercania: 8, felicidad: 5, habilidad: ['cocina', 9] }),
+  pasa('abuelo-cuento', 3, 14, '{persona} te ha contado cómo era todo cuando tenía tu edad. Has pedido otra historia.', { con: 'abuelo', cercania: 9, felicidad: 6, peso: 1.5 }),
+  pasa('abuelo-receta', 8, 30, '{persona} te ha enseñado su receta secreta. Has jurado no contarla.', { con: 'abuelo', cercania: 8, felicidad: 5, habilidad: ['cocina', 9] }),
   pasa('nieto-juego', 45, 95, '{persona} ha venido a pasar el fin de semana. Has jugado en el suelo y levantarte ha sido otra historia.', { con: 'nieto', cercania: 10, felicidad: 9, repetirTras: 5, peso: 2 }),
   pasa('nieto-pregunta', 50, 100, '{persona} te ha preguntado cuál ha sido el mejor día de tu vida. Has tardado en responder.', { con: 'nieto', cercania: 7, felicidad: 7, importante: true }),
   pasa('hijo-dibujo', 20, 55, '{persona} te ha dibujado con una capa. Lo has puesto en la nevera.', { con: 'hijoPequeno', cercania: 8, felicidad: 8, repetirTras: 6, peso: 1.5 }),

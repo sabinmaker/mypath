@@ -532,6 +532,9 @@ Elegido por el usuario (23-12-2026). Por dentro se conservan la carpeta de parti
 ### D-100. El juego se publica en GitHub
 Pedido por el usuario (23-12-2026). Sustituye a D-13 y resuelve P-01. El código es público en `github.com/sabinmaker/mypath` y se juega en `sabinmaker.github.io/mypath`. Las partidas no salen del dispositivo. Cada subida a `main` publica la versión nueva sola. La primera visita guarda el juego entero para usarlo sin conexión.
 
+### D-101. A los mayores de la familia, por su parentesco
+Pedido por el usuario (23-12-2026). Los textos dicen «tu madre», «tu abuela» o «tu tío» en vez del nombre. Con padres, abuelos, bisabuelos y tíos. Hermanos, primos, hijos, pareja y amistades siguen por su nombre. Si algo ocurre y tienes dos abuelas o varios tíos, se añade el nombre para saber de quién se habla. Lo ya escrito en el diario no cambia.
+
 ## Pendientes
 
 ### P-02. Copia de seguridad de partidas

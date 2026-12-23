@@ -7,13 +7,13 @@ import { nombreActivo } from './mercado';
 import { hijosDe, parejaActual } from './parentesco';
 import { valorCoche } from './riqueza';
 import { aqui, redondo, renta } from './lugar';
-import { enMoneda } from './textos';
+import { enMoneda, mayuscula } from './textos';
 import { ingresoPrevisto } from './trabajo';
 import { regimenDe } from './romance';
 import { tieneRasgo } from './caracter';
 import { tocar } from './trato';
 import { REGIMENES, type Regimen } from '../datos/familia';
-import { etiqueta, vinculoCon } from './vinculos';
+import { vinculoCon, tuPersonaAntes } from './vinculos';
 import { entregarCasa, habitar, hogar, recibirCasa, tuParte, valorCasa, type Edificio, type Vivienda } from './viviendas';
 
 export interface Heredero { id: string; parte: number }
@@ -141,7 +141,7 @@ function repartir(ctx: Contexto, difunto: Persona) {
     const tuya = Math.round((deuda - dinero) * mia.parte);
     if (mundo.datos.herencias.espera || edadDe(mundo, protagonista(mundo)) < 18) return ctx.emitir('diario.anotar', { texto: '{persona} solo dejaba deudas, y habéis renunciado a la herencia.', tipo: 'familia', personas: [difunto.id] });
     mundo.datos.herencias.espera = { de: difunto.id, casa: null, compensar: [], deuda: tuya };
-    return ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'deuda', texto: `${difunto.nombre}, tu ${etiqueta(mundo, difunto.id)}, debía dinero a gente que conoces. Tu parte serían ${enMoneda(mundo, tuya)}.`, opciones: [{ id: 'renunciar', texto: 'Renunciar a la herencia' }, { id: 'aceptar', texto: 'Pagar lo que debía' }] });
+    return ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'deuda', texto: `${mayuscula(tuPersonaAntes(mundo, difunto.id))} debía dinero a gente que conoces. Tu parte serían ${enMoneda(mundo, tuya)}.`, opciones: [{ id: 'renunciar', texto: 'Renunciar a la herencia' }, { id: 'aceptar', texto: 'Pagar lo que debía' }] });
   }
   dinero -= deuda;
 
@@ -157,7 +157,7 @@ function repartir(ctx: Contexto, difunto: Persona) {
   if (mia && quienes.length > 1) ctx.emitir('herencia.repartida', { de: difunto.id, entre: quienes.map((q) => q.id), importe: Math.round((dinero + (casa ? valor : 0)) * mia.parte) });
   if (puedes) {
     mundo.datos.herencias.espera = { de: difunto.id, casa: casa!, compensar: quienes.filter((q) => q.id !== yo).map((q) => ({ id: q.id, parte: Math.round(valor * q.parte) })), deuda: Math.round(valor * mia!.parte) };
-    ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'casa', texto: `${difunto.nombre}, tu ${etiqueta(mundo, difunto.id)}, ha dejado su casa a varias personas. ¿Qué hacéis con ella?`, opciones: [{ id: 'vender', texto: `Venderla y repartir: te tocan ${enMoneda(mundo, valor * mia!.parte)}` }, { id: 'quedar', texto: `Quedártela pagando ${enMoneda(mundo, resto)} a los demás` }] });
+    ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'casa', texto: `${mayuscula(tuPersonaAntes(mundo, difunto.id))} ha dejado su casa a varias personas. ¿Qué hacéis con ella?`, opciones: [{ id: 'vender', texto: `Venderla y repartir: te tocan ${enMoneda(mundo, valor * mia!.parte)}` }, { id: 'quedar', texto: `Quedártela pagando ${enMoneda(mundo, resto)} a los demás` }] });
   }
 }
 
@@ -169,7 +169,7 @@ function heredarNegocio(ctx: Contexto, difunto: Persona, quienes: Heredero[]) {
   if (!mandas(e) || e.ciudadId !== yo.ciudadId) nombrarDirector(ctx, e);
   const valor = Math.round(Math.max(0, ofertaEmpresa(mundo, e)) * parteEmpresa(e));
   h.negocio = { de: difunto.id, e, valor };
-  ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'negocio', texto: `${difunto.nombre}, tu ${etiqueta(mundo, difunto.id)}, tenía un negocio: ${propio.nombre}. ${mia.parte < 0.995 ? `Te toca el ${Math.round(mia.parte * 100)} %.` : 'Ahora es tuyo.'}`, opciones: [{ id: 'seguir', texto: 'Quedarte con él' }, { id: 'vender', texto: `Vender tu parte por ${enMoneda(mundo, valor)}` }] });
+  ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'negocio', texto: `${mayuscula(tuPersonaAntes(mundo, difunto.id))} tenía un negocio: ${propio.nombre}. ${mia.parte < 0.995 ? `Te toca el ${Math.round(mia.parte * 100)} %.` : 'Ahora es tuyo.'}`, opciones: [{ id: 'seguir', texto: 'Quedarte con él' }, { id: 'vender', texto: `Vender tu parte por ${enMoneda(mundo, valor)}` }] });
 }
 /** Un negocio que ya funcionaba y del que solo se sabía el nombre. */
 export function negocioHeredado(mundo: Mundo, propio: { tipo: string; nombre: string; desde: number }, ciudadId: string, socios: Empresa['socios'], tiron = 1.05): Empresa {

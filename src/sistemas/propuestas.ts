@@ -14,10 +14,10 @@ import { emprender } from './ocupaciones';
 import { esEx, hijosDe, parejaActual, parentesco } from './parentesco';
 import { deDonde, reencontrar } from './pasado';
 import { limitar } from './salud';
-import { enMoneda } from './textos';
+import { enMoneda, mayuscula } from './textos';
 import { bloqueado } from './romance';
 import { tocar } from './trato';
-import { AMIGO, amistades, conPapel, conPareja, esFamilia, esMiPareja, etiqueta, presentar, vinculoCon } from './vinculos';
+import { AMIGO, amistades, conPapel, conPareja, esFamilia, esMiPareja, etiqueta, presentar, vinculoCon, tuPersona } from './vinculos';
 import { distancia, lejosDeTi } from './residencia';
 import { presupuestoViaje, vivirViaje, type PlanViaje } from './viajes';
 
@@ -72,7 +72,7 @@ function entregar(mundo: Mundo, id: string, importe: number) {
 const seNota = (mundo: Mundo, id: string, importe: number) => Math.min(12, 1 + 9 * Math.sqrt(importe / Math.max(1, renta(mundo, 6000, id) + (mundo.datos.riqueza[id]?.ahorros ?? 0) * 0.4)));
 
 const RITMO = 0.32;
-const quien = (mundo: Mundo, id: string) => `Tu ${etiqueta(mundo, id)} ${persona(mundo, id).nombre}`;
+const quien = (mundo: Mundo, id: string) => mayuscula(tuPersona(mundo, id));
 const recientes = (mundo: Mundo, tipo: TipoPropuesta, anios: number) => mundo.datos.propuestas.registro.some((r) => r.tipo === tipo && mundo.anio - r.anio < anios);
 const debe = (mundo: Mundo, id: string) => mundo.datos.propuestas.enCurso.some((x) => x.personaId === id);
 

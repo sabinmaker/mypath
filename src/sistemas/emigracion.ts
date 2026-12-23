@@ -15,8 +15,8 @@ import { elOtro, hijosDe, parejaActual, parentesco } from './parentesco';
 import { distancia, llegarConFamilia, origenDe, trasladar } from './residencia';
 import { dejarCasa } from './riqueza';
 import { limitar } from './salud';
-import { enMoneda } from './textos';
-import { esAutoridad, esMiPareja, etiqueta, vinculoCon } from './vinculos';
+import { enMoneda, mayuscula } from './textos';
+import { esAutoridad, esMiPareja, vinculoCon, tuPersona } from './vinculos';
 
 interface Idea { id: string; ciudadId: string; motivo: MotivoIrse }
 
@@ -126,7 +126,7 @@ function recoger(ctx: Contexto, fallecido: string) {
     const quedan = h.progenitores.map((id) => persona(mundo, id)).filter((x) => x.id !== fallecido && vive(x)), con = quedan[0];
     if (!con || quedan.some((x) => x.ciudadId === h.ciudadId)) continue;
     llevar(ctx, [h.id], con.ciudadId, con.paisId !== h.paisId);
-    if (con.id === yo.id) ctx.emitir('diario.anotar', { texto: `tu ${etiqueta(mundo, h.id)} ${h.nombre} se ha venido a vivir contigo.`, tipo: 'familia', personas: [h.id], importante: true });
+    if (con.id === yo.id) ctx.emitir('diario.anotar', { texto: `${tuPersona(mundo, h.id)} se ha venido a vivir contigo.`, tipo: 'familia', personas: [h.id], importante: true });
   }
 }
 
@@ -146,10 +146,10 @@ function marcharse(ctx: Contexto, { id, ciudadId, motivo }: Idea, vuelve = false
   // Lo cuenta quien más cerca tienes de los que se van.
   const cerca = (x: string) => vinculoCon(mundo, x)?.cercania ?? -1, quien = [...hogar].sort((a, b) => cerca(b) - cerca(a))[0]!;
   if (cerca(quien) < 0 || !vive(yo) || (vinculoCon(mundo, quien)!.distante && parentesco(mundo, yo.id, quien) === null)) return;
-  const q = persona(mundo, quien), pariente = parentesco(mundo, yo.id, quien) !== null, importante = cruza && (cerca(quien) >= 50 || /^(padre|madre|hij|(medi[oa] )?herman)/.test(parentesco(mundo, yo.id, quien) ?? ''));
+  const pariente = parentesco(mundo, yo.id, quien) !== null, importante = cruza && (cerca(quien) >= 50 || /^(padre|madre|hij|(medi[oa] )?herman)/.test(parentesco(mundo, yo.id, quien) ?? ''));
   const nombres = hogar.filter((x) => x !== quien && vinculoCon(mundo, x)).map((x) => persona(mundo, x).nombre).join(', ').replace(/, ([^,]*)$/, ' y $1');
   const con = nombres ? ` con ${nombres}` : hogar.length > 1 || vinculoCon(mundo, quien)?.vida?.hijos ? ' con su familia' : '';
-  const sujeto = `tu ${etiqueta(mundo, quien)} ${q.nombre}`, contigo = ciudadId === yo.ciudadId;
+  const sujeto = tuPersona(mundo, quien), contigo = ciudadId === yo.ciudadId;
   // Quien acompaña a otro a su tierra no vuelve: se va.
   const suya = previas[quien], regresa = vuelve && suya && ciudadPorId(suya.casa).paisId === pais.id, anios = regresa ? mundo.anio - suya.desde : 0;
   const texto = contigo ? `${sujeto} se ha venido a vivir a ${ciudadPorId(ciudadId).nombre}${con}. Ahora os tenéis cerca.`
@@ -235,7 +235,7 @@ export const emigracion: Sistema = {
       const pagar = edadDe(mundo, protagonista(mundo)) >= 18 && mundo.datos.dinero.efectivo >= costeAyuda(mundo);
       ctx.emitir('decision.plantear', {
         origen: 'emigracion', sucesoId: 'irse', personaId: id,
-        texto: `Tu ${etiqueta(mundo, id)} ${p.nombre} se plantea irse a vivir a ${nombreLugar(idea.ciudadId)}. ${azar.elegir(PORQUES[idea.motivo])} Antes de decidirse, quiere saber qué piensas.`,
+        texto: `${mayuscula(tuPersona(mundo, id))} se plantea irse a vivir a ${nombreLugar(idea.ciudadId)}. ${azar.elegir(PORQUES[idea.motivo])} Antes de decidirse, quiere saber qué piensas.`,
         opciones: [
           { id: 'animar', texto: 'Animarle a que se vaya' },
           { id: 'quedarse', texto: 'Pedirle que se quede' },

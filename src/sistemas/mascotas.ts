@@ -4,9 +4,9 @@ import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { conviviente } from './dinero';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { aqui } from './lugar';
-import { hijosDe } from './parentesco';
+import { hijosDe, comoLlamas } from './parentesco';
 import { limitar } from './salud';
-import { enMoneda } from './textos';
+import { enMoneda, mayuscula } from './textos';
 import { vinculoCon } from './vinculos';
 
 export type Origen = 'adoptada' | 'comprada' | 'cria' | 'encontrada';
@@ -127,7 +127,7 @@ function morir(ctx: Contexto, m: Mascota) {
   if (e.trato >= 0.4) for (const id of casa) ctx.emitir('persona.efecto', { personaId: id, felicidad: id === fav ? -9 : -3 });
   const quien = m.especie === 'peces' ? `La pecera se ha quedado vacía. Adiós a ${m.nombre} y compañía.` : `Ha muerto ${m.nombre}, tu ${e.nombre.toLowerCase()}, con ${m.edad === 1 ? 'un año' : m.edad ? `${m.edad} años` : 'unos meses'}.`;
   ctx.emitir('diario.anotar', {
-    texto: `${quien} ${larga ? 'Ha tenido una vida larga y buena a tu lado.' : m.mal ? `Tenía ${m.mal.nombre} y no se ha podido hacer más.` : 'Ha sido demasiado pronto.'}${fav && e.trato >= 0.4 ? ` ${persona(mundo, fav).nombre} es quien más lo está notando.` : ''}`,
+    texto: `${quien} ${larga ? 'Ha tenido una vida larga y buena a tu lado.' : m.mal ? `Tenía ${m.mal.nombre} y no se ha podido hacer más.` : 'Ha sido demasiado pronto.'}${fav && e.trato >= 0.4 ? ` ${mayuscula(comoLlamas(mundo, fav, true))} es quien más lo está notando.` : ''}`,
     importante: e.trato >= 0.8 || m.carino > 70, ...(fav && e.trato >= 0.4 && { tipo: 'familia' as const }),
   });
   // Quien convivía con ella también la echa de menos.
@@ -285,7 +285,7 @@ export const mascotas: Sistema = {
       d.tuyas = d.tuyas.filter((x) => x !== m);
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -Math.round(2 + m.carino / 12) });
       if (fav) { ctx.emitir('persona.efecto', { personaId: fav, felicidad: -6 }); ctx.emitir('vinculo.cambia', { personaId: fav, cercania: -7, suceso: true }); }
-      ctx.emitir('diario.anotar', { texto: `Has buscado otra familia para ${m.nombre}. Le irá bien, pero la casa se ha quedado muy callada.${fav ? ` ${persona(mundo, fav).nombre} no te ha hablado en una semana.` : ''}` });
+      ctx.emitir('diario.anotar', { texto: `Has buscado otra familia para ${m.nombre}. Le irá bien, pero la casa se ha quedado muy callada.${fav ? ` ${mayuscula(comoLlamas(mundo, fav, true))} no te ha hablado en una semana.` : ''}` });
     },
 
     'residencia.cambia': (ctx) => mudarse(ctx),

@@ -20,7 +20,7 @@ import { ciudadDe, escuelaDe, factorSueldo, jubilacionDe, oportunidades, paisDe,
 import { grado, parejaActual } from './parentesco';
 import { limitar } from './salud';
 import { segunGenero } from './textos';
-import { etiqueta, vinculoCon } from './vinculos';
+import { vinculoCon, tuPersona } from './vinculos';
 
 /** Hasta dónde estudia alguien y a qué edad termina. Se decide a los 16 años. */
 export interface Plan { nivel: Nivel; titulos: string[]; fin: number }
@@ -423,7 +423,7 @@ export const ocupaciones: Sistema = {
       const intimo = () => vinculoCon(mundo, p.id) && (CERCANOS.has(grado(mundo, mundo.protagonistaId, p.id)?.join() ?? '') || parejaActual(mundo, p.id) === parejaActual(mundo, mundo.protagonistaId) && !!parejaActual(mundo, p.id));
       anioLaboral(ctx, p, suyo, caracterDe(mundo, p.id), rachaParo(mundo, p.id), (que, empresa) => {
         ctx.emitir('empleo.cambia', { personaId: p.id, que, ...(empresa && { empresa }) });
-        if (intimo()) ctx.emitir('diario.anotar', { texto: `tu ${etiqueta(mundo, p.id)} ${p.nombre} ${contarCambio(p, suyo, que)}`, tipo: 'familia', personas: [p.id], menor: !['jubilacion', 'negocio', 'quiebra'].includes(que) });
+        if (intimo()) ctx.emitir('diario.anotar', { texto: `${tuPersona(mundo, p.id)} ${contarCambio(p, suyo, que)}`, tipo: 'familia', personas: [p.id], menor: !['jubilacion', 'negocio', 'quiebra'].includes(que) });
       });
     }
   },

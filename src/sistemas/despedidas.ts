@@ -6,7 +6,7 @@ import { enPrision } from './ausencia';
 import { caracterDe } from './caracter';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { aqui, renta } from './lugar';
-import { gemeloDe, hermanosDe, hijosDe, parentesco } from './parentesco';
+import { gemeloDe, hermanosDe, hijosDe, parentesco, comoLlamas } from './parentesco';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda } from './textos';
@@ -65,9 +65,9 @@ function presentes(mundo: Mundo, id: string): string[] {
 }
 
 function pedirPalabras(ctx: Contexto, id: string) {
-  const { mundo } = ctx, { nombre } = persona(mundo, id);
+  const { mundo } = ctx;
   ctx.emitir('decision.plantear', {
-    origen: 'despedidas', sucesoId: `palabras:${id}`, personaId: id, espera: true, texto: `Antes de terminar, preguntan si alguien quiere decir unas palabras sobre ${nombre}. Te miran a ti.`,
+    origen: 'despedidas', sucesoId: `palabras:${id}`, personaId: id, espera: true, texto: `Antes de terminar, preguntan si alguien quiere decir unas palabras sobre ${comoLlamas(mundo, id)}. Te miran a ti.`,
     opciones: (Object.keys(PALABRAS) as Palabras[]).map((k) => ({ id: k, texto: PALABRAS[k].nombre })),
   });
 }
@@ -122,7 +122,7 @@ export const despedidas: Sistema = {
       if (id === yo.id || yo.fallecimiento || !v || edadDe(mundo, yo) < EDAD_ENTENDER) return;
       const p = persona(mundo, id), que = parentesco(mundo, yo.id, id), eraPareja = mundo.datos.parejas.some((x) => x.fin === 'muerte' && x.hasta === mundo.anio && [x.a, x.b].includes(id) && [x.a, x.b].includes(yo.id));
       mundo.datos.despedidas.tumbas[id] = { como: 'sencilla', anio: mundo.anio, ciudadId: p.ciudadId };
-      const quien = `${p.nombre}, tu ${etiqueta(mundo, id)}`;
+      const quien = /^(padre|madre)$/.test(que ?? '') ? `tu ${que}` : `${p.nombre}, tu ${etiqueta(mundo, id)}`;
       if (teTocaOrganizar(mundo, id)) {
         const tuyo = mundo.datos.dinero.efectivo;
         return ctx.emitir('decision.plantear', {

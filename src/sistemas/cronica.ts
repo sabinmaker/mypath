@@ -2,6 +2,7 @@
  * Cuenta lo que ha pasado de verdad en los demás sistemas: elecciones, leyes, competiciones, bolsa, tu empresa, la gente que conoces.
  * Va después de todos ellos y solo lee sus datos. Las leyes sí nacen aquí, según quién gobierne.
  */
+import { mayuscula } from './textos';
 import { LEYES, leyPorId, type FichaLey, type Ambito, type CategoriaNoticia, type Nivel } from '../datos/noticias';
 import { gobiernoDe } from '../datos/lugares/laboral';
 import { oficioPorId, SECTORES, type Sector } from '../datos/oficios';
@@ -35,7 +36,6 @@ function toca(mundo: Mundo, clave: string, anios: number): boolean {
 const laLiga = (nombre: string) => (/^(La|El)/.test(nombre) ? nombre : `la ${nombre}`);
 const articulo = (partido: string) => (/^(Partido|Círculo)/.test(partido) ? 'el' : 'la');
 const porCiento = (n: number, d = 1) => `${(Math.abs(n) * 100).toLocaleString('es-ES', { maximumFractionDigits: d })} %`;
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // ───────── Política ─────────
 

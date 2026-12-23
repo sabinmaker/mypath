@@ -1,12 +1,11 @@
 /** Escenas con decisión que comparten prisión, banda y vecinos: se plantean igual y cada sistema aplica lo suyo. */
 import type { Efectos, Lance } from '../datos/lances';
-import { persona } from '../motor/consultas';
 import type { Contexto } from '../motor/tipos';
 import { caracterDe } from './caracter';
 import { redondo, renta } from './lugar';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
-import { enMoneda } from './textos';
+import { enMoneda, rellenar } from './textos';
 import { vinculoCon } from './vinculos';
 
 const sucesoDe = (l: Lance, personaId?: string) => `lance:${l.id}${personaId ? `:${personaId}` : ''}`;
@@ -15,7 +14,7 @@ export function plantearLance(ctx: Contexto, origen: string, l: Lance, personaId
   const { mundo } = ctx;
   ctx.emitir('decision.plantear', {
     origen, sucesoId: sucesoDe(l, personaId), espera: true, ...(personaId && { personaId }),
-    texto: l.texto.replaceAll('{persona}', personaId ? persona(mundo, personaId).nombre : ''),
+    texto: rellenar(l.texto, mundo, personaId),
     opciones: l.opciones.map((o, i) => {
       const coste = o.coste ? redondo(renta(mundo, o.coste)) : 0;
       return { id: String(i), texto: o.texto, ...(coste && { detalle: `Cuesta ${enMoneda(mundo, coste)}`, ...(mundo.datos.dinero.efectivo < coste && { no: 'No puedes pagarlo' }) }) };
