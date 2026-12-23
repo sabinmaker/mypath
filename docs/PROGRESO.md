@@ -12,7 +12,7 @@
 - Icono nuevo, un dado con un corazón, en Windows y en el iPhone (D-97).
 - El juego se llama MyPath (D-99) y está publicado en GitHub (D-100). Funciona sin conexión tras la primera visita. Comprobado en la dirección real con un iPhone simulado; falta uno real.
 
-**Después de la 0.25.0:** los textos nombran a los mayores de la familia por su parentesco (D-101). Propuestas para simplificar la interfaz, a la espera de que el usuario elija.
+**Después de la 0.25.0:** los textos nombran a los mayores de la familia por su parentesco (D-101). Hay seis propuestas para simplificar la interfaz (ficha de persona, Relaciones, Trabajo, Perfil, menú y tarjetas); el usuario las aplaza de momento.
 
 **Siguiente:** lo que el usuario decida. Aplazadas: casas con historia, retos de vida e interfaz nueva.
 
