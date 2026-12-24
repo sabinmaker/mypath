@@ -9,13 +9,13 @@ export interface FichaAccionTrabajo {
   bien: string[]; mal?: string[];
 }
 export const ACCIONES_TRABAJO: FichaAccionTrabajo[] = [
-  { id: 'consejo', nombre: 'Pedir consejo a quien manda', detalle: 'Mejora vuestra relación y tu rendimiento', energia: 3, porAnio: 2, prueba: { de: 'social', dificultad: 34 },
+  { id: 'consejo', nombre: 'Pedir consejo a quien manda', detalle: 'Mejora vuestra relación y tu rendimiento', energia: 0, porAnio: 2, prueba: { de: 'social', dificultad: 34 },
     bien: ['{persona} ha dejado el café a medias para explicarte cómo lo haría. Has tomado nota de casi todo.', 'Has preguntado a {persona} qué puedes mejorar. Traía la lista hecha.'], mal: ['{persona} te ha dicho que lo habléis otro día. Nadie ha dicho qué día.'] },
   { id: 'idea', nombre: 'Proponer una mejora', detalle: 'Si convence, ganas prestigio', energia: 6, porAnio: 2, prueba: { de: 'inteligencia', dificultad: 54 },
     bien: ['Tu propuesta se ha aprobado. Ahora la llaman «el sistema nuevo», que es lo más parecido a un homenaje.', 'Has propuesto una forma más sencilla de hacerlo y ha funcionado a la primera.'], mal: ['Tu idea ha quedado apuntada en una pizarra que se borra los viernes.', 'Han dicho que ya se probó una vez. Fue en otra empresa, pero no han querido oír más.'] },
-  { id: 'condiciones', nombre: 'Hablar de tu horario', detalle: 'Pedir menos horas o un horario mejor', energia: 4, porAnio: 1, prueba: { de: 'carisma', dificultad: 58 },
+  { id: 'condiciones', nombre: 'Hablar de tu horario', detalle: 'Pedir menos horas o un horario mejor', energia: 0, porAnio: 1, prueba: { de: 'carisma', dificultad: 58 },
     bien: ['Has conseguido un horario mejor. Has salido con luz y no sabías qué hacer con ella.', 'Han aceptado cambiarte el horario. Tu casa te ha mirado como a una visita.'], mal: ['Has pedido otro horario. Te han enseñado un cuadrante con cara de tragedia.'] },
-  { id: 'equipo', nombre: 'Salir con el equipo', detalle: 'Mejora el ambiente', energia: 7, coste: 25, porAnio: 2,
+  { id: 'equipo', nombre: 'Salir con el equipo', detalle: 'Mejora el ambiente', energia: 0, coste: 25, porAnio: 2,
     bien: ['Habéis ido a cenar después del trabajo. A las once ya nadie hablaba de trabajo.', 'Habéis jugado a los bolos. {persona} ha resultado ser temible.'] },
   { id: 'formar', nombre: 'Enseñar a tu equipo', detalle: 'Solo si tienes gente a tu cargo', energia: 9, porAnio: 2,
     bien: ['Has dedicado unas tardes a enseñar a {persona}. Ya hace dos cosas mejor que tú, y te ha gustado.', 'Has repartido mejor el trabajo. El equipo te ha traído pasteles, que es lo más parecido a una nota alta.'] },

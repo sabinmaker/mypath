@@ -4,6 +4,9 @@ import { protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import { Escenario, figura } from './escenas/Escenario';
 import { genteDeDecision, lugarDeDecision } from './escenas/lugares';
+import { Medidor, palabra } from './Medidor';
+import { Cinta } from './Momento';
+import { medidasDecision, temaDecision, tituloDecision } from './temas';
 import { nombreRasgo } from './textos';
 
 const DONDE: Record<Momento, string> = {
@@ -20,12 +23,15 @@ export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcio
   // Si surge haciendo algo más abajo en la página, hay que llevar hasta aquí la vista y el teclado.
   useEffect(() => { if (pendiente?.momento) { titulo.current?.scrollIntoView({ block: 'center' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
   if (!pendiente) return null;
-  const lugar = lugarDeDecision(mundo, pendiente);
+  const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente);
   return (
-    <section className="decision" aria-labelledby="pregunta" key={clave}>
-      <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />
-      <h2 id="pregunta" ref={titulo} tabIndex={-1}>{pendiente.texto}</h2>
-      {pendiente.momento && <p>{DONDE[pendiente.momento]}</p>}
+    <section className="decision" aria-labelledby="pregunta" aria-describedby="suceso" key={clave}>
+      <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))}><Cinta tema={temaDecision(mundo, pendiente)} /></Escenario>
+      <h2 id="pregunta" ref={titulo} tabIndex={-1}>{tituloDecision(pendiente)}</h2>
+      <p id="suceso">{pendiente.texto}{pendiente.momento && <small>{DONDE[pendiente.momento]}</small>}</p>
+      <div className="medidas">
+        {medidas.map((m) => (m.tipo === 'medidor' ? <Medidor key={m.nombre} nombre={m.nombre} valor={m.valor} texto={palabra(m.valor, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} /> : <p key={m.nombre} className="cuenta"><span>{m.nombre}</span><b>{m.valor}</b></p>))}
+      </div>
       <div className="caminos">
         {pendiente.opciones.map((o) => (
           <button key={o.id} disabled={!!o.no} onClick={() => alDecidir(o.id)}>

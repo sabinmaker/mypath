@@ -151,7 +151,7 @@ export const ACCIONES: FichaAccion[] = [
   },
   {
     id: 'pedirayuda', nombre: 'Pedir ayuda', clase: 'juntos', edad: [8, 12], cercania: [35, 100], base: 0.6, atributo: 'social', molesta: ['egoista', 'perezoso'],
-    bien: { cercania: 3, felicidad: 4, energia: 7, trato: { confianza: 5 }, textos: ['Le has pedido ayuda a {persona} y ha aparecido con las mangas remangadas.', 'No podías con todo y {persona} se ha quedado con la mitad.'] },
+    bien: { cercania: 3, felicidad: 4, trato: { confianza: 5 }, textos: ['Le has pedido ayuda a {persona} y ha aparecido con las mangas remangadas.', 'No podías con todo y {persona} se ha quedado con la mitad.'] },
     regular: ['Le has pedido ayuda a {persona}. Ha hecho lo que ha podido, que no era mucho.'],
     mal: { cercania: -4, felicidad: -3, trato: { roce: 4 }, textos: ['Le has pedido ayuda a {persona} y justo ese día tenía algo. Y el siguiente.'] },
   },

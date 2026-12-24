@@ -550,8 +550,32 @@ Pedido por el usuario (24-12-2026). Orientación desde los 13 años; cambio de n
 ### D-106. Origen y estudios de cada persona
 Pedido por el usuario (24-12-2026). La ficha dice dónde nació cada uno, de dónde vienen sus antepasados y qué ha estudiado.
 
+### D-107. Testamento con reparto y peleas
+Pedido por el usuario (24-12-2026). Eliges cuánto deja tu testamento a cada uno; al abrirlo, quien recibe menos de lo que esperaba se duele y puede pelearse con quien sale ganando.
+
+### D-108. Tratar con la gente no gasta energía
+Pedido por el usuario (24-12-2026). Hablar, abrazar, quedar y todo lo demás que se hace con alguien no cuesta energía. Se mantiene el límite de veces al año. Salir a conocer gente nueva sí gasta.
+
+### D-109. Menú de cinco sitios
+Pedido por el usuario para ver cómo queda (24-12-2026): Este año, Gente, Ocio, Trabajo y dinero, y Tú. Nada sale dos veces; Trabajo y Perfil tienen partes plegadas; Gente se divide en familia, amigos y otros, con buscador; la ficha de cada persona enseña seis acciones recomendadas y el resto en «Ver todas». Falta que el usuario diga si se queda.
+
+### D-110. Decidir si se tiene el bebé
+Pedido por el usuario (24-12-2026). Ante un embarazo se puede elegir no tenerlo. Si lo espera el protagonista, decide el jugador; si lo espera la otra persona, puede decirle lo que prefiere y la última palabra es de ella. Se cuenta sin detalles.
+
+### D-111. Cuadros con dibujo y datos
+Pedido por el usuario con imágenes de ejemplo (24-12-2026). Lo importante sale en un cuadro con tema, título, dibujo y datos: estudios, trabajo, ascensos, fichajes (con la equipación y el contrato), títulos, hijos, boda, casa, coche, negocio, país nuevo, cargo, jubilación y condena. Cada decisión lleva también su tema, su título, su dibujo y lo que cuenta en ella. Las equipaciones son inventadas, con los colores del club.
+
+### D-112. Más acontecimientos
+Pedido por el usuario (24-12-2026). 49 acontecimientos con decisión de todos los estilos, entre ellos los dos de sus ejemplos: el primer beso y la pareja que quiere dejarlo.
+
+### D-113. Equipos deportivos en los centros de estudios
+Pedido por el usuario (24-12-2026). Solo algunos colegios, institutos y universidades tienen equipos, y cada uno de unos cuantos deportes, nunca de todos. En Estados Unidos es lo normal; en España y casi toda Europa, sobre todo en los privados. Los porcentajes de cada grupo de países son aproximaciones propias, no datos oficiales. De niños entra todo el mundo; después hay que ganarse el sitio. En las universidades de Estados Unidos y Canadá, jugar bien paga la matrícula y puede traer ofertas.
+
+### D-114. Escudos y equipaciones
+Pedido por el usuario (24-12-2026). Los 140 clubes de verdad (LaLiga, Premier, Serie A, Bundesliga, Ligue 1, NBA e invitados europeos) visten con sus colores y su dibujo de camiseta. Los escudos son **diseños propios**, con iniciales y un símbolo sencillo: los oficiales son marcas registradas y no se copian, y se evitan el símbolo y la silueta más reconocibles de cada club. Tampoco salen patrocinadores ni marcas de ropa. Los clubes inventados y los centros de estudios tienen el suyo, siempre igual. Todo se busca por el club al dibujarlo, así que vale también para partidas ya empezadas. Los colores y dibujos se han puesto sin consultar cada temporada.
+
 ## Pendientes
 
 ### P-03. Interfaz nueva
-**Estado:** aplazada a una versión futura por decisión del usuario (23-12-2026). De momento se queda la interfaz actual.
+**Estado:** sustituida en parte por D-109, a la espera de lo que decida el usuario.
 La propuesta está en `docs/propuesta-interfaz.png` y el código de la muestra en `docs/propuesta-interfaz/`: paisaje con árbol y persona, línea de vida, familia como árbol genealógico y menú de seis apartados (Hoy, Gente, Ocio, Trabajo, Dinero y Mundo).

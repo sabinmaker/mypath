@@ -323,7 +323,7 @@ export function motivoNoBuscar(mundo: Mundo): string | null {
 /** Las veces que quieras: solo te frena la energía. */
 const SALIR: Requisitos = { clave: 'conocer', energia: COSTE.conocerGente, porAnio: Infinity };
 
-export const LOCALIZAR = (id: string): Requisitos => ({ clave: `reencontrar:${id}`, energia: COSTE.conocerGente, edad: [10, 120], porAnio: 1 });
+export const LOCALIZAR = (id: string): Requisitos => ({ clave: `reencontrar:${id}`, edad: [10, 120], porAnio: 1 });
 export const motivoNoReencontrar = (mundo: Mundo, id: string): string | null => {
   const r = mundo.datos.pasado.gente[id];
   return !r?.v || r.p.fallecimiento ? 'Ya no es posible' : motivoNoHacer(mundo, LOCALIZAR(id));
@@ -335,7 +335,7 @@ export function cuadrilla(mundo: Mundo, grupo: Cuadrilla): string[] {
   return (grupo === 'amigos' ? amistades(mundo).filter((id) => vinculoCon(mundo, id)!.cercania >= AMIGO) : conPapel(mundo, grupo))
     .filter((id) => !vinculoCon(mundo, id)!.enemistad && !lejosDeTi(mundo, id) && !esMiPareja(mundo, id));
 }
-const QUEDAR = (grupo: Cuadrilla): Requisitos => ({ clave: `quedar:${grupo}`, energia: COSTE.quedar, edad: [4, 120] });
+const QUEDAR = (grupo: Cuadrilla): Requisitos => ({ clave: `quedar:${grupo}`, edad: [4, 120] });
 export const motivoNoQuedar = (mundo: Mundo, grupo: Cuadrilla): string | null => (cuadrilla(mundo, grupo).length < 2 ? 'Hace falta más gente' : motivoNoHacer(mundo, QUEDAR(grupo)));
 const PLANES: Record<Cuadrilla, [texto: string, hasta: number][]> = {
   clase: [['Has invitado a toda la clase a tu cumpleaños. Ha sobrado tarta, pero por poco.', 13], ['Has organizado un partido contra la otra clase. Habéis perdido y os da igual.', 13], ['Habéis hecho una excursión toda la clase y has acabado hablando con gente con la que nunca hablabas.', 17], ['Has juntado a toda la clase para celebrar el final de los exámenes.', 120]],
@@ -349,7 +349,7 @@ export function edadesParaSalir(a: number, b: number): boolean {
 }
 
 /** `falta`: ahora mismo no te queda energía para ella. */
-export interface AccionPosible { id: string; nombre: string; clase: ClaseAccion; energia: number; coste: number; falta: boolean }
+export interface AccionPosible { id: string; nombre: string; clase: ClaseAccion; coste: number; falta: boolean }
 /** Cuántas cosas distintas se comparten en un año. */
 export const topeCon = (mundo: Mundo, id: string) => (esMiPareja(mundo, id) || persona(mundo, id).progenitores.includes(mundo.protagonistaId) ? ACCIONES_CON_LOS_TUYOS : ACCIONES_POR_PERSONA);
 
@@ -358,7 +358,7 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   const yo = protagonista(mundo), otro = persona(mundo, id), v = vinculoCon(mundo, id);
   if (!v || yo.fallecimiento || otro.fallecimiento || hechasCon(mundo, id).length >= topeCon(mundo, id) || mundo.datos.sucesos.pendiente) return [];
   const edad = edadDe(mundo, yo), suya = edadDe(mundo, otro);
-  if (bloqueado(mundo, id)) return [{ id: 'desbloquear', nombre: PASOS.desbloquear!, clase: 'paso', energia: 0, coste: 0, falta: false }];
+  if (bloqueado(mundo, id)) return [{ id: 'desbloquear', nombre: PASOS.desbloquear!, clase: 'paso', coste: 0, falta: false }];
   const grupo = grupoDe(mundo, id), hijo = otro.progenitores.includes(yo.id), animo = mundo.datos.animo[id]?.valor ?? 60, pareja = parejaActual(mundo, yo.id);
   /** Solo cuando viene a cuento. */
   const cuadra: Record<string, () => boolean> = {
@@ -387,7 +387,7 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   const hechas = hechasCon(mundo, id);
   return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p))).map((p) => ({ id: p, nombre: PASOS[p]!, clase: 'paso' as const, coste: 0 }))]
     .filter((a) => !hechas.includes(a.id) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
-    .map((a) => ({ ...a, energia: COSTE.accion[a.id]!, falta: mundo.datos.energia.valor < COSTE.accion[a.id]! || (a.coste > 0 && mundo.datos.dinero.efectivo < a.coste) }));
+    .map((a) => ({ ...a, falta: a.coste > 0 && mundo.datos.dinero.efectivo < a.coste }));
 }
 /** Lo que ya has hecho este año con esa persona. */
 export const hechasCon = (mundo: Mundo, id: string): string[] => {
@@ -672,7 +672,7 @@ export const vinculos: Sistema = {
       if (!accion) throw new Error('Ahora no puedes hacer eso');
       // La primera es la que más une; las siguientes del mismo año, menos.
       const parte = REPETIDO[hechasCon(mundo, personaId).length]!;
-      hacer(ctx, { clave: `con:${personaId}:${accionId}`, energia: accion.energia, coste: accion.coste });
+      hacer(ctx, { clave: `con:${personaId}:${accionId}`, coste: accion.coste });
       if (accion.coste) ctx.emitir('dinero.mueve', { concepto: 'Planes con los tuyos', importe: -accion.coste });
       const v = vinculoCon(mundo, personaId)!;
       v.accion = mundo.anio;
@@ -687,7 +687,6 @@ export const vinculos: Sistema = {
       tratar(ctx, personaId, r.cercania > 0 ? r.cercania * parte : r.cercania);
       if (r.trato) tocar(v.trato, r.trato);
       if (r.quimica && !esMiPareja(mundo, personaId)) v.quimica = limitar(v.quimica + r.quimica);
-      if (r.energia) ctx.emitir('energia.cambia', { puntos: r.energia });
       if (salio === 'bien' && ficha.ensena && persona(mundo, personaId).progenitores.includes(mundo.protagonistaId)) ctx.emitir('persona.aprende', { personaId, atributos: ficha.ensena });
       ctx.emitir('trato.vivido', { personaId, accionId, salio });
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: r.felicidad && (r.felicidad > 0 ? Math.round(r.felicidad * parte * 10) / 10 : r.felicidad) });

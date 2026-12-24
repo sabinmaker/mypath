@@ -202,8 +202,7 @@ export const ocio: Sistema = {
       if (solo1 && !p.organiza) {
         const { cercania } = vinculoCon(mundo, solo1)!;
         if (cercania < 32 && !esFamilia(mundo, solo1) && !azar.ocurre(0.35 + cercania / 60 + (invita ? 0.15 : 0))) {
-          // Sin energía también se puede preguntar, si el plan no cansa.
-          hacer(ctx, { clave: `invitar:${solo1}`, energia: Math.min(1, mundo.datos.energia.valor) });
+          hacer(ctx, { clave: `invitar:${solo1}` });
           ctx.emitir('persona.efecto', { personaId: yo, felicidad: -0.8 });
           return ctx.emitir('diario.anotar', { texto: azar.elegir(['Le has propuesto un plan a {persona}. Ese día no podía. Ni el siguiente.', '{persona} te ha dicho que ya si eso. Ya sabes lo que significa.']), tipo: 'amistad', personas: [solo1], menor: true });
         }

@@ -29,6 +29,8 @@ export const VISITAS: Record<Visita, { nombre: string; textos: string[] }> = {
 export const DISPUTA = {
   /** Probabilidad de partida, lo que suma cada punto de roce y lo que resta la confianza. */
   base: 0.12, roce: 0.007, confianza: 0.0016,
+  /** Lo que suma que el testamento te mejore a ti. */
+  favorito: 0.35,
   /** Por debajo de esto (en euros de España) nadie discute. */
   minimo: 4000,
   ceder: 0.2, abogados: 1400, gana: 0.18, pierde: 0.12,

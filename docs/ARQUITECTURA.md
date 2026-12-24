@@ -258,6 +258,10 @@ Una actividad futura, como un mitin o un partido, solo necesita su ficha y ese a
 - Los partidos pendientes esperan en `sucesos` con `origen: 'deporte'` y no impiden otros acontecimientos del año.
 - La copia de `deportes` es superficial: un club, una liga o un ranking se sustituye (`tocarClub`, `tocarCircuito`…), nunca se modifica en su sitio.
 
+### Equipos de los centros
+
+`sistemas/escolares.ts` calcula qué equipos tiene un centro a partir de su nombre y de la semilla, así que no se guardan. Las costumbres de cada país están en `datos/deportes/escolares.ts`. Competir por el centro es ser aficionado con la marca `escolar` en `atleta.equipo` o `atleta.individual`; al cambiar de centro, `revisarEscolar` la quita.
+
 ### Actividades
 
 - **Planes** (`datos/planes.ts`): cada ficha dice su categoría, edad, precio, energía, textos y riesgo. Añadir uno no exige tocar reglas ni pantallas.
@@ -360,6 +364,12 @@ Las fichas están en `datos/sucesos` y la frecuencia, en `datos/sucesos/ritmo.ts
 
 Al envejecer, `leToca` decide si esa vida tendrá ese acontecimiento y desde qué edad, a partir de la semilla de la partida. Los ajustes son `noTocan`, `retraso` y `suficientes`. No afecta a los que surgen haciendo algo ni a los que son consecuencia de otro.
 
+Todo acontecimiento con decisión necesita su título en `datos/sucesos/titulos.ts`; una prueba lo comprueba. El tema, el título de lo que plantean los demás sistemas y los medidores se deciden en `interfaz/temas.ts`.
+
+### Cuadros de lo importante
+
+`interfaz/momentos.ts` compara la vida antes y después de cada cambio y devuelve los cuadros que tocan, cuatro como mucho. No guarda nada. Para añadir uno basta con otra función en `MIRADAS`.
+
 ## 7. Lugares, contenido y épocas
 
 ### Lugares
@@ -412,7 +422,7 @@ Las fichas se validan automáticamente para detectar datos incompletos o contrad
 
 - Dos espacios por dispositivo, con guardado manual y confirmación antes de sobrescribir.
 - **Escritura segura:** se escribe una copia, se verifica y después se sustituye la anterior.
-- **Versión:** cada partida indica con qué versión se creó, para poder convertirla cuando el juego crezca. La actual es la 28; hay una partida de ejemplo de cada versión en `pruebas/partidas`.
+- **Versión:** cada partida indica con qué versión se creó, para poder convertirla cuando el juego crezca. La actual es la 29; hay una partida de ejemplo de cada versión en `pruebas/partidas`.
 - **Azar:** se guarda su estado. Recargar y repetir las mismas decisiones produce el mismo resultado.
 - **Copia en un archivo:** `interfaz/copia.ts` usa el mismo formato que los espacios. Al abrirla se comprueba y se convierte igual que una partida guardada.
 - **Aviso al salir** cuando haya cambios sin guardar.

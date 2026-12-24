@@ -57,7 +57,7 @@ export function motivoNoPrision(mundo: Mundo, que: AccionPrision): string | null
   if (que === 'plan' && d.plan >= 100) return 'Ya no puedes prepararla más';
   return motivoNoHacer(mundo, REQ(que));
 }
-const VISITA = (id: string): Requisitos => ({ clave: `prision:visita:${id}`, energia: 2, porAnio: 1 });
+const VISITA = (id: string): Requisitos => ({ clave: `prision:visita:${id}`, porAnio: 1 });
 /** Quien podría venir a verte. */
 export const visitasPosibles = (mundo: Mundo): string[] => {
   const yo = protagonista(mundo);

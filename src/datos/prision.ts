@@ -4,10 +4,10 @@ export type AccionPrision = 'ayudar' | 'respeto' | 'enfrentarse' | 'paces' | 'tr
 export interface FichaPrision { nombre: string; detalle: string; energia: number; porAnio: number; /** Solo en prisión de adultos. */ adultos?: true; coste?: number }
 /** Lo que se puede hacer dentro cada año. Nada explica cómo: solo qué pasa después. */
 export const ACCIONES_PRISION: Record<AccionPrision, FichaPrision> = {
-  ayudar: { nombre: 'Echar una mano a quien acaba de llegar', detalle: 'Mejora tu conducta y te lo agradecen', energia: 6, porAnio: 1 },
+  ayudar: { nombre: 'Echar una mano a quien acaba de llegar', detalle: 'Mejora tu conducta y te lo agradecen', energia: 0, porAnio: 1 },
   respeto: { nombre: 'Hacerte respetar en el patio', detalle: 'Se meterán menos contigo, si no acabas en un lío', energia: 10, porAnio: 1 },
   enfrentarse: { nombre: 'Plantar cara a quien va a por ti', detalle: 'Puede acabarse el problema o alargarse tu condena', energia: 14, porAnio: 1 },
-  paces: { nombre: 'Hacer las paces', detalle: 'Hablar antes de que vaya a más', energia: 5, porAnio: 1 },
+  paces: { nombre: 'Hacer las paces', detalle: 'Hablar antes de que vaya a más', energia: 0, porAnio: 1 },
   trapicheo: { nombre: 'Meterte en trapicheos', detalle: 'Da dinero. Si te pillan, pierdes conducta y sumas condena', energia: 8, porAnio: 1, adultos: true },
   recurso: { nombre: 'Recurrir la condena', detalle: 'Un abogado pide que la revisen. Una sola vez por condena', energia: 4, porAnio: 1, adultos: true, coste: 3500 },
   plan: { nombre: 'Pensar en una fuga', detalle: 'Cuanto más tiempo le dediques, más opciones tendrás', energia: 14, porAnio: 1, adultos: true },

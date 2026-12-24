@@ -8,7 +8,7 @@ import { Dibujo, figura } from './Escenario';
 import { animal, arbol, bloque, en, l, nube, o, p, r, revuelto, serie, t, vehiculo, ventanas } from './formas';
 
 /** Lienzo de 160 × 110 con el suelo en y = 110. */
-const EDIFICIOS: Record<ParteActividades | 'casa' | 'trabajo' | 'colegio' | 'universidad', string> = {
+const EDIFICIOS: Record<ParteActividades | 'salud' | 'casa' | 'trabajo' | 'colegio' | 'universidad', string> = {
   casa: p('M22 52L80 8L138 52Z', '#b5493f') + r(32, 50, 96, 60, '#fff3df') + r(112, 50, 16, 60, '#e6d3b5') + r(104, 14, 12, 26, '#8e3730') + r(92, 70, 24, 40, '#2d6a8e', 3) + o(111, 91, 2, 2, '#ffe07a') + r(42, 58, 42, 38, '#7fc0ea', 3) + r(40, 96, 46, 5, '#fff', 1) + arbol(14, 110, 0.55),
   trabajo: bloque(30, 110, 56, 98, '#5d7fb5', '#4a6a9c') + ventanas(33, 16, 40, 78, 3, 7) + bloque(82, 110, 48, 72, '#7f9dcb', '#6a88b6') + ventanas(85, 44, 34, 48, 3, 4) + r(48, 96, 14, 14, '#24466b', 2) + arbol(146, 110, 0.6),
   colegio: bloque(20, 110, 120, 58, '#e3a45c', '#c98843') + p('M54 54L80 28L106 54Z', '#a35a35') + r(60, 52, 40, 58, '#f0c085') + o(80, 62, 8, 8, '#fff') + l('M80 62V57M80 62L83 64', '#0a2a45', 1.5) + ventanas(24, 62, 34, 34, 2, 2) + ventanas(102, 62, 24, 34, 2, 2) + r(71, 84, 18, 26, '#6b3f2a', 2) + l('M80 28V10', '#8896a4', 2) + r(81, 10, 18, 11, '#d8434e'),
@@ -25,7 +25,7 @@ const EDIFICIOS: Record<ParteActividades | 'casa' | 'trabajo' | 'colegio' | 'uni
   justicia: r(20, 102, 120, 8, '#d9cdb2') + r(28, 94, 104, 8, '#e9dfc8') + r(34, 48, 92, 46, '#cdbf9f') + serie(5, (i) => r(36 + i * 20, 46, 9, 48, '#fffaf0')) + r(28, 40, 104, 8, '#fffaf0') + p('M26 40L80 10L134 40Z', '#e9dfc8') + l('M80 36V20M70 23H90', '#a8772a', 2.500) + p('M64 29Q70 35 76 29ZM84 29Q90 35 96 29Z', '#a8772a'),
 };
 
-const NOMBRES: [ParteActividades, string][] = [['planes', 'Planes'], ['aficiones', 'Aficiones'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['salud', 'Salud'], ['justicia', 'Justicia']];
+const NOMBRES: [ParteActividades, string][] = [['planes', 'Planes'], ['aficiones', 'Aficiones'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia']];
 
 const LEJOS = (() => {
   const az = revuelto(4242);
@@ -36,7 +36,7 @@ const LEJOS = (() => {
 })();
 
 /** Lo que pide atención en cada sitio, dicho con palabras. */
-function avisos(mundo: Mundo): Partial<Record<ParteActividades, string>> {
+function avisos(mundo: Mundo): Partial<Record<ParteActividades | 'salud', string>> {
   const { atleta, justicia, prision, concursos } = mundo.datos, yo = protagonista(mundo);
   return {
     ...(expediente(mundo, yo.id).activas.length > 0 && { salud: 'No te encuentras bien' }),
@@ -47,7 +47,7 @@ function avisos(mundo: Mundo): Partial<Record<ParteActividades, string>> {
 }
 
 /** Tu ciudad: cada edificio abre una parte. Con un sitio elegido se encoge para dejar hueco a lo que hay dentro. */
-export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegida: ParteActividades | null; alElegir: (p: ParteActividades | null) => void; alIr: (destino: 'casa' | 'profesional') => void }) {
+export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegida: ParteActividades | null; alElegir: (p: ParteActividades | null) => void; alIr: (destino: 'casa' | 'profesional' | 'salud') => void }) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), { curso } = mundo.datos.estudios, aviso = avisos(mundo), grupo = useRef<HTMLDivElement>(null), yoAhora = figura(mundo, yo.id);
   const oficio = curso ? (edad < 18 ? 'colegio' : 'universidad') : edad < 16 ? 'colegio' : 'trabajo';
   // En el móvil la calle encogida se desliza: que se vea el sitio en el que estás, sin mover la página.
@@ -74,6 +74,7 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
           {!elegida && sitio('casa', EDIFICIOS.casa, 'Tu casa', () => alIr('casa'), { dentro: true })}
           {!elegida && sitio('oficio', EDIFICIOS[oficio], oficio === 'colegio' ? 'Tu colegio' : oficio === 'universidad' ? 'Tus estudios' : 'Tu trabajo', () => alIr('profesional'))}
           {NOMBRES.map(([id, nombre]) => sitio(id, EDIFICIOS[id], nombre, () => alElegir(id), { pulsado: elegida === id, nota: aviso[id] }))}
+          {!elegida && sitio('salud', EDIFICIOS.salud, 'Hospital', () => alIr('salud'), { nota: aviso.salud })}
         </div>
         {!elegida && <><Dibujo clase="trafico uno" vista="0 -10 130 72" s={vehiculo('coche', '#d8434e')} /><Dibujo clase="trafico dos" vista="0 -22 136 84" s={vehiculo('furgoneta', '#f8fbfe')} /></>}
       </div>

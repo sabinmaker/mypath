@@ -61,6 +61,7 @@ export function Resumen({ mundo, alEmpezar, alSeguir }: { mundo: Mundo; alEmpeza
         <section>
           <h2>Lo que dejó</h2>
           <ul className="listado legado">{mundo.datos.herencias.dejado.map((x) => <li key={`${x.id}${x.nombre}`}><strong>{x.nombre}</strong><span className="cifra"><b>{enMoneda(mundo, x.importe)}</b></span></li>)}</ul>
+          {mundo.datos.herencias.lectura.length > 0 && <><h3>Al abrir el testamento</h3><ul className="recientes lectura">{mundo.datos.herencias.lectura.map((x, i) => <li key={i}><p>{x.texto}</p></li>)}</ul></>}
         </section>
       )}
       <section>

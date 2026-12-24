@@ -4,6 +4,20 @@
 
 ## Estado actual
 
+**Versión 0.27.0 (guardado 29): testamento, menú nuevo, cuadros y más acontecimientos.** Terminada, a falta de que el usuario la revise. Decisiones: D-107 a D-114.
+- Testamento con reparto y peleas entre herederos.
+- Menú de cinco sitios, en prueba.
+- Tratar con la gente no gasta energía.
+- Decidir si se tiene el bebé.
+- Cuadros con dibujo y datos para lo importante, y decisiones con tema, título y medidores.
+- 49 acontecimientos nuevos.
+- Equipos deportivos en algunos centros de estudios, según el país y el tipo de centro.
+- Escudos y equipaciones nuevos para todos los clubes, con los colores y el estilo de cada uno.
+
+**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
+
+### Versión 0.26.0
+
 **Versión 0.26.0 (guardado 28): el final de una vida, funciones de cada trabajo, artes, identidad y copias.** Terminada, a falta de que el usuario la revise. Decisiones: D-102 a D-106.
 - Final animado, 42 títulos de vida con su colección y resumen por etapas con cifras.
 - Copia de la partida en un archivo, para sacarla y abrirla.

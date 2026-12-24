@@ -23,6 +23,7 @@ function adulto(semilla = 3, edad = 30, efectivo = 2_000_000): Mundo {
   m.datos.dinero.efectivo = efectivo;
   m.datos.dinero.prestamos = [];
   m.datos.bienes.carnets = ['AM', 'A', 'B'];
+  m.datos.bienes.objetos = [];
   return m;
 }
 
@@ -116,7 +117,7 @@ it('lo tuyo se reparte entero, y el testamento decide solo la parte libre', () =
     let m = structuredClone(ultimo as Mundo);
     m.datos.sucesos.pendiente = null; m.datos.herencias.testamento = null; m.datos.dinero.efectivo = 300_000;
     const hijos = hijosDe(m, m.protagonistaId).filter((h) => !h.fallecimiento);
-    m = hacerTestamento(m, 'ong');
+    m = hacerTestamento(m, { partes: [{ para: 'ong', parte: 100 }], cosas: {} });
     const reparto = legado(m), neto = Math.max(0, patrimonioNeto(m));
     expect(reparto.reduce((n, x) => n + x.importe, 0)).toBe(neto);
     const ong = reparto.find((x) => x.nombre === 'Obras benéficas')!.importe;

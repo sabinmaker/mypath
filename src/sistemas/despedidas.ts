@@ -1,3 +1,4 @@
+import { MOTIVOS_FAVORITO } from '../datos/testamentos';
 import { CEREMONIAS, DISPUTA, MOTIVOS_DISPUTA, PALABRAS, SIN_CENIZAS, SITIOS_CENIZAS, VISITAS, type Ceremonia, type Palabras, type Visita } from '../datos/despedidas';
 import { ciudadPorId } from '../datos/paises';
 import { edadDe, persona, protagonista } from '../motor/consultas';
@@ -21,13 +22,15 @@ declare module '../motor/tipos' {
     despedidas: {
       tumbas: Record<string, Tumba>;
       /** Quien reclama más parte de una herencia, y lo que te tocó a ti. */
-      disputa: { de: string; contra: string; importe: number } | null;
+      disputa: { de: string; contra: string; importe: number; /** Quien reclama eres tú. */ tuya?: true } | null;
     };
   }
   interface Eventos {
     'tumba.visitar': { personaId: string; que: Visita };
     /** Una herencia ya repartida. `importe` es lo que te toca. */
-    'herencia.repartida': { de: string; entre: string[]; importe: number };
+    'herencia.repartida': { de: string; entre: string[]; importe: number; /** A quién mejoraba el testamento, si lo había. */ favorito: string | null };
+    /** Alguien reclama su parte: `tuya` si quien ha salido perdiendo eres tú. */
+    'herencia.disputada': { de: string; contra: string; importe: number; tuya: boolean; /** Lo reclaman porque el testamento te mejoraba. */ mejorado?: boolean };
   }
 }
 
@@ -44,7 +47,7 @@ export function teTocaOrganizar(mundo: Mundo, id: string): boolean {
   return /herman/.test(que ?? '') && !(quien && vivo(quien)) && !hijosDe(mundo, id).some((h) => vivo(h.id) && edadDe(mundo, h) >= 18) && !persona(mundo, id).progenitores.some(vivo);
 }
 
-const VISITA = (id: string): Requisitos => ({ clave: `tumba:${id}`, energia: 4, edad: [5, 130] });
+const VISITA = (id: string): Requisitos => ({ clave: `tumba:${id}`, edad: [5, 130] });
 export const tumbaDe = (mundo: Mundo, id: string): Tumba | null => {
   const p = mundo.personas[id];
   return p?.fallecimiento ? mundo.datos.despedidas.tumbas[id] ?? { como: 'sencilla', anio: p.fallecimiento.anio, ciudadId: p.ciudadId } : null;
@@ -88,6 +91,10 @@ function disputar(ctx: Contexto, que: string) {
   if (!x || !contra || contra.fallecimiento || !v) return;
   const suyo = mundo.datos.riqueza[contra.id], pasar = (n: number) => { ctx.emitir('dinero.mueve', { concepto: 'Reparto de la herencia', importe: n }); if (suyo) suyo.ahorros = Math.max(0, Math.round(suyo.ahorros - n)); };
   const nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'familia', personas: [contra.id] }); ctx.emitir('persona.efecto', { personaId: yo, felicidad }); };
+  if (que === 'aceptar') {
+    ctx.emitir('vinculo.cambia', { personaId: contra.id, cercania: 3, suceso: true }); tocar(v.trato, { confianza: 5 });
+    return nota('Has firmado sin discutir. {persona} te ha dado las gracias en el portal, sin mirarte del todo.', -3);
+  }
   if (que === 'ceder') {
     const n = Math.min(Math.round(x.importe * DISPUTA.ceder), Math.max(0, mundo.datos.dinero.efectivo));
     pasar(-n); ctx.emitir('vinculo.cambia', { personaId: contra.id, cercania: 6, suceso: true }); tocar(v.trato, { roce: -15 });
@@ -97,6 +104,7 @@ function disputar(ctx: Contexto, que: string) {
     const { atributos } = caracterDe(mundo, yo);
     if (azar.ocurre(conSuerte(mundo, limitar(0.42 + (atributos.social - 50) / 130 + (v.trato.confianza - 50) / 200 - v.trato.roce / 250, 0.12, 0.88)))) {
       ctx.emitir('vinculo.cambia', { personaId: contra.id, cercania: 4, suceso: true }); tocar(v.trato, { confianza: 8, roce: -12 });
+      if (x.tuya) { pasar(Math.round(Math.min(x.importe * DISPUTA.ceder, suyo?.ahorros ?? 0))); return nota('Habéis hablado con calma y {persona} te ha dado una parte de lo suyo. Decía que tampoco le parecía justo.', 4); }
       return nota('Habéis hablado hasta las dos de la madrugada. No era por el dinero, y {persona} lo ha acabado diciendo.', 4);
     }
     ctx.emitir('vinculo.cambia', { personaId: contra.id, cercania: -14, suceso: true }); tocar(v.trato, { roce: 25 });
@@ -175,18 +183,24 @@ export const despedidas: Sistema = {
       ctx.emitir('diario.anotar', { texto: gemeloDe(mundo, mundo.protagonistaId)?.id === id && que === 'recuerdo' ? 'Has ido a ver a {persona}. En la foto de la lápida, por un segundo, te has visto a ti.' : azar.elegir(VISITAS[que].textos), tipo: 'familia', personas: [id], menor: true });
     },
 
-    'herencia.repartida'(ctx, { de, entre, importe }) {
-      const { mundo, azar } = ctx, d = mundo.datos.despedidas, yo = protagonista(mundo);
-      if (d.disputa || yo.fallecimiento || edadDe(mundo, yo) < 18 || importe < renta(mundo, DISPUTA.minimo)) return;
+    'herencia.repartida'(ctx, { de, entre, importe, favorito }) {
+      const { mundo, azar } = ctx, yo = protagonista(mundo);
+      if (yo.fallecimiento || edadDe(mundo, yo) < 18 || importe < renta(mundo, DISPUTA.minimo)) return;
       const rivales = entre.filter((x) => x !== yo.id && /herman|sobrin|prim/.test(parentesco(mundo, yo.id, x) ?? '') && edadDe(mundo, persona(mundo, x)) >= 18 && vinculoCon(mundo, x));
-      const rival = rivales.find((x) => { const { trato } = vinculoCon(mundo, x)!; return azar.ocurre(limitar(DISPUTA.base + trato.roce * DISPUTA.roce - (trato.confianza - 50) * DISPUTA.confianza, 0.02, 0.7)); });
-      if (!rival) return;
-      d.disputa = { de, contra: rival, importe };
-      const p = persona(mundo, rival), cuesta = aqui(mundo, DISPUTA.abogados);
+      if (favorito && favorito !== yo.id) return rivales.includes(favorito) ? ctx.emitir('herencia.disputada', { de, contra: favorito, importe, tuya: true }) : undefined;
+      const rival = rivales.find((x) => { const { trato } = vinculoCon(mundo, x)!; return azar.ocurre(limitar(DISPUTA.base + (favorito ? DISPUTA.favorito : 0) + trato.roce * DISPUTA.roce - (trato.confianza - 50) * DISPUTA.confianza, 0.02, 0.8)); });
+      if (rival) ctx.emitir('herencia.disputada', { de, contra: rival, importe, tuya: false, mejorado: !!favorito });
+    },
+
+    'herencia.disputada'(ctx, { de, contra, importe, tuya, mejorado }) {
+      const { mundo, azar } = ctx, d = mundo.datos.despedidas;
+      if (d.disputa) return;
+      d.disputa = { de, contra, importe, ...(tuya && { tuya }) };
+      const p = persona(mundo, contra), cuesta = aqui(mundo, DISPUTA.abogados), difunto = persona(mundo, de).nombre;
       ctx.emitir('decision.plantear', {
-        origen: 'despedidas', sucesoId: `disputa:${rival}`, personaId: rival, espera: true,
-        texto: `${p.nombre}, tu ${etiqueta(mundo, rival)}, no está de acuerdo con el reparto de lo que dejó ${persona(mundo, de).nombre}. ${azar.elegir(MOTIVOS_DISPUTA)}`,
-        opciones: [{ id: 'ceder', texto: 'Darle una parte de lo tuyo', detalle: enMoneda(mundo, importe * DISPUTA.ceder) }, { id: 'hablar', texto: 'Sentaros a hablarlo' }, { id: 'abogados', texto: 'Ir a juicio', detalle: `Los abogados cuestan ${enMoneda(mundo, cuesta)}`, ...(mundo.datos.dinero.efectivo < cuesta && { no: 'No te llega el dinero' }) }],
+        origen: 'despedidas', sucesoId: `disputa:${contra}`, personaId: contra, espera: true,
+        texto: tuya ? `${difunto} dejó testamento, y le toca bastante más a ${p.nombre}, tu ${etiqueta(mundo, contra)}, que a ti. ¿Qué haces?` : `${p.nombre}, tu ${etiqueta(mundo, contra)}, no está de acuerdo con el reparto de lo que dejó ${difunto}. ${azar.elegir(mejorado ? MOTIVOS_FAVORITO : MOTIVOS_DISPUTA)}`,
+        opciones: [tuya ? { id: 'aceptar', texto: 'Aceptarlo: era su dinero' } : { id: 'ceder', texto: 'Darle una parte de lo tuyo', detalle: enMoneda(mundo, importe * DISPUTA.ceder) }, { id: 'hablar', texto: 'Sentaros a hablarlo' }, { id: 'abogados', texto: 'Ir a juicio', detalle: `Los abogados cuestan ${enMoneda(mundo, cuesta)}`, ...(mundo.datos.dinero.efectivo < cuesta && { no: 'No te llega el dinero' }) }],
       });
     },
   },

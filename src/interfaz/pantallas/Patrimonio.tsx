@@ -25,7 +25,7 @@ export function Patrimonio({ inicio = 'cuentas', alAbrirPersona, alMascotas, ...
   const irA = (p: Parte) => { setParte(p); setDesde(diario.length); };
   return (
     <div className="lista patrimonio">
-      {adulta && <Opciones nombre="Partes del patrimonio" valor={parte} opciones={Object.entries(PARTES) as [Parte, string][]} alElegir={irA} />}
+      {adulta && <Opciones nombre="Partes del dinero" valor={parte} opciones={Object.entries(PARTES) as [Parte, string][]} alElegir={irA} />}
       {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
       {sucesos.pendiente && <p className="tranquilo">Tienes una decisión pendiente en «Este año». Tómala antes de mover dinero.</p>}
       {(ver === 'casa' || !adulta) && !protagonista(mundo).fallecimiento && <CasaPorDentro mundo={mundo} alAbrirPersona={alAbrirPersona} alMascotas={alMascotas} alBienes={irA} />}

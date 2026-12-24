@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { decision, envejecer, hastaDecision, hastaElFinal, libre, nacer, sinDesbordes, unAnio, reveladas } from './ayudas';
+import { decision, envejecer, hastaDecision, hastaElFinal, libre, nacer, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -15,6 +15,8 @@ test.beforeEach(async ({ page }) => {
     const real = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = ((a: ArrayBufferView) => { if (a instanceof Int32Array) { a[0] = Math.floor(azar() * 2 ** 31); return a; } return real(a as Uint8Array<ArrayBuffer>); }) as typeof crypto.getRandomValues;
   });
+  // Los cuadros de lo importante se cierran solos; la prueba que los mira lo quita.
+  await page.addLocatorHandler(page.locator('dialog.cuadro'), async () => { await cerrarCuadros(page); });
   await page.goto('/');
 });
 test.afterEach(() => expect(errores).toEqual([]));
@@ -44,13 +46,13 @@ test('una vida completa, del nacimiento al resumen', async ({ page }, info) => {
   for (let i = 0; i < 25; i++) await unAnio(page);
   await reveladas(page);
   await foto('4-adulto');
-  await page.getByRole('button', { name: 'Perfil' }).click();
+  await ir(page, 'Perfil');
   await expect(page.getByRole('heading', { name: 'Diario' })).toBeVisible();
   await expect(page.getByText('Has nacido en')).toBeAttached();
   await sinDesbordes(page);
   await foto('5-perfil');
 
-  await page.getByRole('button', { name: 'Este año' }).click();
+  await ir(page, 'Este año');
   await hastaElFinal(page);
   await expect(envejecer(page)).toHaveCount(0);
   await reveladas(page);
@@ -121,9 +123,12 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
 
   for (let i = 0; i < 9; i++) await unAnio(page);
   if (await decision(page).count()) await decision(page).getByRole('button').first().click();
-  await page.getByRole('button', { name: 'Relaciones' }).click();
+  await ir(page, 'Gente');
   await reveladas(page);
   await foto('9-relaciones');
+  await page.getByRole('searchbox', { name: 'Buscar a alguien' }).fill('madre');
+  await expect(page.locator('.lista .tarjeta').first()).toContainText(/madre/i);
+  await page.getByRole('searchbox', { name: 'Buscar a alguien' }).fill('');
   // La familia va por lados, y cada ficha dice de quién viene el parentesco.
   const materna = page.locator('.lista section').filter({ has: page.getByRole('heading', { name: /^Por parte de tu madre, / }) });
   await expect(materna.locator('.viene').first()).toHaveText(/ de tu madre, /);
@@ -136,6 +141,9 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await sinDesbordes(page);
   await page.locator('.lista').getByRole('button', { name: /(Madre|Padre), / }).first().click();
+  await expect(page.locator('.ficha .opciones').first().getByRole('button')).toHaveCount(6);
+  await foto('10a-recomendadas');
+  await verTodas(page);
   await page.getByRole('button', { name: 'Hablar un rato' }).click();
   await expect(page.locator('.lo-ultimo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hablar un rato' })).toHaveCount(0);
@@ -143,6 +151,7 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await reveladas(page);
   await foto('10-ficha');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await gente(page, 'Otros');
   // La clase entera se despliega, y se puede salir a conocer gente más de una vez.
   const clase = page.locator('.lista section').filter({ has: page.getByRole('heading', { name: /^Tu clase/ }) });
   await expect(clase.locator('.tarjeta')).toHaveCount(6);
@@ -156,15 +165,18 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await expect(page.getByText('Todavía no sois amigos.')).toBeVisible();
   await sinDesbordes(page);
   await foto('36-sin-amistad');
+  await verTodas(page);
   await page.getByRole('button', { name: 'Pedirle ser amigos' }).click();
   await expect(page.locator('.lo-ultimo')).toContainText('Le has pedido a');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await clase.getByRole('button', { name: 'Plan con toda la clase' }).click();
+  await libre(page);
+  await gente(page, 'Amigos');
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Conocer gente' }).click();
   await expect(page.locator('.conocer p')).toContainText('Has salido a conocer gente');
   await libre(page);
 
-  await page.getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Aficiones' }).click();
   await page.getByRole('button', { name: 'Arte', exact: true }).click();
   await page.getByRole('button', { name: 'Practicar tocar un instrumento' }).click();
@@ -173,12 +185,12 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await expect(page.getByRole('button', { name: 'Practicar tocar un instrumento' })).toContainText('Dedicarle más tiempo');
   // El talento elegido estaba oculto: se nota al practicar.
   await expect(page.getByText(/^(Gran talento\. Puedes|Sigue practicando)/).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Carácter', exact: true }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Carácter');
   await expect(page.getByRole('heading', { name: 'Tu carácter' })).toBeVisible();
   await foto('11-caracter');
   await sinDesbordes(page);
-  await page.getByRole('button', { name: 'Diario' }).click();
+  await desplegar(page, 'Diario');
   await page.getByRole('button', { name: 'Importante' }).click();
   await expect(page.getByText('Has nacido en')).toBeVisible();
   await expect(page.getByText('practicar música')).toHaveCount(0);
@@ -235,18 +247,18 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v4.json', 'utf8'));
   await page.reload();
   await page.locator('button.espacio').click();
-  const menu = page.getByRole('navigation');
   if (await decision(page).count()) await decision(page).getByRole('button').first().click();
   await foto('12-anio-adulto');
   await sinDesbordes(page);
 
-  await menu.getByRole('button', { name: 'Vida profesional' }).click();
+  await ir(page, 'Trabajo');
   await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo' }).click();
   await page.getByRole('group', { name: 'Esfuerzo en el trabajo' }).getByRole('button', { name: 'A fondo' }).click();
   await expect(page.getByText('Rendirás más a cambio de ánimo.')).toBeVisible();
   await reveladas(page);
   await foto('13-trabajo');
   await sinDesbordes(page);
+  await desplegar(page, 'Ofertas de este año');
   // Primero la candidatura; si llaman, la entrevista.
   const entrevista = page.getByRole('button', { name: /^Ir a la entrevista/ }), presentarse = page.getByRole('button', { name: /^Presentarte: / });
   for (let i = 0; i < 7 && !(await entrevista.count()); i++) await presentarse.and(page.locator(':enabled')).first().click();
@@ -261,6 +273,7 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Estudios', exact: true }).click();
   await foto('15-estudios');
   await sinDesbordes(page);
+  await desplegar(page, 'Qué puedes estudiar');
   await page.getByRole('group', { name: 'Tipo de estudios' }).getByRole('button', { name: 'FP de grado medio' }).click();
   await page.getByRole('button', { name: /^Empezar .*(?<!privado)$/ }).first().click();
   await expect(page.getByRole('button', { name: 'Dejar estos estudios' })).toBeVisible();
@@ -274,13 +287,13 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await foto('16-oficios');
   await sinDesbordes(page);
 
-  await menu.getByRole('button', { name: 'Patrimonio' }).click();
+  await ir(page, 'Dinero');
   await foto('17-patrimonio');
   await sinDesbordes(page);
   await page.getByRole('button', { name: /^Ajustado/ }).click();
   await expect(page.getByRole('button', { name: /^Ajustado/ })).toHaveAttribute('aria-pressed', 'true');
   await envejecer(page).click();
-  await menu.getByRole('button', { name: 'Patrimonio' }).click();
+  await ir(page, 'Dinero');
   await expect(page.getByRole('heading', { name: 'El último año' })).toBeVisible();
 });
 
@@ -292,7 +305,7 @@ test('salud y actividades', async ({ page }, info) => {
   await reveladas(page);
   await foto('18-anio');
   await libre(page);
-  await page.getByRole('navigation').getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   const partes = page.getByRole('group', { name: 'Partes de las actividades' });
   await foto('19-aficiones');
   await sinDesbordes(page);
@@ -337,7 +350,7 @@ test('salud y actividades', async ({ page }, info) => {
   await foto('21-mascotas');
   await sinDesbordes(page);
 
-  await partes.getByRole('button', { name: 'Salud' }).click();
+  await ir(page, 'Salud');
   await foto('22-salud');
   await sinDesbordes(page);
   await page.getByRole('group', { name: 'Ejercicio' }).getByRole('button', { name: 'Mucho' }).click();
@@ -346,7 +359,7 @@ test('salud y actividades', async ({ page }, info) => {
   await expect(page.locator('.lo-ultimo')).toBeVisible();
   await page.getByRole('button', { name: 'Revisión gratuita' }).click();
   await expect(page.getByRole('button', { name: 'Revisión gratuita' })).toHaveCount(0);
-  await page.getByRole('navigation').getByRole('button', { name: 'Este año' }).click();
+  await ir(page, 'Este año');
   await unAnio(page);
 });
 
@@ -356,8 +369,8 @@ test('patrimonio', async ({ page }, info) => {
   await page.reload();
   await page.locator('button.espacio').click();
   await reveladas(page);
-  await page.getByRole('navigation').getByRole('button', { name: 'Patrimonio' }).click();
-  const partes = page.getByRole('group', { name: 'Partes del patrimonio' }), ultimo = page.locator('.lo-ultimo');
+  await ir(page, 'Dinero');
+  const partes = page.getByRole('group', { name: 'Partes del dinero' }), ultimo = page.locator('.lo-ultimo');
   const abrir = async (nombre: string, imagen: string) => { await partes.getByRole('button', { name: nombre }).click(); await foto(imagen); await sinDesbordes(page); };
   await expect(page.locator('.balance')).toContainText('Tu patrimonio');
   await page.getByRole('group', { name: 'Ver las cuentas' }).getByRole('button', { name: 'Al mes' }).click();
@@ -428,10 +441,20 @@ test('patrimonio', async ({ page }, info) => {
   await sinDesbordes(page);
 
   await abrir('Herencia', '30-herencia');
-  await page.getByLabel('Dejárselo a').selectOption('ong');
-  await page.getByRole('button', { name: /^Hacer testamento/ }).click();
-  await expect(page.getByText('Dejas a obras benéficas')).toBeVisible();
-  await page.getByRole('navigation').getByRole('button', { name: 'Este año' }).click();
+  await page.getByRole('button', { name: 'Hacer testamento' }).click();
+  await page.getByRole('combobox', { name: 'Añadir a alguien' }).selectOption('ong');
+  await page.getByRole('button', { name: 'A partes iguales' }).click();
+  await page.getByRole('button', { name: 'Quitar a Obras benéficas' }).click();
+  await expect(page.getByText(/^Queda un \d+ % por repartir/).first()).toBeVisible();
+  await foto('30b-testamento');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Añadir a Obras benéficas' }).click();
+  await page.getByRole('button', { name: 'A partes iguales' }).click();
+  await page.getByRole('button', { name: /^Firmarlo/ }).click();
+  await expect(page.getByText(/^Lo firmaste en/)).toBeVisible();
+  await foto('30c-firmado');
+  await sinDesbordes(page);
+  await ir(page, 'Este año');
   await unAnio(page);
   await foto('31-anio-patrimonio');
 });
@@ -441,7 +464,6 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v7.json', 'utf8'));
   await page.reload();
   await page.locator('button.espacio').click();
-  const menu = page.getByRole('navigation');
   await unAnio(page);
   await libre(page);
   await expect(page.getByRole('heading', { name: /^Así ha ido tu año con/ })).toBeVisible();
@@ -449,7 +471,7 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   await foto('30-anio-resumen');
   await sinDesbordes(page);
 
-  await menu.getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Planes' }).click();
   const energia = async () => Number(await page.locator('.tiempo .medidor').first().getByRole('meter').getAttribute('aria-valuenow'));
   const antes = await energia();
@@ -475,7 +497,7 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   for (let i = 0; i < 300 && !(await decision(page).count()); i++) {
     const planes = page.getByRole('button', { name: /: (hacerlo|repetir)$/i, disabled: false }), plan = planes.nth((i * 5) % Math.max(1, await planes.count()));
     if (await plan.count()) await plan.click();
-    else { await envejecer(page).click(); await libre(page); await menu.getByRole('button', { name: 'Actividades', exact: true }).click(); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Planes' }).click(); }
+    else { await envejecer(page).click(); await libre(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Planes' }).click(); }
   }
   await expect(page.locator('#pregunta')).toBeInViewport();
   await expect(envejecer(page)).toBeDisabled();
@@ -486,11 +508,11 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   await libre(page);
   await expect(decision(page)).toHaveCount(0);
 
-  await menu.getByRole('button', { name: 'Vida profesional' }).click();
+  await ir(page, 'Trabajo');
   await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo' }).click();
   await foto('33-proyecto');
-  await menu.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Carácter', exact: true }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Carácter');
   await expect(page.getByText('Reputación', { exact: true })).toBeVisible();
 });
 
@@ -499,12 +521,12 @@ for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
     await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/v${version}.json`, 'utf8'));
     await page.reload();
     await page.locator('button.espacio').click();
-    await page.getByRole('button', { name: 'Relaciones' }).click();
+    await ir(page, 'Gente');
     await expect(page.locator('.lista .tarjeta').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Perfil' }).click();
-    await page.getByRole('button', { name: 'Carácter', exact: true }).click();
+    await ir(page, 'Perfil');
+    await desplegar(page, 'Carácter');
     await expect(page.getByRole('heading', { name: 'Tu carácter' })).toBeVisible();
-    await page.getByRole('button', { name: 'Este año' }).click();
+    await ir(page, 'Este año');
     // En una vida larga puede llegar el final por el camino: también vale.
     for (let i = 0; i < 3 && !(await page.getByText(/^Falleció a los/).count()); i++) await unAnio(page);
   });
@@ -525,7 +547,8 @@ test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegi
   await expect(page.getByText('1,83 m')).toBeVisible();
   await sinDesbordes(page);
   await page.getByRole('button', { name: 'Nacer' }).click();
-  await page.getByRole('button', { name: 'Perfil' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Cómo has cambiado');
   await expect(page.getByText(/^(Japón|África occidental), 50\s%; (Japón|África occidental), 50\s%$/)).toBeVisible();
   await expect(page.getByText('0,55 m')).toBeVisible();
   // En un país de una sola ciudad, la única alternativa es irse fuera o escribir otra.
@@ -534,8 +557,8 @@ test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegi
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await page.getByLabel('País').selectOption({ label: 'Ciudad del Vaticano' });
   await page.getByRole('button', { name: 'Nacer' }).click();
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Lugar' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Lugar');
   await expect(page.getByRole('heading', { name: 'Ciudad del Vaticano', exact: true })).toBeVisible();
   expect(errores).toEqual([]);
 });
@@ -560,8 +583,8 @@ test('se nace en cualquier país, también en una ciudad escrita a mano', async 
   await page.screenshot({ path: `pruebas/resultados/nacer-${info.project.name}.png` });
   await page.getByRole('button', { name: 'Nacer' }).click();
   await expect(page.getByText('Has nacido en Villa Niebla')).toBeVisible();
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Lugar' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Lugar');
   await expect(page.getByRole('heading', { name: 'Villa Niebla, Reino Unido' })).toBeVisible();
   await expect(page.getByText('Podrás mudarte por tu cuenta a los 18 años')).toBeVisible();
   await sinDesbordes(page);
@@ -575,8 +598,8 @@ test('mudarse a otro país enseña lo que cuesta y conserva el dinero', async ({
   await page.reload();
   await page.locator('button.espacio').click();
   await libre(page);
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Lugar' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Lugar');
   await expect(page.getByRole('heading', { name: 'Donde has vivido' })).toBeVisible();
   await page.screenshot({ path: `pruebas/resultados/fuera-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: 'Mudarte a otra ciudad o país' }).click();
@@ -606,14 +629,14 @@ test('alguien cercano te consulta si irse a otro país y luego se ve dónde vive
   await page.screenshot({ path: `pruebas/resultados/consulta-${info.project.name}.png` });
   await decision(page).getByRole('button', { name: 'Animarle a que se vaya' }).click();
   await expect(page.getByText(/se ha ido a vivir a/).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Lugar' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Lugar');
   const titulo = page.getByRole('heading', { name: 'Los tuyos en otros países' });
   await expect(titulo).toBeVisible();
   await titulo.scrollIntoViewIfNeeded();
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/repartidos-${info.project.name}.png` });
-  await page.getByRole('button', { name: 'Relaciones' }).click();
+  await ir(page, 'Gente');
   await reveladas(page);
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/relaciones-${info.project.name}.png` });
@@ -648,8 +671,8 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await expect(page.getByText('Has llegado a una casa donde el dinero no es un problema.')).toBeVisible();
   for (let i = 0; i < 6; i++) await unAnio(page);
   await libre(page);
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Imagen', exact: true }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Imagen');
   await expect(page.getByText(/Podrás teñirte el pelo/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cambiar de imagen' })).toBeDisabled();
   await page.getByRole('group', { name: 'Estilo de vestir' }).getByRole('button', { name: 'Deportivo' }).click();
@@ -658,12 +681,12 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await sinDesbordes(page);
   await page.getByRole('button', { name: 'Cambiar de imagen' }).click();
   await expect(page.getByRole('button', { name: 'Cambiar de imagen' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Carácter', exact: true }).click();
-  for (const x of ['Felicidad', 'Salud', 'Estrés', 'Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Habilidades sociales']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
+  await desplegar(page, 'Carácter');
+  for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Habilidades sociales']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Por descubrir' })).toBeVisible();
   await foto('41-capacidades');
   await sinDesbordes(page);
-  await page.getByRole('button', { name: 'Diario' }).click();
+  await desplegar(page, 'Diario');
   await expect(page.getByText(/^Has cambiado de imagen: la forma de vestir/)).toBeVisible();
 });
 
@@ -674,7 +697,8 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   await page.locator('button.espacio').click();
   await libre(page);
   const menu = page.getByRole('navigation', { name: 'Principal' });
-  await menu.getByRole('button', { name: 'Relaciones' }).click();
+  await ir(page, 'Gente');
+  await gente(page, 'Otros');
   const pasado = page.locator('.del-pasado');
   await expect(pasado.getByRole('heading', { name: /Gente de tu pasado/ })).toBeVisible();
   await expect(pasado.locator('.listado > li')).toHaveCount(6);
@@ -693,19 +717,19 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   // La ficha de alguien enseña su vida y su gente.
   if (await page.getByRole('button', { name: 'Volver', exact: true }).count()) { await foto('41-reencuentro'); await page.getByRole('button', { name: 'Volver', exact: true }).click(); }
   await page.locator('.lista .tarjeta').first().click();
-  await expect(page.getByRole('heading', { name: 'Su vida', exact: true })).toBeVisible();
+  await desplegar(page, 'Su vida');
   await reveladas(page);
   await sinDesbordes(page);
   await foto('42-ficha');
 
-  await menu.getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Planes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tus sitios de siempre' })).toBeVisible();
   await page.locator('.sitios').scrollIntoViewIfNeeded();
   await sinDesbordes(page);
   await foto('43-sitios');
 
-  await menu.getByRole('button', { name: 'Este año' }).click();
+  await ir(page, 'Este año');
   await hastaElFinal(page);
   await expect(page.getByRole('heading', { name: 'La historia puede seguir' })).toBeVisible();
   await reveladas(page);
@@ -716,14 +740,14 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   await expect(page.getByText(/A partir de aquí, la historia es la tuya/)).toBeVisible();
   await reveladas(page);
   await foto('45-heredero');
-  await menu.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Tu familia' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Quienes vinieron antes');
   await expect(page.getByRole('heading', { name: 'Quienes vinieron antes' })).toBeVisible();
   await page.locator('.antepasados summary').first().click();
   await sinDesbordes(page);
   await foto('46-antepasados');
-  for (const apartado of ['Relaciones', 'Vida profesional', 'Patrimonio']) { await menu.getByRole('button', { name: apartado }).click(); await sinDesbordes(page); }
-  await menu.getByRole('button', { name: 'Este año' }).click();
+  for (const apartado of ['Gente', 'Trabajo', 'Dinero']) { await ir(page, apartado); await sinDesbordes(page); }
+  await ir(page, 'Este año');
   for (let i = 0; i < 3 && await envejecer(page).count(); i++) await unAnio(page);
   // Y se guarda y se recupera.
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -742,7 +766,7 @@ test('de cada persona se ve su familia y su trabajo, y salen los nietos y los so
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v13.json', 'utf8'));
   await page.reload();
   await page.locator('button.espacio').click();
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Relaciones' }).click();
+  await ir(page, 'Gente');
   for (const [grupo, cual] of [['Nietos', /niet[oa]/i], ['Sobrinos', /sobrin[oa]/i]] as const) {
     const seccion = page.locator('section', { has: page.getByRole('heading', { name: new RegExp(`^${grupo}`) }) });
     await expect(seccion.locator('.tarjeta').first()).toContainText(cual);
@@ -751,10 +775,12 @@ test('de cada persona se ve su familia y su trabajo, y salen los nietos y los so
   await sinDesbordes(page);
   if (info.project.name === 'pc') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   await foto('47-familia');
+  await gente(page, 'Otros');
   await expect(page.locator('.del-pasado').getByText(/(Casad[oa]|Vive) con|Sin pareja/).first()).toBeVisible();
   // Alguien que no es de la familia y tiene la suya.
+  if (!(await page.locator('.tarjeta', { hasText: /(Casad[oa]|Con pareja), \d hij/ }).count())) await gente(page, 'Amigos');
   await page.locator('section', { has: page.getByRole('heading', { name: /^(Conocidos|Del trabajo)/ }) }).locator('.tarjeta', { hasText: /(Casad[oa]|Con pareja), \d hij/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'Su gente' })).toBeVisible();
+  await desplegar(page, 'Su gente');
   await expect(page.getByText(/^Su (marido|mujer|pareja), \d+ años/)).toBeVisible();
   await expect(page.getByText(/^Su hij[oa], /).first()).toBeVisible();
   await sinDesbordes(page);
@@ -767,16 +793,19 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/pareja.json', 'utf8'));
   await page.reload();
   await page.locator('button.espacio').click();
-  const menu = page.getByRole('navigation', { name: 'Principal' }), dialogo = page.getByRole('dialog');
+  const dialogo = page.getByRole('dialog');
   const grupo = (nombre: string) => page.locator('section', { has: page.getByRole('heading', { name: new RegExp(`^${nombre}`) }) });
-  await menu.getByRole('button', { name: 'Relaciones' }).click();
+  await ir(page, 'Gente');
+  await gente(page, 'Otros');
   await expect(grupo('Exes').locator('.tarjeta').first()).toBeVisible();
+  await gente(page, 'Familia');
   await page.getByRole('button', { name: 'Adoptar un hijo' }).click();
   await expect(dialogo.getByText(/La espera suele ser/)).toBeVisible();
   await foto('48-adoptar');
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await grupo('Pareja').locator('.tarjeta').first().click();
   await expect(page.getByRole('meter', { name: 'Confianza' })).toBeVisible();
+  await verTodas(page);
   await expect(page.getByRole('group', { name: 'Vuestra relación' })).toBeVisible();
   await reveladas(page);
   await sinDesbordes(page);
@@ -794,7 +823,9 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
   await page.getByRole('button', { name: /^Terminar la relación/ }).click();
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await gente(page, 'Otros');
   await grupo('Exes').locator('.tarjeta').first().click();
+  await verTodas(page);
   await page.getByRole('button', { name: /^Bloquear/ }).click();
   await dialogo.getByRole('button', { name: /^Bloquear/ }).click();
   await expect(page.getByText(/^Has bloqueado a .+ No puede escribirte/)).toBeVisible();
@@ -811,7 +842,7 @@ const abrirPartida = async (page: Page, nombre: string) => {
 
 test('estudios por dentro: acciones del curso, cambio de centro y cursos', async ({ page }, info) => {
   await abrirPartida(page, 'estudiante');
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: /profesional/i }).click();
+  await ir(page, 'Trabajo');
   await expect(page.getByRole('heading', { name: 'Qué puedes hacer este curso' })).toBeVisible();
   const accion = page.getByRole('button', { name: /Estudiar por tu cuenta/ });
   await accion.click();
@@ -821,6 +852,7 @@ test('estudios por dentro: acciones del curso, cambio de centro y cursos', async
   await expect(page.getByText('Lo que has preparado este curso')).toBeVisible();
   await page.getByRole('button', { name: 'Cambiar de centro' }).click();
   await expect(page.getByRole('button', { name: /Otro centro público/ })).toBeVisible();
+  await desplegar(page, 'Cursos sueltos');
   await page.getByRole('button', { name: /Ver los \d+ cursos/ }).click();
   await reveladas(page);
   await sinDesbordes(page);
@@ -829,8 +861,7 @@ test('estudios por dentro: acciones del curso, cambio de centro y cursos', async
 
 test('salud por dentro: bienestar, pruebas, seguro, lesión y dependencias', async ({ page }, info) => {
   await abrirPartida(page, 'salud');
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Actividades', exact: true }).click();
-  await page.getByRole('button', { name: 'Salud', exact: true }).click();
+  await ir(page, 'Salud');
   await expect(page.getByRole('heading', { name: 'Cómo estás por dentro' })).toBeVisible();
   await reveladas(page);
   await sinDesbordes(page);
@@ -855,9 +886,10 @@ test('trabajo a fondo, por tu cuenta, ejército, política y catálogo de oficio
   await page.reload();
   await page.locator('button.espacio').click();
   await libre(page);
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Vida profesional' }).click();
+  await ir(page, 'Trabajo');
   const partes = page.getByRole('group', { name: 'Partes de la vida profesional' });
   await partes.getByRole('button', { name: 'Trabajo' }).click();
+  await desplegar(page, 'Condiciones y ambiente');
   await page.getByText('Tus condiciones').click();
   await expect(page.getByText('Vacaciones', { exact: true })).toBeVisible();
   await page.getByText('Qué te gusta y qué no').click();
@@ -904,7 +936,7 @@ for (const [partida, titulo, boton] of [['autonomo', 'Tus precios', 'Dejarlo'], 
     await page.reload();
     await page.locator('button.espacio').click();
     await libre(page);
-    await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Vida profesional' }).click();
+    await ir(page, 'Trabajo');
     await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Otros caminos' }).click();
     await expect(page.getByRole('heading', { name: titulo })).toBeVisible();
     await reveladas(page);
@@ -924,7 +956,7 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   await page.reload();
   await page.locator('button.espacio').click();
   await libre(page);
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click();
   await expect(page.getByRole('heading', { name: 'Entrenamiento físico' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tu vestuario' })).toBeVisible();
@@ -949,7 +981,7 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) fuera.push(r.url()); });
   await abrirPartida(page, 'v21');
   while (await decision(page).count()) await decision(page).getByRole('button').first().click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Redes sociales' }).click();
+  await ir(page, 'Redes sociales');
   const redes = page.getByRole('group', { name: 'Plataformas' });
   await expect(redes.getByRole('button')).toHaveCount(6);
   expect(await redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
@@ -994,8 +1026,8 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await page.getByRole('button', { name: 'Abandonar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Volver a publicar' })).toBeVisible();
 
-  await page.getByRole('navigation').getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Carácter' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Carácter');
   await expect(page.getByRole('meter', { name: 'Popularidad' })).toBeVisible();
   expect(fuera).toEqual([]);
 });
@@ -1005,7 +1037,7 @@ test('noticias: apartado, ámbitos y archivo', async ({ page }, info) => {
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) fuera.push(r.url()); });
   await abrirPartida(page, 'v22');
   while (await decision(page).count()) await decision(page).getByRole('button').first().click();
-  await page.getByRole('button', { name: 'Ver todas las noticias' }).click();
+  await ir(page, 'Noticias');
   await expect(page.getByRole('heading', { name: /^Noticias de \d+/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Así está / })).toBeVisible();
   await foto('1-todas');
@@ -1021,7 +1053,7 @@ test('noticias: apartado, ámbitos y archivo', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Ver más años' }).click();
   expect(await page.locator('.archivo').count()).toBeGreaterThan(antes);
   if (info.project.name === 'pc') for (const ancho of [910, 1180, 1340, 1560]) { await page.setViewportSize({ width: ancho, height: 800 }); await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: `Ancho ${ancho}` }).toBeLessThanOrEqual(0); }
-  await page.getByRole('navigation').getByRole('button', { name: 'Este año' }).click();
+  await ir(page, 'Este año');
   await foto('2-anio');
   expect(fuera).toEqual([]);
 });
@@ -1029,8 +1061,8 @@ test('noticias: apartado, ámbitos y archivo', async ({ page }, info) => {
 test('normas del país: se ven, y se puede aprender por tu cuenta', async ({ page }, info) => {
   await abrirPartida(page, 'afganistan');
   while (await decision(page).count()) await decision(page).getByRole('button').first().click();
-  await page.getByRole('button', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Lugar', exact: true }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Lugar');
   await expect(page.getByRole('heading', { name: 'Normas que limitan la vida aquí' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Aprender por tu cuenta' })).toBeVisible();
   await reveladas(page);
@@ -1059,7 +1091,7 @@ test('justicia: detención, abogado, prisión y apartado de delitos', async ({ p
 
   await abrirPartida(page, 'v22');
   while (await decision(page).count()) await decision(page).getByRole('button').first().click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Actividades', exact: true }).click();
+  await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Justicia', exact: true }).click();
   if (await page.getByRole('button', { name: 'Delitos', exact: true }).count()) await page.getByRole('button', { name: 'Delitos', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Saltarte la ley' })).toBeVisible();
@@ -1077,7 +1109,7 @@ test('justicia: detención, abogado, prisión y apartado de delitos', async ({ p
 test('vida de colegio: el patio, el acoso y las travesuras', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-novedades-${nombre}.png`, fullPage: true }); };
   await abrirPartida(page, 'colegial');
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: /profesional/i }).click();
+  await ir(page, 'Trabajo');
   await page.getByRole('button', { name: 'Estudios', exact: true }).click();
   await expect(page.getByRole('heading', { name: /se mete contigo$/ })).toBeVisible();
   await foto('1-patio');
@@ -1086,15 +1118,15 @@ test('vida de colegio: el patio, el acoso y las travesuras', async ({ page }, in
   await libre(page);
   await page.getByRole('button', { name: 'Hacerlo: Pasar notitas en clase' }).click();
   await expect(page.getByRole('button', { name: 'Hacerlo: Pasar notitas en clase' })).toBeDisabled();
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Relaciones', exact: true }).click();
+  await ir(page, 'Gente');
   await expect(page.getByText(/gemel[oa]/).first()).toBeVisible();
 });
 
 test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-novedades-${nombre}.png`, fullPage: true }); };
-  const ir = (nombre: string | RegExp) => page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: nombre }).click();
   await abrirPartida(page, 'solteria');
-  await ir('Relaciones');
+  await ir(page, 'Gente');
+  await gente(page, 'Amigos');
   await page.getByRole('button', { name: 'Apuntarte a la aplicación' }).click();
   await foto('2-preferencias');
   await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
@@ -1106,7 +1138,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   const quedar = page.getByRole('button', { name: /^Quedar con / });
   if (await quedar.count()) { await quedar.first().click(); await expect(decision(page)).toBeVisible(); await foto('4-cita'); await sinDesbordes(page); for (let i = 0; i < 12 && (await decision(page).count()); i++) await decision(page).locator('button:enabled').first().click(); }
 
-  await ir('Actividades');
+  await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Casino', exact: true }).click();
   await page.getByRole('button', { name: /^(Repartir|Otra mano)/ }).click();
   await foto('5-blackjack');
@@ -1131,7 +1163,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Vender', exact: true }).click();
   await libre(page);
 
-  await ir('Patrimonio');
+  await ir(page, 'Dinero');
   const partes = page.getByRole('button', { name: 'Bienes', exact: true });
   if (await partes.count()) await partes.click();
   const examen = page.getByRole('button', { name: /^Examinarte del/ }).and(page.locator(':enabled'));
@@ -1146,7 +1178,6 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
 test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async ({ page }, info) => {
   const movil = info.project.name === 'iphone', foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-calle-${nombre}.png`, fullPage: movil });
   const libre = async () => { while (await decision(page).count()) await decision(page).locator('button:not([disabled])').first().click(); };
-  const ir = (nombre: string) => page.getByRole('navigation').getByRole('button', { name: nombre, exact: true }).click();
 
   await abrirPartida(page, 'calle');
   await libre();
@@ -1160,7 +1191,7 @@ test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async
   await page.locator('button.espacio').click();
   await libre();
 
-  await ir('Actividades');
+  await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Justicia', exact: true }).click();
   const partes = page.getByRole('group', { name: 'Partes de Justicia' });
   await partes.getByRole('button', { name: /Banda/ }).click();
@@ -1170,7 +1201,8 @@ test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async
   await partes.getByRole('button', { name: /Demandas/ }).click();
   await foto('2-demandas');
   await sinDesbordes(page);
-  await ir('Relaciones');
+  await ir(page, 'Gente');
+  await gente(page, 'Otros');
   await expect(page.locator('.vecindad li')).toHaveCount(2);
   await page.locator('.vecindad').scrollIntoViewIfNeeded();
   await foto('3-vecinos');
@@ -1189,11 +1221,10 @@ test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async
 test('familia real, subastas y concursos', async ({ page }, info) => {
   const movil = info.project.name === 'iphone', foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-corte-${nombre}.png`, fullPage: movil });
   const libre = async () => { while (await decision(page).count()) await decision(page).locator('button:not([disabled])').first().click(); };
-  const ir = (nombre: string) => page.getByRole('navigation').getByRole('button', { name: nombre, exact: true }).click();
 
   await abrirPartida(page, 'corte');
   await libre();
-  await ir('Vida profesional');
+  await ir(page, 'Trabajo');
   await page.getByRole('button', { name: 'Realeza', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quién hereda la corona' })).toBeVisible();
   await foto('1-realeza');
@@ -1203,7 +1234,7 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Dejar la familia real' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 
-  await ir('Patrimonio');
+  await ir(page, 'Dinero');
   await page.getByRole('button', { name: 'Subastas', exact: true }).click();
   await foto('2-subastas');
   await sinDesbordes(page);
@@ -1217,7 +1248,7 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
   await foto('4-coleccion');
   await sinDesbordes(page);
 
-  await ir('Actividades');
+  await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Concursos', exact: true }).click();
   await foto('5-concursos');
   await sinDesbordes(page);
@@ -1250,22 +1281,22 @@ test('nacer en la familia real', async ({ page }, info) => {
 
 test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las redes', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-dibujo-${nombre}.png`, fullPage: true });
-  const ir = (nombre: string) => page.getByRole('navigation').getByRole('button', { name: nombre, exact: true }).click();
   await abrirPartida(page, 'colegial');
-  await ir('Actividades');
+  await ir(page, 'Actividades');
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
   await expect(ciudad.getByRole('button')).toHaveCount(12);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
   await expect(page.getByRole('heading', { name: 'Casa de tu familia' })).toBeVisible();
   // Quien vive contigo se ve y se puede tocar.
   await page.locator('.edificio .nombres button').first().click();
-  await expect(page.getByRole('heading', { name: /^(Conversar|Hacer algo juntos)$/ }).or(page.getByText('Conversar', { exact: true })).first()).toBeVisible();
+  await verTodas(page);
+  await expect(page.getByRole('heading', { name: 'Conversar' })).toBeVisible();
   await reveladas(page);
   await sinDesbordes(page);
   await foto('1-trato');
 
   // Con 12 años las redes necesitan el sí de casa.
-  await ir('Redes sociales');
+  await ir(page, 'Redes sociales');
   await foto('2-permiso');
   const pedir = page.getByRole('button', { name: 'Pedir permiso en casa' });
   await pedir.click();
@@ -1274,7 +1305,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await foto('3-respuesta');
 
   // El álbum se pasa hacia atrás y cabe entero en la pantalla.
-  await ir('Perfil');
+  await ir(page, 'Perfil');
   const album = page.getByRole('region', { name: 'Tu álbum' });
   await expect(album.locator('.hoja.actual .instantanea').first()).toBeVisible();
   for (const x of await album.locator('.hoja:visible > li').all()) {
@@ -1292,9 +1323,8 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
 
 test('lo propio del oficio, el arte, la identidad y el origen de cada persona', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-${nombre}.png`, fullPage: true });
-  const ir = (nombre: string) => page.getByRole('navigation').getByRole('button', { name: nombre, exact: true }).click();
   await abrirPartida(page, 'artista');
-  await ir('Vida profesional');
+  await ir(page, 'Trabajo');
   await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo', exact: true }).click();
   const propio = page.locator('.ajuste', { has: page.getByRole('heading', { name: /^Lo propio de tu oficio/ }) });
   await expect(propio.getByRole('button')).toHaveCount(3);
@@ -1321,8 +1351,8 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await sinDesbordes(page);
   await foto('3-audiciones');
 
-  await ir('Perfil');
-  await page.getByRole('button', { name: 'Imagen', exact: true }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Imagen');
   await page.getByRole('group', { name: 'Quién te gusta' }).getByRole('button', { name: 'Las mujeres', exact: true }).click();
   await page.getByRole('button', { name: 'Cambiar de nombre' }).click();
   const dialogo = page.getByRole('dialog');
@@ -1339,10 +1369,10 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await sinDesbordes(page);
   await foto('6-identidad');
 
-  await ir('Relaciones');
+  await ir(page, 'Gente');
   await page.locator('.lista .tarjeta').first().click();
-  await expect(page.getByRole('heading', { name: 'Su origen' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sus estudios' })).toBeVisible();
+  await desplegar(page, 'Su origen');
+  await desplegar(page, 'Sus estudios');
   await page.getByRole('heading', { name: 'Su origen' }).scrollIntoViewIfNeeded();
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-7-origen.png` });
@@ -1389,4 +1419,60 @@ test('el final de una vida, su título y la copia de seguridad', async ({ page }
   await expect(page.getByRole('heading', { name: 'Su vida, paso a paso' })).toBeVisible();
   await page.getByRole('button', { name: /^Seguir con/ }).first().click();
   await expect(envejecer(page)).toBeVisible();
+});
+
+test('lo importante sale en un cuadro, y cada decisión lleva su tema, su dibujo y sus datos', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-cuadro-${nombre}.png` }), cuadro = page.locator('dialog.cuadro');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await nacer(page);
+  for (let i = 0; i < 9 && !(await cuadro.count()); i++) await unAnio(page);
+  await expect(cuadro.getByRole('heading')).toBeVisible();
+  await expect(cuadro.locator('.cinta')).toHaveText('Educación');
+  await expect(cuadro.getByText('Tipo de enseñanza')).toBeVisible();
+  await sinDesbordes(page);
+  await foto('1-colegio');
+  // Se cierra también con el teclado.
+  await page.keyboard.press('Enter');
+  await expect(cuadro).toHaveCount(0);
+
+  await abrirPartida(page, 'fichaje');
+  await ir(page, 'Actividades');
+  await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click();
+  await page.getByRole('button', { name: 'Aceptar' }).first().click();
+  await expect(cuadro.locator('.equipacion')).toBeVisible();
+  await expect(cuadro.getByText('Sueldo al año')).toBeVisible();
+  await expect(cuadro.getByText(/^\d+ años?, hasta \d{4}$/)).toBeVisible();
+  await foto('2-fichaje');
+  await cerrarCuadros(page);
+
+  await abrirPartida(page, 'embarazo');
+  await expect(page.locator('#pregunta')).toHaveText('Un embarazo');
+  await expect(decision(page).locator('.cinta')).toHaveText('Familia');
+  await expect(decision(page).getByRole('meter').first()).toBeVisible();
+  await sinDesbordes(page);
+  await page.locator('#pregunta').scrollIntoViewIfNeeded();
+  await foto('3-embarazo');
+  await decision(page).getByRole('button', { name: /^No tener el bebé/ }).click();
+  await expect(page.getByText(/Has decidido no tener el bebé/).first()).toBeVisible();
+});
+
+test('algunos centros tienen equipos deportivos, y te puedes presentar', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrirPartida(page, 'escolar');
+  await ir(page, 'Trabajo');
+  await page.getByRole('button', { name: 'Estudios', exact: true }).click();
+  await desplegar(page, 'Equipos de tu centro');
+  const boton = page.getByRole('button', { name: /^Presentarte al equipo de / });
+  expect(await boton.count()).toBeGreaterThan(2);
+  await sinDesbordes(page);
+  await boton.first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-1-centro.png` });
+  await page.locator('button[aria-label^="Presentarte al equipo de "]:enabled').first().click();
+  // Te cogen, y sale el cuadro, o te quedas fuera, y lo cuenta el diario.
+  const cuadro = page.locator('dialog.cuadro');
+  if (await cuadro.count()) { await expect(cuadro.locator('.equipacion')).toBeVisible(); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-2-dentro.png` }); await cerrarCuadros(page); }
+  else { await ir(page, 'Este año'); await expect(page.getByText(/Te has presentado al equipo de/).first()).toBeVisible(); }
+  await sinDesbordes(page);
 });

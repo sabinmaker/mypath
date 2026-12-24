@@ -129,13 +129,26 @@ function acordar(ctx: Contexto, hijos: Persona[], otro: string, pides: Custodia)
 
 // ---------- Embarazo ----------
 
+/** Seguir adelante o no se puede elegir siempre; en el cuerpo de otra persona decide ella. */
+function preguntar(ctx: Contexto, otro: Persona, mia: boolean, pareja: boolean) {
+  ctx.emitir('decision.plantear', {
+    origen: 'descendencia', sucesoId: 'embarazo', personaId: otro.id, espera: true,
+    texto: mia ? `Estás embarazada de ${otro.nombre}. ¿Qué quieres hacer?` : `${otro.nombre} va a tener un hijo tuyo. ¿Qué quieres hacer?`,
+    opciones: [
+      { id: 'juntos', texto: pareja ? 'Tener el bebé juntos' : `Tener el bebé y criarlo con ${otro.nombre}, cada uno en su casa` }, ...(pareja ? [{ id: 'aparte', texto: 'Tener el bebé, pero terminar la relación' }] : []),
+      mia ? { id: 'adopcion', texto: 'Tenerlo y darlo en adopción' } : { id: 'lejos', texto: 'Dejar que se ocupe ella' },
+      mia ? { id: 'no', texto: 'No tener el bebé', detalle: 'El embarazo termina aquí' } : { id: 'no', texto: 'Decirle que preferirías no tenerlo', detalle: 'La decisión es suya' },
+    ],
+  });
+}
+
 function anunciar(ctx: Contexto, madre: Persona, otro: Persona, buscado: boolean) {
   const { mundo, azar } = ctx, yo = protagonista(mundo), mia = madre.id === yo.id, pareja = esMiPareja(mundo, otro.id), v = vinculoCon(mundo, otro.id)!;
   datos(mundo).embarazo = { madre: madre.id, otro: otro.id, desde: mundo.anio, buscado, plan: pareja ? 'juntos' : 'aparte' };
   const nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'familia', personas: [otro.id] }); ctx.emitir('persona.efecto', { personaId: yo.id, felicidad }); };
   if (buscado) {
     ctx.emitir('persona.efecto', { personaId: otro.id, felicidad: 12 });
-    return nota(mia ? 'Estás embarazada. {persona} y tú lleváis toda la noche haciendo cuentas con los dedos.' : '{persona} está embarazada. Lleváis toda la noche haciendo cuentas con los dedos.', 12);
+    return nota(mia ? 'Estás embarazada. {persona} y tú lleváis toda la noche haciendo cuentas con los dedos.' : '{persona} está embarazada. Lleváis toda la noche haciendo cuentas con los dedos.', 12), mia ? preguntar(ctx, otro, mia, pareja) : undefined;
   }
   const contento = azar.ocurre(quiereMasHijos(mundo, otro.id) ? 0.75 : 0.25);
   ctx.emitir('vinculo.cambia', { personaId: otro.id, cercania: contento ? 5 : -8 });
@@ -150,11 +163,7 @@ function anunciar(ctx: Contexto, madre: Persona, otro: Persona, buscado: boolean
     ctx.emitir('diario.anotar', { texto: bien ? 'A {persona} se le ha escapado una lágrima con la noticia. Ya está tejiendo.' : '{persona} ha puesto cara de preocupación y ha preguntado qué piensas hacer.', tipo: 'familia', personas: [id], menor: true });
     break;
   }
-  ctx.emitir('decision.plantear', {
-    origen: 'descendencia', sucesoId: 'embarazo', personaId: otro.id, espera: true,
-    texto: mia ? `Vas a tener un hijo con ${otro.nombre}. ¿Qué quieres hacer?` : `${otro.nombre} va a tener un hijo tuyo. ¿Qué quieres hacer?`,
-    opciones: [{ id: 'juntos', texto: pareja ? 'Seguir adelante juntos' : `Criarlo con ${otro.nombre}, cada uno en su casa` }, ...(pareja ? [{ id: 'aparte', texto: 'Tener el hijo, pero terminar la relación' }] : []), mia ? { id: 'adopcion', texto: 'Darlo en adopción cuando nazca' } : { id: 'lejos', texto: 'Dejar que se ocupe ella' }],
-  });
+  preguntar(ctx, otro, mia, pareja);
 }
 
 /** Lo que baja la felicidad cuando un embarazo se interrumpe. */
@@ -348,12 +357,26 @@ export const descendencia: Sistema = {
       const e = d.embarazo;
       if (!e) return;
       const pareja = parejaActual(mundo, yo), v = vinculoCon(mundo, e.otro);
-      e.plan = opcionId as PlanBebe;
+      if (opcionId !== 'no') e.plan = opcionId as PlanBebe;
       const nota = (texto: string) => ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'familia', personas: [e.otro] });
       if (opcionId === 'aparte') {
         nota('Le has dicho a {persona} que el hijo sí, pero que lo vuestro termina aquí.');
         if (pareja && elOtro(pareja, yo) === e.otro) ctx.emitir('pareja.rompe', { con: e.otro });
       } else if (opcionId === 'lejos') { if (v) tocar(v.trato, { roce: 45, respeto: -30, confianza: -30 }); ctx.emitir('vinculo.cambia', { personaId: e.otro, cercania: -22 }); ctx.emitir('persona.efecto', { personaId: yo, felicidad: -4 }); nota('Le has dicho a {persona} que no cuente contigo. Ha asentido, como si ya lo supiera.'); }
+      else if (opcionId === 'no') {
+        const mia = e.madre === yo, juntos = !!pareja && elOtro(pareja, yo) === e.otro, queria = quiereMasHijos(mundo, e.otro);
+        // Si quien lo espera es la otra persona, puede decidir seguir adelante.
+        if (!mia && ctx.azar.ocurre(queria ? 0.85 : 0.4)) {
+          e.plan = juntos ? 'juntos' : 'aparte';
+          if (v) tocar(v.trato, { roce: 18, confianza: -10 });
+          ctx.emitir('vinculo.cambia', { personaId: e.otro, cercania: -10 });
+          return nota('Le has dicho a {persona} que preferirías no tenerlo. Ha decidido seguir adelante.');
+        }
+        d.embarazo = null;
+        if (mia && queria) { if (v) tocar(v.trato, { roce: 12 }); ctx.emitir('vinculo.cambia', { personaId: e.otro, cercania: -7 }); } else ctx.emitir('vinculo.cambia', { personaId: e.otro, cercania: 2 });
+        ctx.emitir('persona.efecto', { personaId: yo, felicidad: e.buscado ? -6 : -2 });
+        nota(!mia ? '{persona} y tú habéis decidido no tener el bebé. Lo habéis hablado hasta muy tarde.' : queria ? 'Has decidido no tener el bebé. A {persona} le ha costado entenderlo.' : 'Has decidido no tener el bebé. {persona} te ha acompañado y habéis vuelto a casa andando despacio.');
+      }
       else if (opcionId === 'adopcion') { if (v) tocar(v.trato, { roce: 8 }); nota('Has decidido que, cuando nazca, crezca en otra familia. Lo has pensado mucho.'); }
       else { ctx.emitir('vinculo.cambia', { personaId: e.otro, cercania: 9 }); nota('{persona} y tú habéis decidido seguir adelante. Los dos tenéis miedo, y os habéis reído al decirlo.'); }
     },

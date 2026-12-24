@@ -2,13 +2,10 @@ import { useState } from 'react';
 import { AFICIONES, type FichaAficion } from '../../datos/aficiones';
 import { VECES } from '../../datos/energia';
 import { aparecido } from '../../datos/epocas';
-import type { Adiccion, Grado, Habito } from '../../datos/habitos';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { caracterDe, descubierto, describirTalento, potencialEn } from '../../sistemas/caracter';
 import { costeEnergia, vecesHecho } from '../../sistemas/energia';
-import type { Via } from '../../sistemas/enfermedades';
-import type { Metodo } from '../../sistemas/habitos';
 import { costeOcio, motivoNoAficion, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { Medidor, palabra } from '../Medidor';
@@ -22,19 +19,14 @@ import { Energia, Fila, Gasto, propio } from './actividades/piezas';
 import { Planes } from './actividades/Planes';
 import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
-import { Salud } from './Salud';
 
 import type { Descanso } from '../../datos/descanso';
 
-export type ParteActividades = 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'casino' | 'concursos' | 'salud' | 'justicia';
+export type ParteActividades = 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'casino' | 'concursos' | 'justicia';
 const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'deporte', 'viajes', 'casino', 'concursos'];
 export interface AccionesActividades {
   alDescansar: (id: Descanso) => void;
   alPracticar: (id: string) => void;
-  alCuidarse: (habito: Habito, grado: Grado) => void;
-  alDejar: (adiccion: Adiccion, metodo: Metodo) => void;
-  alRevisar: (privada: boolean) => void;
-  alTratar: (enfermedad: string, via: Via | null) => void;
   alAbrirPersona: (id: string) => void;
   alCambiar: (mundo: Mundo) => void;
 }
@@ -92,7 +84,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   );
 }
 
-export function Actividades({ mundo, inicio = null, alIr, ...acciones }: Props & { inicio?: ParteActividades | null; /** A los edificios que son de otro apartado. */ alIr: (destino: 'casa' | 'profesional') => void }) {
+export function Actividades({ mundo, inicio = null, alIr, ...acciones }: Props & { inicio?: ParteActividades | null; /** A los edificios que son de otro apartado. */ alIr: (destino: 'casa' | 'profesional' | 'salud') => void }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
   // Solo se cuenta lo que ha ocurrido desde que se abrió esta parte.
   const [desde, setDesde] = useState(mundo.datos.diario.length);
@@ -103,7 +95,7 @@ export function Actividades({ mundo, inicio = null, alIr, ...acciones }: Props &
       <Ciudad mundo={mundo} elegida={parte} alElegir={(p) => { setParte(p); setDesde(mundo.datos.diario.length); }} alIr={alIr} />
       {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
       {(!parte || CON_ENERGIA.includes(parte)) && !protagonista(mundo).fallecimiento && <Energia mundo={mundo} alDescansar={acciones.alDescansar} />}
-      {parte === null ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : <Salud {...props} />}
+      {parte === null ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

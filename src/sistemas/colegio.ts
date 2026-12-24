@@ -46,7 +46,7 @@ export const enElColegio = (mundo: Mundo): boolean => {
 };
 const FUERA = 'No estás en el colegio';
 
-const GRUPO: Requisitos = { clave: 'colegio:grupo', energia: 5, edad: [EDAD_GRUPO, 20], porAnio: 2 };
+const GRUPO: Requisitos = { clave: 'colegio:grupo', edad: [EDAD_GRUPO, 20], porAnio: 2 };
 export const motivoNoGrupo = (mundo: Mundo, id: Grupo): string | null => (!enElColegio(mundo) ? FUERA : mundo.datos.colegio.grupo?.id === id ? 'Ya vas con ellos' : motivoNoHacer(mundo, GRUPO));
 /** Lo probable que es que te dejen entrar. */
 export function encajarEn(mundo: Mundo, id: Grupo): number {
@@ -58,13 +58,13 @@ const hechas = (mundo: Mundo) => TRAVESURAS.reduce((n, t) => n + vecesHecho(mund
 export const travesurasPosibles = (mundo: Mundo) => { const edad = edadDe(mundo, protagonista(mundo)); return TRAVESURAS.filter((t) => edad >= t.edad[0] && edad <= t.edad[1]); };
 export const motivoNoTravesura = (mundo: Mundo, t: Travesura): string | null => (!enElColegio(mundo) ? FUERA : hechas(mundo) >= TRAVESURAS_POR_CURSO && !vecesHecho(mundo, `travesura:${t.id}`) ? 'Este curso ya te tienen fichado' : motivoNoHacer(mundo, TRAVESURA(t)));
 
-const RESPONDER: Requisitos = { clave: 'colegio:acoso', energia: 4, porAnio: 2 };
+const RESPONDER: Requisitos = { clave: 'colegio:acoso', porAnio: 2 };
 export const motivoNoResponder = (mundo: Mundo, como: Respuesta): string | null =>
   !mundo.datos.colegio.acoso ? 'No hace falta' : como === 'amigos' && !amistades(mundo).some((id) => vinculoCon(mundo, id)!.cercania >= AMIGO) ? 'Te hace falta alguien de confianza' : motivoNoHacer(mundo, RESPONDER);
-const MOLESTAR: Requisitos = { clave: 'colegio:molestar', energia: 3, edad: [8, 18] };
+const MOLESTAR: Requisitos = { clave: 'colegio:molestar', edad: [8, 18] };
 export const victimasClase = (mundo: Mundo) => conPapel(mundo, 'clase').filter((id) => !esMiPareja(mundo, id) && vinculoCon(mundo, id)!.cercania < AMIGO);
 export const motivoNoMolestar = (mundo: Mundo): string | null => (!enElColegio(mundo) ? FUERA : !victimasClase(mundo).length ? 'No hay nadie' : motivoNoHacer(mundo, MOLESTAR));
-const PERDON: Requisitos = { clave: 'colegio:perdon', energia: 3 };
+const PERDON: Requisitos = { clave: 'colegio:perdon' };
 export const motivoNoPerdon = (mundo: Mundo): string | null => (mundo.datos.colegio.haces ? motivoNoHacer(mundo, PERDON) : 'No hace falta');
 
 const padres = (mundo: Mundo) => protagonista(mundo).progenitores.filter((id) => mundo.personas[id] && !persona(mundo, id).fallecimiento && vinculoCon(mundo, id));

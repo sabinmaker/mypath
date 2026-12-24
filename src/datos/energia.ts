@@ -51,17 +51,8 @@ export const COSTE = {
   } as Record<string, number>,
   viajeCerca: 20,
   viajeLejos: 35,
-  accion: {
-    jugar: 7, hablar: 3, comoesta: 2, ayudar: 8, pedirayuda: 2, plan: 7, regalo: 7, regalar: 3, consejo: 3, aconsejar: 3, felicitar: 2, animar: 4, agradecer: 2, cumplido: 2, broma: 2, secreto: 3, perdon: 4, discutir: 5,
-    cita: 8, cena: 6, cine: 6, paseo: 4, escapada: 12, aniversario: 6, aficion: 6, problemas: 5,
-    tiempo: 8, estudios: 7, talento: 5, problema: 5, acto: 5, viajehijo: 14, dinerohijo: 1, libertad: 2, limites: 4,
-    recuerdos: 3, cotilleo: 2, debatir: 4, promesa: 2, llamada: 2, cocinar: 5, partida: 4, pelicula: 3, ejercicio: 9, ensenar: 6, aprender: 5, tomaralgo: 4, vuelta: 4, cinejuntos: 5, comerfuera: 5, compras: 6, concierto: 8, excursion: 9,
-    abrazo: 1, carta: 3, foto: 1, sorpresa: 7, bailar: 4, desayuno: 2, cuento: 3, parque: 6, paga: 1, mayores: 4, burlarse: 2, ignorar: 0, mentir: 1,
-    cuidar: 14, amistad: 3, salir: 4, suegros: 6, convivir: 5, casarse: 6, intimidad: 5, intimidadSin: 5, hijo: 5, aventura: 8, dejaraventura: 4, confesar: 5, volver: 4, custodia: 5, volverjuntos: 5, separarse: 6, romper: 8, bloquear: 0, desbloquear: 0, alejarse: 2,
-  } as Record<string, number>,
+  /** Salir a conocer gente nueva. El trato con quien ya conoces no gasta energía: lo limitan las veces al año. */
   conocerGente: 10,
-  /** Un plan con toda la clase o con todas tus amistades. */
-  quedar: 14,
   entrevista: 6,
   proyecto: 18,
   examenCarnet: 12,

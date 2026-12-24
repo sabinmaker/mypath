@@ -1,11 +1,9 @@
-import { Zap } from 'lucide-react';
 import { useState } from 'react';
 import { ciudadPorId } from '../../datos/paises';
 import { edadDe, nombreCompleto, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { costeEnergia } from '../../sistemas/energia';
 import { deQueOsConoceis, hitosDe, ocupacionRecordada, type Hito } from '../../sistemas/pasado';
-import { LOCALIZAR, motivoNoReencontrar } from '../../sistemas/vinculos';
+import { motivoNoReencontrar } from '../../sistemas/vinculos';
 import { enAnios, frasesFamilia } from '../textos';
 
 const A_LA_VISTA = 6, DE_GOLPE = 40;
@@ -39,7 +37,7 @@ export function Pasado({ mundo, alReencontrar }: { mundo: Mundo; alReencontrar: 
                 <small>{deQueOsConoceis(mundo, id, r.v!)}</small>
                 {hitos.length > 0 && <details><summary>Qué ha sido de {p.nombre}</summary><Hitos hitos={hitos} /></details>}
               </div>
-              {viva && !p.fallecimiento && <button className="boton" disabled={!!motivo} title={motivo ?? undefined} aria-label={`Escribir a ${nombre}`} onClick={() => alReencontrar(id)}>Escribir<small className="gasto"><Zap aria-hidden size={14} />{costeEnergia(mundo, LOCALIZAR(id))}<span className="oculto"> de energía</span></small></button>}
+              {viva && !p.fallecimiento && <button className="boton" disabled={!!motivo} title={motivo ?? undefined} aria-label={`Escribir a ${nombre}`} onClick={() => alReencontrar(id)}>Escribir</button>}
             </li>
           );
         })}

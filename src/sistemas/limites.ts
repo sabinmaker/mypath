@@ -37,7 +37,7 @@ export function motivoNoAparte(mundo: Mundo, que: Aparte): string | null {
   return yo.fallecimiento ? 'Esta vida ha terminado' : !estudiosCerrados(mundo) ? 'Aquí puedes estudiar con normalidad' : mundo.datos.estudios.curso || edadDe(mundo, yo) < 10 ? 'Antes tienes que terminar primaria'
     : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : datos(mundo).aparte?.que === que ? 'Ya lo estás haciendo' : que !== 'oficio' && !cursosQueFaltan(mundo) ? 'Ya has aprendido todo el instituto' : null;
 }
-const HABLAR: Requisitos = { clave: 'marcharse', energia: 5 };
+const HABLAR: Requisitos = { clave: 'marcharse' };
 export function motivoNoHablar(mundo: Mundo): string | null {
   const yo = protagonista(mundo);
   return yo.fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, yo) >= 18 ? 'Ya puedes decidirlo tú' : edadDe(mundo, yo) < 8 ? 'Todavía eres pequeña' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : motivoNoHacer(mundo, HABLAR);

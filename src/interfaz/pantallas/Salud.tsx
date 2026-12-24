@@ -11,7 +11,7 @@ import {
 } from '../../sistemas/atencion';
 import { ansiedadDe, bienestarDe, cansancioDe, causasCansancio, costeCuidado, motivoNoCuidado } from '../../sistemas/bienestar';
 import { antecedentes, costeRevisionMedica, costeTratamiento, EDAD_MEDICO, expediente, graveDe, motivoNoRevision, motivoNoTratar, viaNormal, type Via } from '../../sistemas/enfermedades';
-import { estresDe } from '../../sistemas/estres';
+import { causasEstres, estresDe } from '../../sistemas/estres';
 import { motivoNoDejar, motivoNoHabito, probabilidadDejar } from '../../sistemas/habitos';
 import { aqui } from '../../sistemas/lugar';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
@@ -20,9 +20,18 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { Tarjeta } from '../Tarjeta';
 import { mayuscula } from '../textos';
-import type { AccionesActividades } from './Actividades';
+import type { Metodo } from '../../sistemas/habitos';
+import { useState } from 'react';
 
-type Props = AccionesActividades & { mundo: Mundo };
+interface Props {
+  mundo: Mundo;
+  alCuidarse: (habito: Habito, grado: Grado) => void;
+  alDejar: (adiccion: Adiccion, metodo: Metodo) => void;
+  alRevisar: (privada: boolean) => void;
+  alTratar: (enfermedad: string, via: Via | null) => void;
+  alAbrirPersona: (id: string) => void;
+  alCambiar: (mundo: Mundo) => void;
+}
 
 const probable = (p: number) => (p >= 0.6 ? 'Muy probable' : p >= 0.4 ? 'Probable' : p >= 0.2 ? 'Difícil' : 'Muy difícil');
 const precio = (mundo: Mundo, n: number) => (n ? enMoneda(mundo, n) : 'Gratis');
@@ -32,7 +41,7 @@ const COBERTURA: Record<Cobertura, string> = { normal: 'La normal', completa: 'S
 function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
   if (edad < 6) return null;
-  const causas = causasCansancio(mundo);
+  const causas = causasCansancio(mundo), delEstres = causasEstres(mundo).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   return (
     <section>
       <h2>Cómo estás por dentro</h2>
@@ -42,6 +51,12 @@ function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
       <Medidor nombre="Ansiedad" valor={ansiedadDe(mundo)} texto={palabra(ansiedadDe(mundo), ['Muy alta', 'Alta', 'Algo', 'Poca'])} />
       <Medidor nombre="Cansancio emocional" valor={cansancioDe(mundo)} texto={palabra(cansancioDe(mundo), ['Agotamiento', 'Mucho', 'Algo', 'Poco'])} />
       </div>
+      {delEstres.length > 0 && (
+        <details className="causas">
+          <summary>De qué depende tu estrés</summary>
+          <ul>{delEstres.map(([texto, n]) => <li key={texto}><span>{texto}</span><b>{n > 0 ? `+${n}` : `−${-n}`}</b></li>)}</ul>
+        </details>
+      )}
       {causas.length > 0 && <div className="ajuste"><h3>Lo que influye</h3><ul className="huellas">{causas.map(([texto, n]) => <li key={texto}>{texto} {n > 0 ? '(te cansa)' : '(te alivia)'}</li>)}</ul></div>}
       <div className="elecciones">
         {CUIDADOS.filter((c) => edad >= c.edad).map((c) => {
@@ -56,7 +71,18 @@ function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
 
 const GRAVEDAD = ['Avanzada', 'Seria', 'Moderada', 'Leve'] as [string, string, string, string];
 
-export function Salud({ mundo, alRevisar, alTratar, alCuidarse, alDejar, alAbrirPersona, alCambiar }: Props) {
+/** Tu salud, con lo que ha pasado desde que la abriste. */
+export function TuSalud(props: Props) {
+  const { diario } = props.mundo.datos, [desde] = useState(diario.length), ultimas = diario.slice(desde).slice(-3);
+  return (
+    <div className="lista actividades">
+      {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
+      <Salud {...props} />
+    </div>
+  );
+}
+
+function Salud({ mundo, alRevisar, alTratar, alCuidarse, alDejar, alAbrirPersona, alCambiar }: Props) {
   const { atencion: { cobertura, periodicas, pruebas, lesiones, ingresos } } = mundo.datos;
   const hacer = (nuevo: Mundo) => alCambiar(nuevo);
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), viva = !yo.fallecimiento;

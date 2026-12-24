@@ -17,6 +17,7 @@ import { aqui, ciudadDe, escuelaDe, leyesDe, paisDe, renta, tieneUniversidad } f
 import { notaPrevista } from './rendimiento';
 import { libreEn } from './residencia';
 import { nombreLocal } from './nombres';
+import { becaDeportiva } from './escolares';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { decimal, enMoneda } from './textos';
@@ -37,7 +38,7 @@ export interface Curso {
   repetidos: number;
   centro: { nombre: string; tipo: TipoCentro };
   /** Por lo que gana la familia o por las notas. */
-  beca: false | 'renta' | 'merito';
+  beca: false | 'renta' | 'merito' | 'deporte';
   /** Estudio de personas adultas. */
   adulto?: true;
   /** Lo que falta para sentirse a gusto en un centro nuevo: baja cada año. */
@@ -450,10 +451,10 @@ function evaluar(ctx: Contexto, c: Curso) {
     const previa = c.notas.at(-1) ?? 0, aptas = c.etapa === 'titulo' && c.id !== 'doctorado' && nota >= 5;
     c.beca = aptas && publico && edad <= 30 && rentaFamiliar(mundo) < renta(mundo, 30_000) && paisDe(mundo).ayudas >= 0.3 && mundo.datos.trabajo.empleo?.jornada !== 'completa' ? 'renta'
       // A quien saca muy buenas notas le pagan la matrícula, gane lo que gane.
-      : aptas && (previa >= 9 || (c.anio === 1 && (mundo.datos.estudios.acceso ?? 0) >= 12.5)) ? 'merito' : false;
+      : aptas && (previa >= 9 || (c.anio === 1 && (mundo.datos.estudios.acceso ?? 0) >= 12.5)) ? 'merito' : aptas && becaDeportiva(mundo) ? 'deporte' : false;
     const coste = c.etapa === 'titulo' ? costeEstudio(mundo, c.id!, !publico) : c.adulto ? aqui(mundo, 80) : 0;
     // La beca cubre la matrícula y da algo más donde el Estado ayuda.
-    if (c.beca) ctx.emitir('dinero.mueve', { concepto: c.beca === 'merito' ? 'Beca por tus notas' : 'Beca de estudios', importe: Math.max(1, renta(mundo, c.beca === 'merito' ? 600 : 2000 * Math.min(1.3, paisDe(mundo).ayudas))) });
+    if (c.beca) ctx.emitir('dinero.mueve', { concepto: c.beca === 'merito' ? 'Beca por tus notas' : c.beca === 'deporte' ? 'Beca deportiva' : 'Beca de estudios', importe: Math.max(1, renta(mundo, c.beca !== 'renta' ? 600 : 2000 * Math.min(1.3, paisDe(mundo).ayudas))) });
     else if (coste) ctx.emitir('estudios.cuesta', { importe: coste, concepto: 'Matrícula' });
     if (c.id === 'doctorado' && mundo.datos.trabajo.empleo?.jornada !== 'completa') ctx.emitir('dinero.mueve', { concepto: 'Contrato predoctoral', importe: renta(mundo, 16_200) });
   }
@@ -712,7 +713,7 @@ export const estudios: Sistema = {
         return ctx.emitir('diario.anotar', { texto: `Has elegido tu especialidad: ${r.nombre.toLowerCase()}.` });
       }
       if (opcionId === 'trabajar') ctx.emitir('diario.anotar', { texto: 'Has decidido no seguir estudiando por ahora. Toca buscar trabajo.', importante: true });
-      else if (opcionId === 'mirar') ctx.emitir('diario.anotar', { texto: 'Te has tomado un tiempo para pensar qué estudiar. En «Vida profesional» tienes todas las opciones.', menor: true });
+      else if (opcionId === 'mirar') ctx.emitir('diario.anotar', { texto: 'Te has tomado un tiempo para pensar qué estudiar. En «Trabajo y estudios» tienes todas las opciones.', menor: true });
       else matricular(ctx, opcionId);
     },
   },

@@ -6,6 +6,7 @@ export function Dialogo({ titulo, alCerrar, children }: { titulo: string; alCerr
   useEffect(() => {
     const dialogo = ref.current!;
     if (!dialogo.open) dialogo.showModal();
+    dialogo.scrollTop = 0; // Al abrirse salta a lo primero que se pueda pulsar, y podía dejar el título fuera.
     return () => dialogo.close();
   }, []);
   return (

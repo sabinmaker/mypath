@@ -1,0 +1,158 @@
+/** Los momentos importantes salen en un cuadro. Se sacan de comparar la vida antes y después de cada cosa que ocurre, así que no hay nada que guardar. */
+import { ZONAS, CASAS } from '../datos/viviendas';
+import { deportePorId } from '../datos/deportes/deportes';
+import { DELITOS } from '../datos/justicia';
+import { REGIMENES } from '../datos/familia';
+import { nombreNivel } from '../datos/lugares/escuelas';
+import { negocioPorId } from '../datos/negocios';
+import { oficioPorId } from '../datos/oficios';
+import { ciudadPorId, paisPorId } from '../datos/paises';
+import { tituloPorId } from '../datos/titulos';
+import { vehiculoPorId } from '../datos/vehiculos';
+import { edadDe, protagonista } from '../motor/consultas';
+import type { Mundo } from '../motor/tipos';
+import type { VistaClub } from './Equipacion';
+import { clubPorId } from '../sistemas/deportes';
+import { becaDeportiva, coloresDe, equipoEscolar } from '../sistemas/escolares';
+import { TORNEO } from '../datos/deportes/escolares';
+import { idCurso, nombreEstudio } from '../sistemas/estudios';
+import { escuelaDe } from '../sistemas/lugar';
+import { nombrePuesto } from '../sistemas/ocupaciones';
+import { hijosDe } from '../sistemas/parentesco';
+import { enMoneda } from '../sistemas/textos';
+import { FRACCION } from '../sistemas/trabajo';
+import type { NombreDecorado } from './escenas/decorados';
+import type { Tema } from './temas';
+import { enAnios, enLista } from './textos';
+
+export interface Momento {
+  tema: Tema; titulo: string; frase: string; lugar: NombreDecorado; gente: string[]; datos: [string, string][];
+  /** Un fichaje enseña la equipación en vez del lugar. */
+  club?: VistaClub;
+}
+const MAXIMO = 4;
+const anios = (n: number) => (n === 1 ? '1 año' : `${n} años`);
+const nota = (n: number) => n.toFixed(1).replace('.', ',');
+const JORNADA = { completa: 'Completa', parcial: 'Media jornada', verano: 'Solo en verano' };
+const CENTRO = { publico: 'Público', concertado: 'Concertado', privado: 'Privado' };
+const SERIE = { infantil: 'Infantil', primaria: 'Primaria', eso: 'Secundaria', bach: 'Secundaria superior' } as const;
+
+type Mira = (a: Mundo, m: Mundo) => Momento | null | false;
+const yo = (m: Mundo) => m.protagonistaId;
+
+const estudios: Mira = (a, m) => {
+  const c = m.datos.estudios.curso, antes = a.datos.estudios.curso, logro = m.datos.estudios.logros.find((l) => !a.datos.estudios.logros.some((x) => x.id === l.id));
+  const acabado = logro ? [[`Nota en ${logro.id === 'eso' || logro.id === 'bach' || logro.id === 'primaria' ? nombreEstudio(m, logro.id) : 'los estudios'}`, nota(logro.nota)] as [string, string]] : [];
+  if (c && (!antes || idCurso(antes) !== idCurso(c))) {
+    const id = idCurso(c), nombre = nombreEstudio(m, id), escuela = escuelaDe(m);
+    if (c.etapa === 'oposicion') return { tema: 'Educación', titulo: 'A por la plaza', frase: 'Empiezas a preparar las pruebas para conseguir un puesto fijo.', lugar: 'aula', gente: [yo(m)], datos: [['Plaza', nombre.replace(/^[^:]*: /, '')], ...acabado] };
+    return {
+      tema: 'Educación', titulo: nombre, frase: c.etapa === 'infantil' ? 'Vas a empezar el colegio. Mochila nueva, y dentro cabe casi todo.' : c.anio > 1 ? `Retomas los estudios en ${c.anio}.º curso.` : 'Vas a empezar una etapa nueva.', lugar: 'aula', gente: [yo(m)],
+      datos: [['Centro', c.centro.nombre], ['Tipo de enseñanza', CENTRO[c.centro.tipo]], ['Nivel', c.etapa === 'titulo' ? nombreNivel(escuela, tituloPorId(c.id!).nivel) : SERIE[c.etapa]], ['Duración', anios(c.de)], ...(c.beca ? [['Beca', c.beca === 'merito' ? 'Por tus notas' : c.beca === 'deporte' ? 'Deportiva' : 'Concedida'] as [string, string]] : []), ...acabado],
+    };
+  }
+  if (!logro || logro.id === 'primaria') return null;
+  return { tema: 'Educación', titulo: 'Has terminado', frase: `Ya tienes ${nombreEstudio(m, logro.id)}. Toca hacerse la foto.`, lugar: 'graduacion', gente: [yo(m)], datos: [['Título', nombreEstudio(m, logro.id)], ['Nota media', nota(logro.nota)], ['Año', String(logro.anio)]] };
+};
+
+/** Un centro de estudios, con sus colores, como si fuera un club. */
+const camisetaDe = (m: Mundo, centro: string) => ({ id: `centro-${centro}`, nombre: centro, colores: coloresDe(m.semilla, centro), deporte: m.datos.atleta.deporte ?? undefined });
+const equipo: Mira = (a, m) => {
+  const escolar = equipoEscolar(m);
+  if (escolar && equipoEscolar(a)?.centro !== escolar.centro) return { tema: 'Deporte', titulo: escolar.centro, frase: 'Ya eres del equipo de tu centro.', lugar: 'estadio', gente: [yo(m)], club: camisetaDe(m, escolar.centro), datos: [['Deporte', deportePorId(m.datos.atleta.deporte!).nombre], ['Compites en', TORNEO[escolar.etapa].replace(/^./, (l) => l.toUpperCase())], ['Matrícula', becaDeportiva(m) ? 'Pagada por jugar' : 'Aparte']].filter(([x]) => x !== 'Matrícula' || escolar.etapa === 'universidad') as [string, string][] };
+  const e = m.datos.atleta.equipo, antes = a.datos.atleta.equipo;
+  if (!e?.clubId || (antes?.clubId === e.clubId && antes.tipo === e.tipo && antes.hasta === e.hasta)) return null;
+  const club = clubPorId(m, e.clubId), mismo = antes?.clubId === e.clubId, deporte = deportePorId(m.datos.atleta.deporte!).nombre;
+  const sitio: [string, string][] = [['Deporte', deporte], ['Ciudad', `${club.ciudad}, ${paisPorId(club.paisId).nombre}`]];
+  if (e.tipo !== 'pro') return mismo ? null : { tema: 'Deporte', titulo: club.nombre, frase: e.tipo === 'cantera' ? 'Entras en la cantera. Ya tienes camiseta con tu nombre.' : 'Este es tu nuevo equipo.', lugar: 'estadio', gente: [yo(m)], club, datos: [...sitio, ['Contrato', 'Sin sueldo todavía']] };
+  // El año en que se firma cuenta entero, y el último también.
+  const dura = Math.max(1, (e.hasta ?? m.anio) - m.anio + (mismo ? 0 : 1)), vuelves = antes?.vuelve?.clubId === e.clubId;
+  return {
+    tema: 'Deporte', titulo: club.nombre, club, lugar: 'estadio', gente: [yo(m)],
+    frase: mismo && antes!.tipo === 'pro' ? 'Has renovado tu contrato.' : e.vuelve ? `Llegas en cesión. Después vuelves a ${clubPorId(m, e.vuelve.clubId).nombre}.` : vuelves ? 'Se acaba la cesión y vuelves a casa.' : antes?.tipo === 'pro' ? 'Has fichado por un club nuevo.' : 'Has firmado tu primer contrato profesional.',
+    datos: [...sitio, ['Duración', `${anios(dura)}, hasta ${e.hasta ?? m.anio}`], ['Sueldo al año', enMoneda(m, e.sueldo)], ['En todo el contrato', enMoneda(m, e.sueldo * dura)]],
+  };
+};
+
+const titulos: Mira = (a, m) => {
+  const nuevos = m.datos.atleta.palmares.slice(a.datos.atleta.palmares.length);
+  if (!nuevos.length) return null;
+  const suyo = equipoEscolar(m) ?? equipoEscolar(a), club = suyo ? camisetaDe(m, suyo.centro) : m.datos.atleta.equipo?.clubId ? clubPorId(m, m.datos.atleta.equipo.clubId) : undefined;
+  return { tema: 'Deporte', titulo: nuevos[0]!.texto, frase: nuevos.length > 1 ? 'Temporada redonda: habéis levantado más de un título.' : 'Otro para la vitrina.', lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: [...nuevos.slice(1, 4).map((x) => ['También', x.texto] as [string, string]), ['Títulos en tu carrera', String(m.datos.atleta.palmares.length)]] };
+};
+
+const trabajo: Mira = (a, m) => {
+  const e = m.datos.trabajo.empleo, antes = a.datos.trabajo.empleo;
+  if (!e || (antes && antes.oficio === e.oficio && antes.empresa === e.empresa && antes.puesto >= e.puesto)) return null;
+  // Lo del club o el escaño ya tiene su propio cuadro.
+  if (e.oficio === 'politico' || m.datos.atleta.equipo?.tipo === 'pro' || (e.jornada === 'verano' && antes)) return null;
+  const sube = !!antes && antes.oficio === e.oficio && antes.empresa === e.empresa, puesto = nombrePuesto(e.oficio, e.puesto, protagonista(m)), cobra = (x: typeof e) => x.sueldo * FRACCION[x.jornada];
+  return {
+    tema: 'Trabajo', titulo: puesto, frase: sube ? 'Te han ascendido. Hay más gente mirando tu mesa.' : antes ? 'Cambias de trabajo.' : m.datos.trabajo.historial.length ? 'Tienes un trabajo nuevo.' : 'Tienes tu primer trabajo.', lugar: 'oficina', gente: [yo(m)],
+    datos: [['Empresa', e.empresa], ['Contrato', oficioPorId(e.oficio).oposicion ? 'Plaza fija' : e.fijo ? 'Indefinido' : 'Temporal'], ['Jornada', JORNADA[e.jornada]], ['Sueldo al año', enMoneda(m, cobra(e))], ...(sube && cobra(e) > cobra(antes!) ? [['Subida', `+${enMoneda(m, cobra(e) - cobra(antes!))}`] as [string, string]] : [])],
+  };
+};
+
+const hijos: Mira = (a, m) => {
+  const habia = new Set(hijosDe(a, yo(a)).map((h) => h.id)), todos = hijosDe(m, yo(m)), nuevos = todos.filter((h) => !habia.has(h.id));
+  if (!nuevos.length) return null;
+  const h = nuevos[0]!, edad = edadDe(m, h), otro = h.progenitores.find((id) => id !== yo(m)), nombres = enLista(nuevos.map((x) => x.nombre));
+  return {
+    tema: 'Familia', titulo: nuevos.length > 1 ? nombres : `${h.nombre}`, lugar: 'bebe', gente: [yo(m), ...nuevos.map((x) => x.id)],
+    frase: edad > 0 ? 'Ya sois familia.' : nuevos.length > 1 ? 'Han nacido. Hay que comprar de todo, y dos veces.' : h.sexo === 'mujer' ? 'Ha nacido tu hija.' : 'Ha nacido tu hijo.',
+    datos: [['Apellidos', h.apellidos], ...(edad > 0 ? [['Edad', enAnios(edad)] as [string, string]] : [['Año', String(m.anio)] as [string, string]]), ...(otro && m.personas[otro] ? [[m.personas[otro]!.sexo === 'mujer' ? 'Madre' : 'Padre', m.personas[otro]!.nombre] as [string, string]] : []), ['Hijos que tienes', String(todos.filter((x) => !x.fallecimiento).length)]],
+  };
+};
+
+const boda: Mira = (a, m) => {
+  const x = m.datos.herencias.matrimonio;
+  if (!x || a.datos.herencias.matrimonio?.con === x.con || !m.personas[x.con]) return null;
+  const p = m.personas[x.con]!, junto = m.datos.parejas.find((q) => q.hasta === null && [q.a, q.b].includes(x.con) && [q.a, q.b].includes(yo(m)));
+  return { tema: 'Amor', titulo: `Tu boda con ${p.nombre}`, frase: 'Os habéis dicho que sí.', lugar: 'boda', gente: [yo(m), x.con], datos: [['Os casáis en', String(m.anio)], ...(junto && junto.desde < m.anio ? [['Juntos desde', String(junto.desde)] as [string, string]] : []), ['Vuestro dinero', REGIMENES[x.regimen].nombre]] };
+};
+
+const casa: Mira = (a, m) => {
+  const v = m.datos.viviendas.tuyas.find((x) => !a.datos.viviendas.tuyas.some((y) => y.id === x.id));
+  if (!v) return null;
+  return {
+    tema: 'Dinero', titulo: v.heredada ? 'Una casa heredada' : a.datos.viviendas.tuyas.length ? 'Otra casa' : 'Tu primera casa', frase: v.heredada ? 'Ahora es tuya.' : 'Te han dado las llaves.', lugar: 'salon', gente: [yo(m), ...(v.con && m.personas[v.con] ? [v.con] : [])],
+    datos: [['Vivienda', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', `${ciudadPorId(v.ciudadId).nombre}, ${ZONAS[v.zona].nombre}`], ...(v.heredada ? [] : [['Precio', enMoneda(m, v.compra)] as [string, string]]), ...(v.con && m.personas[v.con] ? [['A medias con', m.personas[v.con]!.nombre] as [string, string]] : []), ['Hipoteca', v.hipoteca ? `${enMoneda(m, v.hipoteca.cuota)} al año` : 'No tiene']],
+  };
+};
+const coche: Mira = (a, m) => {
+  const v = !a.datos.bienes.vehiculos.length && m.datos.bienes.vehiculos[0];
+  if (!v) return null;
+  return { tema: 'Dinero', titulo: vehiculoPorId(v.modelo).nombre, frase: 'Tienes vehículo propio. Huele a libertad.', lugar: 'coche', gente: [yo(m)], datos: [['Estado', v.edad ? `De segunda mano, ${anios(v.edad)}` : 'A estrenar']] };
+};
+const negocio: Mira = (a, m) => {
+  const e = m.datos.empresas.tuyas.find((x) => !a.datos.empresas.tuyas.some((y) => y.id === x.id));
+  return !!e && { tema: 'Dinero', titulo: e.nombre, frase: 'Abre tu negocio. La primera persona ha entrado a preguntar por otra tienda.', lugar: 'tienda', gente: [yo(m)], datos: [['Tipo', negocioPorId(e.tipo).nombre], ['Sede', ciudadPorId(e.ciudadId).nombre], ['Capital inicial', enMoneda(m, e.capital)], ...(e.socios.length ? [['Socios', String(e.socios.length)] as [string, string]] : [])] };
+};
+const pais: Mira = (a, m) => {
+  const antes = protagonista(a), p = protagonista(m);
+  return antes.paisId !== p.paisId && { tema: 'Un país nuevo', titulo: paisPorId(p.paisId).nombre, frase: 'Te vas a vivir a otro país.', lugar: 'aeropuerto', gente: [yo(m)], datos: [['Tu ciudad', ciudadPorId(p.ciudadId).nombre], ['Vienes de', `${ciudadPorId(antes.ciudadId).nombre}, ${paisPorId(antes.paisId).nombre}`], ['Llegas con', enAnios(edadDe(m, p))]] };
+};
+const cargo: Mira = (a, m) => {
+  const c = m.datos.politica.cargos.length > a.datos.politica.cargos.length && m.datos.politica.cargos.at(-1);
+  if (!c || c.hasta !== null) return null;
+  const partido = m.datos.partidos.lista.find((p) => p.id === m.datos.politica.partidoId), e = m.datos.trabajo.empleo;
+  return { tema: 'Política', titulo: nombrePuesto('politico', c.puesto, protagonista(m)), frase: 'Ocupas un cargo nuevo. Ya hay quien te pide una foto y quien te pide cuentas.', lugar: 'atril', gente: [yo(m)], datos: [...(partido ? [['Partido', partido.nombre] as [string, string]] : []), ['Desde', String(c.desde)], ...(e?.oficio === 'politico' ? [['Sueldo al año', enMoneda(m, e.sueldo)] as [string, string]] : [])] };
+};
+const jubilacion: Mira = (a, m) => {
+  const j = m.datos.trabajo.jubilacion;
+  if (!j || a.datos.trabajo.jubilacion) return null;
+  return { tema: 'Trabajo', titulo: j.incapacidad ? 'Dejas de trabajar' : 'La jubilación', frase: j.incapacidad ? 'Tu salud no te permite seguir, y cobrarás una pensión.' : 'Hoy no suena el despertador. Mañana tampoco.', lugar: 'huerto', gente: [yo(m)], datos: [['Pensión al año', enMoneda(m, j.pension)], ['Años trabajados', String(m.datos.trabajo.cotizados)], ['Edad', enAnios(edadDe(m, protagonista(m)))]] };
+};
+const condena: Mira = (a, m) => {
+  const c = m.datos.justicia.condena;
+  if (!c || a.datos.justicia.condena) return null;
+  return { tema: 'Justicia', titulo: c.centro === 'menores' ? 'Un centro de menores' : 'Entras en prisión', frase: 'La sentencia es firme.', lugar: 'celda', gente: [yo(m)], datos: [['Motivo', DELITOS.find((x) => x.id === c.delito)?.nombre ?? 'Un delito'], ['Condena', anios(c.hasta - c.desde)], ['Sales en', String(c.hasta)]] };
+};
+
+const MIRADAS: Mira[] = [condena, hijos, boda, equipo, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
+
+/** Lo importante que ha pasado entre un momento y el siguiente de la misma vida. */
+export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
+  if (!antes || antes.protagonistaId !== despues.protagonistaId || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
+  return MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO);
+}

@@ -1,5 +1,6 @@
 import { preguntasEntrevista } from '../../sistemas/trabajo';
 import { Patio } from './Patio';
+import { enElColegio } from '../../sistemas/colegio';
 import { Preguntas } from './Preguntas';
 import { volverAClase } from '../../sistemas';
 import { motivoNoVolver } from '../../sistemas/apuros';
@@ -36,6 +37,9 @@ import { Deportes } from './Deportes';
 import { BuscarEnSector, Condiciones, DetalleOficio, EnElTrabajo, FilaOferta, JORNADA, probable } from './Empleo';
 import { CursosLibres, EsteCurso, nombreCentro, PorQueEsaNota } from './Formacion';
 import { Opciones } from '../Opciones';
+import { Plegable } from '../Plegable';
+import { EquiposCentro } from './EquiposCentro';
+import { tuCentro } from '../../sistemas/escolares';
 import { Tarjeta } from '../Tarjeta';
 
 export interface AccionesProfesionales {
@@ -109,7 +113,8 @@ function Trabajo({ mundo, ...a }: Props) {
             <div><dt>Te llega al mes</dt><dd>{alMes(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
             <div><dt>Años cotizados</dt><dd>{decimal(cotizados)}</dd></div>
           </dl>
-          <Condiciones mundo={mundo} e={e} />
+        <div className="plegables">
+          <Plegable titulo="Qué hacer este año" abierto>
           <div className="ajuste">
             <h3>Cuánto te esfuerzas</h3>
             <Opciones nombre="Esfuerzo en el trabajo" valor={esfuerzo} opciones={ESFUERZOS} alElegir={(v) => a.alEsforzarse('trabajo', v)} />
@@ -132,6 +137,18 @@ function Trabajo({ mundo, ...a }: Props) {
               );
             })}
           </div>
+          </Plegable>
+          <Plegable titulo="Condiciones y ambiente"><Condiciones mundo={mundo} e={e} /></Plegable>
+          {oficio.puestos.length > 1 && (
+            <Plegable titulo="Tu carrera" nota={`${e.puesto + 1} de ${oficio.puestos.length}`}>
+              <ol className="escalera">
+                {oficio.puestos.map((p, i) => (
+                  <li key={i} aria-current={i === e.puesto ? 'step' : undefined}><span>{nombrePuesto(e.oficio, i, yo)}</span><small>unos {enMoneda(mundo, redondo(sueldoAqui(mundo, p.sueldo)))}</small></li>
+                ))}
+              </ol>
+            </Plegable>
+          )}
+        </div>
           {aparte && <p className="tranquilo">{aparte === 'ejercito' ? 'Ascensos, destinos y misiones están en «Otros caminos», en el apartado del ejército.' : aparte === 'deporte' ? (esProfesional(mundo) ? 'Tu contrato, tus ofertas y la retirada están en «Deporte». Aquí se asciende con resultados.' : 'En el deporte se asciende con resultados, no pidiéndolo.') : 'Elecciones, campañas y dimisión están en «Otros caminos», en el apartado de política.'}</p>}
           <div className="opciones">
             {media && <button className="boton" onClick={() => a.alGestionar(e.jornada === 'parcial' ? 'jornadaCompleta' : 'mediaJornada')}>{e.jornada === 'parcial' ? 'Volver a jornada completa' : 'Pasar a media jornada'}</button>}
@@ -139,16 +156,6 @@ function Trabajo({ mundo, ...a }: Props) {
             {puedeJubilarse && <button className="boton" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('jubilarse')}>Jubilarte</button>}
             {(!aparte || (aparte === 'deporte' && !esProfesional(mundo))) && <button className="boton delicado" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('dimitir')}>Dimitir</button>}
           </div>
-          {oficio.puestos.length > 1 && (
-            <div className="ajuste">
-              <h3>Tu carrera</h3>
-              <ol className="escalera">
-                {oficio.puestos.map((p, i) => (
-                  <li key={i} aria-current={i === e.puesto ? 'step' : undefined}><span>{nombrePuesto(e.oficio, i, yo)}</span><small>unos {enMoneda(mundo, redondo(sueldoAqui(mundo, p.sueldo)))}</small></li>
-                ))}
-              </ol>
-            </div>
-          )}
         </section>
       ) : (
         <section>
@@ -158,15 +165,14 @@ function Trabajo({ mundo, ...a }: Props) {
             : paro ? `Te quedan ${paro.meses} meses de paro.` : cotizados > 0 ? 'No tienes derecho a paro ahora mismo.' : 'Aún no has trabajado nunca.'}</p>
         </section>
       )}
+      <div className="plegables">
       {equipo.length > 0 && (
-        <section>
-          <h2>Tu equipo</h2>
+        <Plegable titulo="Tu equipo" nota={equipo.length}>
           <div className="filas">{equipo.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={a.alAbrirPersona} fila />)}</div>
-        </section>
+        </Plegable>
       )}
       {edad >= desde && !jubilacion?.incapacidad && (!jubilacion || edad < TOPE_ACTIVO) && !yo.fallecimiento && (
-        <section>
-          <h2>Ofertas de este año</h2>
+        <Plegable titulo="Ofertas de este año" nota={ofertas.length} abierto={!e}>
           <p className="tranquilo">
             {jubilacion && 'Solo media jornada. '}{motivo ? `${motivo}.` : `Te ${ENTREVISTAS_POR_ANIO - entrevistas === 1 ? 'queda una entrevista' : `quedan ${ENTREVISTAS_POR_ANIO - entrevistas} entrevistas`} y ${SOLICITUDES_POR_ANIO - solicitudes} candidaturas este año.`} Paro en el país: {decimal(mundo.datos.ocupaciones.paroPais)} %.
           </p>
@@ -178,24 +184,23 @@ function Trabajo({ mundo, ...a }: Props) {
             </ul>
           ) : <p className="tranquilo">No quedan ofertas. El año que viene habrá otras.</p>}
           {!jubilacion && edad >= 18 && <BuscarEnSector mundo={mundo} alCambiar={a.alCambiar} />}
-        </section>
+        </Plegable>
       )}
       {!jubilacion && cotizados >= 1 && edad >= 40 && (
-        <section>
-          <h2>Tu jubilación</h2>
+        <Plegable titulo="Tu jubilación">
           <p className="tranquilo">{pension
             ? `Con ${decimal(cotizados)} años cotizados te quedarían unos ${enMoneda(mundo, pension)} al año. Tu edad de jubilación son los ${edadJubilacion(mundo)}.`
             : `Llevas ${decimal(cotizados)} años cotizados. Necesitas al menos ${minimo} para cobrar una pensión contributiva.`}</p>
-        </section>
+        </Plegable>
       )}
       {historial.length > 0 && (
-        <section>
-          <h2>Donde has trabajado</h2>
+        <Plegable titulo="Donde has trabajado" nota={historial.length}>
           <ol className="historia">
             {historial.toReversed().map((h, i) => <li key={i}><small>{h.desde}</small><p>{nombrePuesto(h.oficio, h.puesto, yo)} en {h.empresa}, hasta {h.hasta}</p></li>)}
           </ol>
-        </section>
+        </Plegable>
       )}
+      </div>
       {mirando && <Entrevista mundo={mundo} oferta={mirando} alCerrar={() => setMirando(null)} alElegir={(estilo, respuestas) => { setMirando(null); a.alEntrevistarse(mirando.id, estilo, respuestas); }} />}
       {confirmar && (
         <Dialogo titulo={confirmar === 'dimitir' ? '¿Dejar tu trabajo?' : confirmar === 'jubilarseActiva' ? '¿Jubilarte y seguir unas horas?' : '¿Jubilarte ahora?'} alCerrar={() => setConfirmar(null)}>
@@ -234,7 +239,7 @@ function Estudios({ mundo, ...a }: Props) {
       {c ? (
         <section>
           <h2>{describirCurso(mundo, c)[0]!.toUpperCase() + describirCurso(mundo, c).slice(1)}</h2>
-          <p className="situacion">{c.centro.nombre}{c.etapa !== 'oposicion' && `, centro ${nombreCentro(mundo, c.centro.tipo)}`}.{c.beca && (c.beca === 'merito' ? ' Tienes una beca por tus notas.' : ' Tienes una beca por la renta de tu casa.')}{c.especialidad && ` Especialidad: ${especialidadDe(tituloPorId(c.id!).campo, c.especialidad)?.nombre ?? ''}.`}{c.adapta ? ' Todavía te estás adaptando.' : ''}</p>
+          <p className="situacion">{c.centro.nombre}{c.etapa !== 'oposicion' && `, centro ${nombreCentro(mundo, c.centro.tipo)}`}.{c.beca && (c.beca === 'deporte' ? ' Tu matrícula la paga el equipo.' : c.beca === 'merito' ? ' Tienes una beca por tus notas.' : ' Tienes una beca por la renta de tu casa.')}{c.especialidad && ` Especialidad: ${especialidadDe(tituloPorId(c.id!).campo, c.especialidad)?.nombre ?? ''}.`}{c.adapta ? ' Todavía te estás adaptando.' : ''}</p>
           {c.etapa !== 'infantil' && (
             <dl className="datos">
               {c.etapa === 'oposicion' ? <div><dt>Sacar plaza este año</dt><dd>{probable(opcionesOposicion(mundo))}</dd></div> : <>
@@ -262,16 +267,16 @@ function Estudios({ mundo, ...a }: Props) {
         </section>
       )}
       {!yo.fallecimiento && <EsteCurso mundo={mundo} alCambiar={a.alCambiar} />}
-      <Patio mundo={mundo} alCambiar={a.alCambiar} alAbrirPersona={a.alAbrirPersona} />
+      <div className="plegables">
+      {enElColegio(mundo) && <Plegable titulo="Con tus compañeros" abierto={!!mundo.datos.colegio.acoso}><Patio mundo={mundo} alCambiar={a.alCambiar} alAbrirPersona={a.alAbrirPersona} /></Plegable>}
+      {tuCentro(mundo) && <Plegable titulo="Equipos de tu centro" nota={tuCentro(mundo)!.equipos.length}><EquiposCentro mundo={mundo} alCambiar={a.alCambiar} /></Plegable>}
       {clase.length > 0 && (
-        <section>
-          <h2>Tu clase</h2>
+        <Plegable titulo="Tu clase" nota={clase.length}>
           <div className="filas">{clase.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={a.alAbrirPersona} fila />)}</div>
-        </section>
+        </Plegable>
       )}
       {edad >= 14 && !yo.fallecimiento && (
-        <section>
-          <h2>Qué puedes estudiar</h2>
+        <Plegable titulo="Qué puedes estudiar" abierto={!c}>
           <div className="fichas" role="group" aria-label="Tipo de estudios">
             {grupos.map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
           </div>
@@ -290,18 +295,18 @@ function Estudios({ mundo, ...a }: Props) {
               </li>
             ))}
           </ul>
-        </section>
+        </Plegable>
       )}
-      {edad >= 14 && !yo.fallecimiento && <CursosLibres mundo={mundo} alCambiar={a.alCambiar} />}
+      {edad >= 14 && !yo.fallecimiento && <Plegable titulo="Cursos sueltos"><CursosLibres mundo={mundo} alCambiar={a.alCambiar} /></Plegable>}
       {logros.length + dejados.length > 0 && (
-        <section>
-          <h2>Tu expediente</h2>
+        <Plegable titulo="Tu expediente" nota={logros.length + dejados.length}>
           <ol className="historia">
             {logros.toReversed().map((l) => <li key={l.id}><small>{l.anio}</small><p>{nombreEstudio(mundo, l.id)}, con un {decimal(l.nota)}{l.especialidad ? `. ${especialidadDe(tituloPorId(l.id).campo, l.especialidad)?.nombre ?? ''}` : ''}{l.honores ? `. ${l.honores === 1 ? 'Un reconocimiento' : `${l.honores} reconocimientos`}` : ''}</p></li>)}
             {dejados.map((l, i) => <li key={`d${i}`}><small>{l.anio}</small><p>{nombreEstudio(mundo, l.id)}, {l.notas?.length ? `${l.notas.length} de ${l.de} cursos` : 'sin terminar'}</p></li>)}
           </ol>
-        </section>
+        </Plegable>
       )}
+      </div>
       {dejando && c && (
         <Dialogo titulo={`¿Dejar ${nombreEstudio(mundo, idCurso(c))}?`} alCerrar={() => setDejando(false)}>
           <p>Los cursos aprobados se guardan: podrás retomarlo más adelante donde lo dejaste.</p>

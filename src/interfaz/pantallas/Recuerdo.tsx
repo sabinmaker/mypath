@@ -1,4 +1,3 @@
-import { Zap } from 'lucide-react';
 import { VISITAS, type Visita } from '../../datos/despedidas';
 import { persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
@@ -15,7 +14,7 @@ export function Recuerdo({ mundo, id, alCambiar }: { mundo: Mundo; id: string; a
       <p className="situacion">{dondeDescansa(mundo, id)}.</p>
       {protagonista(mundo).fallecimiento ? null : motivo ? <p className="tranquilo">{motivo}.</p> : (
         <div className="opciones">
-          {(Object.keys(VISITAS) as Visita[]).map((v) => <button key={v} className="boton" onClick={() => alCambiar(visitarTumba(mundo, id, v))}>{VISITAS[v].nombre}<small className="gasto"><Zap aria-hidden size={14} />4<span className="oculto"> de energía</span></small></button>)}
+          {(Object.keys(VISITAS) as Visita[]).map((v) => <button key={v} className="boton" onClick={() => alCambiar(visitarTumba(mundo, id, v))}>{VISITAS[v].nombre}</button>)}
         </div>
       )}
     </section>

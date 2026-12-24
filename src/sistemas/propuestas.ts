@@ -223,13 +223,11 @@ function aceptar(ctx: Contexto, x: Actual, opcion: string) {
     }
     case 'alojamiento':
       d.enCurso.push({ tipo: 'alojamiento', personaId: x.personaId, importe: 0, hasta: mundo.anio + 1 });
-      ctx.emitir('energia.cambia', { puntos: -6 });
       return contar('{persona} se ha instalado en tu casa una temporada.', 12, 1);
     case 'trabajo':
       ctx.emitir('trabajo.oportunidad', { empresa: x.empresa });
-      return contar(`{persona} ha hablado de ti en ${x.empresa}. Tienes la oferta en «Vida profesional».`, 6, 2);
+      return contar(`{persona} ha hablado de ti en ${x.empresa}. Tienes la oferta en «Trabajo y estudios».`, 6, 2);
     case 'cuidar': {
-      ctx.emitir('energia.cambia', { puntos: -7 });
       for (const h of hijosDe(mundo, x.personaId)) if (vinculoCon(mundo, h.id) && !h.fallecimiento && h.id !== yo) ctx.emitir('vinculo.cambia', { personaId: h.id, cercania: 9, suceso: true });
       return contar(azar.elegir(['Has cuidado de los niños de {persona} todo el fin de semana. Te han pintado las uñas y la pared.', 'Te has quedado con los niños de {persona}. Se han dormido a la quinta historia.']), 9, 3);
     }
@@ -251,7 +249,6 @@ function aceptar(ctx: Contexto, x: Actual, opcion: string) {
         if (cuaja) ctx.emitir('persona.efecto', { personaId: yo, felicidad: 1.5 });
         return ctx.emitir('diario.anotar', { texto: cuaja ? 'Le has propuesto otro día a {persona}, y habéis quedado de verdad. Un pequeño milagro.' : 'Le has propuesto otro día a {persona}. Seguís buscando fecha.', tipo, personas: [x.personaId], menor: true });
       }
-      ctx.emitir('energia.cambia', { puntos: -i.energia });
       if (i.viaje && x.paisId) {
         ctx.emitir('dinero.mueve', { concepto: 'Viajes', importe: -importe });
         return vivirViaje(ctx, planDe(x.paisId), [x.personaId], 1);
@@ -268,7 +265,6 @@ function aceptar(ctx: Contexto, x: Actual, opcion: string) {
     }
     case 'viaje':
       ctx.emitir('dinero.mueve', { concepto: 'Viajes', importe: -importe });
-      ctx.emitir('energia.cambia', { puntos: -5 });
       if (azar.ocurre(0.12)) return contar('El viaje con {persona} ha acabado en silencio en el coche: seis horas para discutir por un desvío.', -9, -3);
       return contar(azar.elegir(['Has viajado con {persona}. Os habéis perdido dos veces y las dos han sido lo mejor del viaje.', 'Unos días fuera con {persona}: poco dormir, mucho reír y una multa de aparcamiento.']), 10, 8);
     case 'presentar': {
@@ -285,13 +281,12 @@ function aceptar(ctx: Contexto, x: Actual, opcion: string) {
     }
     case 'mayor':
       if (opcion === 'pagar') { ctx.emitir('dinero.mueve', { concepto: 'Ayuda a tus padres', importe: -importe }); ctx.emitir('persona.efecto', { personaId: x.personaId, salud: 1.5, felicidad: 3 }); return contar('Has contratado a alguien para que ayude a {persona} por las mañanas. Dice que cocina con poca sal.', 6, 1); }
-      ctx.emitir('energia.cambia', { puntos: -10 });
       ctx.emitir('persona.efecto', { personaId: x.personaId, salud: 2, felicidad: 7 });
       return contar('Este año has pasado muchas tardes en casa de {persona}: compra, pastillas y las mismas historias, que ya te sabes.', 14, 2, true);
     case 'hijo': {
       const v = vinculoCon(mundo, x.personaId);
       if (opcion === 'dinero') { const r = mundo.datos.riqueza[x.personaId]; ctx.emitir('dinero.mueve', { concepto: 'Ayuda a tus hijos', importe: -importe }); if (r?.deudas) r.deudas = Math.max(0, r.deudas - importe) || undefined; else if (r) r.ahorros += importe; }
-      else { ctx.emitir('energia.cambia', { puntos: -4 }); if (v) tocar(v.trato, { confianza: 8, intimidad: 8 }); }
+      else { if (v) tocar(v.trato, { confianza: 8, intimidad: 8 }); }
       ctx.emitir('persona.efecto', { personaId: x.personaId, felicidad: opcion === 'dinero' ? 6 : 10 });
       return contar(opcion === 'dinero' ? 'Has ayudado a {persona} con dinero. Ha dicho «te lo devuelvo» y los dos sabéis que no hace falta.' : 'Has escuchado a {persona} hasta las tantas. No has arreglado nada y, aun así, algo se ha arreglado.', opcion === 'dinero' ? 8 : 12, 2);
     }

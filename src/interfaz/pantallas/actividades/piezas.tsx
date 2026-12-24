@@ -46,6 +46,7 @@ export function Energia({ mundo, alDescansar }: { mundo: Mundo; alDescansar: (id
 
 /** Lo que gasta o devuelve una actividad. */
 export function Gasto({ mundo, energia }: { mundo: Mundo; energia: number }) {
+  if (!energia) return null;
   const falta = energia > energiaDe(mundo);
   return <small className={`gasto ${falta ? 'falta' : ''}`}><Zap aria-hidden size={14} />{energia < 0 ? `+${-energia}` : energia}<span className="oculto"> de energía{falta ? ', no te llega' : ''}</span></small>;
 }

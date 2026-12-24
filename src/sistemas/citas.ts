@@ -54,10 +54,10 @@ function general(mundo: Mundo): string | null {
 export const motivoNoApp = (mundo: Mundo): string | null => general(mundo) ?? (teAfecta(mundo, 'internet') ? 'Aquí no hay acceso a internet' : null);
 const BUSCAR: Requisitos = { clave: 'citas:buscar', energia: 3, porAnio: Infinity };
 export const motivoNoBuscarCita = (mundo: Mundo): string | null => motivoNoApp(mundo) ?? (mundo.datos.citas.perfil ? motivoNoHacer(mundo, BUSCAR) : 'Primero, apúntate a la aplicación');
-const QUEDAR = (id: string): Requisitos => ({ clave: `citas:${id}`, energia: 7, porAnio: 3 });
+const QUEDAR = (id: string): Requisitos => ({ clave: `citas:${id}`, porAnio: 3 });
 export const motivoNoCita = (mundo: Mundo, id: string): string | null =>
   general(mundo) ?? (conPareja(mundo, id) ? 'Ahora tiene pareja' : lejosDeTi(mundo, id) ? 'Vive demasiado lejos' : estaPreso(mundo, id) ? 'Ahora mismo no puede' : motivoNoHacer(mundo, QUEDAR(id)));
-const CIEGAS: Requisitos = { clave: 'citas:ciegas', energia: 8, porAnio: 1 };
+const CIEGAS: Requisitos = { clave: 'citas:ciegas', porAnio: 1 };
 export const celestinos = (mundo: Mundo) => amistades(mundo).filter((id) => vinculoCon(mundo, id)!.cercania >= AMIGO && edadDe(mundo, persona(mundo, id)) >= 16 && !lejosDeTi(mundo, id));
 export const motivoNoCiegas = (mundo: Mundo): string | null => general(mundo) ?? (celestinos(mundo).length ? motivoNoHacer(mundo, CIEGAS) : 'Hace falta una amistad que te la prepare');
 

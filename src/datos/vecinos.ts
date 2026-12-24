@@ -12,12 +12,12 @@ export const TIPOS_VECINO: Record<TipoVecino, { es: string; molesta: number; fav
   fiestas: { es: 'Celebra hasta los martes', molesta: 0.42, favor: 0.6 },
 };
 export type AccionVecino = 'presentarte' | 'favor' | 'pedir' | 'invitar' | 'quejarte';
-export const ACCIONES_VECINO: Record<AccionVecino, { nombre: string; energia: number; coste?: number }> = {
-  presentarte: { nombre: 'Presentarte', energia: 2 },
-  favor: { nombre: 'Hacerle un favor', energia: 5 },
-  pedir: { nombre: 'Pedirle un favor', energia: 2 },
-  invitar: { nombre: 'Invitarle a casa', energia: 6, coste: 35 },
-  quejarte: { nombre: 'Quejarte', energia: 3 },
+export const ACCIONES_VECINO: Record<AccionVecino, { nombre: string; coste?: number }> = {
+  presentarte: { nombre: 'Presentarte' },
+  favor: { nombre: 'Hacerle un favor' },
+  pedir: { nombre: 'Pedirle un favor' },
+  invitar: { nombre: 'Invitarle a casa', coste: 35 },
+  quejarte: { nombre: 'Quejarte' },
 };
 
 export const LANCES_VECINOS: Lance[] = [

@@ -47,7 +47,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 ## 5. Ritmo de juego
 
 - Un botón hace avanzar un año.
-- Cada año hay una energía limitada para realizar varias actividades. Se recupera según la edad, la salud, el descanso y las obligaciones, y durante el año con varias formas de descansar, cada una con menos efecto que la anterior.
+- Cada año hay una energía limitada para realizar varias actividades. El trato con la gente no gasta. Se recupera según la edad, la salud, el descanso y las obligaciones, y durante el año con varias formas de descansar, cada una con menos efecto que la anterior.
 - Pueden surgir acontecimientos al envejecer y mientras se hace algo. Los importantes piden una decisión, con consecuencias que pueden durar años.
 - La suerte y la reputación influyen, sin decidir por sí solas.
 - Al terminar el año se resume lo que ha cambiado.
@@ -69,7 +69,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Economía adaptada a cada país y ciudad, sin cambio de divisas al mudarse (D-25).
 - Educación propia de cada país, a cualquier edad: escuela, formación profesional, universidad, cursos, exámenes y becas.
 - Sistemas laborales.
-- Familia, amistades y relaciones, también entre los demás personajes: conversaciones, parejas, bodas, divorcios, infidelidades, exparejas, embarazos, adopción, hijos y custodia.
+- Familia, amistades y relaciones, también entre los demás personajes: conversaciones, parejas, bodas, divorcios, infidelidades, exparejas, embarazos (y decidir si seguir adelante), adopción, hijos y custodia.
 - Trabajo por cuenta ajena, por cuenta propia, en el ejército o en la política, siempre con partidos inventados y sin detalles de combate.
 - Sitios habituales con dueño, trabajadores y clientes.
 - Salud, herencia, enfermedades, sanidad de cada país, lesiones, envejecimiento y fallecimiento.
@@ -108,6 +108,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 
 ## 9. Deportes
 
+- Algunos colegios, institutos y universidades tienen equipos de unos cuantos deportes, según el país y el tipo de centro.
 - Competiciones simuladas, decisiones en determinados partidos, estadísticas, clasificaciones, premios y evolución de equipos y deportistas.
 - Equipos reales en las cinco grandes ligas europeas de fútbol y todos los equipos reales de la NBA.
 - Otras ligas pueden usar equipos ficticios.
@@ -145,8 +146,9 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.
 - La imagen aportada es inspiración, no un diseño que haya que copiar. Hay libertad para mejorarla y reorganizarla.
 - El juego se ve dibujado: ciudad, casa por dentro, decisiones como escenas, álbum de fotos, subasta y plató, con los personajes de siempre.
-- Navegación principal: Perfil, Relaciones, Actividades, Vida profesional, Patrimonio, Redes sociales, Noticias y Envejecer.
-- El diario está dentro de Perfil.
+- Navegación principal: Este año, Gente, Ocio, Trabajo y dinero, y Tú, con Envejecer siempre a mano (en prueba, D-109).
+- El diario está dentro de Tú.
+- Lo importante sale en un cuadro con su tema, su dibujo y sus datos, y cada decisión también.
 - «Volver» lleva al inicio para cambiar de partida.
 - El diseño es propio, no una copia de la imagen. De ella se conservan las fotos de cada persona, el resumen del personaje y el botón destacado de envejecer.
 - El personaje es el centro: ocupa un lado de la pantalla, delante del número de su edad, y el color de todo el juego cambia con los años.

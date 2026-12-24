@@ -31,7 +31,7 @@ import { motivoNoClientes, motivoNoEmpezar, motivoNoEncargo, PROFESIONES, soloRa
 import { motivoNoAccionMilitar, motivoNoAlistarse, motivoNoAscenso, motivoNoDestino, servicioDe } from '../src/sistemas/ejercito';
 import { cargosDe, motivoNoAfiliarse, motivoNoPolitica, motivoNoPresentarse } from '../src/sistemas/politica';
 import { motivoIdioma, motivoNoPedir, motivoNoSolicitar, motivoNoProyecto, motivoNoTrabajar } from '../src/sistemas/trabajo';
-import { comprarEmpresa, moverDinero, abrirNegocio, ajustarNegocio, ampliarNegocio, comprarCasa, comprarObjeto, comprarVehiculo, desinvertir, examinarse, hacerTestamento, invertir, reformarCasa, regalarObjeto, usarCasa, venderCasa, venderNegocio, venderObjeto, venderVehiculo } from '../src/sistemas';
+import { comprarEmpresa, moverDinero, abrirNegocio, ajustarNegocio, ampliarNegocio, comprarCasa, comprarObjeto, comprarVehiculo, desinvertir, examinarse, hacerTestamento, contarTestamento, invertir, reformarCasa, regalarObjeto, usarCasa, venderCasa, venderNegocio, venderObjeto, venderVehiculo } from '../src/sistemas';
 import { motivoNoBuscarFuera, planMudanza, viasPara } from '../src/sistemas/residencia';
 import { ACTIVOS } from '../src/datos/inversiones';
 import { NEGOCIOS } from '../src/datos/negocios';
@@ -224,7 +224,11 @@ export function administrar(m: Mundo, semilla: number, turno: number): Mundo {
       m = turno % 8 && quien ? regalarObjeto(m, x.id, quien) : venderObjeto(m, x.id);
     }
   }
-  if (edad === 60 && !motivoNoTestar(m)) m = hacerTestamento(m, semilla % 3 ? Object.keys(m.datos.riqueza)[0] ?? 'ong' : 'ong');
+  if (edad === 60 && !motivoNoTestar(m)) {
+    const quien = Object.keys(m.datos.riqueza)[0];
+    m = hacerTestamento(m, { partes: quien && semilla % 3 ? [{ para: quien, parte: 70 }, { para: 'ong', parte: 30 }] : [{ para: 'ong', parte: 100 }], cosas: {} });
+    if (semilla % 2) m = contarTestamento(m);
+  }
   return m;
 }
 

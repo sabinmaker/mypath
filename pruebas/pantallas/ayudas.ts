@@ -15,6 +15,18 @@ export async function unAnio(p: Page) {
   await envejecer(p).click();
 }
 
+/** Cierra los cuadros de lo importante que estén abiertos. */
+export async function cerrarCuadros(p: Page) {
+  await p.evaluate(async () => {
+    for (let i = 0; i < 12; i++) {
+      const b = document.querySelector<HTMLButtonElement>('dialog.cuadro .boton');
+      if (!b) return;
+      b.click();
+      await new Promise((si) => requestAnimationFrame(si));
+    }
+  });
+}
+
 /** Resuelve lo que haya podido surgir haciendo algo. */
 export async function libre(p: Page) {
   for (let i = 0; i < 12 && (await decision(p).count()); i++) await decision(p).locator('button:enabled').first().click();
@@ -44,3 +56,29 @@ export async function sinDesbordes(p: Page) {
 
 /** Espera a que esté pintado todo lo que se ve. */
 export const reveladas = (p: Page) => p.evaluate(() => new Promise<void>((si) => requestAnimationFrame(() => requestAnimationFrame(() => si()))));
+
+
+const SITIOS: Record<string, [RegExp, string?]> = {
+  'Este año': [/^(Este año|Tu vida)$/], Noticias: [/^(Este año|Tu vida)$/, 'Noticias'], Gente: [/^Gente$/], Actividades: [/^Ocio$/], 'Redes sociales': [/^Ocio$/, 'Redes sociales'],
+  Trabajo: [/^Trabajo y dinero$/], Dinero: [/^Trabajo y dinero$/, 'Dinero'], Perfil: [/^Tú$/], Salud: [/^Tú$/, 'Salud'],
+};
+/** Va a un apartado: primero al sitio del menú y después, si hace falta, a lo de dentro. */
+export async function ir(p: Page, nombre: keyof typeof SITIOS) {
+  const [sitio, dentro] = SITIOS[nombre]!;
+  await p.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: sitio }).click();
+  if (dentro) await p.locator('nav.dentro').getByRole('button', { name: dentro, exact: true }).click();
+}
+
+/** Abre una sección plegada si no lo está ya. */
+export async function desplegar(p: Page, titulo: string) {
+  const boton = p.locator('.plegable > :is(h2, h3) > button').filter({ has: p.locator('span').getByText(titulo, { exact: true }) });
+  if ((await boton.getAttribute('aria-expanded')) === 'false') await boton.click();
+}
+
+/** Cambia de pestaña en Gente. */
+export const gente = (p: Page, cual: 'Familia' | 'Amigos' | 'Otros') => p.getByRole('group', { name: 'Qué gente' }).getByRole('button', { name: cual }).click();
+/** Enseña todo lo que se puede hacer con alguien, no solo lo recomendado. */
+export async function verTodas(p: Page) {
+  const boton = p.getByRole('button', { name: /^Ver todas \(/ });
+  if (await boton.count()) await boton.click();
+}

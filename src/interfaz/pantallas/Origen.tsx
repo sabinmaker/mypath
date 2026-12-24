@@ -1,3 +1,4 @@
+import { Plegable } from '../Plegable';
 import type { Mundo } from '../../motor/tipos';
 import { edadDe, persona } from '../../motor/consultas';
 import { estudiosDe, origenDePersona } from '../../sistemas/procedencias';
@@ -7,14 +8,13 @@ import { Bandera } from '../Bandera';
 export function DeDondeEs({ mundo, id }: { mundo: Mundo; id: string }) {
   const o = origenDePersona(mundo, id);
   return (
-    <section>
-      <h3>Su origen</h3>
+    <Plegable titulo="Su origen" nivel="h3">
       {o.lejos && <p>{o.lejos}.</p>}
       <dl className="datos">
         <div><dt>Nació en</dt><dd><Bandera pais={o.paisId} /> {o.nacio}</dd></div>
         <div><dt>Sus antepasados</dt><dd>{o.raices.length === 1 ? o.raices[0]!.nombre : o.raices.map((r) => `${r.nombre}, ${r.parte}\u00a0%`).join('; ')}</dd></div>
       </dl>
-    </section>
+    </Plegable>
   );
 }
 
@@ -22,8 +22,7 @@ export function DeDondeEs({ mundo, id }: { mundo: Mundo; id: string }) {
 export function SusEstudios({ mundo, id }: { mundo: Mundo; id: string }) {
   const lista = estudiosDe(mundo, id), p = persona(mundo, id);
   return (
-    <section>
-      <h3>Sus estudios</h3>
+    <Plegable titulo="Sus estudios" nivel="h3">
       {lista.length ? (
         <ul className="listado estudios-de">
           {lista.toReversed().map((x) => (
@@ -31,6 +30,6 @@ export function SusEstudios({ mundo, id }: { mundo: Mundo; id: string }) {
           ))}
         </ul>
       ) : <p className="tranquilo">{edadDe(mundo, p) < 7 && !p.fallecimiento ? 'Todavía no ha empezado el colegio.' : 'No llegó a ir al colegio.'}</p>}
-    </section>
+    </Plegable>
   );
 }

@@ -9,7 +9,6 @@ import { expediente } from '../../sistemas/enfermedades';
 import { enfermedadPorId } from '../../datos/enfermedades';
 import { energiaDe } from '../../sistemas/energia';
 import { edadCuentas } from '../../sistemas/lugar';
-import { noticiasDe } from '../../sistemas/noticias';
 import { ResumenAnual } from '../ResumenAnual';
 import { mayuscula } from '../textos';
 import { enMoneda } from '../../sistemas/textos';
@@ -19,8 +18,8 @@ import { gruposDe } from './Relaciones';
 interface Props {
   mundo: Mundo;
   alAbrirPersona: (id: string) => void;
-  alActividades: (parte: 'salud' | 'deporte' | 'justicia' | null) => void;
-  alIr: (apartado: 'profesional' | 'patrimonio' | 'noticias') => void;
+  alActividades: (parte: 'deporte' | 'justicia' | null) => void;
+  alIr: (apartado: 'profesional' | 'patrimonio' | 'salud') => void;
 }
 
 export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) {
@@ -29,9 +28,7 @@ export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) 
   const { pendiente, huellas } = mundo.datos.sucesos;
   const { trabajo: { ofertas: { length: ofertas }, empleo }, estudios: { curso }, dinero: { efectivo } } = mundo.datos;
   const edad = edadDe(mundo, yo);
-  const energia = energiaDe(mundo), noticias = noticiasDe(mundo).slice(0, 3);
-  // Lo importante de los últimos años, de lo más nuevo a lo más antiguo.
-  const recientes = mundo.datos.diario.filter((e) => e.importante && e.anio < mundo.anio && e.anio >= mundo.anio - 4).slice(-4).reverse();
+  const energia = energiaDe(mundo);
   const { activas } = expediente(mundo, yo.id);
   const sabidas = activas.filter((d) => d.detectada);
   const entradas = mundo.datos.diario.filter((e) => e.anio === mundo.anio);
@@ -51,26 +48,13 @@ export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) 
         <section>
           <h2>Tu día a día</h2>
           <div className="accesos">
-            <button onClick={() => alIr('profesional')}><BriefcaseBusiness aria-hidden size={20} /><span><strong>{tuOcupacion(mundo) ?? 'Aún no vas a clase'}</strong><small>{ofertas > 0 && !empleo && !curso ? `Hay ${ofertas} ofertas de trabajo para ti` : 'Vida profesional'}</small></span></button>
+            <button onClick={() => alIr('profesional')}><BriefcaseBusiness aria-hidden size={20} /><span><strong>{tuOcupacion(mundo) ?? 'Aún no vas a clase'}</strong><small>{ofertas > 0 && !empleo && !curso ? `Hay ${ofertas} ofertas de trabajo para ti` : 'Trabajo y estudios'}</small></span></button>
             {edad >= 5 && <button onClick={() => alActividades(null)}><Compass aria-hidden size={20} /><span><strong>{energia >= 60 ? 'Tienes energía de sobra' : energia >= 25 ? 'Te queda energía' : energia >= 8 ? 'Te queda poca energía' : 'Estás sin fuerzas'}</strong><small>Actividades</small></span></button>}
             {mundo.datos.justicia.condena || mundo.datos.prision.fuga ? <button onClick={() => alActividades('justicia')}><Scale aria-hidden size={20} /><span><strong>{mundo.datos.prision.fuga ? 'Te están buscando' : 'Cumples una condena'}</strong><small>{mundo.datos.prision.fuga ? 'Te fugaste de prisión' : 'Tu vida dentro y cuándo sales'}</small></span></button> : mundo.datos.demandas.tuyas.length > 0 && <button onClick={() => alActividades('justicia')}><Scale aria-hidden size={20} /><span><strong>Puedes poner una demanda</strong><small>{mundo.datos.demandas.tuyas[0]!.contra}</small></span></button>}
             {deporte.deporte && <button onClick={() => alActividades('deporte')}><Trophy aria-hidden size={20} /><span><strong>{deporte.ofertas.length ? (deporte.ofertas.length === 1 ? 'Tienes una oferta' : `Tienes ${deporte.ofertas.length} ofertas`) : deportePorId(deporte.deporte).nombre}</strong><small>{deporte.equipo?.clubId ? clubPorId(mundo, deporte.equipo.clubId).nombre : 'Deporte'}</small></span></button>}
-            {activas.length > 0 && <button onClick={() => alActividades('salud')}><HeartPulse aria-hidden size={20} /><span><strong>{sabidas.length ? mayuscula(sabidas.map((d) => enfermedadPorId(d.id).nombre).join(', ')) : 'No te encuentras bien'}</strong><small>Salud</small></span></button>}
-            {edad >= edadCuentas(mundo) && <button onClick={() => alIr('patrimonio')}><Wallet aria-hidden size={20} /><span><strong>{enMoneda(mundo, efectivo)}</strong><small>{efectivo < 0 ? 'Estás en números rojos' : 'Patrimonio'}</small></span></button>}
+            {activas.length > 0 && <button onClick={() => alIr('salud')}><HeartPulse aria-hidden size={20} /><span><strong>{sabidas.length ? mayuscula(sabidas.map((d) => enfermedadPorId(d.id).nombre).join(', ')) : 'No te encuentras bien'}</strong><small>Salud</small></span></button>}
+            {edad >= edadCuentas(mundo) && <button onClick={() => alIr('patrimonio')}><Wallet aria-hidden size={20} /><span><strong>{enMoneda(mundo, efectivo)}</strong><small>{efectivo < 0 ? 'Estás en números rojos' : 'Dinero'}</small></span></button>}
           </div>
-        </section>
-      )}
-      {recientes.length > 0 && (
-        <section>
-          <h2>Últimamente</h2>
-          <ol className="recientes">{recientes.map((e, i) => <li key={i}><small>{e.edad === 0 ? 'Al nacer' : e.edad === 1 ? 'Con 1 año' : `Con ${e.edad}`}</small><p>{e.texto}</p></li>)}</ol>
-        </section>
-      )}
-      {noticias.length > 0 && edad >= 6 && (
-        <section className="noticias">
-          <h2>En las noticias</h2>
-          <ul>{noticias.map((n) => <li key={n.titulo}><strong>{n.titulo}</strong><p>{n.texto}</p></li>)}</ul>
-          <button className="boton" onClick={() => alIr('noticias')}>Ver todas las noticias</button>
         </section>
       )}
       {huellas.length > 0 && (

@@ -87,7 +87,7 @@ function allegados(mundo: Mundo, id: string): string[] {
 function sujeta(mundo: Mundo, id: string): boolean {
   const { sucesos, empresas, herencias, emigracion, propuestas, romance, descendencia } = mundo.datos;
   return id === mundo.protagonistaId || esFamilia(mundo, id) || afinidad(mundo, mundo.protagonistaId, id) !== null
-    || sucesos.pendiente?.personaId === id || empresas.tuyas.some((e) => e.socios.some((s) => s.id === id)) || herencias.testamento?.para === id
+    || sucesos.pendiente?.personaId === id || empresas.tuyas.some((e) => e.socios.some((s) => s.id === id)) || herencias.testamento?.partes.some((p) => p.para === id) || Object.values(herencias.testamento?.cosas ?? {}).includes(id)
     || romance.tuya?.con === id || descendencia.embarazo?.otro === id
     || emigracion.idea?.id === id || propuestas.enCurso.some((x) => x.personaId === id) || propuestas.actual?.personaId === id || !!graveDe(mundo, id);
 }

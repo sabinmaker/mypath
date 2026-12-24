@@ -35,6 +35,7 @@ import { citas, type Perfil } from './citas';
 import { colegio } from './colegio';
 import { despedidas } from './despedidas';
 import { herencias } from './herencias';
+import type { Testamento } from './testamentos';
 import { inversiones } from './inversiones';
 import { cronica } from './cronica';
 import { mercado } from './mercado';
@@ -217,6 +218,8 @@ export const aceptarEncargo = (mundo: Mundo): Mundo => motor.enviar(mundo, 'auto
 export const cerrarTuCuenta = (mundo: Mundo): Mundo => motor.enviar(mundo, 'autonomo.cerrar', {});
 export const elegirDeporte = (mundo: Mundo, deporte: DeporteId, posicion?: number, peso?: string): Mundo => motor.enviar(mundo, 'atleta.elegir', { deporte, posicion, peso });
 export const entrenar = (mundo: Mundo, tipo: 'fisico' | 'tecnico', foco: string): Mundo => motor.enviar(mundo, 'atleta.entrenar', { tipo, foco });
+/** Presentarte al equipo del centro en el que estudias. */
+export const entrarEquipoEscolar = (mundo: Mundo, deporte: DeporteId): Mundo => motor.enviar(mundo, 'atleta.escolar', { deporte });
 export const competir = (mundo: Mundo): Mundo => motor.enviar(mundo, 'atleta.unirse', {});
 export const hacerPruebaClub = (mundo: Mundo, clubId: string): Mundo => motor.enviar(mundo, 'atleta.probar', { clubId });
 export const responderClub = (mundo: Mundo, id: string, que: 'aceptar' | 'negociar' | 'rechazar'): Mundo => motor.enviar(mundo, 'atleta.oferta', { id, que });
@@ -308,4 +311,5 @@ export const agrupar = (mundo: Mundo, id: number, grupo: number | null): Mundo =
 export const traspasarCaja = (mundo: Mundo, de: number, a: number, importe: number): Mundo => motor.enviar(mundo, 'empresa.traspasar', { de, a, importe });
 export const venderNegocio = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'empresa.vender', { id });
 export const cerrarNegocio = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'empresa.cerrar', { id });
-export const hacerTestamento = (mundo: Mundo, para: string | null): Mundo => motor.enviar(mundo, 'testamento.hacer', { para });
+export const hacerTestamento = (mundo: Mundo, testamento: Pick<Testamento, 'partes' | 'cosas'> | null): Mundo => motor.enviar(mundo, 'testamento.hacer', { testamento });
+export const contarTestamento = (mundo: Mundo): Mundo => motor.enviar(mundo, 'testamento.contar', {});

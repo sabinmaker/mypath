@@ -13,6 +13,7 @@ import { alVenderVehiculo, type Objeto, type Vehiculo } from './bienes';
 import { valorPieza, type Pieza } from './coleccion';
 import { deber } from './dinero';
 import { negocioHeredado } from './herencias';
+import { aQuien, type Testamento } from './testamentos';
 import { incorporar } from './estudios';
 import { escuelaDe, renta, leyesDe } from './lugar';
 import type { Mascota } from './mascotas';
@@ -58,6 +59,9 @@ interface Traspaso {
   /** Todo lo repartido y con quién. */
   reparto: { id: string | null; nombre: string; importe: number }[];
   mascotas: Mascota[];
+  testamento?: Testamento | null;
+  /** Las peleas que dejó el reparto. */
+  pleitos?: { a: string; b: string }[];
   importe: number;
   reputacion: number;
   vinculos: Record<string, Vinculo>;
@@ -89,24 +93,27 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
   const todo = t.reparto.reduce((n, x) => n + x.importe, 0), parte = todo > 0 ? t.importe / todo : 0, otros = t.reparto.filter((x) => x.id !== yo.id);
   // Lo que se lleva cada uno en especie sale de lo que le tocaba en dinero.
   const descontar = (id: string | null, valor: number) => { const x = id && d.riqueza[id]; if (x) x.ahorros = Math.max(0, Math.round(x.ahorros - valor)); };
+  /** A quién le dejó cada cosa el testamento: `null` si no dice nada. */
+  const de = (clave: string) => aQuien(t.testamento ?? null, t.reparto, clave), mio = (clave: string) => de(clave) === yo.id, ajeno = (clave: string) => { const id = de(clave); return id !== null && id !== yo.id; };
   if (parte > 0) {
     let queda = t.importe;
     const paga = (n: number) => { queda -= n; efectivo -= n; };
     d.empresas.grupos = t.grupos;
     // Las empresas no se venden: quien hereda entra en ellas con su parte.
     for (const { e, valor } of t.empresas) {
-      const mia = parteEmpresa(e), nueva: Empresa = { ...e, id: d.empresas.siguiente++, puesto: 0, cobrado: 0, socios: e.socios.map((s) => ({ ...s })) };
+      if (ajeno(`negocio:${e.id}`)) { descontar(de(`negocio:${e.id}`), valor); continue; }
+      const entera = mio(`negocio:${e.id}`) && valor <= queda, mia = parteEmpresa(e), nueva: Empresa = { ...e, id: d.empresas.siguiente++, puesto: 0, cobrado: 0, socios: e.socios.map((s) => ({ ...s })) };
       // Si ya eras socio, se junta con lo tuyo.
       nueva.socios = nueva.socios.filter((s) => s.id !== yo.id);
       for (const s of nueva.socios) if (s.id && (!mundo.personas[s.id] || persona(mundo, s.id).fallecimiento)) { s.id = null; s.nombre = `la familia de ${s.nombre}`; }
-      for (const x of otros) {
+      for (const x of entera ? [] : otros) {
         const suya = Math.round(((mia * x.importe) / todo) * 10_000) / 10_000;
         if (suya >= 0.001) traspasarParte(nueva, suya, null, { id: x.id, nombre: x.id ? persona(mundo, x.id).nombre : x.nombre });
         descontar(x.id, valor * (x.importe / todo));
       }
       if (!nueva.director && (edad < 18 || !mandas(nueva) || nueva.ciudadId !== yo.ciudadId)) { nombrarDirector(ctx, nueva); nueva.delega = true; }
       d.empresas.tuyas.push(nueva);
-      paga(Math.round(valor * parte));
+      paga(Math.round(entera ? valor : valor * parte));
     }
     for (const [id, p] of Object.entries(t.cartera)) {
       const valor = Math.round(p.valor * parte);
@@ -115,20 +122,22 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
       paga(valor);
     }
     const cabe = (valor: number) => valor >= 0 && valor <= Math.max(queda, edad >= 18 ? efectivo : 0);
-    for (const { v, valor } of [...t.viviendas].sort((a, b) => b.valor - a.valor)) {
-      if (cabe(valor)) {
+    const antes = (a: string, b: string) => Number(mio(b)) - Number(mio(a));
+    for (const { v, valor } of [...t.viviendas].sort((a, b) => antes(`casa:${a.v.id}`, `casa:${b.v.id}`) || b.valor - a.valor)) {
+      if (cabe(valor) && !ajeno(`casa:${v.id}`)) {
         d.viviendas.tuyas.push({ ...v, id: d.viviendas.siguiente++, desde: mundo.anio, compra: valorCasa(mundo, v), reformas: 0, vivida: 0, uso: v.uso === 'hogar' ? 'vacia' : v.uso, heredada: true });
         paga(valor);
         continue;
       }
       // La que no te corresponde se la queda otro de los que heredan.
-      const quien = otros.find((x) => x.id && d.riqueza[x.id] && !d.riqueza[x.id]!.casa && d.riqueza[x.id]!.ahorros >= valor * 0.6), donde = `${describirCasa(v)} en ${ciudadPorId(v.ciudadId).nombre}`;
+      const suya = ajeno(`casa:${v.id}`) ? otros.find((x) => x.id === de(`casa:${v.id}`) && x.id && d.riqueza[x.id] && !d.riqueza[x.id]!.casa) : undefined;
+      const quien = suya ?? otros.find((x) => x.id && d.riqueza[x.id] && !d.riqueza[x.id]!.casa && d.riqueza[x.id]!.ahorros >= valor * 0.6), donde = `${describirCasa(v)} en ${ciudadPorId(v.ciudadId).nombre}`;
       if (quien) { d.riqueza[quien.id!]!.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, debe: v.hipoteca?.pendiente ?? 0 }; descontar(quien.id, valor); }
       ctx.emitir('diario.anotar', { texto: quien ? `{persona} se queda con una de las casas (${donde.toLowerCase()}).` : `Una de las casas (${donde.toLowerCase()}) se ha vendido para poder repartir.`, tipo: 'familia', ...(quien && { personas: [quien.id!] }) });
     }
-    for (const { v, valor } of t.vehiculos) if (cabe(valor)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, desde: mundo.anio }); paga(valor); }
+    for (const { v, valor } of t.vehiculos) if (cabe(valor) && !ajeno(`vehiculo:${v.id}`)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, desde: mundo.anio }); paga(valor); }
     for (const o of t.objetos) if (cabe(o.valor)) { d.bienes.objetos.push({ ...o, id: d.bienes.siguiente++ }); paga(o.valor); }
-    for (const p of t.piezas ?? []) if (cabe(valorPieza(p))) { d.coleccion.piezas.push({ ...p, id: d.coleccion.siguiente++, desde: mundo.anio - 1 }); paga(valorPieza(p)); }
+    if (!ajeno('coleccion')) for (const p of t.piezas ?? []) if (cabe(valorPieza(p))) { d.coleccion.piezas.push({ ...p, id: d.coleccion.siguiente++, desde: mundo.anio - 1 }); paga(valorPieza(p)); }
   }
   // Se heredan también las deudas: lo que no se cubre queda pendiente.
   if (efectivo < 0) deber(mundo, { pendiente: Math.round(-efectivo), interes: 0.04, cuota: Math.ceil(-efectivo / 8) });
@@ -257,7 +266,7 @@ export const linaje: Sistema = {
       viviendas: d.viviendas.tuyas.filter((v) => !v.con).map((v) => ({ v, valor: Math.round(valorCasa(mundo, v) * tuParte(v) - (v.hipoteca?.pendiente ?? 0) * tuParte(v)) })),
       empresas: d.empresas.tuyas.map((e) => ({ e, valor: Math.round(Math.max(0, ofertaEmpresa(mundo, e)) * parteEmpresa(e)) })),
       cartera: d.inversiones.cartera, vehiculos: d.bienes.vehiculos.map((v) => ({ v, valor: alVenderVehiculo(mundo, v) })), objetos: d.bienes.objetos, piezas: d.coleccion.piezas, grupos: d.empresas.grupos, reparto: dejado,
-      mascotas: d.mascotas.tuyas, importe: dejado.find((x) => x.id === siguienteId)?.importe ?? 0, reputacion: d.reputacion.valor, vinculos: d.vinculos.con,
+      mascotas: d.mascotas.tuyas, testamento: d.herencias.testamento, pleitos: d.herencias.pleitos, importe: dejado.find((x) => x.id === siguienteId)?.importe ?? 0, reputacion: d.reputacion.valor, vinculos: d.vinculos.con,
     };
   },
 
@@ -274,7 +283,8 @@ export const linaje: Sistema = {
     if (ciudadPorId(yo.ciudadId).propia) d.residencia.propias = [yo.ciudadId];
     d.reputacion.valor = Math.round(50 + (t.reputacion - 50) * 0.35);
     // Los animales se quedan con quien sigue en la familia.
-    if (antes.ciudadId === yo.ciudadId) d.mascotas = { tuyas: t.mascotas, recordadas: [], siguiente: Math.max(0, ...t.mascotas.map((m) => m.id)) + 1, permiso: null };
+    const para = (id: number) => aQuien(t.testamento ?? null, t.reparto, `mascota:${id}`), tuyas = t.mascotas.filter((m) => para(m.id) === yo.id || (para(m.id) === null && antes.ciudadId === yo.ciudadId));
+    if (tuyas.length) d.mascotas = { tuyas, recordadas: [], siguiente: Math.max(0, ...tuyas.map((m) => m.id)) + 1, permiso: null };
 
     d.diario.push({ anio: yo.nacimiento.anio, edad: 0, texto: `Naciste${natal ? ` en ${ciudadPorId(natal).nombre}` : ''}. ${antes.sexo === 'hombre' ? 'Tu padre' : 'Tu madre'} era ${nombreCompleto(antes)}.`, importante: true, tipo: 'familia', personas: [antes.id] });
     for (const h of historia) { const texto = enSegunda(h.texto); if (texto) d.diario.push({ anio: h.anio, edad: h.anio - yo.nacimiento.anio, texto: `${texto}.`, importante: false, tipo: 'vida' }); }
@@ -284,6 +294,9 @@ export const linaje: Sistema = {
     if (edad < 18) d.cuna.holgura = holguraDe(mundo);
     d.diario.push({ anio: mundo.anio, edad, texto: `Has perdido a ${antes.sexo === 'hombre' ? 'tu padre' : 'tu madre'}, ${antes.nombre}. A partir de aquí, la historia es la tuya.`, importante: true, tipo: 'familia', personas: [antes.id] });
     ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -10 });
+    // Si el testamento os enfrentó, ahora te toca a ti resolverlo.
+    const pleito = edad >= 18 ? t.pleitos?.find((x) => (x.a === yo.id || x.b === yo.id) && [x.a, x.b].every((id) => id === yo.id || (vinculoCon(mundo, id) && edadDe(mundo, persona(mundo, id)) >= 18))) : undefined;
+    if (pleito) ctx.emitir('herencia.disputada', { de: antes.id, contra: pleito.a === yo.id ? pleito.b : pleito.a, importe: t.importe, tuya: pleito.a === yo.id, mejorado: true });
     d.resumen = { foto: retratar(mundo), ultimo: null };
   },
 };

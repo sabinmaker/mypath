@@ -59,8 +59,7 @@ export function CursosLibres({ mundo, alCambiar }: Props) {
   const acceso = mundo.datos.estudios.logros.some((l) => l.id === 'bach') ? motivoNoAcceso(mundo) : undefined;
   const edad = edadDe(mundo, protagonista(mundo));
   return (
-    <section>
-      <h2>Cursos sueltos</h2>
+    <div>
       <p className="tranquilo">Se hacen a cualquier edad, sin dejar lo que tengas entre manos.</p>
       <div className="elecciones">
         {idiomas.slice(0, 3).map((i) => { const motivo = motivoNoIdioma(mundo, i); return <button key={i} disabled={!!motivo} onClick={() => alCambiar(cursoDeIdioma(mundo, i))}><strong>Curso de {i}</strong><small>{motivo ?? `Ahora lo hablas al ${Math.round(dominio(mundo, i))} %`}</small><b>{precio(mundo, costeIdioma(mundo), 1)}</b></button>; })}
@@ -69,6 +68,6 @@ export function CursosLibres({ mundo, alCambiar }: Props) {
       </div>
       {pendientes.length > 4 && <button className="boton suave" onClick={() => setTodos(!todos)}>{todos ? 'Ver menos' : `Ver los ${pendientes.length} cursos`}</button>}
       {hechos.length > 0 && <div className="ajuste"><h3>Tus certificados</h3><ul className="huellas">{hechos.map((c) => <li key={c.id}>{c.nombre}, {mundo.datos.formacion.certificados[c.id]}</li>)}</ul></div>}
-    </section>
+    </div>
   );
 }

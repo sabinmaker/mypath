@@ -22,6 +22,8 @@ declare module '../motor/tipos' {
   interface Eventos {
     /** Ha cambiado la relación entre dos personas que no eres tú; `tipo` es `null` si se ha acabado. */
     'lazo.cambia': { a: string; b: string; antes: Lazo['tipo'] | null; tipo: Lazo['tipo'] | null };
+    /** Una pelea por una herencia: dejan de hablarse. */
+    'lazo.romper': { a: string; b: string };
   }
 }
 
@@ -75,6 +77,13 @@ export const sociedad: Sistema = {
   },
 
   escucha: {
+    'lazo.romper'({ mundo }, { a, b }) {
+      const d = mundo.datos.sociedad, l = lazoEntre(mundo, a, b), [p, q] = [persona(mundo, a), persona(mundo, b)];
+      if (l) { l.tipo = 'distancia'; l.desde = mundo.anio; } else d.lazos.push({ a, b, tipo: 'distancia', fuerza: 50, desde: mundo.anio });
+      apuntarHito(mundo, a, `Se peleó con ${q.nombre} por una herencia`);
+      apuntarHito(mundo, b, `Se peleó con ${p.nombre} por una herencia`);
+    },
+
     'lazo.cambia'(ctx, { a, b, antes, tipo }) {
       const { mundo } = ctx, [p, q] = [persona(mundo, a), persona(mundo, b)], familia = grado(mundo, a, b) !== null;
       const [va, vb] = [vinculoCon(mundo, a), vinculoCon(mundo, b)];

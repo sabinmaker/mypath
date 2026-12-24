@@ -1,3 +1,5 @@
+import { tuCentro } from '../../sistemas/escolares';
+import { EquiposCentro } from './EquiposCentro';
 import { useState } from 'react';
 import { deportePorId, FISICO, type DeporteId } from '../../datos/deportes/deportes';
 import { ciudadPorId, paisPorId } from '../../datos/paises';
@@ -14,6 +16,7 @@ import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { conPapel } from '../../sistemas/vinculos';
 import { Bandera } from '../Bandera';
 import { Dialogo } from '../Dialogo';
+import { Equipacion, Escudo } from '../Equipacion';
 import { Medidor } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { Tarjeta } from '../Tarjeta';
@@ -28,22 +31,9 @@ export function Fuerza({ valor, nombre }: { valor: number; nombre: string }) {
   return <span className="fuerza" role="meter" aria-label={`Nivel de ${nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}><span aria-hidden>{Array.from({ length: 10 }, (_, i) => <i key={i} className={v >= i * 10 + 5 ? 'si' : ''} />)}</span><b aria-hidden>{v}</b></span>;
 }
 
-const DIBUJOS = ['M20 2h20v44H20z', 'M0 0h40v15H0z', 'M0 34 34 0h12L0 46z', 'M15 0h10v48H15z', 'M0 18h40v11H0z', 'M0 0h20v24H0zM20 24h20v24H20z', 'M0 0h8v48H0zM16 0h8v48h-8zM32 0h8v48h-8z'];
-const suma = (t: string) => [...t].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7);
-/** Escudo dibujado con los colores del club. No reproduce el oficial. */
-export function Escudo({ club, grande }: { club: Pick<Club, 'id' | 'nombre' | 'colores'>; grande?: boolean }) {
-  const n = suma(club.id), id = `escudo-${club.id.replace(/\W/g, '')}${grande ? 'g' : ''}`, forma = ['M3 3h34v23c0 11-9 16-17 20C12 42 3 37 3 26z', 'M20 2 37 8v18c0 10-9 16-17 20C12 42 3 36 3 26V8z', 'M20 4a18 20 0 1 1 0 40 18 20 0 0 1 0-40z'][n % 3]!;
-  return (
-    <svg className={`escudo ${grande ? 'grande' : ''}`} viewBox="0 0 40 48" aria-hidden>
-      <clipPath id={id}><path d={forma} /></clipPath>
-      <g clipPath={`url(#${id})`}><path d="M0 0h40v48H0z" fill={club.colores[0]} /><path d={DIBUJOS[(n >>> 3) % DIBUJOS.length]} fill={club.colores[1]} /></g>
-      <path d={forma} fill="none" stroke="oklch(.27 .03 243)" strokeWidth="1.6" />
-    </svg>
-  );
-}
 const NombreClub = ({ club, alVer }: { club: Club; alVer?: (id: string) => void }) => (alVer ? <button className="club" onClick={() => alVer(club.id)}><Escudo club={club} />{club.nombre}</button> : <span className="club"><Escudo club={club} />{club.nombre}</span>);
 
-const Gasta = ({ mundo, r }: { mundo: Mundo; r: Requisitos }) => <small>{costeEnergia(mundo, r)} de energía{r.coste ? `, ${enMoneda(mundo, r.coste)}` : ''}. </small>;
+const Gasta = ({ mundo, r }: { mundo: Mundo; r: Requisitos }) => <small>{costeEnergia(mundo, r) > 0 && `${costeEnergia(mundo, r)} de energía`}{r.coste ? `, ${enMoneda(mundo, r.coste)}` : ''}. </small>;
 
 function Elegir({ mundo, alCambiar, alCerrar }: { mundo: Mundo; alCambiar: Props['alCambiar']; alCerrar?: () => void }) {
   const [id, setId] = useState<DeporteId>('futbol'), [pos, setPos] = useState(0), { sexo } = protagonista(mundo), f = deportePorId(id);
@@ -123,6 +113,9 @@ function Ofertas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => v
   );
 }
 
+/** Los equipos del colegio, el instituto o la universidad, si hay. */
+const EnTuCentro = (p: Props) => (tuCentro(p.mundo)?.equipos.length ? <section><h2>En tu centro de estudios</h2><EquiposCentro {...p} /></section> : null);
+
 /** Dónde compites ahora o cómo empezar. */
 function Situacion({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => void }) {
   const at = mundo.datos.atleta, f = deportePorId(at.deporte!), e = at.equipo, yo = protagonista(mundo), pro = esProfesional(mundo);
@@ -130,7 +123,7 @@ function Situacion({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) =>
     const club = e.clubId ? clubPorId(mundo, e.clubId) : null, liga = ligaDeClub(mundo, e.clubId), puesto = liga ? puestoEn(liga, e.clubId) : 0, m = at.temporada?.minutos;
     return (
       <section>
-        <h2>{club ? <NombreClub club={club} alVer={alVer} /> : `Equipo infantil de ${f.nombre.toLowerCase()}`}</h2>
+        <h2>{club ? <NombreClub club={club} alVer={alVer} /> : e.escolar ? `Equipo de ${e.escolar.centro}` : `Equipo infantil de ${f.nombre.toLowerCase()}`}</h2>
         <dl className="datos">
           <div><dt>{pro ? 'Contrato' : 'En el equipo'}</dt><dd>{pro ? (e.vuelve ? `Cedid${yo.sexo === 'hombre' ? 'o' : 'a'} hasta ${e.hasta}` : `Hasta ${e.hasta}`) : `Desde ${e.desde}`}{pro && e.hasta === mundo.anio && <small>Termina este año</small>}</dd></div>
           {pro && <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, e.sueldo)}</dd></div>}
@@ -144,7 +137,7 @@ function Situacion({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) =>
     const circuito = f.formato === 'combate' ? mundo.datos.deportes.divisiones[`${f.id}-${at.peso}`] : mundo.datos.deportes.circuitos[f.id], puesto = at.individual.circuito === 'mayor' ? tuPuesto(circuito) : 0, no = motivoNoProfesional(mundo);
     return (
       <section>
-        <h2>{at.individual.circuito === 'aficionado' ? 'Compites como aficionad'.concat(yo.sexo === 'hombre' ? 'o' : 'a') : f.id === 'mma' ? (at.individual.circuito === 'mayor' ? 'UFC' : 'Veladas nacionales') : f.id === 'boxeo' ? 'Boxeo profesional' : 'Circuito profesional'}</h2>
+        <h2>{at.individual.escolar ? `Equipo de ${at.individual.escolar.centro}` : at.individual.circuito === 'aficionado' ? 'Compites como aficionad'.concat(yo.sexo === 'hombre' ? 'o' : 'a') : f.id === 'mma' ? (at.individual.circuito === 'mayor' ? 'UFC' : 'Veladas nacionales') : f.id === 'boxeo' ? 'Boxeo profesional' : 'Circuito profesional'}</h2>
         <dl className="datos">
           {puesto > 0 && <div><dt>Ranking</dt><dd>{puesto}.º de {circuito!.lista.length}</dd></div>}
           {f.formato === 'combate' && pro && <div><dt>Récord</dt><dd>{at.record.g}-{at.record.d}-{at.record.e}<small>Victorias, derrotas y nulos</small></dd></div>}
@@ -192,7 +185,7 @@ function Equipo({ mundo, alCambiar, alAbrirPersona }: Props) {
       <h2>{enEquipo ? 'Tu vestuario' : 'Quién trabaja contigo'}</h2>
       <div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div>
       <ul className="listado">
-        {TRATOS.filter((t) => enEquipo || !t.solo).map((t) => { const no = motivoNoTrato(mundo, t.id); return <li key={t.id}><span><strong>{t.nombre}</strong><small>{t.detalle}</small>{no && <small className="falta">{no}</small>}</span><span className="cifra"><small>{t.energia} de energía</small></span><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.enElEquipo(mundo, t.id))} aria-label={t.nombre}>Hacerlo</button></li>; })}
+        {TRATOS.filter((t) => enEquipo || !t.solo).map((t) => { const no = motivoNoTrato(mundo, t.id); return <li key={t.id}><span><strong>{t.nombre}</strong><small>{t.detalle}</small>{no && <small className="falta">{no}</small>}</span><span className="cifra">{t.energia > 0 && <small>{t.energia} de energía</small>}</span><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.enElEquipo(mundo, t.id))} aria-label={t.nombre}>Hacerlo</button></li>; })}
       </ul>
     </section>
   );
@@ -225,10 +218,10 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
       <ul className="listado">
         {([['entrenador', 'Hacerte entrenador', 'Empiezas de segundo y subes si los resultados acompañan'], ['comentarista', 'Comentar partidos', 'Un canal deportivo busca a gente que haya estado dentro']] as const).map(([id, n, d]) => { const no = motivoNoDespues(mundo, id); return <li key={id}><span><strong>{n}</strong><small>{d}</small>{no && <small className="falta">{no}</small>}</span><span /><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.trasLaCarrera(mundo, id))} aria-label={n}>Empezar</button></li>; })}
       </ul>
-      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio desde «Patrimonio», en «Negocios», o cambiar del todo de profesión.</p>
+      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio desde «Dinero», en «Negocios», o cambiar del todo de profesión.</p>
     </section>
   );
-  if (!at.deporte) return <>{!muerto && <Elegir mundo={mundo} alCambiar={alCambiar} />}{tras}<Historial mundo={mundo} /></>;
+  if (!at.deporte) return <>{!muerto && <EnTuCentro {...p} />}{!muerto && <Elegir mundo={mundo} alCambiar={alCambiar} />}{tras}<Historial mundo={mundo} /></>;
   const f = deportePorId(at.deporte), pro = esProfesional(mundo), compite = !!at.equipo || !!at.individual;
   return (
     <>
@@ -242,6 +235,7 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
       {!muerto && <>
         <Ofertas {...p} />
         <Situacion {...p} />
+        {!compite && <EnTuCentro {...p} />}
         <Entrenar {...p} />
         <Pruebas {...p} />
         <Equipo {...p} />
@@ -344,7 +338,7 @@ function FichaClub({ mundo, id, alCerrar, alAbrirPersona }: { mundo: Mundo; id: 
   const quien = (x: { n: string; id?: string }) => (x.id && x.id !== TU && mundo.personas[x.id] ? <button className="enlace-texto" onClick={() => { alCerrar(); alAbrirPersona(x.id!); }}>{nombreCompleto(persona(mundo, x.id))}</button> : x.n);
   return (
     <Dialogo titulo={c.nombre} alCerrar={alCerrar}>
-      <div className="ficha-club"><Escudo club={c} grande /><div><p>{c.ciudad}, {paisPorId(paisDeClub(c)).nombre} <Bandera pais={paisDeClub(c)} /></p><p>{liga?.nombre}{puesto ? `, ${puesto}.º el último año` : ''}</p><Fuerza valor={fuerzaDe(c)} nombre={c.nombre} /></div></div>
+      <div className="ficha-club"><Escudo club={c} grande /><Equipacion club={c} /><div><p>{c.ciudad}, {paisPorId(paisDeClub(c)).nombre} <Bandera pais={paisDeClub(c)} /></p><p>{liga?.nombre}{puesto ? `, ${puesto}.º el último año` : ''}</p><Fuerza valor={fuerzaDe(c)} nombre={c.nombre} /></div></div>
       <dl className="datos"><div><dt>Entrena</dt><dd>{quien(c.dt)}<small>Desde {c.dt.desde}</small></dd></div><div><dt>Reputación</dt><dd>{c.rep >= 88 ? 'Mundial' : c.rep >= 78 ? 'Muy alta' : c.rep >= 68 ? 'Alta' : c.rep >= 55 ? 'Media' : 'Modesta'}</dd></div></dl>
       {titulos.length > 0 && <ul className="huellas">{titulos.map(([t, n]) => <li key={t}>{t}{n > 1 ? `, ${n} veces` : ''}</li>)}</ul>}
       {c.plantilla.length > 0 ? <div className="tabla"><table><thead><tr><th>Jugador</th><th>Posición</th><th>Edad</th><th>Nivel</th></tr></thead><tbody>{[...c.plantilla].sort((a, b) => a.p - b.p || b.v - a.v).map((j, i) => <tr key={i} className={j.id === TU ? 'mio' : ''}><th scope="row">{quien(j)}{once.includes(j) && <small>Titular</small>}</th><td>{segunGenero(f.posiciones![j.p]!.nombre, mundo.datos.deportes.sexo)}</td><td>{mundo.anio - j.a}</td><td><Fuerza valor={j.v} nombre={j.n} /></td></tr>)}</tbody></table></div> : <p className="tranquilo">De este equipo solo se siguen los resultados.</p>}

@@ -15,6 +15,7 @@ import { Identidad } from './Identidad';
 import { TuLugar } from './Lugar';
 import { enAnios } from '../textos';
 import { enMoneda } from '../../sistemas/textos';
+import { Plegable } from '../Plegable';
 import { Hitos } from './Pasado';
 
 const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
@@ -36,8 +37,7 @@ function Diario({ mundo }: { mundo: Mundo }) {
     anios.set(e.anio, [e, ...(anios.get(e.anio) ?? [])]);
   }
   return (
-    <section className="diario">
-      <h2>Diario</h2>
+    <div className="diario">
       <div className="filtros">
         <div className="fichas" role="group" aria-label="Filtrar el diario">
           {Object.entries(FILTROS).map(([id, nombre]) => (
@@ -66,15 +66,14 @@ function Diario({ mundo }: { mundo: Mundo }) {
           </li>
         ))}
       </ol>
-    </section>
+    </div>
   );
 }
 
 /** Las vidas que ya has jugado en esta misma partida. */
 function Antepasados({ mundo }: { mundo: Mundo }) {
   return (
-    <section className="antepasados">
-      <h2>Quienes vinieron antes</h2>
+    <div className="antepasados">
       {mundo.datos.linaje.vidas.toReversed().map((v) => (
         <article key={v.id}>
           <h3>{v.nombre}</h3>
@@ -83,13 +82,12 @@ function Antepasados({ mundo }: { mundo: Mundo }) {
           <details><summary>Lo más importante de su diario</summary><Hitos hitos={v.momentos} /></details>
         </article>
       ))}
-    </section>
+    </div>
   );
 }
 
 export type PartePerfil = 'antes' | 'diario' | 'caracter' | 'imagen' | 'lugar';
 export function Perfil({ mundo, inicio = 'diario', alCambiar }: { mundo: Mundo; inicio?: PartePerfil; alCambiar: (mundo: Mundo) => void }) {
-  const [parte, setParte] = useState<PartePerfil>(inicio);
   const yo = protagonista(mundo);
   const lugar = ciudadPorId(mundo.datos.residencia.historial[0]!.ciudadId);
   const { dia, mes, anio } = yo.nacimiento, fisico = mundo.datos.aspecto[yo.id]!, raices = raicesDe(fisico);
@@ -98,27 +96,25 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar }: { mundo: Mundo; 
   return (
     <div className="perfil">
       <Libro mundo={mundo} />
-      <section>
-        <h2>Cómo has cambiado</h2>
-        <Album mundo={mundo} id={yo.id} />
-        <dl className="datos">
-          <div><dt>Nacimiento</dt><dd>{fecha.format(new Date(anio, mes - 1, dia))}</dd></div>
-          <div><dt>Lugar</dt><dd><Bandera pais={lugar.paisId} /> {nombreLugar(lugar.id)}</dd></div>
-          <div><dt>Sexo</dt><dd>{yo.sexo === 'hombre' ? 'Hombre' : 'Mujer'}</dd></div>
-          <div><dt>Padres</dt><dd>{padres.join(' y ')}</dd></div>
-          <div><dt>Estatura</dt><dd>{enMetros(estatura(fisico, yo.sexo, edadDe(mundo, yo)))}</dd></div>
-          {edadDe(mundo, yo) >= 3 && <div><dt>Complexión</dt><dd>{complexionDe(fisico)}</dd></div>}
-          <div><dt>Tus antepasados</dt><dd>{raices.length === 1 ? raices[0]!.nombre : raices.map((r) => `${r.nombre}, ${r.parte}\u00a0%`).join('; ')}</dd></div>
-        </dl>
-      </section>
-      <div className="partes" role="group" aria-label="Partes del perfil">
-        <button aria-pressed={parte === 'diario'} onClick={() => setParte('diario')}>Diario</button>
-        <button aria-pressed={parte === 'caracter'} onClick={() => setParte('caracter')}>Carácter</button>
-        {!yo.fallecimiento && <button aria-pressed={parte === 'imagen'} onClick={() => setParte('imagen')}>Imagen</button>}
-        <button aria-pressed={parte === 'lugar'} onClick={() => setParte('lugar')}>Lugar</button>
-        {mundo.datos.linaje.vidas.length > 0 && <button aria-pressed={parte === 'antes'} onClick={() => setParte('antes')}>Tu familia</button>}
+      <div className="plegables">
+        <Plegable titulo="Diario" abierto={inicio === 'diario'}><Diario mundo={mundo} /></Plegable>
+        <Plegable titulo="Cómo has cambiado">
+          <Album mundo={mundo} id={yo.id} />
+          <dl className="datos">
+            <div><dt>Nacimiento</dt><dd>{fecha.format(new Date(anio, mes - 1, dia))}</dd></div>
+            <div><dt>Lugar</dt><dd><Bandera pais={lugar.paisId} /> {nombreLugar(lugar.id)}</dd></div>
+            <div><dt>Sexo</dt><dd>{yo.sexo === 'hombre' ? 'Hombre' : 'Mujer'}</dd></div>
+            <div><dt>Padres</dt><dd>{padres.join(' y ')}</dd></div>
+            <div><dt>Estatura</dt><dd>{enMetros(estatura(fisico, yo.sexo, edadDe(mundo, yo)))}</dd></div>
+            {edadDe(mundo, yo) >= 3 && <div><dt>Complexión</dt><dd>{complexionDe(fisico)}</dd></div>}
+            <div><dt>Tus antepasados</dt><dd>{raices.length === 1 ? raices[0]!.nombre : raices.map((r) => `${r.nombre}, ${r.parte}\u00a0%`).join('; ')}</dd></div>
+          </dl>
+        </Plegable>
+        <Plegable titulo="Carácter" abierto={inicio === 'caracter'}><Caracter mundo={mundo} /></Plegable>
+        {!yo.fallecimiento && <Plegable titulo="Imagen" abierto={inicio === 'imagen'}><Imagen mundo={mundo} alCambiar={alCambiar} /><Identidad mundo={mundo} alCambiar={alCambiar} /></Plegable>}
+        <Plegable titulo="Lugar" nota={ciudadPorId(yo.ciudadId).nombre} abierto={inicio === 'lugar'}><TuLugar mundo={mundo} alCambiar={alCambiar} /></Plegable>
+        {mundo.datos.linaje.vidas.length > 0 && <Plegable titulo="Quienes vinieron antes" nota={mundo.datos.linaje.vidas.length} abierto={inicio === 'antes'}><Antepasados mundo={mundo} /></Plegable>}
       </div>
-      {parte === 'antes' ? <Antepasados mundo={mundo} /> : parte === 'diario' ? <Diario mundo={mundo} /> : parte === 'lugar' ? <TuLugar mundo={mundo} alCambiar={alCambiar} /> : parte === 'imagen' ? <><Imagen mundo={mundo} alCambiar={alCambiar} /><Identidad mundo={mundo} alCambiar={alCambiar} /></> : <Caracter mundo={mundo} />}
     </div>
   );
 }

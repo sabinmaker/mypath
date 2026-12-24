@@ -53,12 +53,12 @@ export function motivoNoGustar(mundo: Mundo): string | null {
 /** `null` si se puede contar; `false`, si no hay nada que contar o ya lo saben. */
 export function motivoNoContar(mundo: Mundo): string | null | false {
   if (!hayQueContar(mundo) || datos(mundo).contado || !enCasa(mundo).length) return false;
-  return motivoNoGustar(mundo) ?? motivoNoHacer(mundo, { clave: 'identidad:contar', energia: 6, porAnio: 1 });
+  return motivoNoGustar(mundo) ?? motivoNoHacer(mundo, { clave: 'identidad:contar', porAnio: 1 });
 }
 function contar(ctx: Contexto) {
   const { mundo, azar } = ctx, motivo = motivoNoContar(mundo), d = datos(mundo), yo = mundo.protagonistaId;
   if (motivo !== null) throw new Error(motivo || 'No hay nada que contar');
-  hacer(ctx, { clave: 'identidad:contar', energia: 6, porAnio: 1 });
+  hacer(ctx, { clave: 'identidad:contar', porAnio: 1 });
   d.contado = mundo.anio;
   const casa = enCasa(mundo), bien: string[] = [], mal: string[] = [], pais = leyesDe(mundo).bodaIgualitaria ? 0.16 : -0.22;
   for (const id of casa) (azar.ocurre(limitar(0.7 + (vinculoCon(mundo, id)!.cercania - 50) / 180 + pais, 0.1, 0.97)) ? bien : mal).push(id);

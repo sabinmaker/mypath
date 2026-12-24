@@ -2,7 +2,7 @@
  * Clubes reales de las cinco grandes ligas (temporada 2026-27) y franquicias de la NBA.
  * Fuente: páginas de cada liga en Wikipedia, consultadas el 22-12-2026. `nivel` (0-100) es una estimación de partida
  * hecha con la clasificación de 2025-26; los recién ascendidos empiezan abajo. A partir de ahí manda la simulación.
- * Philadelphia 76ers no salió en la consulta: su nivel es provisional. Los colores se han puesto sin consultar.
+ * Philadelphia 76ers no salió en la consulta: su nivel es provisional. Los colores se han puesto sin consultar; la equipación completa de cada club está en `estilos.ts`.
  * Los colores sirven para dibujar un escudo propio: no se usan los logotipos oficiales, que tienen derechos.
  */
 export interface FichaClub { id: string; nombre: string; ciudad: string; nivel: number; colores: [string, string] }

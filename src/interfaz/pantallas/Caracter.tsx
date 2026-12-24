@@ -1,24 +1,20 @@
 import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD, RASGOS, type Habilidad } from '../../datos/caracter';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { felicidadDe } from '../../sistemas/animo';
 import { aparienciaDe } from '../../sistemas/apariencia';
 import { caracterDe, descubierto, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
-import { causasEstres, estresDe } from '../../sistemas/estres';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
 import { describirPopularidad, motivosFama, popularidadDe } from '../../sistemas/popularidad';
-import { saludDe } from '../../sistemas/salud';
-import { Medidor, palabra, palabraEstres } from '../Medidor';
+import { Medidor, palabra } from '../Medidor';
 import { nombreRasgo } from '../textos';
 
 const masculino = (s: string) => s.replace(/a$/, 'o');
 const ritmo = (v: number) => (v >= 1.25 ? 'Muy rápido' : v >= 1.08 ? 'Rápido' : v >= 0.9 ? 'Normal' : 'Despacio');
 
-/** Todo lo que te distingue: cómo eres, cómo estás y qué se te da bien. */
+/** Todo lo que te distingue: cómo eres, cómo te ven y qué se te da bien. */
 export function Caracter({ mundo }: { mundo: Mundo }) {
   const yo = protagonista(mundo), c = caracterDe(mundo, yo.id), edad = edadDe(mundo, yo);
-  const { cambios } = mundo.datos.madurez, causas = causasEstres(mundo).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-  const estres = estresDe(mundo, yo.id), felicidad = felicidadDe(mundo, yo.id), salud = saludDe(mundo, yo.id), apariencia = aparienciaDe(mundo, yo.id);
+  const { cambios } = mundo.datos.madurez, apariencia = aparienciaDe(mundo, yo.id);
   const probadas = HABILIDADES.filter((h) => descubierto(c, h) || (c.habilidades[h] ?? 0) >= 1).sort((a, b) => (c.habilidades[b] ?? 0) - (c.habilidades[a] ?? 0));
   const porProbar = HABILIDADES.filter((h) => !probadas.includes(h));
   const dato = (nombre: string, valor: number, texto: string, detalle: string) => <div key={nombre}><Medidor nombre={nombre} valor={valor} texto={texto} /><p>{detalle}</p></div>;
@@ -51,20 +47,8 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
         )}
       </section>
       <section>
-        <h2>Cómo estás</h2>
+        <h2>Lo que ven los demás</h2>
         <div className="habilidades">
-          {dato('Felicidad', felicidad, palabra(felicidad, ['Muy alta', 'Alta', 'Baja', 'Muy baja']), 'Depende de lo que te pasa, de tu gente y de tu forma de ser.')}
-          {dato('Salud', salud, palabra(salud, ['Muy buena', 'Buena', 'Delicada', 'Crítica']), 'La cuidan los hábitos, el descanso y el médico.')}
-          <div>
-            <Medidor nombre="Estrés" valor={estres} texto={palabraEstres(estres)} />
-            <p>Si es alto, rindes peor, te quita alegría y acaba dañando la salud.</p>
-            {causas.length > 0 && !yo.fallecimiento && (
-              <details className="causas">
-                <summary>De qué depende ahora</summary>
-                <ul>{causas.map(([texto, n]) => <li key={texto}><span>{texto}</span><b>{n > 0 ? `+${n}` : `−${-n}`}</b></li>)}</ul>
-              </details>
-            )}
-          </div>
           {dato('Apariencia', apariencia, palabra(apariencia, ['Muy alta', 'Alta', 'Media', 'Baja']), 'Cuenta en las primeras impresiones. Mejora con la salud, el ejercicio y una imagen cuidada.')}
           {edad >= 12 && dato('Reputación', reputacionDe(mundo), describirReputacion(reputacionDe(mundo)), 'Lo que los demás dicen de ti.')}
           {edad >= 12 && (

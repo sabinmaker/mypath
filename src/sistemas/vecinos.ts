@@ -30,7 +30,7 @@ const casaDe = (mundo: Mundo) => { const { vivienda } = mundo.datos.dinero, hoga
 export const tusVecinos = (mundo: Mundo): string[] => conPapel(mundo, 'vecino').filter((id) => datos(mundo).de[id]).sort((a, b) => vinculoCon(mundo, b)!.cercania - vinculoCon(mundo, a)!.cercania);
 
 const COSTE = (mundo: Mundo) => redondo(renta(mundo, ACCIONES_VECINO.invitar.coste!));
-const REQ = (mundo: Mundo, id: string, que: AccionVecino): Requisitos => ({ clave: `vecino:${que}:${id}`, energia: ACCIONES_VECINO[que].energia, porAnio: 1, ...(que === 'invitar' && { coste: COSTE(mundo), edad: [12, 130] as [number, number] }) });
+const REQ = (mundo: Mundo, id: string, que: AccionVecino): Requisitos => ({ clave: `vecino:${que}:${id}`, porAnio: 1, ...(que === 'invitar' && { coste: COSTE(mundo), edad: [12, 130] as [number, number] }) });
 export function accionesVecino(mundo: Mundo, id: string): { que: AccionVecino; nombre: string; coste: number; motivo: string | null }[] {
   const v = datos(mundo).de[id], enemigo = !!vinculoCon(mundo, id)?.enemistad;
   if (!v) return [];

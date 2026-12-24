@@ -4,7 +4,7 @@ import { heredarObjeto } from './bienes';
 import { conviviente, deber, padresCerca, padresVivos, patrimonioNeto } from './dinero';
 import { cuentasEmpresa, mandas, negocioEn, nombrarDirector, ofertaEmpresa, parteEmpresa, plantillaIdeal, type Empresa } from './empresas';
 import { nombreActivo } from './mercado';
-import { hijosDe, parejaActual } from './parentesco';
+import { hijosDe, parejaActual, type Pareja } from './parentesco';
 import { valorCoche } from './riqueza';
 import { aqui, redondo, renta } from './lugar';
 import { enMoneda, mayuscula } from './textos';
@@ -13,10 +13,13 @@ import { regimenDe } from './romance';
 import { tieneRasgo } from './caracter';
 import { tocar } from './trato';
 import { REGIMENES, type Regimen } from '../datos/familia';
+import { TESTAMENTO } from '../datos/testamentos';
+import { contarTestamento, favorito, leerTestamento, motivoNoRepartir, quitarDelTestamento, type Lectura, type Testamento } from './testamentos';
 import { vinculoCon, tuPersonaAntes } from './vinculos';
 import { entregarCasa, habitar, hogar, recibirCasa, tuParte, valorCasa, type Edificio, type Vivienda } from './viviendas';
 
 export interface Heredero { id: string; parte: number }
+export interface Dejado { id: string | null; nombre: string; importe: number }
 type CasaAjena = Edificio & { debe: number };
 
 declare module '../motor/tipos' {
@@ -24,19 +27,24 @@ declare module '../motor/tipos' {
     herencias: {
       /** Cómo os casasteis y lo que tenía cada uno ese día. */
       matrimonio: { con: string; regimen: Regimen; tuyo: number; suyo: number } | null;
-      /** A quién va la parte de la que puedes disponer: una persona, «ong» o nadie si no hay testamento. */
-      testamento: { para: string; anio: number } | null;
+      /** Cómo quieres repartir la parte de la que puedes disponer. Sin testamento, decide la ley. */
+      testamento: Testamento | null;
       /** Una herencia que espera respuesta. */
       espera: { de: string; casa: CasaAjena | null; compensar: Heredero[]; deuda: number } | null;
       /** El negocio de alguien que ha muerto, a la espera de que decidas. */
       negocio: { de: string; e: Empresa; valor: number } | null;
       recibido: { de: string; anio: number; importe: number }[];
       /** Cómo se repartió lo tuyo. */
-      dejado: { id: string | null; nombre: string; importe: number }[] | null;
+      dejado: Dejado[] | null;
+      /** Lo que pasó al abrir el testamento, y quién acabó peleado con quién. */
+      lectura: Lectura[];
+      pleitos: { a: string; b: string }[];
     };
   }
   interface Eventos {
-    'testamento.hacer': { para: string | null };
+    /** `null` lo anula. */
+    'testamento.hacer': { testamento: Pick<Testamento, 'partes' | 'cosas'> | null };
+    'testamento.contar': Record<string, never>;
   }
 }
 
@@ -62,14 +70,14 @@ export function herederosDe(mundo: Mundo, id: string, viudo: string | null): { q
 }
 
 /** Cómo se repartiría lo tuyo hoy. */
-export function legado(mundo: Mundo, pareja = parejaActual(mundo, mundo.protagonistaId)): { id: string | null; nombre: string; importe: number }[] {
-  const yo = mundo.protagonistaId, total = Math.max(0, patrimonioNeto(mundo)), { testamento } = mundo.datos.herencias;
+export function legado(mundo: Mundo, pareja: Pareja | null | undefined = parejaActual(mundo, mundo.protagonistaId), testamento: Pick<Testamento, 'partes'> | null = mundo.datos.herencias.testamento): Dejado[] {
+  const yo = mundo.protagonistaId, total = Math.max(0, patrimonioNeto(mundo));
   const viudo = pareja && pareja.tipo !== 'noviazgo' ? (pareja.a === yo ? pareja.b : pareja.a) : null;
   const { quienes } = herederosDe(mundo, yo, viudo);
   // Con hijos, la ley les guarda dos tercios.
   const libre = testamento ? (hijosDe(mundo, yo).some((h) => !h.fallecimiento) ? 1 / 3 : 1) : 0;
   const partes = new Map<string, number>(quienes.map((q) => [q.id, q.parte * (1 - libre)]));
-  if (testamento) partes.set(testamento.para, (partes.get(testamento.para) ?? 0) + libre);
+  for (const x of testamento?.partes ?? []) partes.set(x.para, (partes.get(x.para) ?? 0) + (libre * x.parte) / 100);
   if (!partes.size) partes.set('estado', 1);
   const lista = [...partes].filter(([, p]) => p > 0).map(([id, p]) => ({ id: mundo.personas[id] ? id : null, nombre: id === 'ong' ? 'Obras benéficas' : id === 'estado' ? 'El Estado' : persona(mundo, id).nombre, importe: Math.floor(total * p) }));
   // Los céntimos que se pierden al dividir van al primero, para que cuadre.
@@ -80,6 +88,11 @@ export function legado(mundo: Mundo, pareja = parejaActual(mundo, mundo.protagon
 export const motivoNoTestar = (mundo: Mundo): string | null =>
   protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, protagonista(mundo)) < 18 ? 'Podrás hacerlo a los 18 años'
     : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : mundo.datos.dinero.efectivo < costeTestamento(mundo) ? `El notario cobra ${enMoneda(mundo, costeTestamento(mundo))}` : null;
+
+export const motivoNoContarlo = (mundo: Mundo): string | null => {
+  const { testamento: t } = mundo.datos.herencias;
+  return protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : !t ? 'No tienes testamento' : t.contado ? 'Ya lo saben' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null;
+};
 
 /** Busca otro techo cuando te quedas sin el tuyo. */
 function recolocar(mundo: Mundo) {
@@ -112,6 +125,9 @@ function repartir(ctx: Contexto, difunto: Persona) {
   const otro = ultima && (ultima.a === difunto.id ? ultima.b : ultima.a), viudo = otro && !persona(mundo, otro).fallecimiento ? otro : null;
   const { quienes, casaPara } = herederosDe(mundo, difunto.id, viudo);
   if (!quienes.length) return;
+  // Si dejó testamento, quien más cerca tenía se lleva además un tercio.
+  const mejor = favorito(ctx, difunto, quienes.map((q) => q.id));
+  if (mejor) for (const q of quienes) q.parte = q.parte * (1 - TESTAMENTO.ajeno.mejora) + (q.id === mejor ? TESTAMENTO.ajeno.mejora : 0);
   const mia = quienes.find((q) => q.id === yo);
   let dinero = r.ahorros + (r.coche ? valorCoche(mundo, difunto.id, r.coche) : 0), { casa } = r;
   // Sus acciones cambian de manos tal cual: no se venden.
@@ -154,7 +170,7 @@ function repartir(ctx: Contexto, difunto: Persona) {
     if (q.id === yo) ingresar(ctx, difunto, dinero * q.parte + deCasa, mensajeCasa);
     else dar(q.id, dinero * q.parte + deCasa);
   }
-  if (mia && quienes.length > 1) ctx.emitir('herencia.repartida', { de: difunto.id, entre: quienes.map((q) => q.id), importe: Math.round((dinero + (casa ? valor : 0)) * mia.parte) });
+  if (mia && quienes.length > 1) ctx.emitir('herencia.repartida', { de: difunto.id, entre: quienes.map((q) => q.id), importe: Math.round((dinero + (casa ? valor : 0)) * mia.parte), favorito: mejor });
   if (puedes) {
     mundo.datos.herencias.espera = { de: difunto.id, casa: casa!, compensar: quienes.filter((q) => q.id !== yo).map((q) => ({ id: q.id, parte: Math.round(valor * q.parte) })), deuda: Math.round(valor * mia!.parte) };
     ctx.emitir('decision.plantear', { espera: true, origen: 'herencias', sucesoId: 'casa', texto: `${mayuscula(tuPersonaAntes(mundo, difunto.id))} ha dejado su casa a varias personas. ¿Qué hacéis con ella?`, opciones: [{ id: 'vender', texto: `Venderla y repartir: te tocan ${enMoneda(mundo, valor * mia!.parte)}` }, { id: 'quedar', texto: `Quedártela pagando ${enMoneda(mundo, resto)} a los demás` }] });
@@ -232,11 +248,12 @@ export const herencias: Sistema = {
   id: 'herencias',
   propio: true,
 
-  iniciar: ({ mundo }) => void (mundo.datos.herencias = { matrimonio: null, testamento: null, espera: null, negocio: null, recibido: [], dejado: null }),
+  iniciar: ({ mundo }) => void (mundo.datos.herencias = { matrimonio: null, testamento: null, espera: null, negocio: null, recibido: [], dejado: null, lectura: [], pleitos: [] }),
 
   olvida({ mundo }, id) {
     const h = mundo.datos.herencias;
-    if (h.testamento?.para === id) h.testamento = null;
+    if (h.testamento) h.testamento = quitarDelTestamento(h.testamento, id);
+    h.pleitos = h.pleitos.filter((x) => x.a !== id && x.b !== id);
     h.recibido = h.recibido.filter((x) => x.de !== id);
   },
 
@@ -247,10 +264,11 @@ export const herencias: Sistema = {
         if (h.dejado) return;
         const pareja = mundo.datos.parejas.findLast((x) => (x.a === yo || x.b === yo) && x.fin === 'muerte' && x.hasta === mundo.anio && !persona(mundo, x.a === yo ? x.b : x.a).fallecimiento) ?? null;
         h.dejado = legado(mundo, pareja).filter((x) => x.importe > 0);
+        if (h.testamento) Object.assign(h, leerTestamento(ctx, h.testamento, h.dejado, pareja));
         for (const x of h.dejado) { const r = x.id && mundo.datos.riqueza[x.id]; if (r) r.ahorros += x.importe; }
         return;
       }
-      if (h.testamento?.para === personaId) h.testamento = null;
+      if (h.testamento) h.testamento = quitarDelTestamento(h.testamento, personaId);
       if (protagonista(mundo).fallecimiento) return void delete mundo.datos.riqueza[personaId];
       if (h.matrimonio?.con === personaId) h.matrimonio = null;
       for (const v of mundo.datos.viviendas.tuyas) if (v.con === personaId) {
@@ -277,12 +295,17 @@ export const herencias: Sistema = {
       mundo.datos.herencias.matrimonio = { con, regimen: regimenDe(mundo, con), tuyo, suyo };
     },
 
-    'testamento.hacer'(ctx, { para }) {
-      const { mundo } = ctx, motivo = para && para !== 'ong' && (!mundo.personas[para] || mundo.personas[para]!.fallecimiento || para === mundo.protagonistaId) ? 'No puedes dejárselo' : motivoNoTestar(mundo);
+    'testamento.hacer'(ctx, { testamento: t }) {
+      const { mundo } = ctx, motivo = motivoNoTestar(mundo) ?? (t && motivoNoRepartir(mundo, t));
       if (motivo) throw new Error(motivo);
-      mundo.datos.herencias.testamento = para ? { para, anio: mundo.anio } : null;
+      mundo.datos.herencias.testamento = t && { partes: t.partes.map((p) => ({ ...p })), cosas: { ...t.cosas }, anio: mundo.anio, contado: false };
       ctx.emitir('dinero.mueve', { concepto: 'Notario', importe: -costeTestamento(mundo) });
-      ctx.emitir('diario.anotar', { texto: para ? 'Has hecho testamento. El notario lo ha leído en voz alta y ha sonado más serio de lo que esperabas.' : 'Has anulado tu testamento: se repartirá como diga la ley.', menor: true, tipo: 'dinero' });
+      ctx.emitir('diario.anotar', { texto: t ? 'Has hecho testamento. El notario lo ha leído en voz alta y ha sonado más serio de lo que esperabas.' : 'Has anulado tu testamento: se repartirá como diga la ley.', menor: true, tipo: 'dinero' });
+    },
+    'testamento.contar'(ctx) {
+      const { mundo } = ctx, motivo = motivoNoContarlo(mundo);
+      if (motivo) throw new Error(motivo);
+      contarTestamento(ctx);
     },
 
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {

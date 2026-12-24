@@ -1,4 +1,4 @@
-import { ArrowLeft, AtSign, BookOpen, BriefcaseBusiness, Compass, DoorOpen, Newspaper, Save, Sun, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, Compass, DoorOpen, Save, Sun, UserRound, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cargar, guardar, type Espacio } from '../guardado/almacen';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -12,6 +12,8 @@ import { Decision } from './Decision';
 import { Dialogo } from './Dialogo';
 import { Red } from './Red';
 import { DialogoGuardar } from './DialogoGuardar';
+import { CuadroMomento } from './Momento';
+import { momentosDe, type Momento } from './momentos';
 import { Escena } from './Escena';
 import { luz } from './luz';
 import { almacen, pc } from './plataforma';
@@ -25,11 +27,20 @@ import { Patrimonio, type Parte as PartePatrimonio } from './pantallas/Patrimoni
 import { Perfil, type PartePerfil } from './pantallas/Perfil';
 import { Redes } from './pantallas/Redes';
 import { Relaciones } from './pantallas/Relaciones';
+import { TuSalud } from './pantallas/Salud';
 import { Resumen } from './pantallas/Resumen';
 import { Final } from './pantallas/Final';
 import { VidaProfesional } from './pantallas/VidaProfesional';
 
-type Apartado = 'anio' | 'perfil' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio';
+type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio';
+/** El menú: cinco sitios, y dentro de cada uno, sus apartados. Al entrar se abre el primero. */
+const MENU: { nombre: string; corto?: string; Icono: typeof Sun; dentro: [Apartado, string][] }[] = [
+  { nombre: 'Este año', Icono: Sun, dentro: [['anio', 'Tu año'], ['noticias', 'Noticias']] },
+  { nombre: 'Gente', Icono: Users, dentro: [['relaciones', 'Gente']] },
+  { nombre: 'Ocio', Icono: Compass, dentro: [['actividades', 'Actividades'], ['redes', 'Redes sociales']] },
+  { nombre: 'Trabajo y dinero', corto: 'Trabajo', Icono: BriefcaseBusiness, dentro: [['profesional', 'Trabajo y estudios'], ['patrimonio', 'Dinero']] },
+  { nombre: 'Tú', Icono: UserRound, dentro: [['perfil', 'Quién eres'], ['salud', 'Salud']] },
+];
 /** Lo que el jugador quería hacer cuando le avisamos de que hay cambios sin guardar. */
 type Salida = 'menu' | 'nueva' | 'cerrar';
 
@@ -71,8 +82,11 @@ export function App() {
 
   /** La vida acaba de terminar y todavía se está viendo cómo se va. */
   const [final, setFinal] = useState(false);
+  /** Lo importante que acaba de pasar, en cola para enseñarlo de uno en uno. */
+  const [momentos, setMomentos] = useState<Momento[]>([]);
   const cambiar = useCallback((nuevo: Mundo) => {
     setFinal(!!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento);
+    setMomentos((cola) => [...cola, ...momentosDe(mundo, nuevo)]);
     setMundo(nuevo);
     setSinGuardar(true);
   }, [mundo]);
@@ -88,7 +102,7 @@ export function App() {
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
-    else { setMundo(null); setFinal(false); setSinGuardar(false); setCreando(destino === 'nueva' && 'modo'); }
+    else { setMomentos([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(destino === 'nueva' && 'modo'); }
   };
   const pedir = (destino: Salida) => (sinGuardar ? setSalida(destino) : irA(destino));
 
@@ -102,6 +116,7 @@ export function App() {
 
   const dialogos = (
     <>
+      {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0]} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
       {salida && !guardando && (
         <Dialogo titulo="Tienes cambios sin guardar" alCerrar={() => setSalida(null)}>
           <p>Si continúas sin guardar, perderás lo vivido desde el último guardado.</p>
@@ -150,11 +165,7 @@ export function App() {
   const bloqueo = motivoBloqueo(mundo);
   const avanzar = () => { cambiar(envejecer(mundo)); ir('anio'); };
 
-  const seccion = (id: Apartado, nombre: string, Icono: typeof Sun, corto = nombre) => (
-    <button className="enlace" aria-current={apartado === id ? 'page' : undefined} onClick={() => ir(id)} aria-label={nombre}>
-      <Icono aria-hidden size={20} /><span>{nombre}</span><span className="corto">{corto}</span>
-    </button>
-  );
+  const sitio = MENU.find((m) => m.dentro.some(([id]) => id === apartado))!;
 
   const mirando = apartado === 'relaciones' && elegida && mundo.datos.vinculos.con[elegida] ? elegida : mundo.protagonistaId;
 
@@ -163,14 +174,11 @@ export function App() {
       <Escena mundo={mundo} id={mirando} />
       <div className="barra">
       <nav className="menu" aria-label="Principal">
-        {seccion('anio', viva ? 'Este año' : 'Tu vida', Sun)}
-        {seccion('perfil', 'Perfil', BookOpen)}
-        {seccion('relaciones', 'Relaciones', Users, 'Gente')}
-        {seccion('actividades', 'Actividades', Compass, 'Ocio')}
-        {seccion('redes', 'Redes sociales', AtSign, 'Redes')}
-        {seccion('noticias', 'Noticias', Newspaper)}
-        {seccion('profesional', 'Vida profesional', BriefcaseBusiness, 'Trabajo')}
-        {seccion('patrimonio', 'Patrimonio', Wallet, 'Dinero')}
+        {MENU.map((m) => { const nombre = m.dentro[0]![0] === 'anio' && !viva ? 'Tu vida' : m.nombre; return (
+          <button key={m.nombre} className="enlace" aria-current={sitio === m ? (apartado === m.dentro[0]![0] ? 'page' : 'true') : undefined} onClick={() => ir(m.dentro[0]![0])} aria-label={nombre}>
+            <m.Icono aria-hidden size={20} /><span>{nombre}</span><span className="corto">{m.corto ?? nombre}</span>
+          </button>
+        ); })}
       </nav>
       <div className="utiles">
         <button className="enlace al-inicio" title="Volver al inicio para cambiar de partida" aria-label="Volver al inicio" onClick={() => pedir('menu')}><ArrowLeft aria-hidden size={20} /><span>Volver</span></button>
@@ -185,12 +193,17 @@ export function App() {
       </div>
 
       <main className="contenido" ref={contenido}>
+        {sitio.dentro.length > 1 && (
+          <nav className="dentro" aria-label={`Dentro de «${sitio.nombre}»`}>
+            {sitio.dentro.map(([id, nombre]) => <button key={id} aria-current={apartado === id ? 'page' : undefined} onClick={() => ir(id)}>{id === 'anio' && !viva ? 'Su resumen' : nombre}</button>)}
+          </nav>
+        )}
         <Decision mundo={mundo} alDecidir={(id) => {
           const nuevo = decidir(mundo, id), { diario } = nuevo.datos;
           setDesenlace(diario.length > mundo.datos.diario.length ? { texto: diario.at(-1)!.texto, entradas: diario.length } : null);
           cambiar(nuevo);
         }} />
-        {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'redes' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}
+        {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'redes' && apartado !== 'salud' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}
         <Red lugar={`${apartado}|${elegida}|${mundo.anio}`} alVolver={apartado === 'anio' ? undefined : () => ir('anio')}>
         {apartado === 'perfil' ? <Perfil mundo={mundo} inicio={partePerfil} alCambiar={cambiar} />
           : apartado === 'relaciones' ? (
@@ -199,8 +212,11 @@ export function App() {
               alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} />
           )
           : apartado === 'actividades' ? (
-            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={(d) => (d === 'casa' ? irACasa() : ir('profesional'))} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}
-              alCuidarse={(h, g) => cambiar(cuidarse(mundo, h, g))} alDejar={(a, m) => cambiar(dejarAdiccion(mundo, a, m))} alRevisar={(p) => cambiar(irAlMedico(mundo, p))}
+            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={(d) => (d === 'casa' ? irACasa() : ir(d))} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}
+              alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
+          )
+          : apartado === 'salud' ? (
+            <TuSalud key={visita} mundo={mundo} alCuidarse={(h, g) => cambiar(cuidarse(mundo, h, g))} alDejar={(a, m) => cambiar(dejarAdiccion(mundo, a, m))} alRevisar={(p) => cambiar(irAlMedico(mundo, p))}
               alTratar={(id, via) => cambiar(tratarse(mundo, id, via))} alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'redes' ? <Redes key={mundo.protagonistaId} mundo={mundo} alCambiar={cambiar} alAbrirPersona={(id) => ir('relaciones', id)} />

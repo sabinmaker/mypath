@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { ACCIONES } from '../../src/datos/acciones';
 import { RASGOS, type Atributo } from '../../src/datos/caracter';
 import { ALCANCE, TECHO } from '../../src/datos/crecimiento';
-import { COSTE } from '../../src/datos/energia';
 import { DECORADOS } from '../../src/interfaz/escenas/decorados';
 import { lugarDeDecision, recuerdosDe } from '../../src/interfaz/escenas/lugares';
 import { edadDe, protagonista } from '../../src/motor/consultas';
@@ -61,10 +60,9 @@ describe('los atributos y lo que haces', () => {
 });
 
 describe('tratar a la gente', () => {
-  it('cada acción tiene coste de energía, textos y rasgos que existen', () => {
+  it('cada acción tiene rasgos que existen', () => {
     expect(new Set(ACCIONES.map((a) => a.id)).size).toBe(ACCIONES.length);
     for (const a of ACCIONES) {
-      expect(COSTE.accion, a.id).toHaveProperty([a.id]);
       for (const r of [...(a.ayuda ?? []), ...(a.molesta ?? [])]) expect(RASGOS, `${a.id}: ${r}`).toHaveProperty([r]);
     }
   });

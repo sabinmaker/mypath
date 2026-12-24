@@ -45,7 +45,7 @@ it('los planes se pagan, cansan, quedan apuntados y mueven las relaciones', () =
   expect(new Set(cambios).size).toBeGreaterThan(1);
   expect(cambios.some((x) => x > 0)).toBe(true);
   for (const p of PLANES) if (!motivoNoPlan(base, p.id, con)) hacerPlan(base, p.id, con);
-  // Sin energía, un plan tranquilo se puede proponer aunque digan que no.
+  // Proponer un plan no gasta energía aunque digan que no.
   const lejano = alguienDeFuera(base)!;
   const intentos = Array.from({ length: 20 }, (_, i) => { const m = structuredClone(otra(i)); m.datos.energia.valor = 0; Object.assign(m.datos.vinculos.con[lejano]!, { cercania: 26, distante: false, enemistad: false }); return hacerPlan(m, 'spa', lejano); });
   expect(intentos.some((m) => m.datos.energia.veces[`invitar:${lejano}`])).toBe(true);

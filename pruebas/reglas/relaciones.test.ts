@@ -161,6 +161,21 @@ describe('hijos', () => {
     expect(riesgoPerdida(28, 20)).toBeGreaterThan(riesgoPerdida(28, 80));
   });
 
+  it('ante un embarazo se puede elegir no tener el bebé; si no eres tú quien lo espera, la última palabra no es tuya', () => {
+    const base = suelto(visto.conHijo!), con = conviviente(base)!, fines = { mio: new Set<boolean>(), suyo: new Set<boolean>() };
+    for (const de of ['mio', 'suyo'] as const) for (let s = 0; s < 40; s++) {
+      const m = structuredClone(base), textos: string[] = [];
+      m.datos.descendencia.embarazo = { madre: de === 'mio' ? m.protagonistaId : con, otro: con, desde: m.anio, buscado: false, plan: 'juntos' };
+      descendencia.escucha!['decision.respondida']!({ mundo: m, azar: new Azar({ azar: s * 7919 + 3 }), emitir: (tipo: string, x: any) => { if (tipo === 'diario.anotar') textos.push(x.texto); } } as any, { origen: 'descendencia', sucesoId: 'embarazo', opcionId: 'no' });
+      const sigue = !!m.datos.descendencia.embarazo;
+      fines[de].add(sigue);
+      if (sigue) expect(['juntos', 'aparte']).toContain(m.datos.descendencia.embarazo!.plan);
+      expect(textos).toHaveLength(1);
+    }
+    expect([...fines.mio]).toEqual([false]);
+    expect(fines.suyo.size).toBe(2);
+  });
+
   it('se puede adoptar en pareja, y el hijo tiene carácter y familia', () => {
     let hecho = 0, rechazos = 0;
     for (let s = 0; s < 12; s++) {

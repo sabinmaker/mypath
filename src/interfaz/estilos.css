@@ -61,6 +61,35 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .juego > .escena { grid-row: 1 / 4; }
 .barra { display: flex; justify-content: space-between; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--linea); }
 .menu, .utiles { display: flex; gap: 2px; }
+.dentro { display: flex; gap: 26px; max-width: 780px; margin: -12px 0 28px; border-bottom: 1px solid var(--linea); }
+.dentro button { min-height: 46px; margin-bottom: -1px; font-size: 1.06rem; font-weight: 600; color: var(--texto-2); border-bottom: 3px solid transparent; white-space: nowrap; }
+.dentro button[aria-current] { color: var(--texto); border-color: var(--hondo); }
+.plegables { display: grid; grid-template-columns: minmax(0, 1fr); }
+.plegable { border-top: 1px solid var(--linea); }
+.plegable:last-child { border-bottom: 1px solid var(--linea); }
+.contenido .plegable > :is(h2, h3) { margin: 0; }
+.plegable > :is(h2, h3) > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; font: inherit; letter-spacing: inherit; text-align: left; border-radius: 8px; }
+.plegable > h2 > button { font-size: 1.24rem; }
+.plegable > :is(h2, h3) small { font-size: 1rem; font-weight: 450; color: var(--texto-2); letter-spacing: 0; }
+.plegable > :is(h2, h3) svg { flex: none; margin-left: auto; transition: transform 180ms var(--salir); }
+.plegable > :is(h2, h3) > button[aria-expanded=true] svg { transform: rotate(180deg); }
+.plegable > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 6px 0 28px; }
+.plegable > div > .tranquilo + *, .plegable > div > .fichas + * { margin-top: -10px; }
+.buscar-gente { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: -10px; }
+.busca { display: flex; align-items: center; gap: 9px; flex: 1 1 210px; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--texto-2); }
+.busca:focus-within { outline: 3px solid var(--hondo); outline-offset: 1px; }
+.busca input[type=search] { flex: 1; min-width: 0; width: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; min-height: 44px; outline: none; }
+.ver-todas { margin: 12px 0 0 -18px; }
+.cantidad { display: inline-flex; align-items: center; gap: 4px; }
+.cantidad .boton { width: 44px; min-height: 44px; padding: 0; justify-content: center; font-size: 1.2rem; }
+.cantidad output { min-width: 3.6em; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+/* El desenlace de una decisión ya sale arriba: no se repite dentro de la pantalla. */
+.lo-ultimo.suelto ~ * .lo-ultimo:not(.suelto) { display: none; }
+.datos + .plegables, .datos + .plegable { margin-top: 26px; }
+.contenido p.tranquilo + .boton, .contenido p.tranquilo + .opciones { margin-top: 14px; }
+.testamento .listado .cantidad { margin-left: auto; }
+.testamento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.testamento select { max-width: 100%; min-height: 44px; }
 .corto { display: none; }
 .enlace { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 22px; font-weight: 550; white-space: nowrap; color: var(--texto-2); }
 .enlace[aria-current] { background: var(--hondo); color: #fff; }
@@ -77,8 +106,33 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 
 /* Este año */
 .decision { background: var(--fondo); color: var(--tinta); padding: 28px 30px 30px; border-radius: 22px; animation: llegar 380ms var(--salir); }
-.contenido .decision h2 { font-size: 1.7rem; font-weight: 700; font-stretch: 100%; line-height: 1.22; max-width: 28ch; margin-bottom: 22px; text-wrap: pretty; }
-.decision > p { margin: -12px 0 20px; }
+.contenido .decision h2 { font-size: 1.9rem; font-weight: 800; line-height: 1.12; margin-bottom: 8px; }
+.decision > p { font-size: 1.12rem; line-height: 1.42; max-width: 58ch; text-wrap: pretty; }
+.decision > p small { display: block; margin-top: 4px; color: inherit; }
+.medidas { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 18px 0 20px; }
+.medidas > * { flex: 1 1 180px; max-width: 300px; }
+.contenido .medidas .medidor { margin: 0; }
+.medidas .medidor > div { height: 9px; border-radius: 5px; background: color-mix(in oklab, currentColor 20%, transparent); }
+.medidas .cuenta { display: grid; gap: 2px; align-content: start; }
+.medidas .cuenta span { font-weight: 650; }
+.medidas .cuenta b { font-size: 1.15rem; line-height: 1; }
+.cinta { position: absolute; top: 14px; right: 0; padding: 7px 18px 7px 24px; background: oklch(.38 .1 var(--t)); color: #fff; font-weight: 700; font-size: .95rem; line-height: 1.2; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%); }
+
+/* Cuadros de lo importante */
+.cuadro { padding: 0 0 24px; overflow: hidden auto; max-height: calc(100dvh - 32px); text-align: center; }
+.cuadro[open] { animation: llegar 380ms var(--salir); }
+.cuadro .arriba { position: relative; }
+.cuadro .escenario { aspect-ratio: 2; }
+.cuadro h2 { font-size: 1.7rem; font-weight: 800; margin: 20px 24px 6px; overflow-wrap: anywhere; }
+.cuadro > p { margin: 0 24px 18px; color: var(--texto-2); text-wrap: pretty; }
+.cuadro .papel { margin: 0 24px 22px; text-align: left; border-top: 1px solid var(--linea); }
+.cuadro .papel div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--linea); }
+.cuadro .papel dt { color: var(--texto-2); }
+.cuadro .papel dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.cuadro .boton { min-width: 180px; }
+.vestuario { display: flex; align-items: center; justify-content: center; gap: 28px; background: var(--fondo); padding: 34px 20px 18px; }
+.vestuario .equipacion { height: 190px; min-width: 0; }
+.vestuario .escudo { width: 74px; height: auto; flex: none; }
 .decision h2:focus { outline: none; }
 .contenido > .decision, .contenido > .suelto { margin-bottom: 38px; max-width: 780px; }
 .decision .escenario { margin: -28px -30px 24px; border-radius: 22px 22px 0 0; }
@@ -351,7 +405,11 @@ dd { margin: 0; font-weight: 650; }
 .situacion + .fuerza i { height: 18px; border-radius: 4px; }
 .situacion + .fuerza { margin-top: 12px; width: 100%; font-size: 1.15rem; }
 .situacion + .fuerza > span { width: min(250px, 80%); }
-.escudo { width: 20px; height: 24px; flex: none; }
+.escudo { width: 21px; height: 25px; flex: none; }
+.escudo text, .equipacion text { font-family: inherit; font-weight: 800; }
+.escudo text { font-size: 15px; }
+.equipacion { height: 110px; aspect-ratio: 242 / 200; }
+.ficha-club { flex-wrap: wrap; }
 .escudo.grande { width: 74px; height: 89px; }
 .club { display: inline-flex; align-items: center; gap: 9px; text-align: left; font-weight: inherit; }
 button.club { min-height: 32px; text-decoration: underline transparent; text-underline-offset: 3px; }
@@ -528,8 +586,8 @@ dialog p { margin-bottom: 14px; }
 }
 @media (max-width: 1560px) { .utiles .enlace span { display: none; } .utiles .enlace { padding: 0 11px; } .utiles .punto { position: absolute; top: 7px; right: 7px; } }
 @media (max-width: 1560px) and (min-width: 1181px) { .utiles .al-inicio span { display: inline; } }
-@media (max-width: 1560px) and (min-width: 901px) { .menu svg { display: none; } }
-@media (max-width: 1720px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
+@media (max-width: 1240px) and (min-width: 901px) { .menu svg { display: none; } }
+@media (max-width: 1420px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
 @media (max-width: 1340px) and (min-width: 901px) {
   .juego, .crear { grid-template-columns: 340px minmax(0, 1fr); }
   .contenido, .crear form { padding-inline: 24px; }
@@ -552,6 +610,10 @@ dialog p { margin-bottom: 14px; }
   .recogido .medidores { display: none; }
   .contenido { overflow: visible; padding: 26px 18px 24px; }
   .este-anio, .perfil, .lista, .resumen { gap: 32px; }
+  .dentro { gap: 0; margin: -8px 0 22px; }
+  .dentro button { flex: 1; font-size: 1rem; padding: 0 4px; }
+  .busca { flex-basis: 100%; }
+  .testamento .listado li { flex-wrap: wrap; }
   .menu { position: fixed; inset: auto 0 0; z-index: 2; background: var(--hoja); padding: 4px 6px max(4px, env(safe-area-inset-bottom)); border: 0; }
   .enlace { flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; font-size: .75rem; min-height: 54px; border-radius: 14px; }
   .enlace[aria-current] { background: none; color: var(--texto); font-weight: 750; }
@@ -578,7 +640,11 @@ dialog p { margin-bottom: 14px; }
   .envejecer p { font-size: .92rem; text-align: center; }
   .decision { padding: 22px 18px 18px; border-radius: 18px; }
   .decision .escenario { margin: -22px -18px 18px; aspect-ratio: 2; border-radius: 18px 18px 0 0; }
-  .contenido .decision h2 { font-size: 1.4rem; }
+  .contenido .decision h2 { font-size: 1.5rem; }
+  .decision > p { font-size: 1.05rem; }
+  .vestuario .equipacion { height: 150px; }
+  .vestuario { gap: 18px; padding-top: 50px; }
+  .vestuario .escudo { width: 58px; }
   .sucesos li.importante { font-size: 1.28rem; }
   .tarjetas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 12px; }
   .tarjeta:not(.fila) strong { font-size: .95rem; }
@@ -743,7 +809,7 @@ dialog p { margin-bottom: 14px; }
   .titulares .portada { padding: 18px; }
   .archivo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
-@media (max-width: 480px) { .menu .enlace { font-size: .69rem; letter-spacing: -.02em; padding-inline: 0; } }
+@media (max-width: 480px) { .menu .enlace { font-size: .78rem; padding-inline: 0; } }
 @media (max-width: 1060px) and (min-width: 901px) {
   .juego { grid-template-columns: 290px minmax(0, 1fr); }
   .barra { padding-inline: 8px; gap: 2px; }

@@ -2,7 +2,7 @@ import { objetoPorId } from '../../datos/objetos';
 import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
-import { ArrowLeft, PartyPopper, UserPlus, Zap } from 'lucide-react';
+import { ArrowLeft, PartyPopper, Search, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo, Persona } from '../../motor/tipos';
@@ -25,6 +25,9 @@ import { FICHAS_RED, TEMAS } from '../../datos/redes';
 import { lazosDe } from '../../sistemas/sociedad';
 import { complexionDe, enMetros, estatura } from '../../sistemas/aspecto';
 import { Dialogo } from '../Dialogo';
+import { Opciones } from '../Opciones';
+import { Plegable } from '../Plegable';
+import { recomendadas } from '../recomendadas';
 import { Tarjeta } from '../Tarjeta';
 import { enAnios, frasesFamilia, mayuscula, nombreRasgo } from '../textos';
 import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro } from './Familia';
@@ -121,7 +124,7 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
             <option value="">Sin anillo</option>
           </select>
         </label>
-      ) : <p>No tienes ningún anillo. Puedes pedírselo igualmente, o comprar uno antes en Actividades, en Compras. Ayuda a que diga que sí.</p>}
+      ) : <p>No tienes ningún anillo. Puedes pedírselo igualmente, o comprar uno antes en Ocio, en Compras. Ayuda a que diga que sí.</p>}
       <div className="acciones">
         <button className="boton principal" onClick={() => { alCerrar(); alCambiar(pedirMatrimonio(mundo, id, anillo ? Number(anillo) : null)); }}>{anillo ? 'Pedir matrimonio' : 'Pedírselo sin anillo'}</button>
         <button className="boton suave" onClick={alCerrar}>Cancelar</button>
@@ -132,10 +135,15 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
 
 function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir }: { mundo: Mundo; id: string; alCambiar: (mundo: Mundo) => void; alActuar: (accion: string) => void; alVolver: () => void; alElegir: (id: string) => void }) {
   const [confirmar, setConfirmar] = useState<{ id: string; nombre: string } | null>(null);
-  const [pedida, setPedida] = useState(false);
+  const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false);
   const p = persona(mundo, id);
   const v = vinculoCon(mundo, id)!;
-  const acciones = accionesCon(mundo, id);
+  const acciones = accionesCon(mundo, id), mejores = recomendadas(mundo, id, acciones);
+  const boton = (a: AccionPosible) => (
+    <button key={a.id} disabled={a.falta} className={`boton ${DELICADAS[a.id] ? 'delicado' : ''}`} onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))}>
+      {a.nombre}{a.coste > 0 && <small className="gasto"><span className="precio">{enMoneda(mundo, a.coste)}</span></small>}
+    </button>
+  );
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));
   const deEsteAnio = historia.filter((e) => e.anio === mundo.anio);
   const anteriores = historia.filter((e) => e.anio !== mundo.anio).slice(-6).reverse();
@@ -155,7 +163,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir }: { mundo: 
   const motivo = p.fallecimiento || protagonista(mundo).fallecimiento ? null
     : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente.'
     : hechasCon(mundo, id).length >= topeCon(mundo, id) ? `Este año ya habéis compartido bastante. Podrás volver a hacer planes con ${p.nombre} el año que viene.`
-    : acciones.length && acciones.every((a) => a.falta) ? 'Este año ya no te queda energía o dinero para más.'
+    : acciones.length && acciones.every((a) => a.falta) ? 'No tienes dinero para hacer nada de esto.'
     : loTienesBloqueado(mundo, id) ? `Has bloqueado a ${p.nombre}. No puede escribirte.`
     : acciones.length === 0 ? 'Todavía no podéis hacer nada juntos: sois demasiado pequeños.' : null;
 
@@ -181,45 +189,40 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir }: { mundo: 
       {acciones.length > 0 && (
         <section>
           <h3>¿Qué quieres hacer?</h3>
-          {CLASES.map(([clase, titulo]) => {
+          {!todas ? <div className="opciones">{mejores.map(boton)}</div> : CLASES.map(([clase, titulo]) => {
             const suyas = acciones.filter((a) => a.clase === clase);
             return suyas.length > 0 && (
               <div className="por-clase" key={clase} role="group" aria-label={titulo}>
                 <h4>{titulo}</h4>
-                <div className="opciones">
-                  {suyas.map((a) => (
-                    <button key={a.id} disabled={a.falta} className={`boton ${DELICADAS[a.id] ? 'delicado' : ''}`} onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))}>
-                      {a.nombre}{(a.energia > 0 || a.coste > 0) && <small className="gasto">{a.energia > 0 && <><Zap aria-hidden size={14} />{a.energia}<span className="oculto"> de energía</span></>}{a.coste > 0 && <span className="precio">{enMoneda(mundo, a.coste)}</span>}</small>}
-                    </button>
-                  ))}
-                </div>
+                <div className="opciones">{suyas.map(boton)}</div>
               </div>
             );
           })}
+          {acciones.length > mejores.length && <button className="boton suave ver-todas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? 'Ver menos' : `Ver todas (${acciones.length})`}</button>}
         </section>
       )}
       {motivo && <p className="tranquilo">{motivo}</p>}
       <Recuerdo mundo={mundo} id={id} alCambiar={alCambiar} />
       <EnPareja mundo={mundo} id={id} alCambiar={alCambiar} />
       {!p.fallecimiento && <LoVuestro mundo={mundo} id={id} />}
+      <div className="plegables">
       {anteriores.length > 0 && (
-        <section>
-          <h3>Vuestra historia</h3>
+        <Plegable titulo="Vuestra historia" nivel="h3">
           <ol className="historia">{anteriores.map((e, i) => <li key={i}><small>{e.anio}</small><p>{e.texto}</p></li>)}</ol>
-        </section>
+        </Plegable>
       )}
       <DeDondeEs mundo={mundo} id={id} />
       <SusEstudios mundo={mundo} id={id} />
-      {hitos.length > 0 && <section><h3>Su vida</h3><Hitos hitos={hitos} /></section>}
+      {hitos.length > 0 && <Plegable titulo="Su vida" nivel="h3"><Hitos hitos={hitos} /></Plegable>}
       {(suyos.length > 0 || lazos.length > 0) && (
-        <section>
-          <h3>Su gente</h3>
+        <Plegable titulo="Su gente" nota={suyos.length + lazos.length} nivel="h3">
           <ul className="listado">
             {suyos.map(({ x, que }, i) => <li key={x.id ?? i}><Suya mundo={mundo} id={x.id} nombre={x.completo} texto={`${que}${tambien(x)}, ${x.id && mundo.personas[x.id]?.fallecimiento ? `falleció en ${mundo.personas[x.id]!.fallecimiento!.anio}` : enAnios(x.edad).toLowerCase()}${x.trabajo ? `. ${x.trabajo.charAt(0).toUpperCase()}${x.trabajo.slice(1)}` : ''}`} alElegir={alElegir} /></li>)}
             {lazos.map(({ con, lazo }) => <li key={con}><Suya mundo={mundo} id={con} nombre={nombreCompleto(persona(mundo, con))} texto={`${LAZO[lazo.tipo]} desde ${lazo.desde}`} alElegir={alElegir} /></li>)}
           </ul>
-        </section>
+        </Plegable>
       )}
+      </div>
       {pedida && <Pedida mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setPedida(false)} />}
       {confirmar && (
         <Dialogo titulo={DELICADAS[confirmar.id]![0].replace('{n}', p.nombre)} alCerrar={() => setConfirmar(null)}>
@@ -233,6 +236,14 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir }: { mundo: 
     </article>
   );
 }
+
+type Grupo = keyof typeof TITULOS;
+type Pestana = 'familia' | 'amigos' | 'otros';
+const PESTANAS: Record<Pestana, Grupo[]> = {
+  familia: ['pareja', 'casa', 'nietos', 'sobrinos', 'materna', 'paterna', 'extensa'], amigos: ['amigos', 'conocidos'],
+  otros: ['clase', 'dentro', 'banda', 'entorno', 'sitios', 'exes', 'distantes', 'fallecidos'],
+};
+const sinTildes = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 interface Props {
   mundo: Mundo;
@@ -251,28 +262,41 @@ const PLAN: Partial<Record<keyof typeof TITULOS, [grupo: Cuadrilla, nombre: stri
 
 export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alConocer, alQuedar, alReencontrar }: Props) {
   const [abiertos, setAbiertos] = useState<Partial<Record<keyof typeof TITULOS, boolean>>>({});
-  const grupos = gruposDe(mundo);
+  const grupos = gruposDe(mundo), [buscado, setBuscado] = useState('');
+  const cuantos = (p: Pestana) => PESTANAS[p].reduce((n, g) => n + grupos[g].length, 0) + (p === 'otros' ? grupos.vecinos.length : 0);
+  const [pestana, setPestana] = useState<Pestana>(() => (['familia', 'amigos', 'otros'] as const).find(cuantos) ?? 'amigos');
   const orden = Object.values(grupos).flat();
+  const texto = sinTildes(buscado.trim());
+  const hallados = texto ? orden.filter((id) => sinTildes(`${nombreCompleto(persona(mundo, id))} ${parentesco(mundo, mundo.protagonistaId, id) ?? afinidad(mundo, mundo.protagonistaId, id) ?? ''}`).includes(texto)) : [];
   const existe = elegida !== null && orden.includes(elegida);
   const motivo = motivoNoBuscar(mundo);
   const viva = !protagonista(mundo).fallecimiento;
   const bloqueado = motivo ?? (mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null);
-  const novedad = mundo.datos.diario.findLast((e) => e.anio === mundo.anio && /^Has (salido a conocer gente|escrito a )/.test(e.texto));
+  const novedad = mundo.datos.diario.findLast((e) => e.anio === mundo.anio && /^Has (salido a conocer gente|escrito a |vuelto a hablar con )/.test(e.texto)), deAntes = !!novedad && !novedad.texto.startsWith('Has salido');
 
   if (existe) return <Ficha key={elegida} mundo={mundo} id={elegida} alCambiar={alCambiar} alActuar={(a) => alActuar(elegida, a)} alVolver={() => alElegir(null)} alElegir={alElegir} />;
   return (
     <div className="relaciones">
       <div className="lista">
-        {viva && (
+        <div className="buscar-gente">
+          <Opciones nombre="Qué gente" valor={pestana} opciones={[['familia', 'Familia'], ['amigos', 'Amigos'], ['otros', 'Otros']]} alElegir={(p) => { setPestana(p); setBuscado(''); }} />
+          <label className="busca"><Search aria-hidden size={18} /><span className="oculto">Buscar a alguien</span><input type="search" value={buscado} placeholder="Buscar a alguien" onChange={(e) => setBuscado(e.target.value)} /></label>
+        </div>
+        {texto ? (
+          <section aria-live="polite">
+            <h2>{hallados.length ? 'Encontrados' : 'Nadie con ese nombre'}<small>{hallados.length || ''}</small></h2>
+            <div className="filas">{hallados.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alElegir} fila />)}</div>
+          </section>
+        ) : <>
+        {viva && pestana === 'amigos' && (
           <div className="conocer">
             <button className="boton principal" disabled={!!bloqueado} onClick={alConocer}><UserPlus aria-hidden size={20} />Conocer gente</button>
-            {novedad ? <p aria-live="polite">{novedad.texto}</p> : bloqueado && <p>{bloqueado}</p>}
+            {novedad && !deAntes ? <p aria-live="polite">{novedad.texto}</p> : bloqueado && <p>{bloqueado}</p>}
           </div>
         )}
-        <Citas mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} />
-        <Vecinos mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} />
-        <HijosQueVienen mundo={mundo} alCambiar={alCambiar} />
-        {(Object.keys(TITULOS) as (keyof typeof TITULOS)[]).map((g) => {
+        {pestana === 'amigos' && <Citas mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} />}
+        {pestana === 'familia' && <HijosQueVienen mundo={mundo} alCambiar={alCambiar} />}
+        {PESTANAS[pestana].map((g) => {
           if (!grupos[g].length) return null;
           const plan = viva ? PLAN[g] : undefined, noPlan = plan && motivoNoQuedar(mundo, plan[0]);
           const largo = FILAS.has(g) && grupos[g].length > A_LA_VISTA + 2, entero = !largo || abiertos[g];
@@ -292,8 +316,9 @@ export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alCo
           </section>
           );
         })}
-        <Pasado mundo={mundo} alReencontrar={alReencontrar} />
-        {orden.length === 0 && <p className="tranquilo">Ahora mismo no hay nadie en tu vida. Sal a conocer gente.</p>}
+        {pestana === 'otros' && <>{deAntes && <section className="lo-ultimo suelto" aria-live="polite"><p>{novedad!.texto}</p></section>}<Vecinos mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} /><Pasado mundo={mundo} alReencontrar={alReencontrar} /></>}
+        {!cuantos(pestana) && <p className="tranquilo">{{ familia: 'Ahora mismo no tienes familia contigo.', amigos: viva ? 'Todavía no tienes amigos. Sal a conocer gente.' : 'No quedó ninguna amistad.', otros: 'Aquí saldrá la gente de clase, del trabajo y de tu barrio.' }[pestana]}</p>}
+        </>}
       </div>
     </div>
   );
