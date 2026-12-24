@@ -914,14 +914,15 @@ dialog h3.antes { margin: 18px 0 10px; }
 .contenido .ciudad h2 { margin-bottom: 12px; }
 .calles { position: relative; container-type: inline-size; overflow: hidden; border-radius: 18px; background: #8fc58b; }
 .lejos { position: absolute; inset: 0 0 auto; width: 100%; height: 170px; }
-.manzana { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.manzana { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .manzana button { display: grid; min-width: 0; color: #14293b; font-weight: 700; border-radius: 0; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
 .manzana button::after { content: ''; height: 24px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) center / 100% 2px no-repeat; }
 .solar { position: relative; display: block; aspect-ratio: 160 / 110; transition: transform 260ms var(--salir); transform-origin: 50% 100%; }
 .solar > svg { display: block; width: 100%; height: 100%; }
 .solar > i { position: absolute; top: 2px; right: 10%; width: 14px; height: 14px; border-radius: 50%; background: oklch(.62 .2 30); border: 2px solid #fff; }
-.asomado { position: absolute; left: 26.250%; top: 52.730%; width: 26.250%; height: 34.550%; overflow: hidden; }
-.asomado .foto { object-fit: cover; object-position: 50% 100%; height: 112%; }
+.parque { display: none; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
+.parque::after { content: ''; height: 53px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) 50% 40px / 100% 2px no-repeat, linear-gradient(#dbe4ea, #dbe4ea) top / 100% 29px no-repeat; border-top: 3px solid #f5f8fa; box-sizing: border-box; }
+.parque svg { display: block; width: 100%; aspect-ratio: 160 / 110; }
 .acera { display: block; background: #dbe4ea; border-top: 3px solid #f5f8fa; padding: 3px 2px 4px; font-size: .9rem; line-height: 1.25; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .manzana button[aria-pressed=true] .acera { background: var(--hondo); border-color: var(--hondo); color: #fff; }
 .manzana button:focus-visible { outline: none; }
@@ -934,19 +935,21 @@ dialog h3.antes { margin: 18px 0 10px; }
 .ciudad.encogida .boton { justify-self: start; margin-left: -18px; }
 .encogida .manzana { background: linear-gradient(#a9d6f0 55%, #8fc58b 55%) top / 100% 50% repeat-y; }
 .encogida .manzana button { padding-top: 6px; background: none; grid-template-columns: minmax(0, 1fr); }
-.encogida .manzana { grid-template-columns: repeat(10, minmax(0, 1fr)); background-size: 100% 100%; }
+.encogida .manzana { grid-template-columns: repeat(12, minmax(0, 1fr)); background-size: 100% 100%; }
 .encogida .manzana button::after { display: none; }
 .encogida .acera { font-size: .8rem; }
 @media (hover: hover) { .manzana button:hover .solar { transform: scale(1.06); } .manzana button:hover .acera { text-decoration: underline; text-underline-offset: 3px; } }
 @container (max-width: 640px) {
   .ciudad:not(.encogida) .manzana, .manzana { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .parque { display: grid; }
 }
 @container (max-width: 460px) {
   .ciudad:not(.encogida) .manzana, .manzana { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .manzana button { padding-top: 14px; }
+  .manzana button, .parque { padding-top: 14px; }
+  .parque:last-child { display: none; }
   .lejos { height: 130px; }
 }
-@container (max-width: 700px) {
+@container (max-width: 1050px) {
   .encogida .manzana { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; scrollbar-width: none; }
 }
 
@@ -1341,3 +1344,7 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
   .mano ul { min-height: 92px; }
 }
 @media (prefers-reduced-motion: reduce) { .concesionarios button, .monton .fichita { transition: none; } }
+
+/* Lotería e inversiones, dentro de Actividades */
+.actividades .situacion + .campo, .actividades .situacion + .fichas, .actividades .situacion + .novedades { margin-top: 14px; }
+.actividades .campo + .fichas { margin-top: 10px; }

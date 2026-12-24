@@ -10,7 +10,7 @@ import { netoDe } from '../../../sistemas/ocupaciones';
 import { enMoneda } from '../../../sistemas/textos';
 import { GraficoAnual } from '../../GraficoSaldo';
 import { Opciones } from '../../Opciones';
-import type { Parte } from '../Patrimonio';
+import type { SitioDinero } from '../Patrimonio';
 import type { PropsPatrimonio } from './piezas';
 import { Estampa } from '../../Estampa';
 import { DE_VIDA } from '../../estampas/tablas';
@@ -28,16 +28,16 @@ function Tabla({ mundo, lineas, total, texto, ritmo }: { mundo: Mundo; lineas: L
   return <table className="cuentas">{grupo('Entra', entra)}{grupo('Sale', sale)}<tfoot><tr><th scope="row">{texto}</th><td>{cifra(total)}</td></tr></tfoot></table>;
 }
 
-export function Cuentas({ mundo, alCambiar, irA }: PropsPatrimonio & { irA: (p: Parte) => void }) {
+export function Cuentas({ mundo, alCambiar, irA }: PropsPatrimonio & { irA: (p: SitioDinero) => void }) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), desde = edadCuentas(mundo), viva = !yo.fallecimiento;
   const { efectivo, vivienda, nivel, cuentas, historial, registro } = mundo.datos.dinero;
   const [ritmo, setRitmo] = useState<Ritmo>('anio'), [todos, setTodos] = useState(false);
   const tienes = loQueTienes(mundo), neto = patrimonioNeto(mundo), hayMas = Object.values(tienes).some(Boolean), deuda = deudaTotal(mundo), pareja = conviviente(mundo), previsto = prevision(mundo);
   const { tuyas } = mundo.datos.empresas, { cartera } = mundo.datos.inversiones, ganan = tuyas.reduce((n, e) => n + (e.historial.at(-1)?.beneficio ?? 0), 0), dif = Object.values(cartera).reduce((n, p) => n + p.valor - p.coste, 0);
-  const tarjetas: [Parte, string, string, string][] = [
-    ...(deuda > 0 ? [['deudas', 'Debes', enMoneda(mundo, deuda), 'Hipotecas y préstamos'] as [Parte, string, string, string]] : []),
-    ...(tuyas.length ? [['negocios', 'Tus empresas', enMoneda(mundo, ganan), `${ganan >= 0 ? 'Ganaron' : 'Perdieron'} el último año`] as [Parte, string, string, string]] : []),
-    ...(Object.keys(cartera).length ? [['inversion', 'Tus inversiones', `${dif > 0 ? '+' : ''}${enMoneda(mundo, dif)}`, dif >= 0 ? 'Lo que ganas ahora' : 'Lo que pierdes ahora'] as [Parte, string, string, string]] : []),
+  const tarjetas: [SitioDinero, string, string, string][] = [
+    ...(deuda > 0 ? [['deudas', 'Debes', enMoneda(mundo, deuda), 'Hipotecas y préstamos'] as [SitioDinero, string, string, string]] : []),
+    ...(tuyas.length ? [['empresas', 'Tus empresas', enMoneda(mundo, ganan), `${ganan >= 0 ? 'Ganaron' : 'Perdieron'} el último año`] as [SitioDinero, string, string, string]] : []),
+    ...(Object.keys(cartera).length ? [['inversiones', 'Tus inversiones', `${dif > 0 ? '+' : ''}${enMoneda(mundo, dif)}`, dif >= 0 ? 'Lo que ganas ahora' : 'Lo que pierdes ahora'] as [SitioDinero, string, string, string]] : []),
   ];
   const importantes = [...registro].reverse(), coyuntura = COYUNTURAS[mundo.datos.mercado.estado];
 

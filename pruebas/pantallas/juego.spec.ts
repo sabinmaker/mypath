@@ -419,32 +419,34 @@ test('patrimonio', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Dar 300/ }).click();
   await expect(page.getByLabel('Cuánto', { exact: true })).toHaveValue('');
 
-  await abrir('Casa', '24-casa');
-  await page.getByRole('button', { name: /^Ver / }).first().click();
+  const sitio = async (nombre: string, imagen: string) => { await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: nombre }).click(); await foto(imagen); await sinDesbordes(page); };
+  await sitio('Tu casa', '24-casa');
+  await page.getByRole('button', { name: /^Ver (?!toda)/ }).first().click();
   await expect(page.getByRole('dialog')).toContainText('Pagas al firmar');
   await expect(page.getByRole('dialog')).toContainText('Precio final');
   await page.getByRole('dialog').getByRole('button', { name: '40 %' }).click();
   await foto('25-comprar-casa');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await page.getByRole('group', { name: 'Comprar o alquilar' }).getByRole('button', { name: 'Vivir de alquiler' }).click();
-  await page.getByRole('button', { name: /^Ver / }).first().click();
+  await page.getByRole('button', { name: /^Ver (?!toda)/ }).first().click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Alquilar y mudarme' })).toBeVisible();
   await foto('25b-alquilar-casa');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await page.getByRole('button', { name: 'Pagar toda la hipoteca' }).click();
   await expect(ultimo).toContainText('hipoteca');
 
-  await abrir('Bienes', '26-bienes');
-  await page.locator('.listado').filter({ has: page.locator('.articulo') }).getByRole('button', { name: /^Ver / }).first().click();
+  await sitio('Compras', '26-bienes');
+  await page.getByRole('button', { name: 'Coches y motos' }).click();
+  await page.locator('.listado').filter({ has: page.locator('.articulo') }).getByRole('button', { name: /^Ver (?!toda)/ }).first().click();
   await page.getByRole('button', { name: /^Regalar/ }).first().click();
   await page.getByRole('dialog').last().getByRole('button', { name: 'Regalar', exact: true }).click();
   await expect(ultimo).toContainText('regalo');
   await page.getByRole('button', { name: 'Ligeros' }).click();
-  await page.getByRole('button', { name: /^Ver / }).first().click();
+  await page.getByRole('button', { name: /^Ver (?!toda)/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Comprar' }).click();
   await expect(ultimo).toContainText('Has comprado un vehículo');
 
-  await abrir('Bolsa', '27-bolsa');
+  await sitio('Inversiones', '27-bolsa');
   await page.getByRole('button', { name: 'Invertir en' }).first().click();
   await foto('27b-una-empresa');
   await page.getByRole('dialog').getByRole('textbox').fill('750');
@@ -454,14 +456,17 @@ test('patrimonio', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Vender todo/ }).first().click();
   await expect(page.getByRole('button', { name: /^Vender todo/ })).toHaveCount(antes - 1);
 
-  await abrir('Lotería', '27c-loteria');
+  await sitio('Lotería', '27c-loteria');
   await page.getByLabel('Cuántos boletos').fill('50');
   await page.getByRole('button', { name: /^Comprar 50 boletos/ }).click();
   await expect(page.locator('.sorteo')).toContainText('Has jugado 50 boletos');
   await foto('27d-sorteo');
   await sinDesbordes(page);
 
-  await abrir('Empresas', '28-empresas');
+  await ir(page, 'Trabajo');
+  await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Tus empresas' }).click();
+  await foto('28-empresas');
+  await sinDesbordes(page);
   await page.locator('.empresas > li > button').first().click();
   await page.getByRole('button', { name: 'Contratar a alguien' }).first().click();
   await expect(page.getByRole('status', { name: 'Empleados' }).first()).toHaveText('1');
@@ -481,6 +486,9 @@ test('patrimonio', async ({ page }, info) => {
   await expect(page.getByRole('group', { name: 'Quién decide' })).toBeVisible();
   await sinDesbordes(page);
 
+  await ir(page, 'Dinero');
+  // Cada cosa está en un solo sitio.
+  await expect(partes.getByRole('button')).toHaveText(['Cuentas', 'Préstamos', 'Subastas', 'Herencia']);
   await abrir('Herencia', '30-herencia');
   await page.getByRole('button', { name: 'Hacer testamento' }).click();
   await page.getByRole('combobox', { name: 'Añadir a alguien' }).selectOption('ong');
@@ -1242,9 +1250,9 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Vender', exact: true }).click();
   await libre(page);
 
-  await ir(page, 'Dinero');
-  const partes = page.getByRole('button', { name: 'Bienes', exact: true });
-  if (await partes.count()) await partes.click();
+  await ir(page, 'Actividades');
+  await page.getByRole('button', { name: 'Compras', exact: true }).click();
+  await page.getByRole('button', { name: 'Coches y motos' }).click();
   const examen = page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled'));
   if (await examen.count()) {
     await examen.first().click();
@@ -1363,7 +1371,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await abrirPartida(page, 'colegial');
   await ir(page, 'Actividades');
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
-  await expect(ciudad.getByRole('button')).toHaveCount(12);
+  await expect(ciudad.getByRole('button')).toHaveCount(14);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
   await expect(page.getByRole('heading', { name: 'Casa de tu familia' })).toBeVisible();
   // Quien vive contigo se ve y se puede tocar.
@@ -1720,12 +1728,13 @@ test('cada cosa lleva su imagen: planes, aficiones, trabajos, carnés, vehículo
   const boton = (name: string) => page.locator('main').getByRole('button', { name, exact: true }).first();
   const conImagenes = async () => { await expect(page.locator('main .listado > li > svg').first()).toBeVisible(); await expect(sinImagen).toHaveCount(0); await sinDesbordes(page); };
   await nav.nth(2).click();
-  for (const x of ['Planes', 'Aficiones', 'Concursos', 'Justicia']) { await boton(x).click(); await conImagenes(); }
+  for (const x of ['Planes', 'Aficiones', 'Concursos', 'Justicia', 'Inversiones']) { await boton(x).click(); await conImagenes(); }
   await nav.nth(3).click();
   await boton('Oficios').click();
   await conImagenes();
-  await boton('Dinero').click();
-  for (const x of ['Bienes', 'Bolsa']) { await boton(x).click(); await conImagenes(); }
+  await nav.nth(2).click();
+  await boton('Compras').click();
+  for (const x of ['Coches y motos', 'Barcos']) { await boton(x).click(); await conImagenes(); }
 });
 
 test('Patrimonio reúne tus cosas y los coches también se compran en Compras', async ({ page }) => {

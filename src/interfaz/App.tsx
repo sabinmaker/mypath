@@ -24,7 +24,7 @@ import { ElegirModo, type Modo } from './pantallas/ElegirModo';
 import { EsteAnio } from './pantallas/EsteAnio';
 import { Inicio, type Paso } from './pantallas/Inicio';
 import { Noticias } from './pantallas/Noticias';
-import { Patrimonio, type Parte as PartePatrimonio } from './pantallas/Patrimonio';
+import { Patrimonio, type Parte as PartePatrimonio, type SitioDinero } from './pantallas/Patrimonio';
 import { Perfil, type PartePerfil } from './pantallas/Perfil';
 import { Redes } from './pantallas/Redes';
 import { Relaciones } from './pantallas/Relaciones';
@@ -59,6 +59,8 @@ export function App() {
   const [elegida, setElegida] = useState<string | null>(null);
   const [parte, setParte] = useState<ParteActividades | null>(null);
   const [partePatrimonio, setPartePatrimonio] = useState<PartePatrimonio>('cuentas');
+  /** Entrar en «Trabajo y estudios» directamente por las empresas. */
+  const [empresas, setEmpresas] = useState(false);
   const [partePerfil, setPartePerfil] = useState<PartePerfil>('diario');
   const [sinGuardar, setSinGuardar] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -107,10 +109,13 @@ export function App() {
     setCreando(false);
     ir('anio');
   };
-  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setVisita((n) => n + 1); };
+  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setEmpresas(false); setVisita((n) => n + 1); };
   const irAActividades = (p: ParteActividades | null) => { ir('actividades'); setParte(p); };
-  const irADinero = (p: PartePatrimonio) => { ir('patrimonio'); setPartePatrimonio(p); };
-  const irACasa = () => irADinero('casa');
+  const irADinero = (p: SitioDinero) => {
+    if (p === 'casa' || p === 'inversiones') irAActividades(p);
+    else if (p === 'empresas') { ir('profesional'); setEmpresas(true); }
+    else { ir('patrimonio'); setPartePatrimonio(p); }
+  };
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
@@ -226,7 +231,7 @@ export function App() {
               alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} alSeguir={seguir} />
           )
           : apartado === 'actividades' ? (
-            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={(d) => (d === 'casa' ? irACasa() : ir(d))} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}
+            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={ir} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} alSubastas={() => irADinero('subastas')} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}
               alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'salud' ? (
@@ -236,12 +241,12 @@ export function App() {
           : apartado === 'redes' ? <Redes key={mundo.protagonistaId} mundo={mundo} alCambiar={cambiar} alAbrirPersona={(id) => ir('relaciones', id)} />
           : apartado === 'noticias' ? <Noticias mundo={mundo} />
           : apartado === 'profesional' ? (
-            <VidaProfesional mundo={mundo} alMatricular={(id, privado) => cambiar(matricular(mundo, id, privado))} alAbandonar={() => cambiar(abandonarEstudios(mundo))}
+            <VidaProfesional key={visita} mundo={mundo} empresas={empresas} alMatricular={(id, privado) => cambiar(matricular(mundo, id, privado))} alAbandonar={() => cambiar(abandonarEstudios(mundo))}
               alEsforzarse={(en, esfuerzo) => cambiar(esforzarse(mundo, en, esfuerzo))} alEntrevistarse={(id, estilo, respuestas) => cambiar(entrevistarse(mundo, id, estilo, respuestas))}
               alProyecto={() => cambiar(proyecto(mundo))} alGestionar={(tipo) => cambiar(gestionarTrabajo(mundo, tipo))} alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'patrimonio' ? (
-            <Patrimonio key={visita} mundo={mundo} inicio={partePatrimonio} alAbrirPersona={(id) => ir('relaciones', id)} alMascotas={() => irAActividades('mascotas')} alCambiar={cambiar} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} />
+            <Patrimonio key={visita} mundo={mundo} inicio={partePatrimonio} alCambiar={cambiar} alIr={irADinero} />
           )
           : apartado === 'cosas' ? <TusBienes mundo={mundo} alCambiar={cambiar} alDinero={irADinero} alComprar={() => irAActividades('compras')} />
           : viva ? <EsteAnio mundo={mundo} alAbrirPersona={(id) => ir('relaciones', id)} alIr={ir} alActividades={irAActividades} />

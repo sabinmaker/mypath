@@ -80,7 +80,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Funciones propias en cada trabajo.
 - Cine, música, libros y demás artes, con audiciones, obras, críticas, giras y premios inventados.
 - Identidad e imagen: orientación, cambio de nombre, tatuajes y cirugía estética.
-- Empresas, inversiones y patrimonio.
+- Empresas, inversiones y patrimonio. Cada pantalla está en un solo apartado (D-151).
 - Propiedades, coches, motos, barcos, helicópteros y aviones (de marcas inventadas) y objetos. Todo se gasta con los años y se puede cuidar; las tiendas cambian cada año.
 - Actividades, aficiones y viajes.
 - Deportes y carreras profesionales.

@@ -9,6 +9,7 @@ import { costeEnergia, vecesHecho } from '../../sistemas/energia';
 import { costeOcio, motivoNoAficion, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { Medidor, palabra } from '../Medidor';
+import { CasaPorDentro } from '../escenas/CasaPorDentro';
 import { Ciudad } from '../escenas/Ciudad';
 import { Casino } from './actividades/Casino';
 import { Compras } from './actividades/Compras';
@@ -19,12 +20,18 @@ import { Energia, Fila, Gasto, propio } from './actividades/piezas';
 import { Planes } from './actividades/Planes';
 import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
+import { AvisoPendiente } from './LoUltimo';
+import { Casa } from './patrimonio/Casa';
+import { Inversion } from './patrimonio/Inversion';
+import { Loteria } from './patrimonio/Loteria';
 
 import type { Descanso } from '../../datos/descanso';
 import { Estampa } from '../Estampa';
 import { DE_AFICION, DE_GRUPO_AFICION } from '../estampas/tablas';
 
-export type ParteActividades = 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'casino' | 'concursos' | 'justicia';
+export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
+/** Las que mueven dinero y no gastan energía. */
+const DE_DINERO: ParteActividades[] = ['casa', 'inversiones', 'loteria'];
 const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'deporte', 'viajes', 'casino', 'concursos'];
 export interface AccionesActividades {
   alDescansar: (id: Descanso) => void;
@@ -87,18 +94,27 @@ function Aficiones({ mundo, alPracticar }: Props) {
   );
 }
 
-export function Actividades({ mundo, inicio = null, alIr, ...acciones }: Props & { inicio?: ParteActividades | null; /** A los edificios que son de otro apartado. */ alIr: (destino: 'casa' | 'profesional' | 'salud') => void }) {
+interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'salud' | 'cosas') => void; alMudarse: () => void; alSubastas: () => void }
+export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas, ...acciones }: Props & Salidas & { inicio?: ParteActividades | null }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
   // Solo se cuenta lo que ha ocurrido desde que se abrió esta parte.
   const [desde, setDesde] = useState(mundo.datos.diario.length);
   const ultimas = mundo.datos.diario.slice(desde).slice(-3);
-  const props = { mundo, ...acciones };
+  const props = { mundo, ...acciones }, viva = !protagonista(mundo).fallecimiento, mayor = edadDe(mundo, protagonista(mundo)) >= 14;
+  const abrir = (p: ParteActividades | null) => { setParte(p); setDesde(mundo.datos.diario.length); };
   return (
     <div className="lista actividades">
-      <Ciudad mundo={mundo} elegida={parte} alElegir={(p) => { setParte(p); setDesde(mundo.datos.diario.length); }} alIr={alIr} />
+      <Ciudad mundo={mundo} elegida={parte} alElegir={abrir} alIr={alIr} />
       {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
       {(!parte || CON_ENERGIA.includes(parte)) && !protagonista(mundo).fallecimiento && <Energia mundo={mundo} alDescansar={acciones.alDescansar} />}
-      {parte === null ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte && DE_DINERO.includes(parte) && (
+        <div className="lista patrimonio">
+          <AvisoPendiente mundo={mundo} />
+          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => abrir('mascotas')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
+            : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
+        </div>
+      )}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

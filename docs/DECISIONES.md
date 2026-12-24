@@ -683,7 +683,21 @@ Pedido por el usuario: vehículos, joyas, anillos, relojes, instrumentos, colecc
 ### D-150. Ruleta y blackjack que se juegan
 Pedido por el usuario: la ruleta es una rueda que gira y la bola cae en el número que sale; se apuesta tocando el tapete. En el blackjack las cartas se reparten y la banca descubre las suyas una a una. Las probabilidades y los premios no han cambiado. Con las animaciones desactivadas en el dispositivo, el resultado sale al momento.
 
+### D-151. Cada cosa en un solo apartado
+Pedido por el usuario: ninguna pantalla sale en dos sitios. Cambia en parte D-141 y D-142.
+- «Actividades»: Tu casa (por dentro y con su gestión), Inversiones (antes Bolsa) y Lotería, cada una con su edificio en la ciudad.
+- «Trabajo y estudios»: las empresas, como «Montar empresa» o «Tus empresas» si ya tienes alguna.
+- «Dinero»: solo Cuentas, Préstamos, Subastas y Herencia.
+- Desaparece «Bienes»: lo tuyo está en «Patrimonio», y los vehículos se compran en Compras.
+- La casa de la ciudad ya no enseña a nadie en la ventana.
+
 ## Pendientes
+
+### P-05. Dibujos de los sectores de trabajo
+**Estado:** a la espera de que el usuario elija. Dos propuestas por sector, más realistas, en `docs/propuesta-sectores/`. No están en el juego.
+
+### P-06. Personajes menos infantiles
+**Estado:** solo un ejemplo, pedido por el usuario sin aplicarlo. Está en `docs/propuesta-personajes/`, con el código de la muestra. Siguen los personajes de D-98.
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.

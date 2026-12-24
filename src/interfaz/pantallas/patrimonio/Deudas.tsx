@@ -66,7 +66,7 @@ export function Deudas(props: PropsPatrimonio) {
         {total > 0 && <p className="dinero">{enMoneda(mundo, total)}</p>}
         <Medidor nombre="Tu historial de pagos" valor={credito} texto={palabra(credito, ['Excelente', 'Bueno', 'Regular', 'Malo'])} />
         <ul className="listado">
-          {casas.map((v) => <li key={`h${v.id}`}><span><strong>Hipoteca</strong><small>{describirCasa(v)}. {enMoneda(mundo, v.hipoteca!.cuota)} al año, al {interes(v.hipoteca!.interes)}. Se cancela en «Casa».</small></span><span className="cifra"><b>{enMoneda(mundo, v.hipoteca!.pendiente)}</b></span></li>)}
+          {casas.map((v) => <li key={`h${v.id}`}><span><strong>Hipoteca</strong><small>{describirCasa(v)}. {enMoneda(mundo, v.hipoteca!.cuota)} al año, al {interes(v.hipoteca!.interes)}. Se cancela en «Actividades», en «Tu casa».</small></span><span className="cifra"><b>{enMoneda(mundo, v.hipoteca!.pendiente)}</b></span></li>)}
           {prestamos.map((p) => {
             const parte = Math.round(p.pendiente * 0.25);
             return (

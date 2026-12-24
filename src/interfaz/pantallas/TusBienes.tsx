@@ -16,7 +16,7 @@ import { Dibujo } from '../escenas/Escenario';
 import { DibujoVehiculo } from '../escenas/Vehiculo';
 import { DibujoPieza } from '../escenas/Sala';
 import { AccionesObjeto, Articulo, conMarca, deDonde } from './actividades/Compras';
-import type { Parte } from './Patrimonio';
+import type { SitioDinero } from './Patrimonio';
 import { palabraEstado } from './patrimonio/piezas';
 import { AccionesVehiculo, comoVaVehiculo } from './patrimonio/Vehiculos';
 
@@ -24,10 +24,10 @@ interface Cosa { clave: string; nombre: string; valor: number; dibujo: ReactNode
 const NOMBRE_GRUPO: Partial<Record<GrupoObjeto, string>> = { ...Object.fromEntries(GRUPOS_OBJETO), Antiguos: 'Recuerdos y antigüedades' };
 
 /** Todo lo que es tuyo, a la vista y en un solo sitio. Al tocar algo se abre con lo que puedes hacer. */
-export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alDinero: (p: Parte) => void; alComprar: () => void }) {
+export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alDinero: (p: SitioDinero) => void; alComprar: () => void }) {
   const [clave, setClave] = useState<string | null>(null);
   const viva = !protagonista(mundo).fallecimiento, { bienes, viviendas, coleccion, dinero } = mundo.datos, partes = loQueTienes(mundo), debes = deudaTotal(mundo);
-  const enlace = (texto: string, p: Parte) => <button className="boton principal" onClick={() => alDinero(p)}>{texto}</button>;
+  const enlace = (texto: string, p: SitioDinero) => <button className="boton principal" onClick={() => alDinero(p)}>{texto}</button>;
   const grupos: [string, Cosa[]][] = [
     ['Casas', viviendas.tuyas.map((v) => ({
       clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(v)} />,
@@ -44,7 +44,7 @@ export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mu
     }))],
   ];
   const llenos = grupos.filter(([, l]) => l.length), elegida = llenos.flatMap(([, l]) => l).find((c) => c.clave === clave);
-  const resumen: [string, number, Parte][] = [['Dinero', dinero.efectivo, 'cuentas'], ['Empresas', partes.negocios, 'negocios'], ['Inversiones', partes.inversiones, 'inversion'], ['Deudas', -debes, 'deudas']];
+  const resumen: [string, number, SitioDinero][] = [['Dinero', dinero.efectivo, 'cuentas'], ['Empresas', partes.negocios, 'empresas'], ['Inversiones', partes.inversiones, 'inversiones'], ['Deudas', -debes, 'deudas']];
   return (
     <div className="lista tus-bienes">
       <section>

@@ -220,7 +220,7 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
       <ul className="listado">
         {([['entrenador', 'Hacerte entrenador', 'Empiezas de segundo y subes si los resultados acompañan'], ['comentarista', 'Comentar partidos', 'Un canal deportivo busca a gente que haya estado dentro']] as const).map(([id, n, d]) => { const no = motivoNoDespues(mundo, id); return <li key={id}><span><strong>{n}</strong><small>{d}</small>{no && <small className="falta">{no}</small>}</span><span /><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.trasLaCarrera(mundo, id))} aria-label={n}>Empezar</button></li>; })}
       </ul>
-      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio desde «Dinero», en «Negocios», o cambiar del todo de profesión.</p>
+      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio desde «Trabajo y estudios», en «Montar empresa», o cambiar del todo de profesión.</p>
     </section>
   );
   if (!at.deporte) return <>{!muerto && <EnTuCentro {...p} />}{!muerto && <Elegir mundo={mundo} alCambiar={alCambiar} />}{tras}<Historial mundo={mundo} /></>;

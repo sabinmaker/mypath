@@ -4,6 +4,16 @@
 
 ## Estado actual
 
+**Versión 0.35.0 (guardado 31): cada cosa en su sitio.** Terminada, a falta de que el usuario la revise. Decisión: D-151.
+- Tu casa, Inversiones y Lotería, en Actividades; las empresas, en Trabajo y estudios.
+- Dinero se queda con Cuentas, Préstamos, Subastas y Herencia. «Bienes» desaparece.
+- Sin persona en la ventana de la casa de la ciudad.
+- Propuestas sin aplicar: dibujos de los sectores (P-05) y personajes (P-06).
+
+**Siguiente:** que el usuario elija los dibujos de los sectores y diga si quiere los personajes nuevos. Los acontecimientos propuestos siguen sin añadirse.
+
+### Versión 0.34.0
+
 **Versión 0.34.0 (guardado 31): barcos, aviones y cosas que se gastan.** Terminada, a falta de que el usuario la revise. Decisiones: D-146 a D-150.
 - Nombre propio para las mascotas, que se puede cambiar.
 - Barcos, helicópteros y aviones, con dibujo, logo y carné.
@@ -12,8 +22,6 @@
 - Ruleta que gira y blackjack con cartas que se reparten.
 - Los iconos en los botones se quedan.
 - Corregido: seguir con la vida de un hijo teniendo un negocio podía impedir pasar de año. Las partidas afectadas se arreglan al abrirlas.
-
-**Siguiente:** que el usuario la pruebe. Los acontecimientos propuestos siguen sin añadirse.
 
 ### Versión 0.33.0
 
