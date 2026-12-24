@@ -55,8 +55,8 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 
 ## 6. Guardado
 
-- Dos espacios independientes en PC y otros dos en iPhone.
-- Un guardado manual por espacio.
+- Tres ranuras independientes en PC y otras tres en iPhone.
+- Un guardado manual por ranura.
 - Confirmación antes de sobrescribir una partida.
 - Eliminar partidas desde la pantalla inicial, con confirmación (D-120).
 - Copia de la partida en un archivo, para llevarla a otro aparato o conservarla.

@@ -440,6 +440,7 @@ Al probar la 0.19.0, al usuario le parecieron feos los personajes hechos con un 
 - **Se elimina:** el modelo, las pieles y la ropa de MakeHuman, `ara3d-data` y `three`. El juego pesa unos 5 MB menos y los retratos salen al instante, sin silueta de espera.
 
 ### D-73. El inicio no muestra personas
+**Sustituida por D-131.**
 El usuario no quería personajes en la pantalla de inicio. En su lugar hay un paisaje que va del amanecer a la noche, con un árbol que crece del brote a la vejez: la idea de D-18 y el motivo del icono.
 
 ### D-74. La familia se ordena por el lado del que viene
@@ -619,7 +620,17 @@ Pedido por el usuario (24-12-2026). Desde la ficha del hijo o en «Tú». Se con
 ### D-129. País al nacer
 Pedido por el usuario (24-12-2026). El diario dice la ciudad y el país donde naces.
 
+### D-130. El inicio, paso a paso y con tres ranuras
+Pedido por el usuario (24-12-2026). «Iniciar» lleva a «Continuar partida» y «Nueva partida»; después se elige la ranura, y ahora hay tres. Si la ranura está ocupada, avisa: la partida que hay sigue ahí hasta que se guarda la nueva. Al guardar en la ranura de tu vida no se pregunta; en otra ocupada, sí.
+
+### D-131. Portada «Una ventana, una vida»
+Elegida por el usuario (24-12-2026) entre tres, que están en `docs/propuesta-portada/`. Un edificio de noche con una persona distinta en cada ventana, que cambian cada vez que se abre el juego. Sustituye al paisaje con el árbol.
+
 ## Pendientes
+
+### P-04. Propuestas visuales
+**Estado:** a la espera de lo que decida el usuario.
+Hay diez, dibujadas en `docs/propuestas-visuales/`. No se hace ninguna hasta que diga cuáles.
 
 ### P-03. Interfaz nueva
 **Estado:** sustituida en parte por D-109, a la espera de lo que decida el usuario.

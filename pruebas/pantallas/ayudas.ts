@@ -3,9 +3,23 @@ import { expect, type Page } from '@playwright/test';
 export const envejecer = (p: Page) => p.getByRole('button', { name: 'Envejecer un año' });
 export const decision = (p: Page) => p.locator('.decision');
 
+/** Desde el principio, hasta elegir cómo nacer. */
+export async function nueva(p: Page, ranura = 1) {
+  await p.getByRole('button', { name: 'Iniciar' }).click();
+  await p.getByRole('button', { name: 'Nueva partida' }).click();
+  await p.getByRole('button', { name: new RegExp(`^Ranura ${ranura}`) }).click();
+}
+
+/** Desde el principio, abre la primera partida guardada. */
+export async function continuar(p: Page) {
+  await p.getByRole('button', { name: 'Iniciar' }).click();
+  await p.getByRole('button', { name: 'Continuar partida' }).click();
+  await p.locator('button.espacio').first().click();
+}
+
 /** Empieza una vida con todo al azar. */
 export async function nacer(p: Page) {
-  await p.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(p);
   await p.getByRole('button', { name: 'Vida al azar' }).click();
 }
 

@@ -1,7 +1,7 @@
 import type { Mundo } from '../motor/tipos';
 import { aTexto, deTexto, ErrorPartida, type Partida, type ResumenPartida } from './formato';
 
-export const ESPACIOS = [1, 2] as const;
+export const ESPACIOS = [1, 2, 3] as const;
 export type Espacio = (typeof ESPACIOS)[number];
 
 /** Lo que cada dispositivo debe ofrecer. `leerCopia` devuelve el guardado anterior. */
@@ -16,7 +16,7 @@ export interface Almacen {
 
 export type EstadoEspacio =
   | { tipo: 'vacio' }
-  | { tipo: 'partida'; resumen: ResumenPartida }
+  | { tipo: 'partida'; resumen: ResumenPartida; mundo: Mundo }
   | { tipo: 'error'; mensaje: string; copia: ResumenPartida | null };
 
 function intentar(texto: string | null): Partida | null {
@@ -31,12 +31,13 @@ export async function mirarEspacio(almacen: Almacen, espacio: Espacio): Promise<
   try {
     const texto = await almacen.leer(espacio);
     if (texto === null) return { tipo: 'vacio' };
-    return { tipo: 'partida', resumen: deTexto(texto).resumen };
+    const { resumen, mundo } = deTexto(texto);
+    return { tipo: 'partida', resumen, mundo };
   } catch (error) {
     const copia = intentar(await almacen.leerCopia(espacio).catch(() => null));
     return {
       tipo: 'error', copia: copia?.resumen ?? null,
-      mensaje: error instanceof ErrorPartida ? error.message : 'No se ha podido leer este espacio.',
+      mensaje: error instanceof ErrorPartida ? error.message : 'No se ha podido leer esta ranura.',
     };
   }
 }

@@ -21,7 +21,7 @@ import { Actividades, type ParteActividades } from './pantallas/Actividades';
 import { CrearVida } from './pantallas/CrearVida';
 import { ElegirModo, type Modo } from './pantallas/ElegirModo';
 import { EsteAnio } from './pantallas/EsteAnio';
-import { Inicio } from './pantallas/Inicio';
+import { Inicio, type Paso } from './pantallas/Inicio';
 import { Noticias } from './pantallas/Noticias';
 import { Patrimonio, type Parte as PartePatrimonio } from './pantallas/Patrimonio';
 import { Perfil, type PartePerfil } from './pantallas/Perfil';
@@ -60,6 +60,10 @@ export function App() {
   const [sinGuardar, setSinGuardar] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [salida, setSalida] = useState<Salida | null>(null);
+  /** La ranura de esta vida: ahí se guarda sin volver a preguntar. */
+  const [ranura, setRanura] = useState<Espacio | null>(null);
+  /** Por dónde se abre el inicio. */
+  const [paso, setPaso] = useState<Paso>('portada');
   /** Cómo ha acabado la última decisión, si se tomó fuera de «Este año». */
   const [desenlace, setDesenlace] = useState<{ texto: string; entradas: number } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -102,16 +106,17 @@ export function App() {
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
-    else { setMomentos([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(destino === 'nueva' && 'modo'); }
+    else { setMomentos([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(false); setPaso(destino === 'nueva' ? 'nueva' : 'menu'); }
   };
   const pedir = (destino: Salida) => (sinGuardar ? setSalida(destino) : irA(destino));
 
   const alGuardar = async (espacio: Espacio) => {
     await guardar(almacen, espacio, mundo!);
+    setRanura(espacio);
     setSinGuardar(false);
     setGuardando(false);
     if (salida) irA(salida);
-    else setAviso(`Partida guardada en el espacio ${espacio}`);
+    else setAviso(`Partida guardada en la ranura ${espacio}`);
   };
 
   const dialogos = (
@@ -128,7 +133,7 @@ export function App() {
         </Dialogo>
       )}
       {guardando && (
-        <DialogoGuardar mundo={mundo!} alAvisar={setAviso} alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
+        <DialogoGuardar mundo={mundo!} ranura={ranura} alAvisar={setAviso} alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
       )}
       <div className="aviso" role="status">{aviso && <span>{aviso}</span>}</div>
     </>
@@ -137,7 +142,7 @@ export function App() {
   if (!mundo && creando) {
     return <>
       {creando === 'modo'
-        ? <ElegirModo alVolver={() => setCreando(false)} alElegir={(m) => (m === 'azar' ? empezar(lugarAlAzar(new Azar({ azar: semillaNueva() }))) : setCreando(m))} />
+        ? <ElegirModo alVolver={() => { setCreando(false); setPaso('nueva'); }} alElegir={(m) => (m === 'azar' ? empezar(lugarAlAzar(new Azar({ azar: semillaNueva() }))) : setCreando(m))} />
         : <CrearVida anio={new Date().getFullYear()} medida={creando === 'medida'} alEmpezar={empezar} alVolver={() => setCreando('modo')} />}
       {dialogos}
     </>;
@@ -146,13 +151,16 @@ export function App() {
     return (
       <>
         <Inicio
-          alEmpezar={() => setCreando('modo')}
+          paso={paso}
+          alIr={setPaso}
+          alEmpezar={(espacio) => { setRanura(espacio); setCreando('modo'); }}
           alCargar={async (espacio, copia) => {
             setMundo(await cargar(almacen, espacio, copia));
             setSinGuardar(copia);
+            setRanura(espacio);
             ir('anio');
           }}
-          alImportar={(m) => { setMundo(m); setFinal(false); setSinGuardar(true); ir('anio'); setAviso('Copia abierta. Guárdala en un espacio para conservarla.'); }}
+          alImportar={(m) => { setRanura(null); setMundo(m); setFinal(false); setSinGuardar(true); ir('anio'); setAviso('Copia abierta. Guárdala en una ranura para conservarla.'); }}
         />
         {dialogos}
       </>

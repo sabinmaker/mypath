@@ -424,7 +424,7 @@ Las fichas se validan automáticamente para detectar datos incompletos o contrad
 
 ## 9. Guardado
 
-- Dos espacios por dispositivo, con guardado manual y confirmación antes de sobrescribir.
+- Tres ranuras por dispositivo, con guardado manual. En la ranura de la propia vida se guarda sin preguntar; en otra ocupada se confirma.
 - **Escritura segura:** se escribe una copia, se verifica y después se sustituye la anterior.
 - **Versión:** cada partida indica con qué versión se creó, para poder convertirla cuando el juego crezca. La actual es la 29; hay una partida de ejemplo de cada versión en `pruebas/partidas`.
 - **Azar:** se guarda su estado. Recargar y repetir las mismas decisiones produce el mismo resultado.

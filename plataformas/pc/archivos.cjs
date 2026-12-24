@@ -4,7 +4,7 @@ const path = require('node:path');
 /** Partidas en archivos. Nunca deja un guardado a medias. */
 function crearArchivos(carpeta) {
   const ruta = (espacio, final = '') => {
-    if (espacio !== 1 && espacio !== 2) throw new Error('Espacio de guardado no válido');
+    if (![1, 2, 3].includes(espacio)) throw new Error('Espacio de guardado no válido');
     return path.join(carpeta, `partida-${espacio}.json${final}`);
   };
   const leer = async (archivo) => {

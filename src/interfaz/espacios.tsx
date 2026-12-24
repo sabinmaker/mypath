@@ -11,8 +11,8 @@ export function useEspacios(vuelta = 0): Record<Espacio, EstadoEspacio> | null {
   const [espacios, setEspacios] = useState<Record<Espacio, EstadoEspacio> | null>(null);
   useEffect(() => {
     let vigente = true;
-    void Promise.all(ESPACIOS.map((e) => mirarEspacio(almacen, e))).then(([uno, dos]) => {
-      if (vigente) setEspacios({ 1: uno!, 2: dos! });
+    void Promise.all(ESPACIOS.map((e) => mirarEspacio(almacen, e))).then((estados) => {
+      if (vigente) setEspacios(Object.fromEntries(ESPACIOS.map((e, i) => [e, estados[i]!])) as Record<Espacio, EstadoEspacio>);
     });
     return () => { vigente = false; };
   }, [vuelta]);

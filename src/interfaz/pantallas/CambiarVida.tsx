@@ -17,7 +17,7 @@ export function BotonSeguir({ mundo, id, alSeguir }: { mundo: Mundo; id: string;
       {abierto && (
         <Dialogo titulo={`¿Cambiar a la vida de ${p.nombre}?`} alCerrar={() => setAbierto(false)}>
           <p>Desde ahora llevarás a {nombreCompleto(p)}, con {enAnios(edadDe(mundo, p)).toLowerCase()}. {yo.nombre} no muere: seguirá con su casa, su dinero y su gente, y estará en tu familia.</p>
-          <p>No podrás volver a ser {yo.nombre}. Si quieres conservar esta vida, guárdala antes en otro espacio.</p>
+          <p>No podrás volver a ser {yo.nombre}. Si quieres conservar esta vida, guárdala antes en otra ranura.</p>
           <div className="acciones">
             <button className="boton principal" onClick={() => { setAbierto(false); alSeguir(id); }}>Cambiar de vida</button>
             <button className="boton suave" onClick={() => setAbierto(false)}>Cancelar</button>

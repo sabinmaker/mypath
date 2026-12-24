@@ -4,6 +4,16 @@
 
 ## Estado actual
 
+**Versión 0.31.0 (guardado 30): inicio nuevo.** Terminada, a falta de que el usuario la revise. Decisiones: D-130 y D-131.
+- Iniciar → Continuar partida o Nueva partida → ranura.
+- Tres ranuras en vez de dos, con la cara de cada personaje.
+- Portada «Una ventana, una vida».
+- Medido con unas 270 vidas en España por versión: a los 60 años, 421.000 € de mediana (407.000 en la 0.29.0). La diferencia cabe en el azar, así que no se ha tocado el dinero. Tres límites de las pruebas eran demasiado justos para grupos de veinte personas y se han ampliado.
+
+**Siguiente:** lo que elija el usuario de las diez propuestas visuales (`docs/propuestas-visuales/`) y de los acontecimientos propuestos.
+
+### Versión 0.30.0
+
 **Versión 0.30.0 (guardado 30): la gente, en cuadros.** Terminada, a falta de que el usuario la revise. Decisiones: D-124 a D-129.
 - Un cuadro por cada cosa que haces con alguien.
 - Cumplidos a elegir.
@@ -12,8 +22,6 @@
 - Ciudad y país al nacer.
 - Cambiar a la vida de un hijo sin esperar al final de la tuya.
 - Corregido: al seguir con un hijo, los familiares que estaban en prisión salían libres.
-
-**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
 
 ### Versión 0.29.0
 

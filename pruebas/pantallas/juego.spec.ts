@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { decision, envejecer, hastaDecision, hastaElFinal, libre, nacer, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
+import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -25,7 +25,7 @@ const parteDe = (p: Page, nombre: string) => p.getByRole('group', { name: 'Parte
 
 test('una vida completa, del nacimiento al resumen', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png` });
-  await expect(page.getByText('Vacío')).toHaveCount(2);
+  await reveladas(page);
   await sinDesbordes(page);
   await foto('1-inicio');
 
@@ -69,7 +69,7 @@ test('la cara cambia mientras se retoca', async ({ page }) => {
     CanvasRenderingContext2D.prototype.clearRect = function (...x) { original.apply(this, x); if (this.canvas.closest('.previa')) document.documentElement.dataset.caras = String(Number(document.documentElement.dataset.caras ?? 0) + 1); };
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await parteDe(page, 'Aspecto');
   await page.getByRole('button', { name: 'Elegirlo' }).click();
@@ -95,7 +95,7 @@ test('la cara cambia mientras se retoca', async ({ page }) => {
 
 test('una vida a medida: relaciones, práctica y diario', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png` });
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await page.getByRole('group', { name: 'Sexo' }).getByRole('button', { name: 'Mujer' }).click();
   await page.getByLabel('Nombre', { exact: true }).fill('Vera');
@@ -199,45 +199,54 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
 
 test('guardar, confirmar al sobrescribir y cargar', async ({ page }) => {
   await nacer(page);
-  const nombre = (await page.locator('.placa h1').textContent())!;
   await unAnio(page);
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('button', { name: /Espacio 1/ }).click();
-  await expect(page.getByText('Partida guardada en el espacio 1')).toBeVisible();
+  await page.getByRole('button', { name: /Ranura 1/ }).click();
+  await expect(page.getByText('Partida guardada en la ranura 1')).toBeVisible();
 
-  // Cancelar la confirmación no toca nada.
+  // Volver a guardar en la suya no pregunta nada.
   await unAnio(page);
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('button', { name: /Espacio 1/ }).click();
-  await expect(page.getByRole('heading', { name: '¿Sobrescribir el espacio 1?' })).toBeVisible();
+  await page.getByRole('button', { name: /Ranura 1/ }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // Otra vida, en la ranura 2, sí pregunta antes de ocupar la 1. Cancelar no toca nada.
+  await page.reload();
+  await nueva(page, 2);
+  await page.getByRole('button', { name: 'Vida al azar' }).click();
+  await unAnio(page);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: /Ranura 1/ }).click();
+  await expect(page.getByRole('heading', { name: '¿Sobrescribir la ranura 1?' })).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
-  await expect(page.getByRole('button', { name: /Espacio 1/ })).toContainText('1 año, en');
+  await expect(page.getByRole('button', { name: /Ranura 1/ })).toContainText('2 años, en');
   await page.getByRole('button', { name: 'Cancelar' }).click();
 
   // Salir al menú con cambios avisa.
   await page.getByRole('button', { name: 'Volver al inicio' }).click();
   await expect(page.getByRole('heading', { name: 'Tienes cambios sin guardar' })).toBeVisible();
   await page.getByRole('button', { name: 'Guardar partida' }).click();
-  await page.getByRole('button', { name: /Espacio 1/ }).click();
+  await page.getByRole('button', { name: /Ranura 1/ }).click();
   await page.getByRole('button', { name: 'Sobrescribir' }).click();
 
   await page.reload();
-  await page.getByRole('button', { name: new RegExp(nombre) }).click();
-  await expect(page.locator('.placa')).toContainText('2 años');
+  await continuar(page);
+  await expect(page.locator('.placa')).toContainText('1 año');
   await page.getByRole('button', { name: 'Volver al inicio' }).click();
-  await expect(page.getByRole('button', { name: 'Nueva vida' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar partida' })).toBeVisible();
 });
 
 test('una partida dañada avisa y se puede recuperar la anterior', async ({ page }) => {
   await nacer(page);
-  for (const primera of [true, false]) {
+  for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Guardar' }).click();
-    await page.getByRole('button', { name: /Espacio 2/ }).click();
-    if (!primera) await page.getByRole('button', { name: 'Sobrescribir' }).click();
+    await page.getByRole('button', { name: /Ranura 2/ }).click();
     await expect(page.locator('dialog')).toHaveCount(0);
   }
   await page.evaluate(() => localStorage.setItem('mi-vida-2', 'roto'));
   await page.reload();
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
   await expect(page.getByText('Esta partida está dañada')).toBeVisible();
   await page.getByRole('button', { name: /Recuperar la anterior/ }).click();
   await expect(page.getByText('Has nacido en')).toBeVisible();
@@ -247,7 +256,7 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: info.project.name === 'iphone' });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v4.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   if (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
   await foto('12-anio-adulto');
   await sinDesbordes(page);
@@ -302,7 +311,7 @@ test('salud y actividades', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: info.project.name === 'iphone' });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v5.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await reveladas(page);
   await foto('18-anio');
   await libre(page);
@@ -379,7 +388,7 @@ test('patrimonio', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: info.project.name === 'iphone' });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v6.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await reveladas(page);
   await ir(page, 'Dinero');
   const partes = page.getByRole('group', { name: 'Partes del dinero' }), ultimo = page.locator('.lo-ultimo');
@@ -475,7 +484,7 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png` });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v7.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await unAnio(page);
   await libre(page);
   await expect(page.getByRole('heading', { name: /^Así ha ido tu año con/ })).toBeVisible();
@@ -532,7 +541,7 @@ for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
   test(`se abre y se sigue jugando una partida de la versión ${version}`, async ({ page }) => {
     await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/v${version}.json`, 'utf8'));
     await page.reload();
-    await page.locator('button.espacio').click();
+    await continuar(page);
     await ir(page, 'Gente');
     await expect(page.locator('.lista .tarjeta').first()).toBeVisible();
     await ir(page, 'Perfil');
@@ -546,7 +555,7 @@ for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
 
 test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegida se cumple', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await page.getByLabel('País').selectOption({ label: 'Japón' });
   await expect.poll(() => page.locator('.campo .bandera').evaluate((x: HTMLImageElement) => [x.src.endsWith('/jp.svg'), x.naturalWidth > 0])).toEqual([true, true]);
@@ -565,7 +574,7 @@ test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegi
   await expect(page.getByText('0,55 m')).toBeVisible();
   // En un país de una sola ciudad, la única alternativa es irse fuera o escribir otra.
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await page.getByLabel('País').selectOption({ label: 'Ciudad del Vaticano' });
   await page.getByRole('button', { name: 'Nacer' }).click();
@@ -577,7 +586,7 @@ test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegi
 
 test('se nace en cualquier país, también en una ciudad escrita a mano', async ({ page }, info) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
   await page.getByLabel('País').selectOption({ label: 'Reino Unido' });
   await expect(page.getByText('Libra esterlina (£)')).toBeVisible();
@@ -608,7 +617,7 @@ test('mudarse a otro país enseña lo que cuesta y conserva el dinero', async ({
   await page.goto('/');
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v8.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await libre(page);
   await ir(page, 'Perfil');
   await desplegar(page, 'Lugar');
@@ -634,7 +643,7 @@ test('mudarse a otro país enseña lo que cuesta y conserva el dinero', async ({
 test('alguien cercano te consulta si irse a otro país y luego se ve dónde vive', async ({ page }, info) => {
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v9.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await expect(decision(page).getByText(/se plantea irse a vivir a/)).toBeVisible();
   await reveladas(page);
   await sinDesbordes(page);
@@ -657,7 +666,7 @@ test('alguien cercano te consulta si irse a otro país y luego se ve dónde vive
 test('una persona completa que se puede cambiar entera, y un cambio de imagen de mayor', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png` });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).click();
+  await nueva(page);
   await expect(page.getByRole('button', { name: /^(Vida al azar|Un poco de cada|Vida a medida)$/ })).toHaveCount(3);
   await reveladas(page);
   await foto('38-modos');
@@ -706,7 +715,7 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v12.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await libre(page);
   const menu = page.getByRole('navigation', { name: 'Principal' });
   await ir(page, 'Gente');
@@ -766,13 +775,11 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   for (let i = 0; i < 3 && await envejecer(page).count(); i++) await unAnio(page);
   // Y se guarda y se recupera.
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /Espacio 1/ }).click();
-  const guardar = page.getByRole('dialog').getByRole('button', { name: 'Sobrescribir' });
-  await guardar.click();
-  await expect(page.getByText('Partida guardada en el espacio 1')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: /Ranura 1/ }).click();
+  await expect(page.getByText('Partida guardada en la ranura 1')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('mi-vida-1')!.length)).toBeLessThan(400_000);
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await expect(menu).toBeVisible();
 });
 
@@ -780,7 +787,7 @@ test('de cada persona se ve su familia y su trabajo, y salen los nietos y los so
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v13.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await ir(page, 'Gente');
   for (const [grupo, cual] of [['Nietos', /niet[oa]/i], ['Sobrinos', /sobrin[oa]/i]] as const) {
     const seccion = page.locator('section', { has: page.getByRole('heading', { name: new RegExp(`^${grupo}`) }) });
@@ -807,7 +814,7 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
   // Una partida preparada: treinta y tantos años, pareja, prometidos y una relación anterior.
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/pareja.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   const dialogo = page.getByRole('dialog');
   const grupo = (nombre: string) => page.locator('section', { has: page.getByRole('heading', { name: new RegExp(`^${nombre}`) }) });
   await ir(page, 'Gente');
@@ -852,7 +859,7 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
 const abrirPartida = async (page: Page, nombre: string) => {
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/${nombre}.json`, 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
 };
 
 test('estudios por dentro: acciones del curso, cambio de centro y cursos', async ({ page }, info) => {
@@ -898,7 +905,7 @@ test('trabajo a fondo, por tu cuenta, ejército, política y catálogo de oficio
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v16.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await libre(page);
   await ir(page, 'Trabajo');
   const partes = page.getByRole('group', { name: 'Partes de la vida profesional' });
@@ -948,7 +955,7 @@ for (const [partida, titulo, boton] of [['autonomo', 'Tus precios', 'Dejarlo'], 
   test(`otros caminos por dentro: ${partida}`, async ({ page }, info) => {
     await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/${partida}.json`, 'utf8'));
     await page.reload();
-    await page.locator('button.espacio').click();
+    await continuar(page);
     await libre(page);
     await ir(page, 'Trabajo');
     await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Otros caminos' }).click();
@@ -968,7 +975,7 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v17.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await libre(page);
   await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click();
@@ -1090,10 +1097,12 @@ test('normas del país: se ven, y se puede aprender por tu cuenta', async ({ pag
 test('eliminar una partida pregunta antes y deja la ranura vacía', async ({ page }, info) => {
   await nacer(page);
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('button', { name: /Espacio 1/ }).click();
-  await expect(page.getByText('Partida guardada en el espacio 1')).toBeVisible();
+  await page.getByRole('button', { name: /Ranura 1/ }).click();
+  await expect(page.getByText('Partida guardada en la ranura 1')).toBeVisible();
   await page.reload();
-  const quitar = page.getByRole('button', { name: 'Eliminar la partida del espacio 1' });
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  const quitar = page.getByRole('button', { name: 'Eliminar la partida de la ranura 1' });
   await expect(quitar).toBeVisible();
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-eliminar-1.png`, fullPage: true });
   await sinDesbordes(page);
@@ -1107,8 +1116,9 @@ test('eliminar una partida pregunta antes y deja la ranura vacía', async ({ pag
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(quitar).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('main, #root').first()).toBeVisible();
-  await expect(quitar).toHaveCount(0);
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await expect(page.getByRole('button', { name: 'Nueva partida' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar partida' })).toHaveCount(0);
 });
 
 test('justicia: detención, abogado, prisión y apartado de delitos', async ({ page }, info) => {
@@ -1226,8 +1236,8 @@ test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async
   await expect(volver.getByText('Volver')).toBeVisible();
   await volver.click();
   if (await page.getByRole('button', { name: 'Continuar sin guardar' }).count()) await page.getByRole('button', { name: 'Continuar sin guardar' }).click();
-  await expect(page.getByRole('heading', { name: 'Cargar partida' })).toBeVisible();
-  await page.locator('button.espacio').click();
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  await page.locator('button.espacio').first().click();
   await libre();
 
   await ir(page, 'Actividades');
@@ -1309,7 +1319,7 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
 
 test('nacer en la familia real', async ({ page }, info) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nueva vida' }).first().click();
+  await nueva(page);
   await page.getByRole('button', { name: 'Vida a medida' }).click();
   await page.getByRole('button', { name: 'Familia', exact: true }).click();
   await page.getByRole('checkbox', { name: /Nacer en la familia real/ }).check();
@@ -1550,7 +1560,7 @@ test('salir de fiesta se decide paso a paso', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v30.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await envejecer(page).click();
   await libre(page);
   await ir(page, 'Actividades');
@@ -1583,7 +1593,7 @@ test('lo que haces con alguien sale en un cuadro, se pide dinero, se queda con t
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-trato-${nombre}.png` }), cuadro = page.locator('dialog.cuadro');
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/con-hijos.json', 'utf8'));
   await page.reload();
-  await page.locator('button.espacio').click();
+  await continuar(page);
   await ir(page, 'Gente');
   await gente(page, 'Familia');
   await foto('1-familia');
@@ -1630,4 +1640,40 @@ test('lo que haces con alguien sale en un cuadro, se pide dinero, se queda con t
   await cuadro.getByRole('button', { name: 'Seguir' }).click();
   await sinDesbordes(page);
   await foto('11-despues');
+});
+
+test('la portada: iniciar, nueva partida en una de las tres ranuras y continuar la que quieras', async ({ page }, info) => {
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-portada-${nombre}.png` });
+  await reveladas(page);
+  await expect(page.getByRole('button', { name: 'Iniciar' })).toBeInViewport();
+  await foto('1');
+  // Sin partidas no hay nada que continuar.
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await expect(page.getByRole('button', { name: 'Continuar partida' })).toHaveCount(0);
+  await foto('2-sin-partidas');
+  await page.evaluate((x) => { localStorage.setItem('mi-vida-1', x[0]!); localStorage.setItem('mi-vida-3', x[1]!); }, ['con-hijos', 'v13'].map((n) => fs.readFileSync(`pruebas/partidas/${n}.json`, 'utf8')));
+  await page.reload();
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await foto('3-menu');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Nueva partida' }).click();
+  await expect(page.locator('.espacio')).toHaveCount(3);
+  await reveladas(page);
+  await foto('4-nueva');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: /^Ranura 1/ }).click();
+  await expect(page.getByRole('heading', { name: 'La ranura 1 está ocupada' })).toBeVisible();
+  await foto('5-ocupada');
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  await reveladas(page);
+  await foto('6-continuar');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: /^Ranura 3/ }).click();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+  // Se guarda en la suya sin preguntar.
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await page.getByRole('button', { name: /Ranura 3, la de esta vida/ }).click();
+  await expect(page.getByText('Partida guardada en la ranura 3')).toBeVisible();
 });

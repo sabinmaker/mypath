@@ -43,11 +43,13 @@ test('el programa de Windows guarda en archivos y avisa al cerrar', async () => 
 
     await cerrarVentana(uno.app);
     await uno.p.getByRole('button', { name: 'Guardar partida' }).click();
-    await seCierra(uno.app, uno.p.getByRole('button', { name: /Espacio 2/ }));
-    expect(fs.readdirSync(path.join(datos, 'partidas'))).toEqual(['partida-2.json']);
+    await seCierra(uno.app, uno.p.getByRole('button', { name: /Ranura 3/ }));
+    expect(fs.readdirSync(path.join(datos, 'partidas'))).toEqual(['partida-3.json']);
     expect(uno.externas).toEqual([]);
 
     const dos = await abrir();
+    await dos.p.getByRole('button', { name: 'Iniciar' }).click();
+    await dos.p.getByRole('button', { name: 'Continuar partida' }).click();
     await dos.p.getByRole('button', { name: new RegExp(nombre) }).click();
     await expect(dos.p.locator('.placa')).toContainText('5 años');
     await hastaElFinal(dos.p);

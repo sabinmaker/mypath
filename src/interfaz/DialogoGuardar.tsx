@@ -5,7 +5,7 @@ import { sacarCopia } from './copia';
 import { Dialogo } from './Dialogo';
 import { DatosPartida, useEspacios } from './espacios';
 
-export function DialogoGuardar({ mundo, alAvisar, alGuardar, alCerrar }: { mundo: Mundo; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
+export function DialogoGuardar({ mundo, ranura, alAvisar, alGuardar, alCerrar }: { mundo: Mundo; ranura: Espacio | null; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
   const espacios = useEspacios();
   const [confirmar, setConfirmar] = useState<Espacio | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -29,10 +29,10 @@ export function DialogoGuardar({ mundo, alAvisar, alGuardar, alCerrar }: { mundo
   if (confirmar && espacios) {
     const estado = espacios[confirmar];
     return (
-      <Dialogo key="confirmar" titulo={`¿Sobrescribir el espacio ${confirmar}?`} alCerrar={() => setConfirmar(null)}>
+      <Dialogo key="confirmar" titulo={`¿Sobrescribir la ranura ${confirmar}?`} alCerrar={() => setConfirmar(null)}>
         {estado.tipo === 'partida'
           ? <><p>Esta partida se sustituirá por la actual:</p><div className="espacio"><DatosPartida resumen={estado.resumen} /></div></>
-          : <p>Este espacio tiene una partida dañada. Se sustituirá por la actual.</p>}
+          : <p>Esta ranura tiene una partida dañada. Se sustituirá por la actual.</p>}
         {fallo}
         <div className="acciones">
           <button className="boton principal" disabled={ocupado} onClick={() => escribir(confirmar)}>Sobrescribir</button>
@@ -44,14 +44,14 @@ export function DialogoGuardar({ mundo, alAvisar, alGuardar, alCerrar }: { mundo
 
   return (
     <Dialogo key="elegir" titulo="Guardar partida" alCerrar={alCerrar}>
-      <p>Elige un espacio.</p>
+      <p>{ranura ? 'La tuya se guarda sin más. En otra ranura ocupada, te lo preguntamos antes.' : 'Elige una ranura.'}</p>
       <div className="espacios">
         {espacios && ESPACIOS.map((e) => {
           const estado = espacios[e];
           return (
             <button key={e} className="espacio" disabled={ocupado}
-              onClick={() => (estado.tipo === 'vacio' ? escribir(e) : setConfirmar(e))}>
-              <em>Espacio {e}</em>
+              onClick={() => (estado.tipo === 'vacio' || e === ranura ? escribir(e) : setConfirmar(e))}>
+              <em>Ranura {e}{e === ranura && ', la de esta vida'}</em>
               {estado.tipo === 'partida' ? <DatosPartida resumen={estado.resumen} />
                 : <span>{estado.tipo === 'vacio' ? 'Vacío' : estado.mensaje}</span>}
             </button>
