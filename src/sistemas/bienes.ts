@@ -3,7 +3,7 @@ import { enPrision } from './ausencia';
 import { objetoPorId, OBJETOS, VENTA_OBJETO, type FichaObjeto } from '../datos/objetos';
 import { aparecido } from '../datos/epocas';
 import { motivoNoPrestamo } from './dinero';
-import { CARNETS, MAXIMO_VEHICULOS, SEGURO, VEHICULOS, vehiculoPorId, type Carnet, type Seguro } from '../datos/vehiculos';
+import { CARNETS, MAXIMO_VEHICULOS, SEGURO, unVehiculo, VEHICULOS, vehiculoPorId, type Carnet, type Seguro } from '../datos/vehiculos';
 import { HABILIDADES, type Habilidad } from '../datos/caracter';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -150,7 +150,7 @@ const uno = (nombre: string) => nombre.replace(/^./, (c) => c.toLowerCase());
 
 function rodar(ctx: Contexto, v: Vehiculo) {
   const { mundo, azar } = ctx, d = mundo.datos.bienes, yo = mundo.protagonistaId, f = vehiculoEn(mundo, v.modelo);
-  const nombre = uno(f.nombre), pagar = (concepto: string, importe: number) => ctx.emitir('dinero.mueve', { concepto, importe: -importe });
+  const { nombre } = f, pagar = (concepto: string, importe: number) => ctx.emitir('dinero.mueve', { concepto, importe: -importe });
   const contar = (texto: string, felicidad: number, menor = true) => { ctx.emitir('diario.anotar', { texto, tipo: 'dinero', menor, importante: !menor }); ctx.emitir('persona.efecto', { personaId: yo, felicidad }); };
   v.edad += 1;
   v.estado = Math.max(0, v.estado - azar.entero(2, 5 + Math.round((1 - f.fiable) * 6)));
@@ -212,8 +212,8 @@ export const bienes: Sistema = {
         ctx.emitir('diario.anotar', { texto: `Han entrado a robar en tu casa y se han llevado esto: ${uno(f.nombre)}${o.de ? `, lo que te quedaba de ${o.de}` : ''}.`, importante: true, tipo: 'dinero' });
       }
     }
-    d.usados = Array.from({ length: 9 }, (_, i) => {
-      const f = azar.elegir(VEHICULOS.filter((x) => aparecido('vehiculo', x.id, mundo.anio - 1) && x.carnet && (i < 5 ? x.precio < 36_000 : true) && (i > 1 || (x.tipo === 'coche' && x.precio < 30_000))));
+    d.usados = Array.from({ length: 14 }, (_, i) => {
+      const f = azar.elegir(VEHICULOS.filter((x) => aparecido('vehiculo', x.id, mundo.anio - 1) && x.carnet && (i < 8 ? x.precio < 36_000 : i < 12 ? x.precio < 120_000 : true) && (i > 1 || (x.tipo === 'coche' && x.precio < 30_000))));
       const edad = i < 3 ? azar.entero(8, 15) : azar.entero(1, 11), estado = azar.entero(Math.max(25, 78 - edad * 4), Math.max(45, 98 - edad * 3));
       const v = { modelo: f.id, edad: f.clasico ? azar.entero(45, 60) : edad, estado };
       return { ...v, id: d.siguiente++, precio: Math.round((valorVehiculo(mundo, v) * (1.04 + azar.decimal() * 0.14)) / 50) * 50 };
@@ -252,7 +252,7 @@ export const bienes: Sistema = {
       if (financia) ctx.emitir('dinero.prestamo', { ...financia, vehiculo: d.vehiculos.at(-1)!.id });
       ctx.emitir('dinero.mueve', { concepto: 'Compra de un vehículo', importe: -precio });
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: Math.round(f.animo * (primero ? 1.3 : 0.8) * (segunda ? 0.8 : 1)) });
-      ctx.emitir('diario.anotar', { texto: `Has comprado un vehículo${segunda ? ' de segunda mano' : ''}: ${uno(f.nombre)}, por ${enMoneda(mundo, precio)}. ${segunda ? 'Huele a pino y a otra familia.' : primero ? 'Has dado tres vueltas a la manzana sin ir a ninguna parte.' : 'Has aparcado lejos de los demás, por si acaso.'}`, importante: primero || precio > mundial(mundo, 40_000), tipo: 'dinero' });
+      ctx.emitir('diario.anotar', { texto: `Has comprado un vehículo${segunda ? ' de segunda mano' : ''}: ${unVehiculo(f)}, por ${enMoneda(mundo, precio)}. ${segunda ? 'Huele a pino y a otra familia.' : primero ? 'Has dado tres vueltas a la manzana sin ir a ninguna parte.' : 'Has aparcado lejos de los demás, por si acaso.'}`, importante: primero || precio > mundial(mundo, 40_000), tipo: 'dinero' });
     },
 
     'vehiculo.vender'(ctx, { id }) {
@@ -264,7 +264,7 @@ export const bienes: Sistema = {
       // Si aún se estaba pagando, lo primero es saldar lo que falta.
       const debe = mundo.datos.dinero.prestamos.find((p) => p.vehiculo === id);
       if (debe && mundo.datos.dinero.efectivo > 0) ctx.emitir('dinero.amortizar', { id: debe.id, importe: Math.min(debe.pendiente, mundo.datos.dinero.efectivo) });
-      ctx.emitir('diario.anotar', { texto: `Has vendido un vehículo por ${enMoneda(mundo, cobra)}: ${uno(vehiculoPorId(v.modelo).nombre)}.`, menor: true, tipo: 'dinero' });
+      ctx.emitir('diario.anotar', { texto: `Has vendido un vehículo por ${enMoneda(mundo, cobra)}: ${unVehiculo(vehiculoPorId(v.modelo))}.`, menor: true, tipo: 'dinero' });
     },
 
     'vehiculo.asegurar'({ mundo }, { id, seguro }) {

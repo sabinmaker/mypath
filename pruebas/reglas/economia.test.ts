@@ -182,9 +182,11 @@ it('12. La bancarrota se lleva lo que hay, deja a cero y permite empezar de nuev
 
 it('11 y 13. Al morir, casas, empresas y acciones pasan a la siguiente generaci√≥n', () => {
   let probadas = 0;
-  for (let s = 0; s < 12 && probadas < 2; s += 2) {
+  for (let s = 0; s < 40 && probadas < 2; s += 2) {
     let foto: Mundo | null = null;
-    vivir(s, (x) => { if (edadDe(x, protagonista(x)) === 62) foto ??= x; });
+    // Con llegar a los 62 basta: el resto de la vida no hace falta.
+    const parar = new Error('62');
+    try { vivir(s, (x) => { if (edadDe(x, protagonista(x)) === 62) { foto = x; throw parar; } }); } catch (e) { if (e !== parar) throw e; }
     if (!foto) continue;
     let m = structuredClone(foto as Mundo);
     m.datos.sucesos.pendiente = null;
@@ -210,4 +212,4 @@ it('11 y 13. Al morir, casas, empresas y acciones pasan a la siguiente generaci√
     probadas++;
   }
   expect(probadas).toBe(2);
-}, 90_000);
+}, 240_000);

@@ -122,6 +122,7 @@ describe('en el trabajo', () => {
 describe('otros caminos', () => {
   it('por tu cuenta: los clientes, los precios y los gastos deciden lo que ganas', () => {
     let m = con(alguien(35, 'madrid'), (x) => { for (const h of Object.keys(x.datos.caracter[x.protagonistaId]!.habilidades)) (x.datos.caracter[x.protagonistaId]!.habilidades as Record<string, number>)[h] = 80; });
+    m = estudiar(m, PROFESIONES.find((x) => x.titulos)!.titulos![0]!);
     const p = PROFESIONES.find((x) => !motivoNoEmpezar(m, x))!;
     m = juego.empezarPorTuCuenta(m, p.id, 'completa');
     const a = tuProfesion(m)!, lleno_ = cuentasAutonomo(m, a, 90), vacio = cuentasAutonomo(m, a, 5);

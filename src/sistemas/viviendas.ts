@@ -239,9 +239,9 @@ function pasarAnio(ctx: Contexto, v: Vivienda) {
 function anunciar(ctx: Contexto) {
   const { mundo, azar } = ctx, d = mundo.datos.viviendas, { ciudadId } = protagonista(mundo);
   const tipos = (Object.keys(CASAS) as TipoCasa[]).map((tipo) => ({ tipo, peso: CASAS[tipo].peso }));
-  d.ofertas = Array.from({ length: 8 }, (_, i) => {
+  d.ofertas = Array.from({ length: 12 }, (_, i) => {
     // Siempre hay algo pequeño y algo por reformar.
-    const tipo = i === 0 ? 'estudio' as const : i < 4 ? 'piso' as const : azar.elegirPorPeso(tipos).tipo, [min, max] = CASAS[tipo].metros;
+    const tipo = i === 0 ? 'estudio' as const : i < 4 ? 'piso' as const : i === 4 ? azar.elegir(['chalet', 'mansion'] as const) : azar.elegirPorPeso(tipos).tipo, [min, max] = CASAS[tipo].metros;
     const e: Edificio = {
       tipo, metros: i === 1 ? azar.entero(45, 65) : azar.entero(min, max), zona: i === 1 ? 'afueras' : azar.elegir(CASAS[tipo].zonas), ciudadId,
       estado: i === 1 ? azar.entero(20, 45) : azar.entero(30, 92), encanto: Math.round((0.86 + azar.decimal() * 0.28) * 100) / 100,
@@ -311,7 +311,7 @@ export const viviendas: Sistema = {
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: compra.uso === 'hogar' ? 14 : 4 });
       const que = `${describirCasa(oferta).replace(/^./, (c) => c.toLowerCase())} por ${enMoneda(mundo, oferta.precio)}`;
       ctx.emitir('diario.anotar', {
-        texto: pareja ? `{persona} y tú habéis comprado a medias: ${que}. Os han dado un manojo de llaves y ninguna abre a la primera.` : `Has comprado ${oferta.tipo === 'adosado' ? 'una' : 'un'} ${que}. ${compra.uso !== 'hogar' ? 'No es para ti: es para sacarle partido.' : primera ? 'La primera noche has dormido en un colchón en el suelo, y ha sido la mejor en años.' : 'Tocan cajas, otra vez.'}`,
+        texto: pareja ? `{persona} y tú habéis comprado a medias: ${que}. Os han dado un manojo de llaves y ninguna abre a la primera.` : `Has comprado ${['adosado', 'rural', 'mansion'].includes(oferta.tipo) ? 'una' : 'un'} ${que}. ${compra.uso !== 'hogar' ? 'No es para ti: es para sacarle partido.' : primera ? 'La primera noche has dormido en un colchón en el suelo, y ha sido la mejor en años.' : 'Tocan cajas, otra vez.'}`,
         importante: true, tipo: 'dinero', ...(pareja && { personas: [pareja] }),
       });
     },

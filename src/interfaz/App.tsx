@@ -1,4 +1,4 @@
-import { ArrowLeft, BriefcaseBusiness, Compass, DoorOpen, Save, Sun, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, Compass, Gem, DoorOpen, Save, Sun, UserRound, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cargar, guardar, type Espacio } from '../guardado/almacen';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -31,15 +31,17 @@ import { Relaciones } from './pantallas/Relaciones';
 import { TuSalud } from './pantallas/Salud';
 import { Resumen } from './pantallas/Resumen';
 import { Final } from './pantallas/Final';
+import { TusBienes } from './pantallas/TusBienes';
 import { VidaProfesional } from './pantallas/VidaProfesional';
 
-type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio';
-/** El menú: cinco sitios, y dentro de cada uno, sus apartados. Al entrar se abre el primero. */
+type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio' | 'cosas';
+/** El menú: seis sitios, y dentro de cada uno, sus apartados. Al entrar se abre el primero. */
 const MENU: { nombre: string; corto?: string; Icono: typeof Sun; dentro: [Apartado, string][] }[] = [
   { nombre: 'Este año', Icono: Sun, dentro: [['anio', 'Tu año'], ['noticias', 'Noticias']] },
   { nombre: 'Gente', Icono: Users, dentro: [['relaciones', 'Gente']] },
   { nombre: 'Actividades', Icono: Compass, dentro: [['actividades', 'Qué hacer'], ['redes', 'Redes sociales']] },
   { nombre: 'Trabajo y dinero', corto: 'Trabajo', Icono: BriefcaseBusiness, dentro: [['profesional', 'Trabajo y estudios'], ['patrimonio', 'Dinero']] },
+  { nombre: 'Patrimonio', Icono: Gem, dentro: [['cosas', 'Patrimonio']] },
   { nombre: 'Tú', Icono: UserRound, dentro: [['perfil', 'Quién eres'], ['salud', 'Salud']] },
 ];
 /** Lo que el jugador quería hacer cuando le avisamos de que hay cambios sin guardar. */
@@ -107,7 +109,8 @@ export function App() {
   };
   const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setVisita((n) => n + 1); };
   const irAActividades = (p: ParteActividades | null) => { ir('actividades'); setParte(p); };
-  const irACasa = () => { ir('patrimonio'); setPartePatrimonio('casa'); };
+  const irADinero = (p: PartePatrimonio) => { ir('patrimonio'); setPartePatrimonio(p); };
+  const irACasa = () => irADinero('casa');
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
@@ -240,6 +243,7 @@ export function App() {
           : apartado === 'patrimonio' ? (
             <Patrimonio key={visita} mundo={mundo} inicio={partePatrimonio} alAbrirPersona={(id) => ir('relaciones', id)} alMascotas={() => irAActividades('mascotas')} alCambiar={cambiar} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} />
           )
+          : apartado === 'cosas' ? <TusBienes mundo={mundo} alCambiar={cambiar} alDinero={irADinero} alComprar={() => irAActividades('compras')} />
           : viva ? <EsteAnio mundo={mundo} alAbrirPersona={(id) => ir('relaciones', id)} alIr={ir} alActividades={irAActividades} />
           : <Resumen mundo={mundo} alEmpezar={() => pedir('nueva')} alSeguir={seguir} />}
         </Red>

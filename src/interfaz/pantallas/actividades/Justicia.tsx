@@ -92,7 +92,7 @@ function Delitos(props: Props) {
         <section>
           <h2>Lo que no se sabe</h2>
           <p className="tranquilo">Si te entregas, la condena será bastante más corta.</p>
-          <ul className="listado">{d.casos.map((c) => <Fila key={c.id} titulo={delitoPorId(c.delito).nombre} detalle={`En ${c.anio}${c.complice && mundo.personas[c.complice] ? `, con ${persona(mundo, c.complice).nombre}` : ''}`} motivo={motivoNoBotin(mundo)} boton="Entregarte" etiqueta={`Entregarte por ${delitoPorId(c.delito).nombre.toLowerCase()}`} alPulsar={() => props.alCambiar(entregarse(mundo, c.id))} />)}</ul>
+          <ul className="listado">{d.casos.map((c) => <Fila key={c.id} dibujo={<Estampa de={DE_DELITO[delitoPorId(c.delito).categoria]!} />} titulo={delitoPorId(c.delito).nombre} detalle={`En ${c.anio}${c.complice && mundo.personas[c.complice] ? `, con ${persona(mundo, c.complice).nombre}` : ''}`} motivo={motivoNoBotin(mundo)} boton="Entregarte" etiqueta={`Entregarte por ${delitoPorId(c.delito).nombre.toLowerCase()}`} alPulsar={() => props.alCambiar(entregarse(mundo, c.id))} />)}</ul>
         </section>
       )}
       {libre && (
@@ -109,13 +109,13 @@ function Delitos(props: Props) {
       {d.historial.length > 0 && (
         <section>
           <h2>Tus juicios</h2>
-          <ul className="listado">{d.historial.toReversed().map((s, i) => <li key={i}><span><strong>{delitoPorId(s.delito).nombre}</strong><small>{pena(s)}{s.multa ? `. Pagaste ${enMoneda(mundo, s.multa)}` : ''}</small></span><span className="cifra"><b>{s.anio}</b></span></li>)}</ul>
+          <ul className="listado">{d.historial.toReversed().map((s, i) => <li key={i} className="con-dibujo"><Estampa de={DE_DELITO[delitoPorId(s.delito).categoria]!} /><span><strong>{delitoPorId(s.delito).nombre}</strong><small>{pena(s)}{s.multa ? `. Pagaste ${enMoneda(mundo, s.multa)}` : ''}</small></span><span className="cifra"><b>{s.anio}</b></span></li>)}</ul>
         </section>
       )}
       {ajenos.length > 0 && (
         <section>
           <h2>Gente que conoces</h2>
-          <ul className="listado">{ajenos.slice(0, 8).map(([id, x]) => <li key={id}><span><strong>{persona(mundo, id).nombre}, tu {etiqueta(mundo, id)}</strong><small>{delitoPorId(x.delito).categoria === 'graves' ? 'Un delito muy grave' : CATEGORIAS_DELITO[delitoPorId(x.delito).categoria]}. {x.hasta > mundo.anio ? `En prisión hasta ${x.hasta}` : `${RESULTADO[x.resultado]}, en ${x.anio}`}</small></span><button className="boton pequeno" onClick={() => alAbrirPersona(id)} aria-label={`Ver a ${persona(mundo, id).nombre}`}>Ver</button></li>)}</ul>
+          <ul className="listado">{ajenos.slice(0, 8).map(([id, x]) => <li key={id} className="con-dibujo"><Estampa de={DE_DELITO[delitoPorId(x.delito).categoria]!} /><span><strong>{persona(mundo, id).nombre}, tu {etiqueta(mundo, id)}</strong><small>{delitoPorId(x.delito).categoria === 'graves' ? 'Un delito muy grave' : CATEGORIAS_DELITO[delitoPorId(x.delito).categoria]}. {x.hasta > mundo.anio ? `En prisión hasta ${x.hasta}` : `${RESULTADO[x.resultado]}, en ${x.anio}`}</small></span><button className="boton pequeno" onClick={() => alAbrirPersona(id)} aria-label={`Ver a ${persona(mundo, id).nombre}`}>Ver</button></li>)}</ul>
         </section>
       )}
       <p className="tranquilo">En {pais.nombre}, una defensa gratuita es {justiciaAqui(mundo).oficio >= 45 ? 'bastante buena' : justiciaAqui(mundo).oficio >= 35 ? 'normal' : 'floja'} y las penas son {justiciaAqui(mundo).dureza < 0.9 ? 'más cortas que' : justiciaAqui(mundo).dureza > 1.1 ? 'más duras que' : 'parecidas a las que hay'} en la mayoría de los países.</p>

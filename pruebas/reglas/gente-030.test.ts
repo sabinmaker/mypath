@@ -119,3 +119,11 @@ it('se puede seguir con un hijo sin morir, y quien dejas sigue con lo suyo', () 
   expect(relevos).toBeGreaterThan(4);
   expect(menores).toBeGreaterThan(0);
 }, 180_000);
+
+it('un cumplido bien recibido se nota aunque ya os llevéis muy bien, y uno mal recibido resta', () => {
+  for (const a of ACCIONES.filter((x) => x.clase === 'cumplido')) {
+    // Con 80 de relación, lo que sube de verdad después de aplicar que cada vez cuesta más.
+    expect(a.bien.cercania * (1.25 - 80 / 110), a.id).toBeGreaterThanOrEqual(5);
+    expect(a.mal.cercania, a.id).toBeLessThanOrEqual(-5);
+  }
+});

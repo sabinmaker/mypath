@@ -1,12 +1,15 @@
 /** Hipotecas: tipo medio del INE en 2026 (3 %). El precio del metro cuadrado está en la ficha de cada país. */
-export type TipoCasa = 'estudio' | 'piso' | 'atico' | 'adosado' | 'chalet';
+export type TipoCasa = 'estudio' | 'piso' | 'atico' | 'duplex' | 'adosado' | 'rural' | 'chalet' | 'mansion';
 export type Zona = 'centro' | 'barrio' | 'afueras';
 export const CASAS: Record<TipoCasa, { nombre: string; metros: [number, number]; factor: number; peso: number; zonas: Zona[]; animo: number }> = {
   estudio: { nombre: 'Estudio', metros: [28, 42], factor: 1.12, peso: 3, zonas: ['centro', 'barrio'], animo: 0 },
   piso: { nombre: 'Piso', metros: [55, 110], factor: 1, peso: 12, zonas: ['centro', 'barrio', 'afueras'], animo: 0.5 },
   atico: { nombre: 'Ático', metros: [65, 120], factor: 1.22, peso: 2, zonas: ['centro', 'barrio'], animo: 1.2 },
+  duplex: { nombre: 'Dúplex', metros: [85, 150], factor: 1.08, peso: 2, zonas: ['centro', 'barrio'], animo: 1 },
   adosado: { nombre: 'Casa adosada', metros: [105, 170], factor: 0.84, peso: 4, zonas: ['barrio', 'afueras'], animo: 1.2 },
+  rural: { nombre: 'Casa de campo', metros: [90, 220], factor: 0.62, peso: 2, zonas: ['afueras'], animo: 1.4 },
   chalet: { nombre: 'Chalet', metros: [160, 340], factor: 0.9, peso: 2, zonas: ['afueras'], animo: 1.8 },
+  mansion: { nombre: 'Mansión', metros: [380, 900], factor: 1.3, peso: 1, zonas: ['afueras', 'barrio'], animo: 3 },
 };
 export const ZONAS: Record<Zona, { nombre: string; factor: number }> = {
   centro: { nombre: 'en el centro', factor: 1.2 }, barrio: { nombre: 'en un barrio tranquilo', factor: 0.95 }, afueras: { nombre: 'en las afueras', factor: 0.78 },

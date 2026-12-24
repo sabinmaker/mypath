@@ -116,9 +116,9 @@ export const MAS_ACCIONES: FichaAccion[] = [
   // Tener un detalle
   {
     id: 'abrazo', nombre: 'Darle un abrazo', clase: 'detalle', edad: [2, 0], cercania: [35, 100], base: 0.9, ayuda: ['alegre', 'generoso'], molesta: ['timido'], presencial: true, cria: 'apoyo',
-    bien: { cercania: 5, felicidad: 4, trato: { intimidad: 3, roce: -5 }, textos: ['Le has dado un abrazo a {persona}, de los largos.', 'Has abrazado a {persona} sin motivo. Resulta que hacía falta.'] },
+    bien: { cercania: 8, felicidad: 4, trato: { intimidad: 3, roce: -5 }, textos: ['Le has dado un abrazo a {persona}, de los largos.', 'Has abrazado a {persona} sin motivo. Resulta que hacía falta.'] },
     regular: ['Le has dado un abrazo a {persona}. Te ha dado dos palmaditas en la espalda.'],
-    mal: { cercania: -1, textos: ['Has ido a abrazar a {persona} y te ha dado la mano. Ha sido un lío.'] },
+    mal: { cercania: -3, textos: ['Has ido a abrazar a {persona} y te ha dado la mano. Ha sido un lío.'] },
   },
   {
     id: 'carta', nombre: 'Escribirle una carta', clase: 'detalle', edad: [8, 7], cercania: [30, 100], base: 0.84, atributo: 'creatividad', ayuda: ['creativo', 'timido'],
@@ -128,9 +128,9 @@ export const MAS_ACCIONES: FichaAccion[] = [
   },
   {
     id: 'foto', nombre: 'Haceros una foto', clase: 'detalle', edad: [6, 0], base: 0.9, ayuda: ['alegre'], presencial: true,
-    bien: { cercania: 4, felicidad: 3, textos: ['Te has hecho una foto con {persona}. Salís con los ojos abiertos los dos, que ya es suerte.'] },
+    bien: { cercania: 7, felicidad: 3, textos: ['Te has hecho una foto con {persona}. Salís con los ojos abiertos los dos, que ya es suerte.'] },
     regular: ['Te has hecho una foto con {persona}. Habéis repetido siete veces y sale mejor la primera.'],
-    mal: { cercania: -1, textos: ['Te has hecho una foto con {persona} y ha pedido que la borres.'] },
+    mal: { cercania: -2, textos: ['Te has hecho una foto con {persona} y ha pedido que la borres.'] },
   },
   {
     id: 'sorpresa', nombre: 'Prepararle una sorpresa', clase: 'detalle', edad: [12, 4], cercania: [40, 100], base: 0.76, atributo: 'social', ayuda: ['generoso', 'creativo'], molesta: ['timido'], presencial: true, coste: 60,

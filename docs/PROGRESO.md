@@ -4,14 +4,26 @@
 
 ## Estado actual
 
+**Versión 0.33.0 (guardado 30): cada cosa con su imagen.** Terminada, a falta de que el usuario la revise. Decisiones: D-138 a D-145.
+- Unas 200 imágenes nuevas en actividades, trabajos, estudios, dinero, salud y justicia.
+- Todos los trabajos de un sector comparten imagen.
+- Iconos en los botones de la gente, a prueba.
+- Apartado «Patrimonio» con todas tus cosas.
+- Coches y motos también en Compras.
+- Los cumplidos suben o bajan más la relación.
+- 106 vehículos de marcas inventadas, cada uno con su dibujo y el logo de su marca.
+- 28 fachadas de casa y tres tipos nuevos: dúplex, casa de campo y mansión.
+
+**Siguiente:** que el usuario diga si los iconos en los botones se quedan.
+
+### Versión 0.32.0
+
 **Versión 0.32.0 (guardado 30): más visual.** Terminada, a falta de que el usuario la revise. Decisiones: D-132 a D-137.
 - Gestos en las caras y cambios a la vista, salvo al envejecer.
 - Mapa de tu mundo, con postales.
 - Casas con imagen, comprar o alquilar, elegir en cuál vivir y precio final.
 - Joyas y objetos con dibujo; la joyería cambia cada año.
 - Mascotas por categorías, con más razas y un dibujo de cada una.
-
-**Siguiente:** lo que decida el usuario sobre los iconos en los botones (`docs/propuestas-visuales/4-acciones-reales.png`).
 
 ### Versión 0.31.0
 

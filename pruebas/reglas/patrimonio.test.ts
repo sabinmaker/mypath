@@ -28,7 +28,7 @@ function adulto(semilla = 3, edad = 30, efectivo = 2_000_000): Mundo {
 }
 
 it('comprar y revender en el momento siempre pierde dinero', () => {
-  const m = adulto(), antes = patrimonioNeto(m), final = (x: Mundo) => x.datos.dinero.efectivo;
+  const m = adulto(3, 30, 9_000_000), antes = patrimonioNeto(m), final = (x: Mundo) => x.datos.dinero.efectivo;
   const pierde = (x: Mundo, que: string) => { expect(final(x), que).toBeLessThan(antes); expect(x.datos.sucesos.pendiente).toBeNull(); };
   for (const o of OBJETOS) { const x = comprarObjeto(m, o.id); pierde(venderObjeto(x, x.datos.bienes.objetos.at(-1)!.id), o.id); }
   for (const v of VEHICULOS) { const x = comprarVehiculo(m, v.id, null, 'terceros'); pierde(venderVehiculo(x, x.datos.bienes.vehiculos.at(-1)!.id), v.id); }

@@ -63,11 +63,11 @@ export function tuHogar(mundo: Mundo): Hogar {
   if (enPrision(mundo)) return { ...nada, donde: 'celda', titulo: mundo.datos.justicia.condena?.centro === 'menores' ? 'Tu cuarto en el centro de menores' : 'Tu celda' };
   if (enFilas(mundo)) return { ...nada, donde: 'cuartel', titulo: 'Duermes en el cuartel' };
 
-  const { mayores, pequenos } = convivientes(mundo), palacio = vivienda === 'familia' && esReal(mundo), grande = casa ? casa.tipo === 'chalet' || casa.tipo === 'adosado' : vivienda === 'familia' || vivienda === 'pareja';
+  const { mayores, pequenos } = convivientes(mundo), palacio = vivienda === 'familia' && esReal(mundo), grande = casa ? ['chalet', 'adosado', 'rural', 'mansion'].includes(casa.tipo) : vivienda === 'familia' || vivienda === 'pareja';
   const nombres: Sala[] = ['salon', 'cocina'];
   if (!(casa?.tipo === 'estudio')) nombres.splice(1, 0, 'dormitorio');
   if (pequenos.length || edad < 14) nombres.push('ninos');
-  if (casa?.tipo === 'chalet' || palacio) nombres.push('jardin');
+  if ((casa && ['chalet', 'rural', 'mansion'].includes(casa.tipo)) || palacio) nombres.push('jardin');
   if (casa?.tipo === 'atico') nombres.push('terraza');
   if (cosas.length) nombres.push('cosas');
   if (mundo.datos.bienes.vehiculos.length) nombres.push('garaje');

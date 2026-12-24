@@ -21,7 +21,7 @@ export const existe = (x: Fechado, anio: number, paisId?: string): boolean =>
 export const APARECE = {
   aficion: { videojuegos: 1978, padel: 1974, fotografia: 1905, baloncesto: 1920, artes: 1955, yoga: 1965 } as Record<string, number>,
   plan: { cine: 1910, atracciones: 1955, spa: 1985 } as Record<string, number>,
-  vehiculo: { 'urbano-electrico': 2012, 'compacto-electrico': 2012, 'todocamino-electrico': 2015, 'electrico-lujo': 2013, 'scooter-electrico': 2012 } as Record<string, number>,
+  vehiculo: { 'urbano-electrico': 2012, 'compacto-electrico': 2012, 'todocamino-electrico': 2015, 'electrico-lujo': 2013, 'scooter-electrico': 2012, 'berlina-electrica': 2012, 'voltara-relampago': 2020 } as Record<string, number>,
   objeto: { teclado: 1984, electrica: 1950 } as Record<string, number>,
 };
 export const aparecido = (de: keyof typeof APARECE, id: string, anio: number) => anio >= (APARECE[de][id] ?? -Infinity);

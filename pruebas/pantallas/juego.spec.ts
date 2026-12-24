@@ -1024,7 +1024,7 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await ir(page, 'Redes sociales');
   const redes = page.getByRole('group', { name: 'Plataformas' });
   await expect(redes.getByRole('button')).toHaveCount(6);
-  expect(await redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await expect.poll(() => redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
 
   await redes.getByRole('button', { name: 'TikTok' }).click();
   const usuario = page.getByLabel('Nombre de usuario');
@@ -1699,4 +1699,49 @@ test('la portada: iniciar, nueva partida en una de las tres ranuras y continuar 
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await page.getByRole('button', { name: /Ranura 3, la de esta vida/ }).click();
   await expect(page.getByText('Partida guardada en la ranura 3')).toBeVisible();
+});
+
+test('cada cosa lleva su imagen: planes, aficiones, trabajos, carnés, vehículos y delitos', async ({ page }) => {
+  await page.evaluate((x) => localStorage.setItem('mi-vida-1', x), fs.readFileSync('pruebas/partidas/con-hijos.json', 'utf8'));
+  await page.reload();
+  await continuar(page);
+  const nav = page.getByRole('navigation', { name: 'Principal' }).getByRole('button'), sinImagen = page.locator('main .listado > li:not(:has(> svg)):visible');
+  const boton = (name: string) => page.locator('main').getByRole('button', { name, exact: true }).first();
+  const conImagenes = async () => { await expect(page.locator('main .listado > li > svg').first()).toBeVisible(); await expect(sinImagen).toHaveCount(0); await sinDesbordes(page); };
+  await nav.nth(2).click();
+  for (const x of ['Planes', 'Aficiones', 'Concursos', 'Justicia']) { await boton(x).click(); await conImagenes(); }
+  await nav.nth(3).click();
+  await boton('Oficios').click();
+  await conImagenes();
+  await boton('Dinero').click();
+  for (const x of ['Bienes', 'Bolsa']) { await boton(x).click(); await conImagenes(); }
+});
+
+test('Patrimonio reúne tus cosas y los coches también se compran en Compras', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/con-cosas.json', 'utf8'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await page.getByRole('button', { name: 'Continuar partida' }).click();
+  await page.getByRole('button', { name: /^Ranura 1/ }).click();
+  await ir(page, 'Patrimonio');
+  const vitrina = page.locator('.tesoros button'), cuadro = page.getByRole('dialog');
+  for (const titulo of ['Casas', 'Vehículos', 'Joyas y accesorios', 'Artículos de lujo', 'Coleccionables', 'Instrumentos', 'Piezas de subasta']) await expect(page.getByRole('heading', { name: titulo })).toBeVisible();
+  const habia = await vitrina.count();
+  expect(await vitrina.locator('svg').count()).toBe(habia);
+  // Vender algo desde aquí lo quita de la vitrina.
+  await vitrina.filter({ hasText: 'Guitarra' }).click();
+  await cuadro.getByRole('button', { name: /^Vender/ }).click();
+  await expect(vitrina).toHaveCount(habia - 1);
+  await expect(cuadro).toHaveCount(0);
+  await vitrina.first().click();
+  await cuadro.getByRole('button', { name: 'Alquilar, reformar o vender' }).click();
+  await expect(page.getByRole('heading', { name: 'Tus casas' })).toBeVisible();
+  // Y los coches, en Compras.
+  await ir(page, 'Patrimonio');
+  await page.getByRole('button', { name: 'Ir de compras' }).click();
+  await page.getByRole('button', { name: 'Coches y motos' }).click();
+  await page.getByRole('group', { name: 'Tipo de vehículo' }).getByRole('button', { name: 'Coches' }).click();
+  await page.locator('.listado').getByRole('button', { name: /^Ver / }).first().click();
+  await expect(cuadro.getByRole('button', { name: 'Comprar' })).toBeVisible();
 });

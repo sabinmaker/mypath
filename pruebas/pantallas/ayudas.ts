@@ -74,7 +74,7 @@ export const reveladas = (p: Page) => p.evaluate(() => new Promise<void>((si) =>
 
 const SITIOS: Record<string, [RegExp, string?]> = {
   'Este año': [/^(Este año|Tu vida)$/], Noticias: [/^(Este año|Tu vida)$/, 'Noticias'], Gente: [/^Gente$/], Actividades: [/^Actividades$/], 'Redes sociales': [/^Actividades$/, 'Redes sociales'],
-  Trabajo: [/^Trabajo y dinero$/], Dinero: [/^Trabajo y dinero$/, 'Dinero'], Perfil: [/^Tú$/], Salud: [/^Tú$/, 'Salud'],
+  Trabajo: [/^Trabajo y dinero$/], Dinero: [/^Trabajo y dinero$/, 'Dinero'], Patrimonio: [/^Patrimonio$/], Perfil: [/^Tú$/], Salud: [/^Tú$/, 'Salud'],
 };
 /** Va a un apartado: primero al sitio del menú y después, si hace falta, a lo de dentro. */
 export async function ir(p: Page, nombre: keyof typeof SITIOS) {

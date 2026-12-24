@@ -81,7 +81,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Cine, música, libros y demás artes, con audiciones, obras, críticas, giras y premios inventados.
 - Identidad e imagen: orientación, cambio de nombre, tatuajes y cirugía estética.
 - Empresas, inversiones y patrimonio.
-- Propiedades, vehículos y objetos.
+- Propiedades, vehículos (de marcas inventadas) y objetos.
 - Actividades, aficiones y viajes.
 - Deportes y carreras profesionales.
 - Redes sociales y creación de contenido, a los 14 años o desde los 12 con permiso de los padres.
@@ -151,7 +151,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.
 - La imagen aportada es inspiración, no un diseño que haya que copiar. Hay libertad para mejorarla y reorganizarla.
 - El juego se ve dibujado: ciudad, casa por dentro, decisiones como escenas, álbum de fotos, subasta y plató, con los personajes de siempre.
-- Navegación principal: Este año, Gente, Actividades, Trabajo y dinero, y Tú, con Envejecer siempre a mano (en prueba, D-109).
+- Navegación principal: Este año, Gente, Actividades, Trabajo y dinero, Patrimonio, y Tú, con Envejecer siempre a mano (en prueba, D-109 y D-141).
 - El diario está dentro de Tú.
 - Lo importante sale en un cuadro con su tema, su dibujo y sus datos, y cada decisión también. Lo que haces con alguien, también (D-124).
 - «Volver» lleva al inicio para cambiar de partida.

@@ -623,10 +623,10 @@ dialog p { margin-bottom: 14px; }
   .tarjeta:hover .foto { transform: scale(1.05); }
   .tarjeta:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 }
-@media (max-width: 1560px) { .utiles .enlace span { display: none; } .utiles .enlace { padding: 0 11px; } .utiles .punto { position: absolute; top: 7px; right: 7px; } }
-@media (max-width: 1560px) and (min-width: 1181px) { .utiles .al-inicio span { display: inline; } }
-@media (max-width: 1240px) and (min-width: 901px) { .menu svg { display: none; } }
-@media (max-width: 1420px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
+@media (max-width: 1660px) { .utiles .enlace span { display: none; } .utiles .enlace { padding: 0 11px; } .utiles .punto { position: absolute; top: 7px; right: 7px; } }
+@media (max-width: 1660px) and (min-width: 1521px) { .utiles .al-inicio span { display: inline; } }
+@media (max-width: 1300px) and (min-width: 901px) { .menu svg { display: none; } }
+@media (max-width: 1780px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
 @media (max-width: 1340px) and (min-width: 901px) {
   .juego, .crear { grid-template-columns: 340px minmax(0, 1fr); }
   .contenido, .crear form { padding-inline: 24px; }
@@ -1075,7 +1075,7 @@ dialog .casa-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bo
 .total { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; margin-top: 6px; padding: 12px 0; border-top: 2px solid var(--tinta); font-size: 1.2rem; font-weight: 700; }
 @media (max-width: 900px) {
   :is(.actividades, .patrimonio) .listado li.con-dibujo:not(.oficios *) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; }
-  .listado li.con-dibujo > :is(.casa-dibujo, .articulo, .bicho) { grid-row: 1 / 3; align-self: start; }
+  .listado li.con-dibujo > :is(.casa-dibujo, .articulo, .bicho, .auto-dibujo) { grid-row: 1 / 3; align-self: start; }
   .con-dibujo > .casa-dibujo { width: 104px; height: 78px; }
   .con-dibujo > .articulo { width: 74px; height: 78px; }
   .con-dibujo > .bicho { width: 84px; height: 72px; }
@@ -1206,3 +1206,36 @@ dialog .casa-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bo
 @media (hover: hover) { .con-icono:hover:enabled > span { transform: translateY(-2px); } }
 @media (max-width: 480px) { .iconos { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: -6px; } .con-icono { font-size: .82rem; } }
 @media (prefers-reduced-motion: reduce) { .con-icono > span { transition: none; } }
+
+/* Patrimonio: tus cosas, en una vitrina */
+.tesoros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.tesoros button { display: grid; align-content: start; gap: 2px; padding: 8px 8px 12px; border-radius: 18px; background: var(--hueso); text-align: center; line-height: 1.25; transition: transform .16s ease-out; }
+.tesoros :is(.casa-dibujo, .articulo, .auto-dibujo, .dibujo-pieza) { width: 100%; height: 116px; margin: 0 0 8px; border-radius: 12px; }
+.tesoros .dibujo-pieza, .de-cerca .dibujo-pieza { background: oklch(.93 .025 235); }
+.tesoros .articulo { padding: 8px; }
+.tesoros strong { font-weight: 650; font-size: .95rem; }
+.tesoros small { color: var(--texto-2); }
+.tesoros button:active { transform: scale(.97); }
+.tus-bienes h2 small { margin-left: 8px; font-size: 1rem; font-weight: 500; color: var(--texto-2); }
+.de-cerca { margin-bottom: 14px; }
+.de-cerca :is(.casa-dibujo, .articulo, .auto-dibujo, .dibujo-pieza) { width: 100%; height: 200px; margin: 0; border-radius: 16px; aspect-ratio: auto; }
+.de-cerca .articulo { padding: 14px; }
+.de-cerca-acciones .opciones { margin: 14px 0; }
+@media (hover: hover) { .tesoros button:hover { background: var(--linea); } }
+@media (max-width: 480px) { .tesoros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tesoros button { transition: none; } }
+@media (max-width: 900px) { .menu .enlace { font-size: .74rem; letter-spacing: -.015em; } }
+@media (max-width: 350px) { .menu { padding-inline: 2px; } .menu .enlace { font-size: .68rem; letter-spacing: -.03em; } }
+@media (max-width: 1400px) and (min-width: 1341px) { .menu .enlace { padding: 0 9px; gap: 6px; } }
+
+/* Vehículos: apaisados, con el logo de la marca */
+.auto-dibujo { display: block; flex: none; border-radius: 12px; }
+.con-dibujo > .auto-dibujo { width: 140px; height: 88px; }
+.propiedades article > .auto-dibujo { width: calc(100% + 44px); height: 190px; margin: -18px -22px 6px; border-radius: 0; }
+dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: 14px; }
+@media (max-width: 700px) {
+  .con-dibujo > .auto-dibujo { width: 116px; height: 73px; }
+  .propiedades article > .auto-dibujo { height: 170px; }
+}
+.tesoros .auto-dibujo { height: auto; aspect-ratio: 16 / 10; }
+.de-cerca .auto-dibujo { height: auto; aspect-ratio: 16 / 10; }

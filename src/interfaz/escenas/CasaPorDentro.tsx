@@ -5,7 +5,8 @@ import type { Mundo } from '../../motor/tipos';
 import { etiqueta, vinculoCon } from '../../sistemas/vinculos';
 import { Foto } from '../Retrato';
 import { Dibujo, Escenario, figura, talla } from './Escenario';
-import { joya, p, pieza, r, regalo, serie, vehiculo, ventanas } from './formas';
+import { joya, p, pieza, r, regalo, serie, ventanas } from './formas';
+import { soloVehiculo } from './coches';
 import { dibujoMascota, VISTA_MASCOTA } from './mascotas';
 import { GRIETAS, SALAS, tuHogar, type CosaTuya, type Hogar as Datos } from './hogar';
 
@@ -14,7 +15,6 @@ const TEJADO: Record<Datos['tejado'], string> = {
   bloque: r(0, 50, 800, 44, '#5d7fb5') + ventanas(20, 56, 760, 32, 22, 1) + r(0, 44, 800, 8, '#46669a') + r(110, 14, 70, 30, '#7f9dcb') + r(610, 6, 5, 38, '#46525c') + r(596, 14, 33, 4, '#46525c') + r(600, 24, 25, 4, '#46525c'),
   palacio: r(0, 66, 800, 28, '#f3e4c0') + r(0, 60, 800, 8, '#e3bb5c') + p('M300 60L400 14L500 60Z', '#f3e4c0') + p('M376 50L370 28L388 38L400 22L412 38L430 28L424 50Z', '#c9973a') + serie(2, (i) => r(40 + i * 640, 24, 80, 40, '#f3e4c0') + p(`M${32 + i * 640} 26Q${80 + i * 640} -22 ${128 + i * 640} 26Z`, '#5d7fb5')),
 };
-const colorCoche = ['#d8434e', '#5d7fb5', '#2e8f86', '#f0c04f', '#f8fbfe', '#46525c'];
 const dibujoCosa = (c: CosaTuya) => (c.pieza === 'joya' ? joya : c.pieza === 'regalo' ? regalo : pieza(c.pieza));
 
 /** Tu casa por dentro: quien vive contigo, tus animales, lo que conduces y lo que has reunido. */
@@ -49,7 +49,7 @@ export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: {
                 {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista={VISTA_MASCOTA} s={dibujoMascota(m.especie, m.raza)} /><span>{m.nombre}</span></button>; })}</div>}
                 {sala === 'garaje' && (
                   <button type="button" className="aparcado" onClick={() => alBienes('bienes')} aria-label={`Lo que conduces: ${bienes.vehiculos.map((v) => vehiculoPorId(v.modelo).nombre).join(', ')}`}>
-                    {bienes.vehiculos.slice(0, 2).map((v) => { const f = vehiculoPorId(v.modelo); return <Dibujo key={v.id} vista="-4 -22 142 86" s={vehiculo(f.tipo === 'ligero' ? (/ciclomotor/.test(f.id) ? 'moto' : /cuadriciclo/.test(f.id) ? 'coche' : 'bici') : f.tipo, colorCoche[v.id % 6])} />; })}
+                    {bienes.vehiculos.slice(0, 2).map((v) => { return <Dibujo key={v.id} vista="0 6 160 88" s={soloVehiculo(v.modelo)} />; })}
                     <span>{bienes.vehiculos.length > 1 ? `${bienes.vehiculos.length} vehículos` : vehiculoPorId(bienes.vehiculos[0]!.modelo).nombre}</span>
                   </button>
                 )}

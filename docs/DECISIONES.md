@@ -644,11 +644,35 @@ Pedido por el usuario. Las joyas se combinan por estilo, metal y gema, y el esca
 ### D-137. Mascotas por categorías y razas
 Pedido por el usuario. Las categorías van en vertical y con dibujo; dentro, cada animal, y al elegirlo, sus razas dibujadas. Hay más razas de todos los animales; de perro, 45. Al adoptar en una protectora no se elige raza, como antes.
 
+### D-138. Imágenes por todo el juego
+Pedido por el usuario: cada cosa que era solo texto lleva una imagen pequeña, siempre que mejore. Las tienen los planes, las aficiones, los deportes, los descansos, los viajes, los concursos, los estudios y sus acciones, los cursos, los carnés, los vehículos, los negocios, las inversiones, la salud, la cirugía, el ejército, la política, las profesiones por tu cuenta, los delitos, la prisión, la banda, el patio y las noticias. Son dibujos propios en código, sin emojis. Solo adornan: el nombre va siempre escrito al lado.
+
+### D-139. Una imagen por sector
+Pedido por el usuario: los trabajos no tienen dibujo propio, sino el de su sector, igual en las ofertas, en la lista de oficios, en las oposiciones y en tu puesto. Las carreras y ciclos usan el de su campo.
+
+### D-140. Iconos en los botones de la gente (a prueba)
+Pedido por el usuario, según `docs/propuestas-visuales/4-acciones-reales.png`: cuadrado de color por grupo, icono, nombre corto y precio. El nombre completo se conserva para quien usa lector de pantalla y al pasar el ratón. **Es una prueba:** si no le gusta, se deshace solo ese cambio, que va en su propio commit; la versión anterior entera es la etiqueta `v0.32.0`.
+
+### D-141. Apartado «Patrimonio»
+Pedido por el usuario: sexto sitio del menú, entre Trabajo y Tú. Reúne con su imagen las casas, los vehículos, las joyas y todo lo comprado, regalado, heredado o ganado en subasta; al tocar algo se abre con lo que se puede hacer. Las cuentas, los préstamos, la bolsa y las empresas siguen en Trabajo → Dinero, y desde aquí se llega a ellas. Cambia el número de sitios de D-109.
+
+### D-142. Vehículos en Compras
+Pedido por el usuario: los vehículos y los carnés están también en Actividades → Compras → Coches y motos. Es la misma tienda que en Dinero → Bienes.
+
+### D-143. Los cumplidos se notan
+Pedido por el usuario: si gustan suben más del doble que antes, también con quien ya te llevas muy bien; si sientan mal, restan. Por coherencia suben un poco felicitar, agradecer, aconsejar, abrazar y hacerse una foto.
+
+### D-144. Marcas de vehículos inventadas, con su logo
+Pedido por el usuario: mucha más variedad, varios superdeportivos y marcas ficticias que recuerden a las reales. Hay 106 modelos (75 coches, 12 de ellos superdeportivos) de 52 marcas. Ni los nombres ni los logos copian los de verdad, con el mismo criterio que los escudos (D-114). Cada modelo tiene su propio dibujo. Los coches se buscan por clase y hay 14 anuncios de segunda mano, casi todos asequibles. Los identificadores antiguos se conservan, así que las partidas guardadas siguen valiendo.
+
+### D-145. Casas distintas dentro de cada tipo
+Pedido por el usuario: que dos casas del mismo tipo no se vean siempre iguales. Hay 28 fachadas para ocho tipos, y cada casa conserva siempre la suya. Tipos nuevos: dúplex, casa de campo y mansión. Salen 12 anuncios al año, siempre con algún chalet o mansión. La oferta es la misma en países ricos y pobres; solo cambia el precio.
+
 ## Pendientes
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.
-La 4, iconos en los botones, espera a que el usuario vea cómo quedarían las acciones reales: `docs/propuestas-visuales/4-acciones-reales.png`. Los acontecimientos propuestos no se añaden todavía.
+La 4, iconos en los botones, está puesta a prueba (D-140) hasta que el usuario diga si se queda. Los acontecimientos propuestos no se añaden todavía.
 
 ### P-03. Interfaz nueva
 **Estado:** sustituida en parte por D-109, a la espera de lo que decida el usuario.

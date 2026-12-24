@@ -211,7 +211,11 @@ La partida solo guarda una ficha corta de cada persona (`aspecto`): raíces, gen
 | `ropa.ts` | Cuello, hombros y prendas |
 | `dibujo.ts` | Une todo, de atrás adelante |
 
-No hay modelos ni imágenes: todo es código propio. La ciudad, la casa, las escenas, el álbum y las salas están en `src/interfaz/escenas/`: `formas.ts` tiene las piezas, `decorados.ts` los lugares y `lugares.ts` decide dónde ocurre cada decisión y qué fotos lleva el álbum. El paisaje del inicio está en `src/interfaz/paisaje.ts` y los colores de cada edad, en `src/interfaz/luz.ts`.
+No hay modelos ni imágenes: todo es código propio. La ciudad, la casa, las escenas, el álbum y las salas están en `src/interfaz/escenas/`: `formas.ts` tiene las piezas, `decorados.ts` los lugares y `lugares.ts` decide dónde ocurre cada decisión y qué fotos lleva el álbum. `coches.ts` dibuja cada vehículo a partir de una silueta y sus detalles, `logos.ts` tiene los logos de las marcas y `casas.ts` las fachadas, varias por tipo. El paisaje del inicio está en `src/interfaz/paisaje.ts` y los colores de cada edad, en `src/interfaz/luz.ts`.
+
+El apartado «Patrimonio» es `pantallas/TusBienes.tsx`; el apartado interno `'patrimonio'` de `App.tsx` es «Dinero». `patrimonio/Vehiculos.tsx` y `actividades/Compras.tsx` guardan la tienda y las acciones de cada cosa, que comparten los dos sitios.
+
+Las imágenes pequeñas están en `src/interfaz/estampas/`: un archivo por tema y `tablas.ts`, que dice cuál lleva cada plan, sector, grupo de vehículos, delito… Se pintan con `<Estampa de="…" />`. `pruebas/reglas/estampas.test.ts` avisa si algo nuevo se queda sin la suya. Los iconos de los botones de la gente están en `src/interfaz/BotonIcono.tsx`.
 
 ### Acciones y energía
 
