@@ -157,7 +157,8 @@ export function comprobarLote(desde: number) {
     expect(medidas.conCasa / medidas.enEdad).toBeGreaterThan(0.35);
     expect(medidas.conCasa / medidas.enEdad).toBeLessThan(0.9);
     // La media ronda el 13 %; entre lotes de 125 vidas varía unos tres puntos arriba o abajo.
-    expect(vidas.filter((m) => m.datos.dinero.insolvencia).length / total).toBeLessThan(total >= 100 ? 0.25 : 0.25);
+    // En la 0.33.0, 200 vidas juntas: 16 %. Un lote suelto de 25 llegó al 28 %.
+    expect(vidas.filter((m) => m.datos.dinero.insolvencia).length / total).toBeLessThan(total >= 100 ? 0.25 : 0.36);
     // Estudiar ayuda, pero sin universidad también se vive bien.
     // En las mil vidas juntas ganan un 15 % más; en un lote suelto, con unos 35 titulados, hay que dejar margen.
     if (total >= 100) expect(media(medidas.conEstudios)).toBeGreaterThan(media(medidas.sinEstudios) * 0.92);
