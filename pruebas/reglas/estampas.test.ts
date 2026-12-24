@@ -23,6 +23,7 @@ import { ACCIONES_POLITICAS } from '../../src/datos/politica';
 import { ACTOS } from '../../src/datos/realeza';
 import { SITIOS } from '../../src/datos/sitios';
 import { NOMBRE_CAMPO, TITULOS } from '../../src/datos/titulos';
+import { CLASES_AVION, CLASES_BARCO, CLASES_HELICOPTERO } from '../../src/datos/naves';
 import { CARNETS, CLASES_COCHE, VEHICULOS } from '../../src/datos/vehiculos';
 import { ALOJAMIENTOS, TRANSPORTES } from '../../src/datos/viajes';
 import { CASAS, type TipoCasa } from '../../src/datos/viviendas';
@@ -35,7 +36,7 @@ const ids = (l: readonly { id: string }[]) => l.map((x) => x.id);
 const CASOS: [string, string[], Record<string, string> | ((id: string) => string)][] = [
   ['planes', ids(PLANES), t.DE_PLAN], ['tipos de plan', Object.keys(CATEGORIAS_PLAN), t.DE_CATEGORIA_PLAN], ['aficiones', ids(AFICIONES), t.DE_AFICION], ['grupos de aficiones', AFICIONES.map((a) => a.grupo), t.DE_GRUPO_AFICION],
   ['deportes', ids(DEPORTES), t.DE_DEPORTE], ['oficios', ids(OFICIOS), t.estampaOficio], ['estudios', ids(TITULOS), t.estampaEstudio], ['campos', Object.keys(NOMBRE_CAMPO), t.DE_CAMPO],
-  ['tienda de vehículos', VEHICULOS.map((v) => v.grupo), t.DE_GRUPO_VEHICULO], ['carnés', Object.keys(CARNETS), t.DE_CARNET], ['negocios', ids(NEGOCIOS), t.DE_NEGOCIO], ['profesiones', ids(PROFESIONES), t.DE_PROFESION],
+  ['carnés', Object.keys(CARNETS), t.DE_CARNET], ['negocios', ids(NEGOCIOS), t.DE_NEGOCIO], ['profesiones', ids(PROFESIONES), t.DE_PROFESION],
   ['transportes', Object.keys(TRANSPORTES), t.DE_TRANSPORTE], ['alojamientos', ids(ALOJAMIENTOS), t.DE_ALOJAMIENTO], ['concursos', Object.keys(CONCURSOS), t.DE_CONCURSO], ['sitios', Object.keys(SITIOS), t.DE_SITIO],
   ['pruebas médicas', ids(PRUEBAS), t.DE_PRUEBA], ['cuidados', ids(CUIDADOS), t.DE_CUIDADO], ['trabajo', ids(ACCIONES_TRABAJO), t.DE_ACCION_TRABAJO], ['ejército', [...ids(ACCIONES_MILITARES)], t.DE_ACCION_MILITAR],
   ['cuerpos', Object.keys(CUERPOS), t.DE_CUERPO], ['escalas', Object.keys(ESCALAS), t.DE_ESCALA], ['política', ids(ACCIONES_POLITICAS), t.DE_POLITICA], ['actos reales', Object.keys(ACTOS), t.DE_REAL],
@@ -71,6 +72,7 @@ describe('vehículos y casas variados', () => {
   });
   it('hay donde elegir en cada clase, también entre los superdeportivos', () => {
     for (const c of CLASES_COCHE) expect(VEHICULOS.filter((v) => v.clase === c).length, c).toBeGreaterThanOrEqual(5);
+    for (const c of [...CLASES_BARCO, ...CLASES_HELICOPTERO, ...CLASES_AVION]) expect(VEHICULOS.filter((v) => v.clase === c).length, c).toBeGreaterThanOrEqual(3);
     expect(VEHICULOS.filter((v) => v.clase === 'Superdeportivos').length).toBeGreaterThanOrEqual(10);
   });
   it('cada tipo de casa tiene varias fachadas', () => {

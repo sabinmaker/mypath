@@ -26,6 +26,34 @@ export const TEORICO: Pregunta[] = [
   { texto: 'Entras en una curva. ¿Cuándo reduces?', opciones: ['Antes de entrar', 'En mitad de la curva', 'Al salir'] },
   { texto: 'Dos coches llegan a la vez a un sitio estrecho y tu señal dice que cedas.', opciones: ['Esperas a que pase', 'Pasas si eres más grande', 'Avanzáis los dos a la vez'] },
 ];
+export const TEORICO_AGUA: Pregunta[] = [
+  { texto: '¿Qué hay que mirar siempre antes de salir a navegar?', opciones: ['El parte del tiempo', 'La hora de la comida', 'Si hay más barcos en el puerto'] },
+  { texto: '¿Cuántos chalecos salvavidas debe haber a bordo?', opciones: ['Uno por persona, como mínimo', 'Uno por cada dos personas', 'Solo para quien no sepa nadar'] },
+  { texto: 'Dos barcos a motor vienen de frente.', opciones: ['Los dos giran a la derecha', 'Los dos giran a la izquierda', 'Se aparta el más pequeño'] },
+  { texto: 'Navegas a motor y te cruzas con un velero que va a vela.', opciones: ['Le cedes el paso', 'Te cede el paso él', 'Pasa quien vaya más rápido'] },
+  { texto: '¿Qué es la proa?', opciones: ['La parte de delante', 'La parte de atrás', 'El lado derecho'] },
+  { texto: '¿Qué lado es estribor si miras hacia delante?', opciones: ['El derecho', 'El izquierdo', 'El de atrás'] },
+  { texto: 'Alguien cae al agua.', opciones: ['Lanzarle un salvavidas y no perderlo de vista', 'Seguir hasta el puerto a pedir ayuda', 'Acelerar hacia esa persona'] },
+  { texto: 'Hay bañistas cerca de la playa.', opciones: ['Mantenerte lejos y entrar solo por el canal señalizado', 'Pasar despacio entre ellos', 'Tocar la bocina para que se aparten'] },
+  { texto: 'De noche, ¿de qué color es la luz del lado izquierdo de un barco?', opciones: ['Roja', 'Verde', 'Blanca'] },
+  { texto: 'Se levanta una tormenta y estás cerca de un puerto.', opciones: ['Volver y esperar a que pase', 'Alejarte para verla venir', 'Apagar la radio para no gastar batería'] },
+  { texto: '¿Dónde se echa el ancla?', opciones: ['En una zona permitida, sobre arena y lejos de las plantas del fondo', 'Donde el agua sea más bonita', 'En mitad del canal de entrada'] },
+  { texto: '¿Qué se hace con la basura de a bordo?', opciones: ['Se lleva a tierra', 'Se tira lejos de la costa', 'Se tira solo si es pequeña'] },
+];
+export const TEORICO_AIRE: Pregunta[] = [
+  { texto: '¿Qué se hace antes de cada vuelo?', opciones: ['Revisar el aparato por fuera y por dentro con una lista', 'Arrancar cuanto antes', 'Revisarlo solo si hace ruido'] },
+  { texto: '¿Quién decide si puedes despegar en un aeropuerto con torre?', opciones: ['El control de la torre', 'Tú, si la pista parece libre', 'El siguiente avión de la cola'] },
+  { texto: 'El tiempo empeora en tu destino.', opciones: ['Ir a otro aeródromo o darte la vuelta', 'Seguir, porque ya queda poco', 'Volar más deprisa'] },
+  { texto: '¿Cuánto combustible hay que llevar?', opciones: ['El necesario y una reserva', 'El justo, para pesar menos', 'El que quede del último vuelo'] },
+  { texto: '¿Para qué sirve el altímetro?', opciones: ['Para saber la altura', 'Para saber la velocidad', 'Para saber la temperatura'] },
+  { texto: '¿Qué hace que un avión se sostenga?', opciones: ['El aire que pasa por las alas', 'El peso del motor', 'La altura a la que vuela'] },
+  { texto: 'Estás con mucho cansancio el día del vuelo.', opciones: ['No vuelas', 'Tomas un café y vuelas', 'Vuelas, pero poco rato'] },
+  { texto: 'Has tomado una copa hace un par de horas.', opciones: ['No puedes volar', 'Puedes volar si te encuentras bien', 'Puedes volar si vas con alguien'] },
+  { texto: '¿Contra qué viento conviene despegar?', opciones: ['Con el viento de cara', 'Con el viento por detrás', 'Con el viento de lado'] },
+  { texto: 'Una luz de aviso se enciende en pleno vuelo.', opciones: ['Seguir el procedimiento y avisar por radio', 'Esperar a que se apague', 'Taparla para no distraerte'] },
+  { texto: '¿Cuándo se lleva el cinturón en la cabina?', opciones: ['Al despegar, al aterrizar y siempre que estés en tu asiento', 'Solo si hay turbulencias', 'Solo al aterrizar'] },
+  { texto: 'Alguien se acerca a un helicóptero con las palas girando.', opciones: ['Debe esperar tu señal y acercarse por delante', 'Puede ir por detrás, que es más corto', 'Puede acercarse si va deprisa'] },
+];
 export const PREGUNTAS_EXAMEN = 5;
 export const PARA_APROBAR = 4;
 

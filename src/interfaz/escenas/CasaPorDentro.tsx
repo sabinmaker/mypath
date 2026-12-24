@@ -1,5 +1,5 @@
 import { ESPECIES } from '../../datos/mascotas';
-import { vehiculoPorId } from '../../datos/vehiculos';
+import { medioDe, vehiculoPorId } from '../../datos/vehiculos';
 import { edadDe, persona } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { etiqueta, vinculoCon } from '../../sistemas/vinculos';
@@ -19,7 +19,7 @@ const dibujoCosa = (c: CosaTuya) => (c.pieza === 'joya' ? joya : c.pieza === 're
 
 /** Tu casa por dentro: quien vive contigo, tus animales, lo que conduces y lo que has reunido. */
 export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: { mundo: Mundo; alAbrirPersona: (id: string) => void; alMascotas: () => void; alBienes: (parte: 'bienes' | 'subastas') => void }) {
-  const h = tuHogar(mundo), { mascotas, bienes } = mundo.datos;
+  const h = tuHogar(mundo), { mascotas, bienes } = mundo.datos, coches = bienes.vehiculos.filter((v) => medioDe(v.modelo) === 'tierra');
   if (h.donde !== 'casa') {
     const { companero } = mundo.datos.prision;
     return <section className="hogar"><h2>{h.titulo}</h2><div className="marco-escena"><Escenario lugar={h.donde} gente={[figura(mundo, mundo.protagonistaId), h.donde === 'celda' && companero ? figura(mundo, companero) : null]} /></div></section>;
@@ -48,9 +48,9 @@ export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: {
                 )}
                 {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista={VISTA_MASCOTA} s={dibujoMascota(m.especie, m.raza)} /><span>{m.nombre}</span></button>; })}</div>}
                 {sala === 'garaje' && (
-                  <button type="button" className="aparcado" onClick={() => alBienes('bienes')} aria-label={`Lo que conduces: ${bienes.vehiculos.map((v) => vehiculoPorId(v.modelo).nombre).join(', ')}`}>
-                    {bienes.vehiculos.slice(0, 2).map((v) => { return <Dibujo key={v.id} vista="0 6 160 88" s={soloVehiculo(v.modelo)} />; })}
-                    <span>{bienes.vehiculos.length > 1 ? `${bienes.vehiculos.length} vehículos` : vehiculoPorId(bienes.vehiculos[0]!.modelo).nombre}</span>
+                  <button type="button" className="aparcado" onClick={() => alBienes('bienes')} aria-label={`Lo que conduces: ${coches.map((v) => vehiculoPorId(v.modelo).nombre).join(', ')}`}>
+                    {coches.slice(0, 2).map((v) => { return <Dibujo key={v.id} vista="0 6 160 88" s={soloVehiculo(v.modelo)} />; })}
+                    <span>{coches.length > 1 ? `${coches.length} vehículos` : vehiculoPorId(coches[0]!.modelo).nombre}</span>
                   </button>
                 )}
                 {sala === 'cosas' && (

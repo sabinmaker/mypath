@@ -4,17 +4,28 @@
 
 ## Estado actual
 
-**Versión 0.33.0 (guardado 30): cada cosa con su imagen.** Terminada, a falta de que el usuario la revise. Decisiones: D-138 a D-145.
+**Versión 0.34.0 (guardado 31): barcos, aviones y cosas que se gastan.** Terminada, a falta de que el usuario la revise. Decisiones: D-146 a D-150.
+- Nombre propio para las mascotas, que se puede cambiar.
+- Barcos, helicópteros y aviones, con dibujo, logo y carné.
+- Dos concesionarios de coches y motos con nombres y modelos distintos cada año; la segunda mano se renueva entera.
+- Vehículos, joyas, instrumentos, coleccionables y demás objetos se gastan y se cuidan; con los vehículos se puede salir de paseo.
+- Ruleta que gira y blackjack con cartas que se reparten.
+- Los iconos en los botones se quedan.
+- Corregido: seguir con la vida de un hijo teniendo un negocio podía impedir pasar de año. Las partidas afectadas se arreglan al abrirlas.
+
+**Siguiente:** que el usuario la pruebe. Los acontecimientos propuestos siguen sin añadirse.
+
+### Versión 0.33.0
+
+**Versión 0.33.0 (guardado 30): cada cosa con su imagen.** Terminada. Decisiones: D-138 a D-145.
 - Unas 200 imágenes nuevas en actividades, trabajos, estudios, dinero, salud y justicia.
 - Todos los trabajos de un sector comparten imagen.
-- Iconos en los botones de la gente, a prueba.
+- Iconos en los botones de la gente.
 - Apartado «Patrimonio» con todas tus cosas.
 - Coches y motos también en Compras.
 - Los cumplidos suben o bajan más la relación.
 - 106 vehículos de marcas inventadas, cada uno con su dibujo y el logo de su marca.
 - 28 fachadas de casa y tres tipos nuevos: dúplex, casa de campo y mansión.
-
-**Siguiente:** que el usuario diga si los iconos en los botones se quedan.
 
 ### Versión 0.32.0
 

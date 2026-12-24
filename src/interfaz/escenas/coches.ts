@@ -2,6 +2,7 @@
 import { vehiculoPorId } from '../../datos/vehiculos';
 import { en, l, o, p, r, serie } from './formas';
 import { logo } from './logos';
+import { DIBUJO_NAVE, fondoNave } from './naves';
 
 export const VISTA_VEHICULO = '0 0 160 100';
 const S = 86, GOMA = '#171b21', LUNA = '#22303f';
@@ -140,11 +141,15 @@ const FONDO: Record<string, [string, string]> = {
   Urbanos: ['#d3e8f7', '#b9ccd8'], Compactos: ['#dce9e2', '#bccdc6'], Familiares: ['#f3e5cf', '#d8c8b0'], Berlinas: ['#e0e3ea', '#c1c7d1'], Todocaminos: ['#dfead0', '#bfcfa9'], Deportivos: ['#f7dcd0', '#d9bcae'], Superdeportivos: ['#5b6480', '#434a62'], Clásicos: ['#f2e3b8', '#d6c497'],
   Motos: ['#e3dcf2', '#c6bddb'], Furgonetas: ['#d0ebe6', '#adcfc9'], Ligeros: ['#d5eed3', '#b3d2b1'],
 };
+Object.assign(DIBUJO, DIBUJO_NAVE);
 export const CON_DIBUJO = Object.keys(DIBUJO);
 /** El vehículo entero: su fondo, el dibujo y el logo de la marca en una esquina. */
-export function dibujoVehiculo(id: string): string {
-  const { clase, marca } = vehiculoPorId(id), [aire, suelo] = FONDO[clase]!;
-  return r(0, 0, 160, 100, aire) + r(0, 78, 160, 22, suelo) + (DIBUJO[id] ?? '') + logo(marca, 140, 17, 0.8);
+export function dibujoVehiculo(id: string, conLogo = true): string {
+  const { clase, marca, medio } = vehiculoPorId(id);
+  const sello = conLogo ? logo(marca, 140, 17, 0.8) : '';
+  if (medio !== 'tierra') { const [detras, delante] = fondoNave(clase); return detras + DIBUJO[id] + delante + sello; }
+  const [aire, suelo] = FONDO[clase]!;
+  return r(0, 0, 160, 100, aire) + r(0, 78, 160, 22, suelo) + (DIBUJO[id] ?? '') + sello;
 }
 /** El vehículo solo, sin fondo ni logo, para ponerlo en otra escena. */
 export const soloVehiculo = (id: string): string => DIBUJO[id] ?? '';

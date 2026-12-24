@@ -4,7 +4,7 @@ import { protagonista, edadDe } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import type { Prestamo } from './dinero';
 import { parteEmpresa, precioParte } from './empresas';
-import { alVenderObjeto, alVenderVehiculo } from './bienes';
+import { alVenderObjeto, alVenderVehiculo, valorObjeto } from './bienes';
 import { precioReal } from './coleccion';
 import { edadPensiones, venderInversion } from './inversiones';
 import { renta } from './lugar';
@@ -21,9 +21,9 @@ export function malvender(mundo: Mundo, falta: number): { ingresos: number; vend
     if (activoPorId(id).tipo === 'pensiones' && !trabajo.jubilacion && edadDe(mundo, protagonista(mundo)) < edadPensiones(mundo)) continue;
     ingresos += venderInversion(mundo, id, 1).neto; vendido.add('inversiones');
   }
-  for (const o of [...bienes.objetos].sort((a, b) => b.valor - a.valor)) {
+  for (const o of [...bienes.objetos].sort((a, b) => valorObjeto(b) - valorObjeto(a))) {
     if (!queda()) break;
-    if (o.valor < renta(mundo, 400) || objetoPorId(o.ficha).grupo === 'Antiguos') continue;
+    if (valorObjeto(o) < renta(mundo, 400) || objetoPorId(o.ficha).grupo === 'Antiguos') continue;
     bienes.objetos = bienes.objetos.filter((x) => x !== o);
     ingresos += alVenderObjeto(o); vendido.add('objetos de valor');
   }

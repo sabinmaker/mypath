@@ -10,7 +10,7 @@ import { nombreLugar } from './emigracion';
 import { patrimonioNeto } from './dinero';
 import { cuerposDe } from './ejercito';
 import { mandas, nombrarDirector, ofertaEmpresa, parteEmpresa, traspasarParte, type Empresa } from './empresas';
-import { alVenderVehiculo, type Objeto, type Vehiculo } from './bienes';
+import { alVenderVehiculo, valorObjeto, type Objeto, type Vehiculo } from './bienes';
 import { valorPieza, type Pieza } from './coleccion';
 import { deber } from './dinero';
 import { negocioHeredado } from './herencias';
@@ -144,7 +144,7 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
       ctx.emitir('diario.anotar', { texto: quien ? `{persona} se queda con una de las casas (${donde.toLowerCase()}).` : `Una de las casas (${donde.toLowerCase()}) se ha vendido para poder repartir.`, tipo: 'familia', ...(quien && { personas: [quien.id!] }) });
     }
     for (const { v, valor } of t.vehiculos) if (cabe(valor) && !ajeno(`vehiculo:${v.id}`)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, desde: mundo.anio }); paga(valor); }
-    for (const o of t.objetos) if (cabe(o.valor)) { d.bienes.objetos.push({ ...o, id: d.bienes.siguiente++ }); paga(o.valor); }
+    for (const o of t.objetos) if (cabe(valorObjeto(o))) { d.bienes.objetos.push({ ...o, id: d.bienes.siguiente++ }); paga(valorObjeto(o)); }
     if (!ajeno('coleccion')) for (const p of t.piezas ?? []) if (cabe(valorPieza(p))) { d.coleccion.piezas.push({ ...p, id: d.coleccion.siguiente++, desde: mundo.anio - 1 }); paga(valorPieza(p)); }
   }
   // Se heredan también las deudas: lo que no se cubre queda pendiente.

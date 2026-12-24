@@ -18,6 +18,10 @@ const COCHE = 'M14 33L21 21Q22 19 25 19H40Q43 19 45 21L52 33Z', LUNAS = 'M20 31L
 const motoCiudad = p('M20 27L34 24H44L48 33L40 40H26Z', '$') + p('M12 27H28L24 33Z', T) + l('M44 24L50 43M44 24L40 17H47', '#6b7f95', 3) + r(26, 34, 12, 8, '#6b7f95', 2) + r(6, 38, 16, 3, '#aebccb', 1.500) + o(49, 24, 3, 3.400, '#ffe9a0');
 const vespa = p('M8 41Q8 27 24 27H28V41H38L42 20H47L51 42H47Q46 36 40 46H12Z', '$') + r(11, 22, 18, 5, T, 2.500) + l('M44 21L41 14H49', T, 2.800) + o(49, 21, 2.800, 3.200, '#ffe9a0');
 
+const velero = p('M8 40H58Q54 50 46 51H18Q10 50 8 40Z', '#24508f') + r(31, 8, 2.600, 32, '#6b7f95') + p('M30 10Q14 22 12 37H30Z', '#fff') + p('M36 13Q48 24 52 37H36Z', '#e2574c') + l('M6 55Q13 51 20 55T34 55T48 55T60 55', '#4a9fc4', 3);
+const heliMini = l('M4 14H56', T, 3) + r(29, 14, 4, 8, '#6b7f95') + p('M22 32L4 27V32L22 40Z', '#c9742a') + p('M3 20H8L10 32H5Z', '#c9742a') + p('M18 34Q18 21 32 21Q48 22 53 36Q52 44 42 44H28Q18 44 18 34Z', '#f0a03c') + p('M36 23Q46 25 50 36H36Z', CRISTAL) + l('M26 44L24 51M42 44L44 51M16 52H52', T, 2.800);
+const avionMini = p('M6 14L16 16L22 30H12Z', '#e2574c') + p('M8 30H44Q58 31 60 38Q56 44 44 44H22Q12 42 8 30Z', '#f4f6f8') + p('M44 32Q52 33 55 37H44Z', '#4f6b86') + p('M26 38H42L24 52H17Z', '#aebccb') + [22, 29, 36].map((x) => r(x, 33, 3.600, 4, '#4f6b86', 1.800)).join('');
+
 /** Los grupos de la tienda y los carnés. Cada modelo tiene su dibujo grande en `escenas/coches.ts`. */
 export const VEHICULOS_ESTAMPA = {
   urbano: [MENTA, coche('#e2574c', 'M13 33L17 18Q18 15 21 15H37Q41 15 43 18L50 33Z', 'M18 31L21 19H29V31ZM32 19H38L45 31H32Z', { a: 17, b: 46 })],
@@ -28,5 +32,8 @@ export const VEHICULOS_ESTAMPA = {
   carneB: [CIELO, TARJETA('<g transform="translate(0 -4)">' + coche('#e2574c', COCHE, LUNAS) + '</g>', '#4a7fc1')],
   carneA: [MENTA, TARJETA('<g transform="translate(0 -4)">' + moto('#e08a2e', motoCiudad + llantas) + '</g>', '#3f9a6a')],
   carneAM: [CREMA, TARJETA('<g transform="translate(0 -4)">' + moto('#f0c04f', vespa + llantas, 3.400) + '</g>', '#d9702c')],
+  carneBarco: [CIELO, TARJETA('<g transform="translate(0 -4)">' + velero + '</g>', '#24508f')],
+  carneHelicoptero: [CREMA, TARJETA('<g transform="translate(0 -4)">' + heliMini + '</g>', '#c9742a')],
+  carneAvion: [LILA, TARJETA('<g transform="translate(0 -4)">' + avionMini + '</g>', '#5b5f9c')],
   coche: [MENTA, coche('#e2574c', COCHE, LUNAS)],
 } satisfies Record<string, Estampa>;

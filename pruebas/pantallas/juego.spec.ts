@@ -435,8 +435,9 @@ test('patrimonio', async ({ page }, info) => {
   await expect(ultimo).toContainText('hipoteca');
 
   await abrir('Bienes', '26-bienes');
+  await page.locator('.listado').filter({ has: page.locator('.articulo') }).getByRole('button', { name: /^Ver / }).first().click();
   await page.getByRole('button', { name: /^Regalar/ }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Regalar' }).click();
+  await page.getByRole('dialog').last().getByRole('button', { name: 'Regalar', exact: true }).click();
   await expect(ultimo).toContainText('regalo');
   await page.getByRole('button', { name: 'Ligeros' }).click();
   await page.getByRole('button', { name: /^Ver / }).first().click();
@@ -1217,9 +1218,14 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await foto('5-blackjack');
   await sinDesbordes(page);
   if (await page.getByRole('button', { name: 'Plantarte' }).count()) await page.getByRole('button', { name: 'Plantarte' }).click();
-  await expect(page.locator('.tapete .fin')).toBeVisible();
+  // La banca descubre sus cartas antes de que se sepa quién gana.
+  await expect(page.getByRole('button', { name: /^Otra mano/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.tapete .fin')).toContainText(/Ganas|Empate|banca|pasado|Blackjack/);
   await page.getByRole('button', { name: 'Ruleta', exact: true }).click();
-  await page.getByRole('button', { name: /^Girar la ruleta/ }).click();
+  await page.getByRole('button', { name: 'Negro', exact: true }).click();
+  await page.getByRole('button', { name: /^Girar la ruleta.*negro/ }).click();
+  await expect(page.getByRole('button', { name: 'Girando…' })).toBeDisabled();
+  await expect(page.locator('.ruleta .fin')).toContainText('Ha salido el', { timeout: 15_000 });
   await foto('6-ruleta');
   await sinDesbordes(page);
 
@@ -1239,7 +1245,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await ir(page, 'Dinero');
   const partes = page.getByRole('button', { name: 'Bienes', exact: true });
   if (await partes.count()) await partes.click();
-  const examen = page.getByRole('button', { name: /^Examinarte del/ }).and(page.locator(':enabled'));
+  const examen = page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled'));
   if (await examen.count()) {
     await examen.first().click();
     await foto('9-examen');
@@ -1746,7 +1752,44 @@ test('Patrimonio reúne tus cosas y los coches también se compran en Compras', 
   await ir(page, 'Patrimonio');
   await page.getByRole('button', { name: 'Ir de compras' }).click();
   await page.getByRole('button', { name: 'Coches y motos' }).click();
-  await page.getByRole('group', { name: 'Tipo de vehículo' }).getByRole('button', { name: 'Coches' }).click();
+  await expect(page.getByRole('group', { name: 'Dónde comprar' }).getByRole('button')).toHaveCount(3);
+  await page.getByRole('group', { name: 'Qué buscas' }).getByRole('button', { name: 'Compactos' }).click();
   await page.locator('.listado').getByRole('button', { name: /^Ver / }).first().click();
   await expect(cuadro.getByRole('button', { name: 'Comprar' })).toBeVisible();
+});
+
+test('barcos, paseos, cuidados y nombre de la mascota', async ({ page }) => {
+  await abrirPartida(page, 'v31');
+  await ir(page, 'Patrimonio');
+  const cuadro = page.locator('dialog[open]').last();
+  await page.locator('section').filter({ has: page.getByRole('heading', { name: /^Barcos/ }) }).locator('.tesoros button').first().click();
+  await cuadro.getByRole('button', { name: /^Baldear la cubierta/ }).click();
+  await expect(cuadro.getByRole('button', { name: /^Baldear la cubierta/ })).toBeDisabled();
+  await cuadro.getByRole('button', { name: /^Salir a navegar/ }).click();
+  await cuadro.getByLabel('Con quién').selectOption({ index: 1 });
+  await sinDesbordes(page);
+  await cuadro.getByRole('button', { name: 'Salir', exact: true }).click();
+  await expect(cuadro.getByRole('button', { name: /^Salir a navegar/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.tesoros button').filter({ hasText: 'Alianza' }).first().click();
+  await cuadro.getByRole('button', { name: /^Limpiar y pulir/ }).click();
+  await expect(cuadro.getByRole('meter', { name: 'Estado' })).toHaveAttribute('aria-valuenow', '62');
+  await page.keyboard.press('Escape');
+
+  await ir(page, 'Actividades');
+  await page.getByRole('button', { name: /^Compras/ }).first().click();
+  for (const tienda of ['Barcos', 'Helicópteros y aviones']) {
+    await page.getByRole('button', { name: tienda, exact: true }).click();
+    await page.getByRole('group', { name: 'Dónde comprar' }).getByRole('button', { name: /^Segunda mano/ }).click();
+    await page.locator('.listado').getByRole('button', { name: /^Ver / }).first().click();
+    await sinDesbordes(page);
+    await cuadro.getByRole('button', { name: 'Volver' }).click();
+  }
+  await page.getByRole('button', { name: 'Mascotas', exact: true }).click();
+  await page.locator('.categorias button').first().click();
+  await page.locator('.listado').getByRole('button', { name: /^Ver / }).and(page.locator(':enabled')).first().click();
+  await cuadro.getByLabel('Nombre').fill('Capitán Nube');
+  await sinDesbordes(page);
+  await cuadro.getByRole('button', { name: /^(Adoptar|Comprar)/ }).and(page.locator(':enabled')).last().click();
+  await expect(page.getByText('Capitán Nube').first()).toBeVisible();
 });

@@ -37,7 +37,8 @@ function suTrabajo(mundo: Mundo, yo: Persona, negocio: ReturnType<typeof loSuyo>
   const e = t.empleo, antes = t.historial.at(-1), cuenta = tuProfesion(mundo), desde = mundo.anio;
   if (edad < 16) return { plan, empleo: null };
   if (e) return { plan, empleo: { estado: 'trabaja', oficio: e.oficio, puesto: e.puesto, empresa: e.empresa, sueldo: Math.round(e.sueldo * FRACCION[e.jornada]), desde: e.desde } };
-  if (negocio) return { plan, empleo: { estado: 'trabaja', puesto: 0, sueldo: Math.max(Math.round(negocio.cobrado), renta(mundo, 16_000)), desde: negocio.desde, empresa: negocio.nombre, propio: { tipo: negocio.tipo, nombre: negocio.nombre, desde: negocio.desde } } };
+  // Quien trabaja tiene siempre un oficio: es a lo que volverá si el negocio cierra.
+  if (negocio) return { plan, empleo: { estado: 'trabaja', oficio: antes?.oficio ?? (RANGO[nivel] >= RANGO.eso ? 'comercial' : 'limpiador'), puesto: 0, sueldo: Math.max(Math.round(negocio.cobrado), renta(mundo, 16_000)), desde: negocio.desde, empresa: negocio.nombre, propio: { tipo: negocio.tipo, nombre: negocio.nombre, desde: negocio.desde } } };
   if (cuenta?.ficha.oficios[0]) return { plan, empleo: { estado: 'trabaja', oficio: cuenta.ficha.oficios[0], puesto: 0, sueldo: Math.max(cuenta.historial.at(-1)?.neto ?? 0, renta(mundo, 14_000)), desde: cuenta.desde } };
   const oficio = antes && { oficio: antes.oficio };
   if (t.jubilacion) return { plan, empleo: { estado: 'jubilado', ...oficio, puesto: antes?.puesto ?? 0, sueldo: t.jubilacion.pension, desde: t.jubilacion.desde } };

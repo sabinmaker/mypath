@@ -1,12 +1,17 @@
-export type TipoVehiculo = 'coche' | 'moto' | 'furgoneta' | 'ligero';
-export type Carnet = 'AM' | 'A' | 'B';
+import { CLASES_AVION, CLASES_BARCO, CLASES_HELICOPTERO, NAVES, type MarcaNave } from './naves';
+
+export type TipoVehiculo = 'coche' | 'moto' | 'furgoneta' | 'ligero' | 'barco' | 'helicoptero' | 'avion';
+export type Carnet = 'AM' | 'A' | 'B' | 'barco' | 'helicoptero' | 'avion';
+/** Por dónde se mueve. Decide la tienda, la plaza donde se guarda y lo que se puede hacer con él. */
+export type Medio = 'tierra' | 'agua' | 'aire';
 /** Marcas inventadas. Suenan a las de verdad, pero ni el nombre ni el logo son los suyos. */
-export type Marca =
+export type Marca = MarcaNave
   | 'Alfieri' | 'Ashton Marlin' | 'Audria' | 'Avispa' | 'Baviera' | 'Benimóvil' | 'Bentham' | 'Buganti' | 'Cadilar' | 'Cargabici' | 'Chevalier' | 'Citrel' | 'Dacina' | 'Derbia' | 'Dodger' | 'Ducarti'
   | 'Ferrano' | 'Fiora' | 'Fjord' | 'Harlan' | 'Hondori' | 'Hyunar' | 'Indara' | 'Jepson' | 'Kawaru' | 'Kiona' | 'Konisberg' | 'Lambardi' | 'Land Raider' | 'MacLoren' | 'Maserano' | 'Mazuda' | 'Merzen'
   | 'Minio' | 'Nishan' | 'Orbeta' | 'Pagano' | 'Peugal' | 'Porsena' | 'Renoval' | 'Royle' | 'Següey' | 'Seyat' | 'Skadia' | 'Suzuri' | 'Toyama' | 'Triunfal' | 'Valdor' | 'Volkner' | 'Voltara' | 'Xiaolin' | 'Yamura';
 export const CLASES_COCHE = ['Urbanos', 'Compactos', 'Familiares', 'Berlinas', 'Todocaminos', 'Deportivos', 'Superdeportivos', 'Clásicos'] as const;
-export type ClaseVehiculo = (typeof CLASES_COCHE)[number] | 'Motos' | 'Furgonetas' | 'Ligeros';
+export type ClaseVehiculo = (typeof CLASES_COCHE)[number] | 'Motos' | 'Furgonetas' | 'Ligeros' | (typeof CLASES_BARCO)[number] | (typeof CLASES_HELICOPTERO)[number] | (typeof CLASES_AVION)[number];
+export type GrupoVehiculo = 'Coches' | 'Motos' | 'Furgonetas' | 'Ligeros' | 'Barcos' | 'Helicópteros' | 'Aviones';
 export interface FichaVehiculo {
   id: string;
   /** Marca y modelo, inventados los dos. */
@@ -17,7 +22,8 @@ export interface FichaVehiculo {
   /** El cajón de la tienda en el que sale. */
   clase: ClaseVehiculo;
   tipo: TipoVehiculo;
-  grupo: 'Coches' | 'Motos' | 'Furgonetas' | 'Ligeros';
+  grupo: GrupoVehiculo;
+  medio: Medio;
   precio: number;
   /** Combustible o electricidad al año. */
   consumo: number;
@@ -29,13 +35,18 @@ export interface FichaVehiculo {
   /** No pierde valor con los años. */
   clasico?: true;
 }
-type Fila = [id: string, marca: Marca, modelo: string, que: string, precio: number, consumo: number, fiable: number, animo: number, extra?: Partial<FichaVehiculo>];
+export type Fila = [id: string, marca: Marca, modelo: string, que: string, precio: number, consumo: number, fiable: number, animo: number, extra?: Partial<FichaVehiculo>];
+const DE_GRUPO: Record<GrupoVehiculo, [TipoVehiculo, Carnet | null, Medio]> = {
+  Coches: ['coche', 'B', 'tierra'], Motos: ['moto', 'A', 'tierra'], Furgonetas: ['furgoneta', 'B', 'tierra'], Ligeros: ['ligero', null, 'tierra'],
+  Barcos: ['barco', 'barco', 'agua'], Helicópteros: ['helicoptero', 'helicoptero', 'aire'], Aviones: ['avion', 'avion', 'aire'],
+};
 const de = (clase: ClaseVehiculo, filas: Fila[]): FichaVehiculo[] => {
-  const grupo = clase === 'Motos' || clase === 'Furgonetas' || clase === 'Ligeros' ? clase : 'Coches';
+  const esta = (lista: readonly string[]) => lista.includes(clase);
+  const grupo: GrupoVehiculo = clase === 'Motos' || clase === 'Furgonetas' || clase === 'Ligeros' ? clase : esta(CLASES_BARCO) ? 'Barcos' : esta(CLASES_HELICOPTERO) ? 'Helicópteros' : esta(CLASES_AVION) ? 'Aviones' : 'Coches';
+  const [tipo, carnet, medio] = DE_GRUPO[grupo];
   return filas.map(([id, marca, modelo, que, precio, consumo, fiable, animo, extra]) => ({
     id, marca, nombre: `${marca} ${modelo}`, que, clase, grupo, precio, consumo, fiable, animo,
-    tipo: grupo === 'Coches' ? 'coche' : grupo === 'Motos' ? 'moto' : grupo === 'Furgonetas' ? 'furgoneta' : 'ligero',
-    carnet: grupo === 'Motos' ? 'A' : grupo === 'Ligeros' ? null : 'B', ...(clase === 'Clásicos' && { clasico: true as const }), ...extra,
+    tipo, carnet, medio, ...(/clásicos$/i.test(clase) && { clasico: true as const }), ...extra,
   }));
 };
 
@@ -171,6 +182,7 @@ export const VEHICULOS: FichaVehiculo[] = [
 ];
 /** «un Ferrano Strada», «una Yamura Siete»: con el nombre propio tal cual. */
 export const unVehiculo = (f: FichaVehiculo) => `${f.tipo === 'moto' || f.tipo === 'furgoneta' || f.id.startsWith('bici') ? 'una' : 'un'} ${f.nombre}`;
+for (const [clase, filas] of NAVES) VEHICULOS.push(...de(clase, filas));
 const porId = new Map(VEHICULOS.map((x) => [x.id, x]));
 export function vehiculoPorId(id: string): FichaVehiculo {
   const x = porId.get(id);
@@ -178,12 +190,20 @@ export function vehiculoPorId(id: string): FichaVehiculo {
   return x;
 }
 
-export const CARNETS: Record<Carnet, { nombre: string; detalle: string; edad: number; coste: number }> = {
-  AM: { nombre: 'Permiso de ciclomotor', detalle: 'Ciclomotores y cuadriciclos.', edad: 15, coste: 320 },
-  B: { nombre: 'Carné de coche', detalle: 'Coches, furgonetas y motos pequeñas.', edad: 18, coste: 1150 },
-  A: { nombre: 'Carné de moto', detalle: 'Motos de cualquier tamaño.', edad: 20, coste: 850 },
+export const CARNETS: Record<Carnet, { nombre: string; detalle: string; edad: number; coste: number; escuela: string }> = {
+  AM: { nombre: 'Permiso de ciclomotor', detalle: 'Ciclomotores y cuadriciclos.', edad: 15, coste: 320, escuela: 'Autoescuela' },
+  B: { nombre: 'Carné de coche', detalle: 'Coches, furgonetas y motos pequeñas.', edad: 18, coste: 1150, escuela: 'Autoescuela' },
+  A: { nombre: 'Carné de moto', detalle: 'Motos de cualquier tamaño.', edad: 20, coste: 850, escuela: 'Autoescuela' },
+  barco: { nombre: 'Carné de barco', detalle: 'Motos de agua, lanchas, veleros y yates.', edad: 18, coste: 980, escuela: 'Escuela náutica' },
+  avion: { nombre: 'Licencia de avión', detalle: 'Avionetas, hidroaviones y reactores.', edad: 18, coste: 12_500, escuela: 'Escuela de vuelo' },
+  helicoptero: { nombre: 'Licencia de helicóptero', detalle: 'Autogiros y helicópteros.', edad: 18, coste: 23_000, escuela: 'Escuela de vuelo' },
 };
+/** «el carné de coche», «la licencia de avión». */
+export const elCarnet = (c: Carnet) => `${CARNETS[c].nombre.startsWith('Licencia') ? 'la' : 'el'} ${CARNETS[c].nombre.toLowerCase()}`;
 /** Seguro anual: a terceros y a todo riesgo. */
-export const SEGURO: Record<TipoVehiculo, [terceros: number, todo: number]> = { coche: [430, 830], moto: [270, 560], furgoneta: [480, 920], ligero: [55, 140] };
+export const SEGURO: Record<TipoVehiculo, [terceros: number, todo: number]> = { coche: [430, 830], moto: [270, 560], furgoneta: [480, 920], ligero: [55, 140], barco: [190, 480], helicoptero: [2400, 7800], avion: [1300, 4600] };
 export type Seguro = 'terceros' | 'todo';
-export const MAXIMO_VEHICULOS = 5;
+/** Las plazas del garaje, del puerto y del hangar. */
+export const MAXIMO_VEHICULOS: Record<Medio, number> = { tierra: 6, agua: 4, aire: 4 };
+export const CARNETS_DE: Record<Medio, Carnet[]> = { tierra: ['AM', 'B', 'A'], agua: ['barco'], aire: ['avion', 'helicoptero'] };
+export const medioDe = (id: string): Medio => vehiculoPorId(id).medio;

@@ -1,3 +1,4 @@
+import { medioDe } from '../../datos/vehiculos';
 import type { TipoPieza } from '../../datos/coleccion';
 import { objetoPorId } from '../../datos/objetos';
 import { NOMBRE_VIVIENDA } from '../../datos/precios';
@@ -70,7 +71,7 @@ export function tuHogar(mundo: Mundo): Hogar {
   if ((casa && ['chalet', 'rural', 'mansion'].includes(casa.tipo)) || palacio) nombres.push('jardin');
   if (casa?.tipo === 'atico') nombres.push('terraza');
   if (cosas.length) nombres.push('cosas');
-  if (mundo.datos.bienes.vehiculos.length) nombres.push('garaje');
+  if (mundo.datos.bienes.vehiculos.some((v) => medioDe(v.modelo) === 'tierra')) nombres.push('garaje');
 
   const salas = nombres.map((sala) => ({ sala, gente: [] as string[], animales: [] as number[] }));
   const poner = (id: string, orden: Sala[]) => { const s = orden.map((x) => salas.find((y) => y.sala === x)).find((x) => x && x.gente.length < SALAS[x.sala].plazas); if (s) s.gente.push(id); return !!s; };

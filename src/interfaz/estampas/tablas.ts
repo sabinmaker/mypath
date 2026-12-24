@@ -59,8 +59,7 @@ export const DE_SECTOR_BOLSA: Tabla = { tecnologia: 'chip', automocion: 'coche',
 /** Primero lo propio; si no, su sector; y si no, su tipo. */
 export const estampaActivo = (a: { id: string; tipo: string; sector?: string }): NombreEstampa => DE_INVERSION[a.id] ?? DE_SECTOR_BOLSA[a.sector ?? ''] ?? DE_INVERSION[a.tipo] ?? 'grafica';
 export const DE_VIDA: Tabla = { ajustado: 'hucha', normal: 'casa', holgado: 'celebrar' };
-export const DE_CARNET: Tabla = { AM: 'carneAM', B: 'carneB', A: 'carneA' };
-export const DE_GRUPO_VEHICULO: Tabla = { Usados: 'llaves', Coches: 'urbano', Motos: 'naked', Furgonetas: 'furgoneta-electrica', Ligeros: 'patinete' };
+export const DE_CARNET: Tabla = { AM: 'carneAM', B: 'carneB', A: 'carneA', barco: 'carneBarco', helicoptero: 'carneHelicoptero', avion: 'carneAvion' };
 
 export const DE_PRUEBA: Tabla = { analitica: 'gota', corazon: 'latido', cribado: 'lupa', imagen: 'radiografia', sentidos: 'gafas', genetica: 'adn' };
 export const DE_CUIDADO: Tabla = { hablar: 'charla', escribir: 'pluma', naturaleza: 'paseo', desconectar: 'sofa', terapia: 'mente' };

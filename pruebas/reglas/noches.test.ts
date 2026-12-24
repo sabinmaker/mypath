@@ -126,9 +126,6 @@ it('al acabar el bachillerato se elige carrera, universidad y quién la paga', (
 });
 
 it.runIf(process.env.PARTIDA_30)('escribe la partida de referencia', () => {
-  const m = structuredClone(adulta);
-  m.datos.vista = { sin: 40, con: null, lentillas: false, ultima: null, prueba: null };
-  fs.writeFileSync('pruebas/partidas/v30.json', aTexto(libre(hacerPlan(m, 'fiesta', null)), new Date('2026-12-24')));
   // El último año de bachillerato, para mirar los cuadros en pantalla.
   for (let s = 3; ; s += 7) {
     const x = de(17, s), c = x.datos.estudios.curso;

@@ -4,6 +4,8 @@ import type { Cambios } from './cambios';
 import { Escenario, figura } from './escenas/Escenario';
 import type { Momento } from './momentos';
 import { Equipacion, Escudo } from './Equipacion';
+import { DibujoVehiculo } from './escenas/Vehiculo';
+import { Retrato } from './Retrato';
 import { TEMAS, type Tema } from './temas';
 
 export const Cinta = ({ tema }: { tema: Tema }) => <span className="cinta" style={{ '--t': TEMAS[tema] } as React.CSSProperties}>{tema}</span>;
@@ -17,7 +19,7 @@ export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: 
   return (
     <dialog ref={ref} className="cuadro" aria-labelledby="momento" aria-describedby="momento-frase" onCancel={(e) => { e.preventDefault(); alSeguir(); }}>
       <div className="arriba">
-        {x.club ? <div className="vestuario"><Equipacion club={x.club} /><Escudo club={x.club} grande /></div> : <Escenario lugar={x.lugar} gente={x.gente.map(conCara)} />}
+        {x.vehiculo ? <div className="de-paseo"><DibujoVehiculo de={x.vehiculo} sinLogo /><span className="pasaje">{x.gente.map((id) => <Retrato key={id} mundo={mundo} id={id} tamano="pequena" />)}</span></div> : x.club ? <div className="vestuario"><Equipacion club={x.club} /><Escudo club={x.club} grande /></div> : <Escenario lugar={x.lugar} gente={x.gente.map(conCara)} />}
         <Cinta tema={x.tema} />
       </div>
       <h2 id="momento">{x.titulo}</h2>

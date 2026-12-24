@@ -8,7 +8,7 @@ import { negocioPorId } from '../datos/negocios';
 import { oficioPorId } from '../datos/oficios';
 import { ciudadPorId, paisPorId } from '../datos/paises';
 import { tituloPorId } from '../datos/titulos';
-import { vehiculoPorId } from '../datos/vehiculos';
+import { medioDe, vehiculoPorId } from '../datos/vehiculos';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import type { VistaClub } from './Equipacion';
@@ -34,6 +34,8 @@ export interface Momento {
   tema: Tema; titulo: string; frase: string; lugar: NombreDecorado; gente: string[]; datos: [string, string][];
   /** Un fichaje enseña la equipación en vez del lugar. */
   club?: VistaClub;
+  /** Y lo que se conduce, pilota o navega, el propio vehículo. */
+  vehiculo?: string;
 }
 const MAXIMO = 4;
 const anios = (n: number) => (n === 1 ? '1 año' : `${n} años`);
@@ -125,9 +127,9 @@ const casa: Mira = (a, m) => {
   };
 };
 const coche: Mira = (a, m) => {
-  const v = !a.datos.bienes.vehiculos.length && m.datos.bienes.vehiculos[0];
+  const v = m.datos.bienes.vehiculos.find((x) => !a.datos.bienes.vehiculos.some((y) => y.id === x.id || medioDe(y.modelo) === medioDe(x.modelo)));
   if (!v) return null;
-  return { tema: 'Dinero', titulo: vehiculoPorId(v.modelo).nombre, frase: 'Tienes vehículo propio. Huele a libertad.', lugar: 'coche', gente: [yo(m)], datos: [['Estado', v.edad ? `De segunda mano, ${anios(v.edad)}` : 'A estrenar']] };
+  return { tema: 'Dinero', titulo: vehiculoPorId(v.modelo).nombre, frase: { tierra: 'Tienes vehículo propio. Huele a libertad.', agua: 'Tienes barco propio. Solo falta ponerle rumbo.', aire: 'Tienes con qué volar. El cielo queda un poco más cerca.' }[medioDe(v.modelo)], lugar: 'coche', vehiculo: v.modelo, gente: [yo(m)], datos: [['Estado', v.edad ? `De segunda mano, ${anios(v.edad)}` : 'A estrenar']] };
 };
 const negocio: Mira = (a, m) => {
   const e = m.datos.empresas.tuyas.find((x) => !a.datos.empresas.tuyas.some((y) => y.id === x.id));
@@ -192,6 +194,15 @@ const trato: Mira = (a, m) => {
   return { ...base, titulo, lugar: 'salon', datos: [['Con', quien], ...(importe ? [['Cantidad', enMoneda(m, importe)], ['Hay que devolverlo', que === 'pedir' ? (deuda ? 'Sí, en cuatro años' : 'No, es un regalo') : que === 'prestar' ? 'Sí, te lo ha prometido' : 'No, es un regalo']] as [string, string][] : []), ...relacion] };
 };
 
+/** Salir a dar una vuelta, a navegar o a volar. */
+const paseo: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const clave = Object.keys(m.datos.energia.veces).find((k) => k.startsWith('paseo:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0)), v = clave && m.datos.bienes.vehiculos.find((x) => x.id === Number(clave.split(':')[1])), nueva = m.datos.diario.slice(a.datos.diario.length)[0];
+  if (!v || !nueva) return null;
+  const con = nueva.personas?.[0], ahora = con && Math.round(vinculoCon(m, con)?.cercania ?? 0);
+  return { tema: !con ? 'La vida' : esMiPareja(m, con) ? 'Amor' : esFamilia(m, con) ? 'Familia' : 'Amistad', titulo: { tierra: 'Una vuelta', agua: 'Un día en el mar', aire: 'Un rato en el aire' }[medioDe(v.modelo)], frase: nueva.texto, lugar: 'coche', vehiculo: v.modelo, gente: [yo(m), ...(con ? [con] : [])], datos: con ? [['Con', mayuscula(tuPersona(m, con))], ['Vuestra relación', `${ahora} de 100`]] : [] };
+};
+
 /** Dejar una vida a medias y seguir con la de un hijo. */
 function relevo(a: Mundo, m: Mundo): Momento[] {
   const antes = protagonista(a), p = protagonista(m);
@@ -203,6 +214,6 @@ function relevo(a: Mundo, m: Mundo): Momento[] {
 export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
   if (antes && antes.protagonistaId !== despues.protagonistaId) return relevo(antes, despues);
   if (!antes || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
-  const grandes = MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && trato(antes, despues);
+  const grandes = MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && (trato(antes, despues) || paseo(antes, despues));
   return pequeno ? [pequeno] : grandes;
 }

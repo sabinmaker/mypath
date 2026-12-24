@@ -1,12 +1,12 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Shuffle } from 'lucide-react';
 import { useState } from 'react';
-import { CATEGORIAS_MASCOTA, CUIDADOS, ESPECIES, IDS_ESPECIE, PERSONALIDADES, type CategoriaMascota, type Especie } from '../../../datos/mascotas';
+import { CATEGORIAS_MASCOTA, CUIDADOS, ESPECIES, IDS_ESPECIE, NOMBRES_MASCOTA, PERSONALIDADES, type CategoriaMascota, type Especie } from '../../../datos/mascotas';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
-import { adoptarMascota, cederMascota, cuidarMascota } from '../../../sistemas';
+import { adoptarMascota, cederMascota, cuidarMascota, nombrarMascota } from '../../../sistemas';
 import { vecesHecho } from '../../../sistemas/energia';
 import { aqui } from '../../../sistemas/lugar';
-import { costeCuidado, costeMascota, cuidadosDe, describirMascota, favoritaDe, MAXIMO_MASCOTAS, motivoNoAdoptar, motivoNoCuidar, type Mascota, type Via } from '../../../sistemas/mascotas';
+import { costeCuidado, costeMascota, cuidadosDe, describirMascota, favoritaDe, LARGO_NOMBRE_MASCOTA, limpiarNombre, MAXIMO_MASCOTAS, motivoNoAdoptar, motivoNoCuidar, type Mascota, type Via } from '../../../sistemas/mascotas';
 import { enMoneda } from '../../../sistemas/textos';
 import { Dialogo } from '../../Dialogo';
 import { Medidor, palabra } from '../../Medidor';
@@ -18,11 +18,31 @@ interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} />;
 const edad = (n: number) => (n === 0 ? 'menos de un año' : n === 1 ? '1 año' : `${n} años`);
 
+/** El nombre lo eliges tú. Los dados proponen uno que aún no tengas en casa. */
+function ElegirNombre({ mundo, nombre, alCambiar }: { mundo: Mundo; nombre: string; alCambiar: (nombre: string) => void }) {
+  const usados = mundo.datos.mascotas.tuyas.map((m) => m.nombre), libres = NOMBRES_MASCOTA.filter((n) => !usados.includes(n) && n !== nombre);
+  return (
+    <div className="poner-nombre">
+      <label className="campo"><span>Nombre</span><input value={nombre} maxLength={LARGO_NOMBRE_MASCOTA} autoComplete="off" placeholder="Escribe su nombre" onChange={(e) => alCambiar(e.target.value)} /></label>
+      <button type="button" className="boton" onClick={() => alCambiar(libres[Math.floor(Math.random() * libres.length)] ?? NOMBRES_MASCOTA[0]!)}><Shuffle aria-hidden size={18} />Proponer uno</button>
+    </div>
+  );
+}
+
 function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: () => void }) {
-  const viva = !protagonista(mundo).fallecimiento, fav = favoritaDe(mundo, m), p = PERSONALIDADES[m.personalidad];
+  const viva = !protagonista(mundo).fallecimiento, fav = favoritaDe(mundo, m), p = PERSONALIDADES[m.personalidad], [nuevo, setNuevo] = useState<string | null>(null);
   return (
     <div>
       <div className="mascota"><Bicho especie={m.especie} raza={m.raza} /><span><strong>{m.nombre}</strong><small>{describirMascota(m)}, {edad(m.edad)}. Suele vivir unos {ESPECIES[m.especie].vida}{m.edad > m.vida * 0.75 ? '. Se le nota la edad' : ''}</small></span></div>
+      {nuevo !== null && (
+        <Dialogo titulo={`Cambiar el nombre a ${m.nombre}`} alCerrar={() => setNuevo(null)}>
+          <ElegirNombre mundo={mundo} nombre={nuevo} alCambiar={setNuevo} />
+          <div className="acciones">
+            <button className="boton principal" disabled={!limpiarNombre(nuevo)} onClick={() => { alCambiar(nombrarMascota(mundo, m.id, nuevo)); setNuevo(null); }}>Guardar</button>
+            <button className="boton suave" onClick={() => setNuevo(null)}>Cancelar</button>
+          </div>
+        </Dialogo>
+      )}
       <p>Personalidad {m.personalidad}. {p.detalle}.{fav ? ` Adora a ${persona(mundo, fav).nombre}.` : ''}</p>
       {m.mal && <p className="falta">Tiene {m.mal.nombre} y necesita tratamiento.</p>}
       <Medidor nombre="Salud" valor={m.salud} texto={palabra(m.salud, ['Muy buena', 'Buena', 'Delicada', 'Mala'])} />
@@ -34,6 +54,7 @@ function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: (
             const motivo = motivoNoCuidar(mundo, m, c), coste = costeCuidado(mundo, m, c), hecho = vecesHecho(mundo, `mascota:${c}:${m.id}`) > 0, falta = propio(motivo);
             return <button key={c} className={`boton ${c === 'tratar' ? 'principal' : ''}`} disabled={!!motivo} onClick={() => alCambiar(cuidarMascota(mundo, m.id, c))} aria-label={`${CUIDADOS[c].nombre}: ${m.nombre}`}>{CUIDADOS[c].nombre}<small className="gasto">{hecho ? 'Hecho este año' : falta ?? <>{coste > 0 && <span className="precio">{enMoneda(mundo, coste)}</span>}<Gasto mundo={mundo} energia={CUIDADOS[c].energia} /></>}</small></button>;
           })}
+          <button className="boton suave" onClick={() => setNuevo(m.nombre)} aria-label={`Cambiar el nombre a ${m.nombre}`}><Pencil aria-hidden size={17} />Cambiar nombre</button>
           <button className="boton suave" onClick={alCeder} aria-label={`Buscar otra familia para ${m.nombre}`}>Buscarle otra familia</button>
         </div>
       )}
@@ -43,8 +64,8 @@ function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: (
 
 /** Un animal: de qué raza lo quieres y cómo llega a casa. */
 function Llegada({ mundo, alCambiar, especie, alCerrar }: Props & { especie: Especie; alCerrar: () => void }) {
-  const e = ESPECIES[especie], [raza, setRaza] = useState(e.razas[0]!.nombre), menor = edadDe(mundo, protagonista(mundo)) < 18, elige = !menor && e.razas.length > 1;
-  const traer = (via: Via) => { alCambiar(adoptarMascota(mundo, especie, via, via === 'compra' ? raza : undefined)); alCerrar(); };
+  const e = ESPECIES[especie], [raza, setRaza] = useState(e.razas[0]!.nombre), [nombre, setNombre] = useState(''), menor = edadDe(mundo, protagonista(mundo)) < 18, elige = !menor && e.razas.length > 1;
+  const traer = (via: Via) => { alCambiar(adoptarMascota(mundo, especie, via, via === 'compra' ? raza : undefined, limpiarNombre(nombre))); alCerrar(); };
   const elegida = e.razas.find((r) => r.nombre === raza)!;
   const boton = (via: Via, texto: string) => {
     const motivo = motivoNoAdoptar(mundo, especie, via, raza);
@@ -62,6 +83,8 @@ function Llegada({ mundo, alCambiar, especie, alCerrar }: Props & { especie: Esp
           </div>
         </>
       )}
+      <ElegirNombre mundo={mundo} nombre={nombre} alCambiar={setNombre} />
+      {!limpiarNombre(nombre) && <p className="tranquilo">Si lo dejas en blanco, el nombre se elige al azar.</p>}
       <ul className="listado llegada">{(!menor || e.adoptar === null) && boton('compra', elige ? `Comprar: ${raza.toLowerCase()}` : 'Comprar')}{e.adoptar !== null && boton('adopcion', 'Adoptar')}</ul>
       <div className="acciones"><button className="boton suave" onClick={alCerrar}>Volver</button></div>
     </Dialogo>

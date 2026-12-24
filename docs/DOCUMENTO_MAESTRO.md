@@ -81,7 +81,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Cine, música, libros y demás artes, con audiciones, obras, críticas, giras y premios inventados.
 - Identidad e imagen: orientación, cambio de nombre, tatuajes y cirugía estética.
 - Empresas, inversiones y patrimonio.
-- Propiedades, vehículos (de marcas inventadas) y objetos.
+- Propiedades, coches, motos, barcos, helicópteros y aviones (de marcas inventadas) y objetos. Todo se gasta con los años y se puede cuidar; las tiendas cambian cada año.
 - Actividades, aficiones y viajes.
 - Deportes y carreras profesionales.
 - Redes sociales y creación de contenido, a los 14 años o desde los 12 con permiso de los padres.
@@ -138,7 +138,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Puede haber gemelos idénticos y mellizos en cualquier familia.
 - Cuando muere alguien cercano hay despedida, y su tumba se puede visitar.
 - En el colegio hay grupos, travesuras, acoso y baile de fin de curso.
-- Desde los 18 años se puede ligar por una aplicación o a ciegas, y jugar al casino donde sea legal.
+- Desde los 18 años se puede ligar por una aplicación o a ciegas, y jugar al casino donde sea legal, con una ruleta que gira y cartas que se reparten.
 - El examen teórico de conducir y las entrevistas de trabajo tienen preguntas.
 - Hay vida dentro de la cárcel, bandas criminales, demandas y vecinos con los que tratar.
 - En los países con monarquía se puede nacer en una familia real inventada, casarse con alguien de ella, reinar y abdicar.

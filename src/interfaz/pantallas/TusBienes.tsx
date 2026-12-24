@@ -2,10 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { PIEZAS } from '../../datos/coleccion';
 import { ciudadPorId } from '../../datos/paises';
 import { GRUPOS_OBJETO, objetoPorId, type GrupoObjeto } from '../../datos/objetos';
-import { vehiculoPorId } from '../../datos/vehiculos';
+import { medioDe, vehiculoPorId } from '../../datos/vehiculos';
 import { protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { valorVehiculo } from '../../sistemas/bienes';
+import { valorObjeto, valorVehiculo } from '../../sistemas/bienes';
 import { valorPieza } from '../../sistemas/coleccion';
 import { deudaTotal, loQueTienes, patrimonioNeto } from '../../sistemas/dinero';
 import { enMoneda } from '../../sistemas/textos';
@@ -33,11 +33,11 @@ export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mu
       clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(v)} />,
       detalle: `En ${ciudadPorId(v.ciudadId).nombre}. ${v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? 'La tienes alquilada' : 'Está vacía'}. ${palabraEstado(v.estado)}. ${v.heredada ? 'La heredaste' : 'Es tuya'} desde ${v.desde}.`, acciones: enlace('Alquilar, reformar o vender', 'casa'),
     }))],
-    ['Vehículos', bienes.vehiculos.map((v) => ({
+    ...([['tierra', 'Vehículos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']] as const).map(([medio, nombre]): [string, Cosa[]] => [nombre, bienes.vehiculos.filter((v) => medioDe(v.modelo) === medio).map((v) => ({
       clave: `vehiculo${v.id}`, nombre: vehiculoPorId(v.modelo).nombre, valor: valorVehiculo(mundo, v), dibujo: <DibujoVehiculo de={v.modelo} />, detalle: `${vehiculoPorId(v.modelo).que}. ${comoVaVehiculo(mundo, v)}`, acciones: <AccionesVehiculo mundo={mundo} alCambiar={alCambiar} v={v} />,
-    }))],
+    }))]),
     ...(['Accesorios', 'Lujo', 'Coleccionables', 'Instrumentos', 'Antiguos', 'Regalos'] as GrupoObjeto[]).map((g): [string, Cosa[]] => [NOMBRE_GRUPO[g]!, bienes.objetos.filter((o) => objetoPorId(o.ficha).grupo === g).map((o) => ({
-      clave: `objeto${o.id}`, nombre: conMarca(objetoPorId(o.ficha)), valor: o.valor, dibujo: <Articulo ficha={objetoPorId(o.ficha)} />, detalle: `${deDonde(mundo, o)}.`, acciones: <div className="opciones"><AccionesObjeto mundo={mundo} alCambiar={alCambiar} o={o} /></div>,
+      clave: `objeto${o.id}`, nombre: conMarca(objetoPorId(o.ficha)), valor: valorObjeto(o), dibujo: <Articulo ficha={objetoPorId(o.ficha)} />, detalle: `${deDonde(mundo, o)}.`, acciones: <AccionesObjeto mundo={mundo} alCambiar={alCambiar} o={o} />,
     }))]),
     ['Piezas de subasta', coleccion.piezas.map((p) => ({
       clave: `pieza${p.id}`, nombre: p.nombre, valor: valorPieza(p), dibujo: <DibujoPieza tipo={p.tipo} />, detalle: `${PIEZAS[p.tipo].nombre}, ${p.epoca}. Pagaste ${enMoneda(mundo, p.compra)}.${p.sabido ? (p.falsa ? ' Es una copia.' : ' Es auténtica.') : ''}`, acciones: enlace('Vender, comprobar o exponer', 'subastas'),

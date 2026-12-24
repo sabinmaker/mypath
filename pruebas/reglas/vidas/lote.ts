@@ -131,7 +131,8 @@ export function comprobarLote(desde: number) {
     const { sueldos, superiores, adultos, paro, activos, ahorro, independencia, otros } = medidas;
     const cuantil = (n: number[], q: number) => [...n].sort((a, b) => a - b)[Math.floor(n.length * q)]!;
     expect(cuantil(sueldos, 0.5)).toBeGreaterThan(20_000);
-    expect(cuantil(sueldos, 0.5)).toBeLessThan(total >= 100 ? 37_000 : 42_000);
+    // Con 200 vidas ronda los 31.500 €; en un lote suelto, de unos veinte sueldos, llega a pasar de 45.000 por azar.
+    expect(cuantil(sueldos, 0.5)).toBeLessThan(total >= 100 ? 37_000 : 48_000);
     // Ronda el 35 %, pero en 25 vidas sueltas baja a veces por puro azar.
     expect(superiores / adultos).toBeGreaterThan(total >= 100 ? 0.15 : 0.08);
     expect(otros.superiores / otros.total).toBeGreaterThan(0.38);

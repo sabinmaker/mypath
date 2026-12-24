@@ -37,7 +37,8 @@ declare module '../motor/tipos' {
   }
   interface Eventos {
     'mascota.llega': { especie: Especie; adulta?: boolean; origen?: Origen; raza?: string };
-    'mascota.adoptar': { especie: Especie; via: Via; raza?: string };
+    'mascota.adoptar': { especie: Especie; via: Via; raza?: string; /** Si no lo eliges, se le pone uno al azar. */ nombre?: string };
+    'mascota.nombrar': { id: number; nombre: string };
     'mascota.cuidar': { id: number; cuidado: Cuidado };
     'mascota.ceder': { id: number };
   }
@@ -93,16 +94,19 @@ function enCasa(mundo: Mundo): string[] {
   return [...new Set([...(pareja ? [pareja] : []), ...hijos.map((h) => h.id), ...padres])].filter((id) => mundo.personas[id] && !persona(mundo, id).fallecimiento && persona(mundo, id).ciudadId === yo.ciudadId && vinculoCon(mundo, id));
 }
 export const favoritaDe = (mundo: Mundo, m: Mascota): string | null => (m.favorita && m.favorita !== mundo.protagonistaId && mundo.personas[m.favorita] && !persona(mundo, m.favorita).fallecimiento ? m.favorita : null);
+/** El nombre que has escrito, sin espacios de más ni letras de sobra. */
+export const LARGO_NOMBRE_MASCOTA = 20;
+export const limpiarNombre = (texto: string) => texto.replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, LARGO_NOMBRE_MASCOTA).trim();
 const conNombre = (texto: string, m: Mascota) => texto.replace(/\{mascota\}/g, m.nombre);
 export const describirMascota = (m: Mascota) => `${especieDe(m).nombre}${especieDe(m).razas.length > 1 ? `, ${m.raza.toLowerCase()}` : ''}`;
 
-function crear({ mundo, azar }: Contexto, { especie, adulta, origen = 'encontrada', raza }: { especie: Especie; adulta?: boolean; origen?: Origen; raza?: string }): Mascota {
+function crear({ mundo, azar }: Contexto, { especie, adulta, origen = 'encontrada', raza, nombre }: { especie: Especie; adulta?: boolean; origen?: Origen; raza?: string; nombre?: string }): Mascota {
   const d = mundo.datos.mascotas, f = ESPECIES[especie], libres = NOMBRES_MASCOTA.filter((n) => !d.tuyas.some((m) => m.nombre === n) && !d.recordadas.some((m) => m.nombre === n));
   const r = f.razas.find((x) => x.nombre === raza) ?? (origen === 'comprada' ? f.razas[0]! : azar.ocurre(0.6) ? f.razas[0]! : azar.elegir(f.razas)), vida = f.vida + (r.vida ?? 0);
   // Quien llega de una protectora suele haber vivido ya algo; en una tienda o un criador, son crías.
   const edad = adulta ? Math.round(vida * 0.5) : origen === 'adoptada' ? Math.floor(vida * azar.decimal() * 0.4) : azar.entero(0, 1);
   const m: Mascota = {
-    id: d.siguiente++, especie, raza: r.nombre, nombre: azar.elegir(libres.length ? libres : NOMBRES_MASCOTA), sexo: azar.ocurre(0.5) ? 'hembra' : 'macho', edad: Math.min(edad, Math.max(0, vida - 1)),
+    id: d.siguiente++, especie, raza: r.nombre, nombre: limpiarNombre(nombre ?? '') || azar.elegir(libres.length ? libres : NOMBRES_MASCOTA), sexo: azar.ocurre(0.5) ? 'hembra' : 'macho', edad: Math.min(edad, Math.max(0, vida - 1)),
     personalidad: azar.elegir(Object.keys(PERSONALIDADES) as Personalidad[]), salud: azar.entero(origen === 'adoptada' || origen === 'encontrada' ? 62 : 78, 95), bienestar: origen === 'adoptada' || origen === 'encontrada' ? 58 : 70, carino: origen === 'adoptada' ? 58 : 52,
     vida: Math.max(1, Math.round(vida * (0.88 + azar.decimal() * 0.24))), origen,
   };
@@ -230,7 +234,13 @@ export const mascotas: Sistema = {
   escucha: {
     'mascota.llega'(ctx, datos) { presentarEnCasa(ctx, crear(ctx, datos)); },
 
-    'mascota.adoptar'(ctx, { especie, via, raza }) {
+    'mascota.nombrar'(ctx, { id, nombre }) {
+      const m = ctx.mundo.datos.mascotas.tuyas.find((x) => x.id === id), nuevo = limpiarNombre(nombre);
+      if (!m || !nuevo || protagonista(ctx.mundo).fallecimiento) throw new Error('Escribe un nombre');
+      m.nombre = nuevo;
+    },
+
+    'mascota.adoptar'(ctx, { especie, via, raza, nombre }) {
       const { mundo, azar } = ctx, motivo = motivoNoAdoptar(mundo, especie, via, raza), d = mundo.datos.mascotas, e = ESPECIES[especie], yo = mundo.protagonistaId;
       if (motivo) throw new Error(motivo);
       if (menor(mundo)) {
@@ -242,7 +252,7 @@ export const mascotas: Sistema = {
       }
       const coste = costeMascota(mundo, especie, via, raza);
       if (coste) ctx.emitir('dinero.mueve', { concepto: 'Mascotas', importe: -coste });
-      const nueva = crear(ctx, { especie, origen: via === 'adopcion' ? 'adoptada' : 'comprada', ...(via === 'compra' && raza && { raza }) });
+      const nueva = crear(ctx, { especie, origen: via === 'adopcion' ? 'adoptada' : 'comprada', ...(via === 'compra' && raza && { raza }), ...(nombre && { nombre }) });
       ctx.emitir('persona.efecto', { personaId: yo, felicidad: Math.round(e.animo * 4 + (via === 'adopcion' ? 1 : 0)) });
       if (via === 'adopcion' && e.trato > 0.8) ctx.emitir('caracter.vive', { rasgo: 'generoso', puntos: 0.3 });
       for (const id of enCasa(mundo)) if (e.trato >= 0.4) ctx.emitir('persona.efecto', { personaId: id, felicidad: edadDe(mundo, persona(mundo, id)) < 16 ? 5 : 1.5 });

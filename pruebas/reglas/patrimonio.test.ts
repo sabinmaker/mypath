@@ -8,7 +8,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import {
   abrirNegocio, cancelarHipoteca, cerrarNegocio, comprarCasa, comprarObjeto, comprarVehiculo, decidir, desinvertir, envejecer, hacerTestamento, invertir, motor, nuevaVida, reformarCasa, regalarObjeto, revisarVehiculo, venderCasa, venderNegocio, venderObjeto, venderVehiculo,
 } from '../../src/sistemas';
-import { aQuienRegalar } from '../../src/sistemas/bienes';
+import { aQuienRegalar, tiendasDe, valorObjeto } from '../../src/sistemas/bienes';
 import { loQueTienes, patrimonioNeto } from '../../src/sistemas/dinero';
 import { legado } from '../../src/sistemas/herencias';
 import { hijosDe, parejaActual } from '../../src/sistemas/parentesco';
@@ -22,16 +22,16 @@ function adulto(semilla = 3, edad = 30, efectivo = 2_000_000): Mundo {
   m.datos.sucesos.pendiente = null;
   m.datos.dinero.efectivo = efectivo;
   m.datos.dinero.prestamos = [];
-  m.datos.bienes.carnets = ['AM', 'A', 'B'];
+  m.datos.bienes.carnets = ['AM', 'A', 'B', 'barco', 'avion', 'helicoptero'];
   m.datos.bienes.objetos = [];
   return m;
 }
 
 it('comprar y revender en el momento siempre pierde dinero', () => {
-  const m = adulto(3, 30, 9_000_000), antes = patrimonioNeto(m), final = (x: Mundo) => x.datos.dinero.efectivo;
+  const m = adulto(3, 30, 900_000_000), antes = patrimonioNeto(m), final = (x: Mundo) => x.datos.dinero.efectivo;
   const pierde = (x: Mundo, que: string) => { expect(final(x), que).toBeLessThan(antes); expect(x.datos.sucesos.pendiente).toBeNull(); };
   for (const o of OBJETOS) { const x = comprarObjeto(m, o.id); pierde(venderObjeto(x, x.datos.bienes.objetos.at(-1)!.id), o.id); }
-  for (const v of VEHICULOS) { const x = comprarVehiculo(m, v.id, null, 'terceros'); pierde(venderVehiculo(x, x.datos.bienes.vehiculos.at(-1)!.id), v.id); }
+  for (const v of tiendasDe(m).flatMap((t) => t.modelos.map((id) => ({ id })))) { const x = comprarVehiculo(m, v.id, null, 'terceros'); pierde(venderVehiculo(x, x.datos.bienes.vehiculos.at(-1)!.id), v.id); }
   for (const u of m.datos.bienes.usados) {
     let x = comprarVehiculo(m, u.modelo, u.id, 'terceros');
     const { id } = x.datos.bienes.vehiculos.at(-1)!;
@@ -98,7 +98,7 @@ it('una herencia reparte lo que había, ni más ni menos', () => {
       m.datos.sucesos.pendiente = null;
       const despues = morir(m, id);
       // Los recuerdos de familia no estaban contados antes.
-      const recuerdos = despues.datos.bienes.objetos.filter((o) => o.de).reduce((n, o) => n + o.valor, 0) - m.datos.bienes.objetos.filter((o) => o.de).reduce((n, o) => n + o.valor, 0);
+      const recuerdos = despues.datos.bienes.objetos.filter((o) => o.de).reduce((n, o) => n + valorObjeto(o), 0) - m.datos.bienes.objetos.filter((o) => o.de).reduce((n, o) => n + valorObjeto(o), 0);
       expect(Math.abs(total(m) - total(despues) + recuerdos), `semilla ${semilla}`).toBeLessThan(5);
       expect(despues.datos.herencias.recibido.length).toBe(m.datos.herencias.recibido.length + 1);
       expect(despues.datos.riqueza[id]).toBeUndefined();

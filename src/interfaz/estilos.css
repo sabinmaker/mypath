@@ -867,12 +867,6 @@ dialog p { margin-bottom: 14px; }
 .tapete { display: grid; gap: 18px; margin-top: 18px; padding: 20px 22px; border-radius: 18px; background: oklch(.36 .07 158); color: #fff; }
 .tapete h3 { display: flex; gap: 10px; align-items: baseline; margin: 0 0 8px; color: inherit; }
 .tapete h3 small { color: oklch(.92 .04 158); font-weight: 650; }
-.mesa ul { display: flex; flex-wrap: wrap; gap: 8px; }
-.mesa li { display: grid; align-content: space-between; width: 58px; height: 82px; padding: 6px 8px; border-radius: 8px; background: #fff; color: oklch(.24 .02 260); }
-.mesa li b { font-size: 1.25rem; line-height: 1; }
-.mesa li span { justify-self: end; font-size: 1.55rem; line-height: 1; }
-.mesa li.roja { color: oklch(.5 .19 27); }
-.mesa li.tapada { background: repeating-linear-gradient(45deg, oklch(.45 .1 250) 0 6px, oklch(.55 .1 250) 6px 12px); box-shadow: inset 0 0 0 4px #fff; }
 .tapete .fin { font-weight: 650; font-size: 1.08rem; }
 .tapete .bola { display: grid; place-items: center; border-radius: 50%; width: 36px; height: 36px; font-weight: 650; background: oklch(.24 .02 260); color: #fff; }
 .tapete .bola.rojo { background: oklch(.5 .19 27); }
@@ -1239,3 +1233,111 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
 }
 .tesoros .auto-dibujo { height: auto; aspect-ratio: 16 / 10; }
 .de-cerca .auto-dibujo { height: auto; aspect-ratio: 16 / 10; }
+
+/* Ponerle nombre a quien llega a casa */
+.poner-nombre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin: 16px 0 8px; max-width: 460px; }
+.poner-nombre .boton { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Concesionarios */
+.concesionarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.concesionarios button { display: grid; align-content: start; gap: 2px; padding: 8px 8px 14px; border-radius: 18px; background: var(--hueso); text-align: left; line-height: 1.3; transition: transform .16s ease-out; }
+.concesionarios svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: 8px; }
+.concesionarios :is(strong, small) { padding: 0 6px; }
+.concesionarios strong { font-weight: 700; }
+.concesionarios small { color: var(--texto-2); }
+.concesionarios button[aria-pressed=true] { background: var(--hondo); color: #fff; }
+.concesionarios button[aria-pressed=true] small { color: oklch(.89 .035 var(--h)); }
+.concesionarios button:active { transform: scale(.98); }
+@media (max-width: 480px) { .concesionarios { grid-template-columns: repeat(2, minmax(0, 1fr)); } .concesionarios strong { font-size: .95rem; overflow-wrap: anywhere; } .concesionarios small { font-size: .84rem; } }
+
+/* Estado de lo que tienes */
+.desgaste { margin: 10px 0 14px; }
+.desgaste .medidor > div { color: var(--vivo); height: 8px; border-radius: 4px; }
+.propiedades .boton.principal, .de-cerca-acciones .boton.principal { background: var(--hondo); color: #fff; }
+.propiedades .boton.principal:disabled { background: none; color: var(--texto-2); }
+.de-cerca-acciones .opciones .boton, .propiedades .opciones .boton { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; white-space: normal; }
+.de-paseo { position: relative; }
+.de-paseo .auto-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+.pasaje { position: absolute; left: 14px; top: 14px; display: flex; }
+.pasaje .retrato { width: 58px; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+.pasaje .retrato + .retrato { margin-left: -10px; }
+
+/* Casino */
+.tapete.blackjack { position: relative; gap: 14px; padding: 22px 22px 20px; border-radius: 22px 22px 120px 120px / 22px 22px 70px 70px; background: radial-gradient(120% 100% at 50% 0, oklch(.44 .085 158), oklch(.31 .065 158)); box-shadow: inset 0 0 0 7px oklch(.33 .05 50), inset 0 0 0 9px oklch(.74 .1 85); justify-items: center; text-align: center; overflow: hidden; }
+.mano { display: grid; justify-items: center; }
+.mano h3 { align-items: center; }
+.mano h3 small { min-width: 34px; padding: 2px 9px; border-radius: 12px; background: oklch(.22 .04 158); color: #fff; }
+.mano ul { display: flex; justify-content: center; padding-left: 26px; min-height: 104px; perspective: 700px; }
+.mano li { display: grid; grid-template-rows: auto 1fr auto; width: 74px; height: 104px; margin-left: -26px; padding: 5px 7px; border-radius: 9px; background: #fff; color: oklch(.24 .02 260); box-shadow: 0 2px 5px #0005; animation: repartir 340ms var(--salir) backwards; animation-delay: calc(var(--turno) * 170ms); }
+.mano li:nth-child(-n + 2) { margin-left: 6px; }
+.mano li:first-child { margin-left: -26px; }
+.mano li b { justify-self: start; display: grid; justify-items: center; font-size: 1.08rem; line-height: 1; }
+.mano li b i { font-style: normal; font-size: .82rem; }
+.mano li b:last-child { justify-self: end; rotate: 180deg; }
+.mano li span { place-self: center; font-size: 2.1rem; line-height: 1; font-weight: 700; }
+.mano li.roja { color: oklch(.5 .19 27); }
+.mano li.tapada { background: repeating-linear-gradient(45deg, oklch(.4 .11 25) 0 5px, oklch(.5 .12 25) 5px 10px); box-shadow: inset 0 0 0 5px #fff, 0 2px 5px #0005; }
+.mano li.vuelta { animation: volver 380ms var(--salir) backwards; }
+@keyframes repartir { from { transform: translate(240px, -130px) rotate(28deg); opacity: 0; } }
+@keyframes volver { from { transform: rotateY(90deg); } }
+.mazo { position: absolute; right: 26px; top: 24px; width: 48px; height: 66px; border-radius: 7px; background: repeating-linear-gradient(45deg, oklch(.4 .11 25) 0 5px, oklch(.5 .12 25) 5px 10px); box-shadow: inset 0 0 0 4px #fff, 2px 2px 0 1px #dfe3e8, 4px 4px 0 1px #b9c0c8, 5px 7px 9px #0006; }
+.blackjack .fin { min-height: 1.6em; margin: 0; padding: 5px 16px; border-radius: 18px; background: oklch(.22 .04 158 / .75); }
+.blackjack .fin span { font-weight: 500; }
+.blackjack[data-fin=ganas] .fin, .blackjack[data-fin=natural] .fin { background: oklch(.86 .13 88); color: oklch(.24 .04 80); animation: llegar 300ms var(--salir); }
+.apostado { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 650; }
+.fichita { width: 34px; height: 34px; flex: none; }
+.monton { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.monton button { display: grid; justify-items: center; gap: 4px; min-width: 70px; padding: 8px 8px 9px; border-radius: 14px; font-weight: 600; font-size: .95rem; }
+.monton .fichita { width: 46px; height: 46px; transition: transform .16s ease-out; }
+.monton button[aria-pressed=true] { background: var(--hueso); box-shadow: inset 0 0 0 2px var(--hondo); }
+.monton button[aria-pressed=true] .fichita { transform: translateY(-3px); }
+.monton button:disabled { opacity: .45; }
+
+.tapete.ruleta { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: center; gap: 20px 26px; }
+.tapete.ruleta { scroll-margin-top: 12px; }
+.rueda { position: relative; aspect-ratio: 1; width: 100%; filter: drop-shadow(0 6px 10px #0006); }
+.rueda svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gira, .orbita { position: absolute; inset: 0; }
+.girando .gira { transition: transform 4s cubic-bezier(.13, .62, .12, 1); }
+.orbita i { position: absolute; left: 50%; top: 21.500%; width: 5.200%; aspect-ratio: 1; margin-left: -2.600%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfd6dd 70%, #98a2ad); box-shadow: 0 1px 2px #0008; }
+.girando .orbita { animation: orbita 4s cubic-bezier(.16, .55, .2, 1) both; }
+.girando .orbita i { animation: caer 4s linear both; }
+@keyframes orbita { from { transform: rotate(1800deg); } to { transform: rotate(0); } }
+@keyframes caer { 0%, 52% { top: 5.500%; } 64% { top: 23%; } 71% { top: 17%; } 80% { top: 22.500%; } 87% { top: 19.500%; } 94%, 100% { top: 21.500%; } }
+.salida-ruleta { display: grid; gap: 12px; justify-items: start; min-height: 150px; align-content: center; }
+.salida-ruleta p { margin: 0; }
+.salida-ruleta > .bola { width: 76px; height: 76px; font-size: 1.9rem; box-shadow: 0 0 0 3px oklch(.8 .1 85); }
+.gira-texto { font-size: 1.2rem; font-weight: 650; text-wrap: balance; }
+.pano { grid-column: 1 / -1; display: grid; gap: 6px; }
+.pano > div { display: grid; gap: 6px; }
+.colores { grid-template-columns: 1fr 1fr; }
+.mitades { grid-template-columns: repeat(4, 1fr); }
+.docenas { grid-template-columns: repeat(3, 1fr); }
+.casillas { grid-template-columns: repeat(12, 1fr); }
+.casillas button:first-child { grid-column: 1 / -1; }
+.pano button { position: relative; display: grid; place-items: center; min-height: 44px; padding: 4px; border-radius: 8px; border: 1px solid oklch(.8 .06 158 / .55); background: oklch(.3 .06 158); color: #fff; font-weight: 650; line-height: 1.15; }
+.colores button { min-height: 60px; font-size: 1.15rem; }
+.pano button.rojo { background: oklch(.47 .18 25); }
+.pano button.negro { background: oklch(.2 .015 260); }
+.pano button.verde { background: oklch(.46 .11 158); }
+.pano button[aria-pressed=true] { outline: 3px solid oklch(.86 .13 88); outline-offset: -1px; }
+.pano button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pano .fichita { position: absolute; right: -5px; top: -9px; z-index: 1; width: 32px; height: 32px; pointer-events: none; animation: posar 200ms var(--salir); }
+@keyframes posar { from { transform: translateY(-16px) scale(1.2); opacity: 0; } }
+@media (max-width: 560px) {
+  .tapete.ruleta { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 18px 14px; }
+  .rueda { max-width: 290px; }
+  .salida-ruleta { justify-items: center; text-align: center; min-height: 128px; }
+  .salida-ruleta > .bola { width: 58px; height: 58px; font-size: 1.5rem; }
+  .pano { width: 100%; }
+  .casillas { grid-template-columns: repeat(6, 1fr); }
+  .mitades { grid-template-columns: repeat(2, 1fr); }
+  .tapete.blackjack { padding: 20px 14px 22px; }
+  .mazo { width: 36px; height: 50px; right: 18px; top: 20px; }
+  .mano li { width: 64px; height: 92px; padding: 4px 6px; }
+  .mano li b { font-size: .98rem; }
+  .mano li b i { font-size: .74rem; }
+  .mano li span { font-size: 1.7rem; }
+  .mano ul { min-height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .concesionarios button, .monton .fichita { transition: none; } }

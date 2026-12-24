@@ -101,6 +101,8 @@ it('se puede seguir con un hijo sin morir, y quien dejas sigue con lo suyo', () 
       expect(n.datos.linaje.vidas.at(-1)).toMatchObject({ id: yo.id, sigue: true, hasta: m.anio });
       expect(Object.keys(n.datos.ocupaciones.de)).toContain(yo.id);
       expect(n.datos.ocupaciones.de[hijo.id]).toBeUndefined();
+      const { empleo } = n.datos.ocupaciones.de[yo.id]!;
+      if (empleo?.estado === 'trabaja') expect(empleo.oficio).toBeTruthy();
       // Nadie hereda de quien está vivo, y lo que tenía sigue siendo suyo.
       expect(n.datos.herencias.dejado ?? []).toEqual([]);
       if (tenia > 0) expect(suya.ahorros).toBeLessThanOrEqual(Math.max(tenia, 0) + 1 + m.datos.dinero.prestamos.reduce((x, p) => x + p.pendiente, 0));

@@ -14,6 +14,7 @@ import { servicio } from './servicio';
 import type { Objetivo, Rutina } from '../datos/justicia';
 import type { Precios, Reparto } from '../datos/negocios';
 import type { Carnet, Seguro } from '../datos/vehiculos';
+import type { CuidadoObjeto, CuidadoVehiculo } from '../datos/cuidados';
 import type { Reforma } from '../datos/viviendas';
 import { bienes } from './bienes';
 import { empresas } from './empresas';
@@ -159,7 +160,8 @@ export const quedar = (mundo: Mundo, grupo: Cuadrilla): Mundo => motor.enviar(mu
 export const practicar = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ocio.aficion', { id });
 export const hacerPlan = (mundo: Mundo, id: string, con: string | null, invita = false): Mundo => motor.enviar(mundo, 'ocio.plan', { id, con, invita });
 export const viajar = (mundo: Mundo, plan: PlanViaje): Mundo => motor.enviar(mundo, 'ocio.viaje', plan);
-export const adoptarMascota = (mundo: Mundo, especie: Especie, via: ViaMascota = 'adopcion', raza?: string): Mundo => motor.enviar(mundo, 'mascota.adoptar', { especie, via, ...(raza && { raza }) });
+export const adoptarMascota = (mundo: Mundo, especie: Especie, via: ViaMascota = 'adopcion', raza?: string, nombre?: string): Mundo => motor.enviar(mundo, 'mascota.adoptar', { especie, via, ...(raza && { raza }), ...(nombre && { nombre }) });
+export const nombrarMascota = (mundo: Mundo, id: number, nombre: string): Mundo => motor.enviar(mundo, 'mascota.nombrar', { id, nombre });
 export const cuidarMascota = (mundo: Mundo, id: number, cuidado: CuidadoMascota): Mundo => motor.enviar(mundo, 'mascota.cuidar', { id, cuidado });
 export const cederMascota = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'mascota.ceder', { id });
 
@@ -287,6 +289,10 @@ export const comprarVehiculo = (mundo: Mundo, modelo: string, usado: number | nu
 export const venderVehiculo = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vehiculo.vender', { id });
 export const asegurarVehiculo = (mundo: Mundo, id: number, seguro: Seguro): Mundo => motor.enviar(mundo, 'vehiculo.asegurar', { id, seguro });
 export const revisarVehiculo = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vehiculo.revisar', { id });
+export const cuidarVehiculo = (mundo: Mundo, id: number, que: CuidadoVehiculo): Mundo => motor.enviar(mundo, 'vehiculo.cuidar', { id, que });
+export const pasearVehiculo = (mundo: Mundo, id: number, con: string | null): Mundo => motor.enviar(mundo, 'vehiculo.pasear', { id, con });
+export const cuidarObjeto = (mundo: Mundo, id: number, que: CuidadoObjeto): Mundo => motor.enviar(mundo, 'objeto.cuidar', { id, que });
+export const guardarObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.guardar', { id });
 export const comprarObjeto = (mundo: Mundo, ficha: string): Mundo => motor.enviar(mundo, 'objeto.comprar', { ficha });
 export const venderObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.vender', { id });
 export const regalarObjeto = (mundo: Mundo, id: number, personaId: string): Mundo => motor.enviar(mundo, 'objeto.regalar', { id, personaId });

@@ -121,7 +121,7 @@ Sistemas que describen a una persona:
 | `dinero` | La cuenta, vivienda, nivel de vida, préstamos, historial de pagos, movimientos importantes y cuentas de cada año |
 | `mercado` | Si la economía crece, se frena o está en crisis; vivienda, intereses y las empresas de la bolsa |
 | `viviendas` | Casas del protagonista, hipotecas, reformas, alquileres y ofertas |
-| `bienes` | Vehículos, carnés y objetos de valor |
+| `bienes` | Vehículos, carnés y objetos de valor, con su estado |
 | `inversiones` | Lo que el protagonista tiene invertido |
 | `empresas` | Sus empresas, directores, socios, sucursales y grupos, y las que están en venta. Las decisiones del año van en `consejo.ts` |
 | `oportunidades` | Ofertas por lo que tienes, proyectos en los que invertir, averías y herencias inesperadas |
@@ -214,6 +214,10 @@ La partida solo guarda una ficha corta de cada persona (`aspecto`): raíces, gen
 No hay modelos ni imágenes: todo es código propio. La ciudad, la casa, las escenas, el álbum y las salas están en `src/interfaz/escenas/`: `formas.ts` tiene las piezas, `decorados.ts` los lugares y `lugares.ts` decide dónde ocurre cada decisión y qué fotos lleva el álbum. `coches.ts` dibuja cada vehículo a partir de una silueta y sus detalles, `logos.ts` tiene los logos de las marcas y `casas.ts` las fachadas, varias por tipo. El paisaje del inicio está en `src/interfaz/paisaje.ts` y los colores de cada edad, en `src/interfaz/luz.ts`.
 
 El apartado «Patrimonio» es `pantallas/TusBienes.tsx`; el apartado interno `'patrimonio'` de `App.tsx` es «Dinero». `patrimonio/Vehiculos.tsx` y `actividades/Compras.tsx` guardan la tienda y las acciones de cada cosa, que comparten los dos sitios.
+
+Los modelos están en `datos/vehiculos.ts` (tierra) y `datos/naves.ts` (agua y aire), y el campo `medio` los separa. `datos/concesionarios.ts` calcula qué tiendas hay y qué exponen a partir de la semilla, la ciudad y el año: no se guarda nada. `datos/cuidados.ts` tiene cuánto se gasta cada objeto y qué se puede hacer con él; las reglas están en `sistemas/bienes.ts`. El valor real de un objeto es siempre `valorObjeto(o)`, nunca `o.valor`.
+
+En el casino el resultado lo decide el motor antes de la animación: `useJugada` (`actividades/Casino.tsx`) retiene el mundo nuevo y lo entrega cuando la bola se para o la banca termina.
 
 Las imágenes pequeñas están en `src/interfaz/estampas/`: un archivo por tema y `tablas.ts`, que dice cuál lleva cada plan, sector, grupo de vehículos, delito… Se pintan con `<Estampa de="…" />`. `pruebas/reglas/estampas.test.ts` avisa si algo nuevo se queda sin la suya. Los iconos de los botones de la gente están en `src/interfaz/BotonIcono.tsx`.
 

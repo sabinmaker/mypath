@@ -650,8 +650,8 @@ Pedido por el usuario: cada cosa que era solo texto lleva una imagen pequeña, s
 ### D-139. Una imagen por sector
 Pedido por el usuario: los trabajos no tienen dibujo propio, sino el de su sector, igual en las ofertas, en la lista de oficios, en las oposiciones y en tu puesto. Las carreras y ciclos usan el de su campo.
 
-### D-140. Iconos en los botones de la gente (a prueba)
-Pedido por el usuario, según `docs/propuestas-visuales/4-acciones-reales.png`: cuadrado de color por grupo, icono, nombre corto y precio. El nombre completo se conserva para quien usa lector de pantalla y al pasar el ratón. **Es una prueba:** si no le gusta, se deshace solo ese cambio, que va en su propio commit; la versión anterior entera es la etiqueta `v0.32.0`.
+### D-140. Iconos en los botones de la gente
+Pedido por el usuario, según `docs/propuestas-visuales/4-acciones-reales.png`: cuadrado de color por grupo, icono, nombre corto y precio. El nombre completo se conserva para quien usa lector de pantalla y al pasar el ratón. Se puso a prueba en la 0.33.0 y el usuario ha decidido que se quedan.
 
 ### D-141. Apartado «Patrimonio»
 Pedido por el usuario: sexto sitio del menú, entre Trabajo y Tú. Reúne con su imagen las casas, los vehículos, las joyas y todo lo comprado, regalado, heredado o ganado en subasta; al tocar algo se abre con lo que se puede hacer. Las cuentas, los préstamos, la bolsa y las empresas siguen en Trabajo → Dinero, y desde aquí se llega a ellas. Cambia el número de sitios de D-109.
@@ -668,11 +668,26 @@ Pedido por el usuario: mucha más variedad, varios superdeportivos y marcas fict
 ### D-145. Casas distintas dentro de cada tipo
 Pedido por el usuario: que dos casas del mismo tipo no se vean siempre iguales. Hay 28 fachadas para ocho tipos, y cada casa conserva siempre la suya. Tipos nuevos: dúplex, casa de campo y mansión. Salen 12 anuncios al año, siempre con algún chalet o mansión. La oferta es la misma en países ricos y pobres; solo cambia el precio.
 
+### D-146. Nombre de las mascotas
+Pedido por el usuario: el nombre se escribe al adoptar, comprar o pedir la mascota, y se puede cambiar después. Si se deja en blanco se elige al azar, como antes.
+
+### D-147. Barcos, helicópteros y aviones
+Pedido por el usuario: mucha variedad, con dibujo propio y logo como los coches, y marcas inventadas con el criterio de D-144. Se guardan aparte: garaje, puerto y hangar tienen cada uno sus plazas. Hay carné de barco, licencia de helicóptero y licencia de avión, con su examen teórico. Las naves pequeñas que en la realidad no lo piden se llevan sin carné.
+
+### D-148. Concesionarios que cambian cada año
+Pedido por el usuario: dos concesionarios de coches y motos, uno normal y otro de gama alta, con nombres inventados que cambian cada año. Solo exponen una parte de los modelos y van rotando, de modo que ninguno se queda sin salir nunca. Los barcos y las aeronaves tienen cada uno su tienda, con la misma regla. La segunda mano se renueva entera: no repite los modelos del año anterior.
+
+### D-149. Las cosas se gastan
+Pedido por el usuario: vehículos, joyas, anillos, relojes, instrumentos, coleccionables y demás objetos pierden estado con los años, y con él valor. Se pueden limpiar, arreglar, usar o lucir, y guardar para que se gasten menos. Los vehículos se lavan, se revisan, se reparan y se sacan a pasear, a solas o con alguien. Ir con alguien no gasta energía, como todo lo que se hace con personas. Arreglar algo para revenderlo nunca da dinero.
+
+### D-150. Ruleta y blackjack que se juegan
+Pedido por el usuario: la ruleta es una rueda que gira y la bola cae en el número que sale; se apuesta tocando el tapete. En el blackjack las cartas se reparten y la banca descubre las suyas una a una. Las probabilidades y los premios no han cambiado. Con las animaciones desactivadas en el dispositivo, el resultado sale al momento.
+
 ## Pendientes
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.
-La 4, iconos en los botones, está puesta a prueba (D-140) hasta que el usuario diga si se queda. Los acontecimientos propuestos no se añaden todavía.
+La 4, iconos en los botones, se queda (D-140). Los acontecimientos propuestos no se añaden todavía.
 
 ### P-03. Interfaz nueva
 **Estado:** sustituida en parte por D-109, a la espera de lo que decida el usuario.
