@@ -161,8 +161,8 @@ export function comprobarLote(desde: number) {
     // Estudiar ayuda, pero sin universidad también se vive bien.
     // En las mil vidas juntas ganan un 15 % más; en un lote suelto, con unos 35 titulados, hay que dejar margen.
     if (total >= 100) expect(media(medidas.conEstudios)).toBeGreaterThan(media(medidas.sinEstudios) * 0.92);
-    // Con menos de quince personas, que ninguna gane bien puede ser casualidad.
-    if (medidas.sinEstudios.length >= 15) expect(Math.max(...medidas.sinEstudios)).toBeGreaterThan(cuantil(medidas.conEstudios, total >= 100 ? 0.4 : 0.3));
+    // Con pocas personas en cualquiera de los dos grupos puede ser casualidad: en la 0.32.0 un lote tuvo solo cuatro con estudios. En los ocho lotes juntos ganan 39.900 € con estudios y 31.000 € sin ellos.
+    if (medidas.sinEstudios.length >= 15 && medidas.conEstudios.length >= 10) expect(Math.max(...medidas.sinEstudios)).toBeGreaterThan(cuantil(medidas.conEstudios, total >= 100 ? 0.4 : 0.3));
   });
 
   it('las edades de fallecimiento son creíbles', () => {

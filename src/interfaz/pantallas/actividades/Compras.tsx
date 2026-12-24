@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CALIDADES, CLASES_ACCESORIO, GRUPOS_OBJETO, objetoPorId, OBJETOS, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
+import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, GRUPOS_OBJETO, objetoPorId, OBJETOS, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
 import { aparecido } from '../../../datos/epocas';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
@@ -8,9 +8,12 @@ import { alVenderObjeto, aQuienRegalar, motivoNoObjeto, objetoEn, type Objeto } 
 import { enMoneda } from '../../../sistemas/textos';
 import { accionesCon, esMiPareja, etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
+import { Dibujo } from '../../escenas/Escenario';
+import { dibujoObjeto, VISTA_OBJETO } from '../../escenas/objetos';
 import { Fila } from '../patrimonio/piezas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
+const Articulo = ({ ficha }: { ficha: FichaObjeto }) => <Dibujo clase="articulo" vista={VISTA_OBJETO} s={dibujoObjeto(ficha)} />;
 const conMarca = (f: FichaObjeto) => (f.marca ? `${f.nombre}, de ${f.marca}`.replace('de Sin marca', 'sin marca') : f.nombre);
 
 function Regalar({ mundo, alCambiar, objeto, alCerrar }: Props & { objeto: Objeto; alCerrar: () => void }) {
@@ -40,7 +43,8 @@ export function TusCosas({ mundo, alCambiar }: Props) {
         {objetos.map((o) => {
           const f = objetoPorId(o.ficha);
           return (
-            <li key={o.id}>
+            <li key={o.id} className="con-dibujo">
+              <Articulo ficha={f} />
               <span><strong>{conMarca(f)}</strong><small>{[o.de ? `Era de ${o.de}. Lo tienes desde ${o.desde}` : `Costó ${enMoneda(mundo, o.compra)} en ${o.desde}`, f.aficion && 'Ayuda a practicar', f.dura && 'Se estropea si no lo regalas este año'].filter(Boolean).join('. ')}</small></span>
               <span className="cifra"><b>{enMoneda(mundo, o.valor)}</b></span>
               {viva && <span className="opciones">
@@ -59,7 +63,7 @@ export function TusCosas({ mundo, alCambiar }: Props) {
 
 export function Compras({ mundo, alCambiar }: Props) {
   const [grupo, setGrupo] = useState<GrupoObjeto>('Accesorios'), [clase, setClase] = useState<ClaseObjeto>('anillo'), yo = protagonista(mundo);
-  const lista = OBJETOS.filter((o) => o.grupo === grupo && (grupo !== 'Accesorios' || o.clase === clase) && aparecido('objeto', o.id, mundo.anio)).map((o) => objetoEn(mundo, o.id));
+  const lista = (grupo === 'Accesorios' ? enLaJoyeria(clase, mundo.anio, mundo.semilla) : OBJETOS.filter((o) => o.grupo === grupo && aparecido('objeto', o.id, mundo.anio))).map((o) => objetoEn(mundo, o.id));
   const uso = (o: FichaObjeto) => (o.clase === 'anillo' ? 'Sirve para pedir matrimonio' : o.aficion ? 'Ayuda a practicar' : o.para === 'ninos' ? 'Para los más pequeños' : o.para === 'pareja' ? 'Ideal para tu pareja' : o.dura ? 'Regálalo pronto' : o.grupo === 'Regalos' ? null : o.tendencia > 0.01 ? 'Puede ganar valor' : o.tendencia < -0.02 ? 'Pierde valor' : 'Mantiene el valor');
   return (
     <>
@@ -69,9 +73,9 @@ export function Compras({ mundo, alCambiar }: Props) {
           <div className="fichas" role="group" aria-label="Tipo de tienda">{GRUPOS_OBJETO.map(([g, nombre]) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{nombre}</button>)}</div>
           {grupo === 'Accesorios' && <div className="fichas menores" role="group" aria-label="Tipo de accesorio">{CLASES_ACCESORIO.map(([c, nombre]) => <button key={c} aria-pressed={clase === c} onClick={() => setClase(c)}>{nombre}</button>)}</div>}
           <ul className="listado">
-            {lista.map((o) => <Fila key={o.id} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
+            {lista.map((o) => <Fila key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
           </ul>
-          <p className="tranquilo antes">Lo que compres se guarda en «Tus cosas» y cuenta en tu patrimonio. Al revenderlo te darán menos de lo que vale.</p>
+          <p className="tranquilo antes">{grupo === 'Accesorios' ? 'La joyería cambia sus piezas cada año. ' : ''}Lo que compres se guarda en «Tus cosas» y cuenta en tu patrimonio. Al revenderlo te darán menos de lo que vale.</p>
         </section>
       ))}
       <TusCosas mundo={mundo} alCambiar={alCambiar} />

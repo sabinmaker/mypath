@@ -8,6 +8,7 @@ import { conQuien } from '../../../sistemas/ocio';
 import { enMoneda } from '../../../sistemas/textos';
 import { EDAD_VIAJAR, energiaViaje, motivoNoClase, motivoNoTransporte, motivoNoViajar, paisesVisitados, presupuestoViaje, viajeros, type Compania, type PlanViaje } from '../../../sistemas/viajes';
 import { Bandera } from '../../Bandera';
+import { MapaMundo } from '../../MapaMundo';
 import { Gasto } from './piezas';
 
 export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: Mundo) => void }) {
@@ -64,6 +65,7 @@ export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: 
           <button className="boton principal" disabled={!!motivo} onClick={() => alCambiar(viajar(mundo, plan))}>Viajar <Gasto mundo={mundo} energia={energiaViaje(mundo, plan)} /></button>
         </section>
       ))}
+      <MapaMundo mundo={mundo} postales />
       {viajes.length > 0 && (
         <section>
           <h2>{visitados.size === 1 ? 'Tus viajes' : `Tus viajes por ${visitados.size} países`}</h2>

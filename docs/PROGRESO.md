@@ -4,13 +4,22 @@
 
 ## Estado actual
 
+**Versión 0.32.0 (guardado 30): más visual.** Terminada, a falta de que el usuario la revise. Decisiones: D-132 a D-137.
+- Gestos en las caras y cambios a la vista, salvo al envejecer.
+- Mapa de tu mundo, con postales.
+- Casas con imagen, comprar o alquilar, elegir en cuál vivir y precio final.
+- Joyas y objetos con dibujo; la joyería cambia cada año.
+- Mascotas por categorías, con más razas y un dibujo de cada una.
+
+**Siguiente:** lo que decida el usuario sobre los iconos en los botones (`docs/propuestas-visuales/4-acciones-reales.png`).
+
+### Versión 0.31.0
+
 **Versión 0.31.0 (guardado 30): inicio nuevo.** Terminada, a falta de que el usuario la revise. Decisiones: D-130 y D-131.
 - Iniciar → Continuar partida o Nueva partida → ranura.
 - Tres ranuras en vez de dos, con la cara de cada personaje.
 - Portada «Una ventana, una vida».
 - Medido con unas 270 vidas en España por versión: a los 60 años, 421.000 € de mediana (407.000 en la 0.29.0). La diferencia cabe en el azar, así que no se ha tocado el dinero. Tres límites de las pruebas eran demasiado justos para grupos de veinte personas y se han ampliado.
-
-**Siguiente:** lo que elija el usuario de las diez propuestas visuales (`docs/propuestas-visuales/`) y de los acontecimientos propuestos.
 
 ### Versión 0.30.0
 

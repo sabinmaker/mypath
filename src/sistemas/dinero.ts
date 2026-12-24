@@ -19,7 +19,7 @@ import { valorInversiones } from './inversiones';
 import { limitar } from './salud';
 import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
-import { cargas, costeCasa, desalojar, deudaHipotecas, habitar, hogar, lineasViviendas, tuParte, valorViviendas } from './viviendas';
+import { alquilerCasa, cargas, costeCasa, desalojar, deudaHipotecas, habitar, hogar, lineasViviendas, pisoAlquilado, tuParte, valorViviendas } from './viviendas';
 
 export interface Linea { concepto: string; importe: number }
 export interface Prestamo {
@@ -91,6 +91,8 @@ function hijosDependientes(mundo: Mundo) {
 /** Alquiler anual que pagarías en cada tipo de vivienda. */
 export function costeVivienda(mundo: Mundo, tipo: TipoVivienda, nivel = mundo.datos.dinero.nivel): number {
   if (tipo === 'familia' || tipo === 'propia' || tipo === 'pareja') return 0;
+  const piso = tipo === 'alquiler' ? pisoAlquilado(mundo) : null;
+  if (piso) return alquilerCasa(mundo, piso);
   const metro = alquilerMetro(protagonista(mundo).ciudadId, mundo.anio) * (1 + porLey(mundo, paisDe(mundo).id, 'alquiler'));
   if (tipo === 'compartido') return Math.round((metro * 21 + aqui(mundo, 130)) * 12);
   return Math.round(metro * (44 + (conviviente(mundo) ? 10 : 0) + Math.min(3, hijosDependientes(mundo).length) * 8) * 12 * NIVELES_VIDA[nivel].casa);
@@ -204,9 +206,12 @@ export function motivoNoMudar(mundo: Mundo, tipo: TipoVivienda): string | null {
   if (pareja && tipo !== 'alquiler') return 'Vives con tu pareja';
   if (tipo === 'familia') return !padresVivos(mundo).length ? 'Ya no tienes la casa de tus padres' : padresCerca(mundo) ? null : 'Tus padres viven en otra ciudad';
   if (efectivo < costeMudanza(mundo, tipo)) return `Necesitas ${enMoneda(mundo, costeMudanza(mundo, tipo))} para la entrada y la mudanza`;
+  return motivoNoPagarAlquiler(mundo, costeVivienda(mundo, tipo), tipo);
+}
+/** Quien alquila quiere ver ingresos o ahorros. */
+export function motivoNoPagarAlquiler(mundo: Mundo, alquiler: number, tipo: TipoVivienda = 'alquiler'): string | null {
+  const pareja = conviviente(mundo), { efectivo } = mundo.datos.dinero;
   const ingresos = (ingresoPrevisto(mundo)?.neto ?? 0) + (pareja ? netoDe(mundo, pareja) : 0) + (ayudas({ ...mundo, datos: { ...mundo.datos, dinero: { ...mundo.datos.dinero, vivienda: tipo } } }, ingresoPrevisto(mundo)?.neto ?? 0)[0]?.importe ?? 0);
-  const alquiler = costeVivienda(mundo, tipo);
-  // Quien alquila quiere ver ingresos o ahorros.
   return ingresos * 0.55 < alquiler && efectivo < alquiler * 1.5 ? 'Con tus ingresos y ahorros no te alquilan nada así' : null;
 }
 

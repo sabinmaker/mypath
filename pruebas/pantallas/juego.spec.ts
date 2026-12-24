@@ -341,7 +341,9 @@ test('salud y actividades', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: /^Tus viajes/ })).toBeVisible();
 
   await partes.getByRole('button', { name: 'Compras' }).click();
-  await page.getByRole('button', { name: 'Comprar anillo de acero' }).click();
+  await expect(page.locator('.listado .articulo').first()).toBeVisible();
+  await foto('20d-joyeria');
+  await page.getByRole('button', { name: /^Comprar / }).first().click();
   await libre(page);
   await expect(page.getByRole('heading', { name: 'Tus cosas' })).toBeVisible();
   await foto('20c-compras');
@@ -351,7 +353,16 @@ test('salud y actividades', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Jugar y pasar tiempo/ }).first().click();
   await expect(page.getByText('Hecho este año').first()).toBeVisible();
   await libre(page);
-  await page.getByRole('group', { name: 'Tipo de mascota' }).getByRole('button', { name: 'Exóticas' }).click();
+  const tipos = page.getByRole('list', { name: 'Tipo de mascota' });
+  await foto('21c-tipos-de-mascota');
+  await tipos.getByRole('button', { name: /^De casa/ }).click();
+  await page.getByRole('button', { name: 'Ver perro' }).click();
+  await page.getByRole('group', { name: 'Raza' }).getByRole('button', { name: /^Corgi/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Comprar: corgi');
+  await foto('21d-razas');
+  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: 'Todas las mascotas' }).click();
+  await tipos.getByRole('button', { name: /^Exóticas/ }).click();
   await page.getByRole('button', { name: 'Ver ajolote' }).click();
   await foto('21b-mascota-nueva');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
@@ -408,9 +419,15 @@ test('patrimonio', async ({ page }, info) => {
 
   await abrir('Casa', '24-casa');
   await page.getByRole('button', { name: /^Ver / }).first().click();
-  await expect(page.getByRole('dialog')).toContainText('Al firmar');
+  await expect(page.getByRole('dialog')).toContainText('Pagas al firmar');
+  await expect(page.getByRole('dialog')).toContainText('Precio final');
   await page.getByRole('dialog').getByRole('button', { name: '40 %' }).click();
   await foto('25-comprar-casa');
+  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('group', { name: 'Comprar o alquilar' }).getByRole('button', { name: 'Vivir de alquiler' }).click();
+  await page.getByRole('button', { name: /^Ver / }).first().click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Alquilar y mudarme' })).toBeVisible();
+  await foto('25b-alquilar-casa');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await page.getByRole('button', { name: 'Pagar toda la hipoteca' }).click();
   await expect(ultimo).toContainText('hipoteca');
@@ -1601,9 +1618,13 @@ test('lo que haces con alguien sale en un cuadro, se pide dinero, se queda con t
   await expect(cuadro.getByRole('heading', { name: 'Un día en familia' })).toBeVisible();
   await expect(cuadro.getByText('Os lleváis mejor')).toBeVisible();
   await foto('2-todos');
+  const pildoras = page.getByRole('list', { name: 'Lo que ha cambiado' });
+  await expect(pildoras).toHaveCount(0);
   await cuadro.getByRole('button', { name: 'Seguir' }).click();
   await expect(cuadro).toHaveCount(0);
+  await expect(pildoras).toContainText('Felicidad');
   await page.locator('.lista').getByRole('button', { name: /(Madre|Padre), / }).first().click();
+  await expect(pildoras).toHaveCount(0);
   await verTodas(page);
   await page.getByRole('button', { name: 'Darle un abrazo' }).click();
   await expect(cuadro.getByRole('heading', { name: 'Darle un abrazo' })).toBeVisible();

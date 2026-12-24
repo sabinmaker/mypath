@@ -6,7 +6,7 @@ import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { ciudadPorId } from '../datos/paises';
 import { porLey } from './legislacion';
-import { conviviente, puedePedir, type Linea } from './dinero';
+import { conviviente, motivoNoPagarAlquiler, puedePedir, type Linea } from './dinero';
 import { alquilerMetro, aqui, obra, redondo, ventaMetro } from './lugar';
 import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
@@ -37,10 +37,12 @@ export interface Compra { ofertaId: number; entrada: number; plazo: number; uso:
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
-    viviendas: { tuyas: Vivienda[]; ofertas: OfertaCasa[]; siguiente: number };
+    viviendas: { tuyas: Vivienda[]; ofertas: OfertaCasa[]; siguiente: number; /** La casa concreta en la que vives de alquiler. Sin ella, es un piso corriente. */ alquiler?: OfertaCasa };
   }
   interface Eventos {
     'vivienda.comprar': Compra;
+    /** Irte a vivir de alquiler a una de las casas anunciadas. */
+    'vivienda.alquilar': { ofertaId: number };
     'vivienda.vender': { id: number };
     'vivienda.reformar': { id: number; reforma: Reforma };
     'vivienda.usar': { id: number; uso: Uso };
@@ -88,7 +90,27 @@ const general = (mundo: Mundo): string | null =>
 /** Lo que costaría comprar así una casa. */
 export function presupuesto(mundo: Mundo, precio: number, entrada: number, plazo: number, aMedias: boolean) {
   const mia = aMedias ? 0.5 : 1, hipoteca = Math.round(precio * (1 - entrada));
-  return { alFirmar: Math.round((precio * (entrada + GASTOS_COMPRA)) * mia), gastos: Math.round(precio * GASTOS_COMPRA * mia), hipoteca, cuota: hipoteca ? cuotaHipoteca(hipoteca, plazo, mundo.datos.mercado.interes) * mia : 0 };
+  const alFirmar = Math.round((precio * (entrada + GASTOS_COMPRA)) * mia), cuota = hipoteca ? cuotaHipoteca(hipoteca, plazo, mundo.datos.mercado.interes) * mia : 0;
+  // Lo que habrás pagado cuando la casa sea tuya del todo.
+  const total = Math.round(alFirmar + cuota * plazo);
+  return { alFirmar, entrada: Math.round(precio * entrada * mia), gastos: Math.round(precio * GASTOS_COMPRA * mia), hipoteca, cuota, intereses: hipoteca ? Math.max(0, Math.round(cuota * plazo - hipoteca * mia)) : 0, total };
+}
+
+/** La casa anunciada en la que vives de alquiler, si es una de ellas. */
+export function pisoAlquilado(mundo: Mundo): OfertaCasa | null {
+  const { alquiler } = mundo.datos.viviendas;
+  return alquiler && mundo.datos.dinero.vivienda === 'alquiler' && alquiler.ciudadId === protagonista(mundo).ciudadId ? alquiler : null;
+}
+/** Al entrar se paga un mes por adelantado y la mudanza. */
+export const costeEntrarDeAlquiler = (mundo: Mundo, e: Edificio) => Math.round(alquilerCasa(mundo, e) / 12) + aqui(mundo, 300);
+export const ESTADO_ALQUILABLE = 35;
+export function motivoNoAlquilar(mundo: Mundo, ofertaId: number): string | null {
+  const comun = general(mundo), oferta = mundo.datos.viviendas.ofertas.find((o) => o.id === ofertaId);
+  if (comun) return comun;
+  if (!oferta) return 'Esa casa ya no se alquila';
+  if (oferta.estado < ESTADO_ALQUILABLE) return 'Está demasiado estropeada: solo se vende';
+  const entrar = costeEntrarDeAlquiler(mundo, oferta);
+  return mundo.datos.dinero.efectivo < entrar ? `Para entrar necesitas ${enMoneda(mundo, entrar)}` : motivoNoPagarAlquiler(mundo, alquilerCasa(mundo, oferta));
 }
 
 export function motivoNoAMedias(mundo: Mundo, precio: number, entrada: number): string | null {
@@ -161,6 +183,7 @@ export function motivoNoUsar(mundo: Mundo, v: Vivienda, uso: Uso): string | null
 /** Quien se va de su casa la deja vacía. */
 export function desalojar(mundo: Mundo) {
   for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
+  delete mundo.datos.viviendas.alquiler;
 }
 /** Te muda a una casa tuya. La anterior, si era tuya, queda vacía. */
 export function habitar(mundo: Mundo, v: Vivienda) {
@@ -250,11 +273,27 @@ export const viviendas: Sistema = {
         ctx.emitir('diario.anotar', { texto: `Habéis vendido la casa que teníais a medias. Te han quedado ${enMoneda(mundo, tuyo)}.`, importante: true, tipo: 'dinero' });
       } else pasarAnio(ctx, v);
     }
+    const piso = pisoAlquilado(mundo);
+    if (!piso) delete mundo.datos.viviendas.alquiler;
+    else if (CASAS[piso.tipo].animo) ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: CASAS[piso.tipo].animo * 0.5 });
     if (edadDe(mundo, yo) >= 18) anunciar(ctx);
   },
 
   escucha: {
-    'residencia.cambia': (ctx) => anunciar(ctx),
+    'residencia.cambia': (ctx) => { if (!pisoAlquilado(ctx.mundo)) delete ctx.mundo.datos.viviendas.alquiler; anunciar(ctx); },
+
+    'vivienda.alquilar'(ctx, { ofertaId }) {
+      const { mundo } = ctx, d = mundo.datos.viviendas, motivo = motivoNoAlquilar(mundo, ofertaId);
+      if (motivo) throw new Error(motivo);
+      const oferta = d.ofertas.find((o) => o.id === ofertaId)!, primera = mundo.datos.dinero.vivienda === 'familia';
+      ctx.emitir('dinero.mueve', { concepto: 'Entrada y mudanza', importe: -costeEntrarDeAlquiler(mundo, oferta) });
+      desalojar(mundo);
+      mundo.datos.dinero.vivienda = 'alquiler';
+      d.alquiler = oferta;
+      d.ofertas = d.ofertas.filter((o) => o !== oferta);
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: primera ? 10 : 4 });
+      ctx.emitir('diario.anotar', { texto: `Te has mudado de alquiler: ${describirCasa(oferta).replace(/^./, (c) => c.toLowerCase())}, por ${enMoneda(mundo, alquilerCasa(mundo, oferta) / 12)} al mes. La primera noche has cenado en el suelo, y te ha encantado.`, importante: true, tipo: 'dinero' });
+    },
 
     'vivienda.comprar'(ctx, compra) {
       const { mundo } = ctx, d = mundo.datos.viviendas;

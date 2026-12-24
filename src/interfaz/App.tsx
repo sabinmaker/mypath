@@ -14,6 +14,7 @@ import { Red } from './Red';
 import { DialogoGuardar } from './DialogoGuardar';
 import { CuadroMomento } from './Momento';
 import { momentosDe, type Momento } from './momentos';
+import { cambiosEntre, type Cambios } from './cambios';
 import { Escena } from './Escena';
 import { luz } from './luz';
 import { almacen, pc } from './plataforma';
@@ -88,19 +89,23 @@ export function App() {
   const [final, setFinal] = useState(false);
   /** Lo importante que acaba de pasar, en cola para enseñarlo de uno en uno. */
   const [momentos, setMomentos] = useState<Momento[]>([]);
+  /** Lo que ha sumado o restado lo último que has hecho. */
+  const [cambios, setCambios] = useState<Cambios | null>(null);
+  const mirando = mundo && apartado === 'relaciones' && elegida && mundo.datos.vinculos.con[elegida] ? elegida : mundo?.protagonistaId ?? '';
   const cambiar = useCallback((nuevo: Mundo) => {
+    setCambios((c) => cambiosEntre(mundo, nuevo, mirando, (c?.vez ?? 0) + 1));
     setFinal(!!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento);
     setMomentos((cola) => [...cola, ...momentosDe(mundo, nuevo)]);
     setMundo(nuevo);
     setSinGuardar(true);
-  }, [mundo]);
+  }, [mundo, mirando]);
 
   const empezar = (opciones: OpcionesVida) => {
     cambiar(nuevaVida(semillaNueva(), new Date().getFullYear(), opciones));
     setCreando(false);
     ir('anio');
   };
-  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setVisita((n) => n + 1); };
+  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setVisita((n) => n + 1); };
   const irAActividades = (p: ParteActividades | null) => { ir('actividades'); setParte(p); };
   const irACasa = () => { ir('patrimonio'); setPartePatrimonio('casa'); };
   const irA = (destino: Salida) => {
@@ -121,7 +126,7 @@ export function App() {
 
   const dialogos = (
     <>
-      {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0]} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
+      {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0]} cambios={cambios} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
       {salida && !guardando && (
         <Dialogo titulo="Tienes cambios sin guardar" alCerrar={() => setSalida(null)}>
           <p>Si continúas sin guardar, perderás lo vivido desde el último guardado.</p>
@@ -175,11 +180,9 @@ export function App() {
 
   const sitio = MENU.find((m) => m.dentro.some(([id]) => id === apartado))!;
 
-  const mirando = apartado === 'relaciones' && elegida && mundo.datos.vinculos.con[elegida] ? elegida : mundo.protagonistaId;
-
   return (
     <div className={`juego ${apartado === 'anio' || mirando !== mundo.protagonistaId ? '' : 'recogido'}`} style={luz(edadDe(mundo, protagonista(mundo)))}>
-      <Escena mundo={mundo} id={mirando} />
+      <Escena mundo={mundo} id={mirando} cambios={momentos.length ? null : cambios} />
       <div className="barra">
       <nav className="menu" aria-label="Principal">
         {MENU.map((m) => { const nombre = m.dentro[0]![0] === 'anio' && !viva ? 'Tu vida' : m.nombre; return (
@@ -215,7 +218,7 @@ export function App() {
         <Red lugar={`${apartado}|${elegida}|${mundo.anio}`} alVolver={apartado === 'anio' ? undefined : () => ir('anio')}>
         {apartado === 'perfil' ? <Perfil mundo={mundo} inicio={partePerfil} alCambiar={cambiar} alSeguir={seguir} />
           : apartado === 'relaciones' ? (
-            <Relaciones mundo={mundo} elegida={elegida} alElegir={setElegida} alCambiar={cambiar}
+            <Relaciones mundo={mundo} elegida={elegida} alElegir={(id) => { setElegida(id); setCambios(null); }} alCambiar={cambiar}
               alActuar={(id, accion) => cambiar(actuar(mundo, id, accion))} alConocer={() => cambiar(conocerGente(mundo))} alQuedar={(grupo) => cambiar(quedar(mundo, grupo))}
               alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} alSeguir={seguir} />
           )

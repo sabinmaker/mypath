@@ -8,7 +8,7 @@ import { esReal } from '../../sistemas/corona';
 import { custodiaDe } from '../../sistemas/descendencia';
 import { conviviente } from '../../sistemas/dinero';
 import { hermanosDe, hijosDe, parejaActual } from '../../sistemas/parentesco';
-import { describirCasa, hogar } from '../../sistemas/viviendas';
+import { describirCasa, hogar, pisoAlquilado } from '../../sistemas/viviendas';
 import { animal, cuadro, en, farol, flores, l, libros, o, p, planta, r, serie } from './formas';
 
 export type Sala = 'salon' | 'cocina' | 'dormitorio' | 'ninos' | 'cosas' | 'garaje' | 'jardin' | 'terraza';
@@ -54,7 +54,7 @@ export function convivientes(mundo: Mundo): { mayores: string[]; pequenos: strin
 }
 
 export function tuHogar(mundo: Mundo): Hogar {
-  const yo = protagonista(mundo), edad = edadDe(mundo, yo), { vivienda } = mundo.datos.dinero, casa = vivienda === 'propia' ? hogar(mundo) : null;
+  const yo = protagonista(mundo), edad = edadDe(mundo, yo), { vivienda } = mundo.datos.dinero, casa = vivienda === 'propia' ? hogar(mundo) : pisoAlquilado(mundo);
   const cosas: CosaTuya[] = [
     ...mundo.datos.coleccion.piezas.map((x) => ({ clave: `p${x.id}`, nombre: x.nombre, pieza: x.tipo })),
     ...mundo.datos.bienes.objetos.map((x) => { const f = objetoPorId(x.ficha); return { clave: `o${x.id}`, nombre: f.nombre, pieza: (f.clase === 'reloj' ? 'reloj' : f.grupo === 'Instrumentos' ? 'instrumento' : f.grupo === 'Coleccionables' ? 'cromo' : f.grupo === 'Antiguos' ? 'mueble' : f.grupo === 'Regalos' ? 'regalo' : 'joya') as CosaTuya['pieza'] }; }),

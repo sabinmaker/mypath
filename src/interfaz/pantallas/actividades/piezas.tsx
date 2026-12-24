@@ -51,9 +51,10 @@ export function Gasto({ mundo, energia }: { mundo: Mundo; energia: number }) {
   return <small className={`gasto ${falta ? 'falta' : ''}`}><Zap aria-hidden size={14} />{energia < 0 ? `+${-energia}` : energia}<span className="oculto"> de energía{falta ? ', no te llega' : ''}</span></small>;
 }
 
-export function Fila({ titulo, detalle, precio, gasto, motivo, boton, etiqueta: aria, alPulsar }: { titulo: ReactNode; detalle?: ReactNode; precio?: string; gasto?: ReactNode; motivo: string | null; boton: string; etiqueta: string; alPulsar: () => void }) {
+export function Fila({ dibujo, titulo, detalle, precio, gasto, motivo, boton, etiqueta: aria, alPulsar }: { dibujo?: ReactNode; titulo: ReactNode; detalle?: ReactNode; precio?: string; gasto?: ReactNode; motivo: string | null; boton: string; etiqueta: string; alPulsar: () => void }) {
   return (
-    <li>
+    <li className={dibujo ? 'con-dibujo' : undefined}>
+      {dibujo}
       <span><strong>{titulo}</strong>{detalle && <small>{detalle}</small>}{propio(motivo) && <small className="falta">{propio(motivo)}</small>}</span>
       <span className="cifra">{precio && <b>{precio}</b>}{gasto}</span>
       <button className="boton" disabled={!!motivo} onClick={alPulsar} aria-label={aria}>{boton}</button>

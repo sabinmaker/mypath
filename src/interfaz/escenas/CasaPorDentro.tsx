@@ -5,7 +5,8 @@ import type { Mundo } from '../../motor/tipos';
 import { etiqueta, vinculoCon } from '../../sistemas/vinculos';
 import { Foto } from '../Retrato';
 import { Dibujo, Escenario, figura, talla } from './Escenario';
-import { animal, joya, p, pieza, r, regalo, serie, vehiculo, ventanas } from './formas';
+import { joya, p, pieza, r, regalo, serie, vehiculo, ventanas } from './formas';
+import { dibujoMascota, VISTA_MASCOTA } from './mascotas';
 import { GRIETAS, SALAS, tuHogar, type CosaTuya, type Hogar as Datos } from './hogar';
 
 const TEJADO: Record<Datos['tejado'], string> = {
@@ -45,7 +46,7 @@ export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: {
                     })}
                   </div>
                 )}
-                {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista="-16 -92 112 94" s={animal(m.especie)} /><span>{m.nombre}</span></button>; })}</div>}
+                {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista={VISTA_MASCOTA} s={dibujoMascota(m.especie, m.raza)} /><span>{m.nombre}</span></button>; })}</div>}
                 {sala === 'garaje' && (
                   <button type="button" className="aparcado" onClick={() => alBienes('bienes')} aria-label={`Lo que conduces: ${bienes.vehiculos.map((v) => vehiculoPorId(v.modelo).nombre).join(', ')}`}>
                     {bienes.vehiculos.slice(0, 2).map((v) => { const f = vehiculoPorId(v.modelo); return <Dibujo key={v.id} vista="-4 -22 142 86" s={vehiculo(f.tipo === 'ligero' ? (/ciclomotor/.test(f.id) ? 'moto' : /cuadriciclo/.test(f.id) ? 'coche' : 'bici') : f.tipo, colorCoche[v.id % 6])} />; })}

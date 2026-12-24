@@ -1,4 +1,6 @@
 /** Lo que se puede comprar, guardar, regalar y vender. Todas las marcas son inventadas. */
+import { escaparate, fabricar, type Gema, type Metal } from './joyas';
+
 export type GrupoObjeto = 'Accesorios' | 'Lujo' | 'Instrumentos' | 'Coleccionables' | 'Regalos' | 'Antiguos';
 export const GRUPOS_OBJETO: [GrupoObjeto, nombre: string][] = [['Accesorios', 'Joyas y accesorios'], ['Lujo', 'Artículos de lujo'], ['Instrumentos', 'Instrumentos'], ['Coleccionables', 'Coleccionables'], ['Regalos', 'Regalos']];
 export type ClaseObjeto = 'anillo' | 'cadena' | 'collar' | 'pulsera' | 'pendientes' | 'reloj' | 'broche';
@@ -26,7 +28,10 @@ export interface FichaObjeto {
   para?: 'ninos' | 'pareja';
   /** Se estropea si no lo regalas pronto. */
   dura?: 1;
+  /** Cómo es, para dibujarlo: forma, metal y piedra. */
+  forma?: FormaJoya;
 }
+export interface FormaJoya { estilo: string; metal: Metal; gema?: Gema }
 type Extra = Partial<Pick<FichaObjeto, 'aficion' | 'para' | 'dura'>>;
 const animoPor = (precio: number) => Math.round(Math.min(9, 0.5 + Math.log10(precio) * 1.35) * 2) / 2;
 /** Los accesorios pierden al salir de la tienda y los muy buenos aguantan mejor. */
@@ -127,6 +132,11 @@ const vieja = (id: string, nombre: string, precio: number, tendencia: number, af
 const RETIRADOS = [vieja('movil', 'Móvil de gama alta', 1150, -0.35), vieja('portatil', 'Ordenador portátil', 1300, -0.3), vieja('consola', 'Consola de videojuegos', 520, -0.25, 'videojuegos'), vieja('camara', 'Cámara de fotos profesional', 2100, -0.18, 'fotografia'), vieja('televisor', 'Televisor enorme', 1600, -0.32), vieja('telescopio', 'Telescopio motorizado', 1450, -0.12, 'astronomia')];
 
 const porId = new Map([...OBJETOS, ...RETIRADOS].map((x) => [x.id, x]));
+/** Joyas y accesorios: los de siempre y los que salen del taller. */
+const JOYAS = [...OBJETOS.filter((o) => o.grupo === 'Accesorios'), ...fabricar(joya)];
+for (const x of JOYAS) porId.set(x.id, x);
+/** Lo que hay en la joyería un año. `vida` cambia el orden de una vida a otra. */
+export const enLaJoyeria = (clase: ClaseObjeto, anio: number, vida: number) => escaparate(JOYAS, clase, anio, vida);
 export function objetoPorId(id: string): FichaObjeto {
   const x = porId.get(id);
   if (!x) throw new Error(`No existe el objeto ${id}`);

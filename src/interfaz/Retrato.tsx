@@ -4,16 +4,17 @@ import type { Mundo, Sexo } from '../motor/tipos';
 import type { Aspecto } from '../sistemas/aspecto';
 import { luz } from './luz';
 import { dibujar } from './retratos/dibujo';
+import type { Gesto } from './retratos/gestos';
 import { poseDe } from './retratos/pose';
 
 const TAMANOS = { grande: [1120, 1000], media: [360, 450], pequena: [192, 240] } as const;
 export type Tamano = keyof typeof TAMANOS;
 
 /** Una persona sin fondo, dibujada al momento. */
-export function Foto({ aspecto, sexo, edad, tamano = 'media', elegido = false }: { aspecto: Aspecto; sexo: Sexo; edad: number; tamano?: Tamano; elegido?: boolean }) {
-  const [ancho, alto] = TAMANOS[tamano], lienzo = useRef<HTMLCanvasElement>(null), clave = `${tamano}|${sexo}|${edad}|${elegido}|${JSON.stringify(aspecto)}`;
+export function Foto({ aspecto, sexo, edad, tamano = 'media', elegido = false, gesto = null }: { aspecto: Aspecto; sexo: Sexo; edad: number; tamano?: Tamano; elegido?: boolean; gesto?: Gesto | null }) {
+  const [ancho, alto] = TAMANOS[tamano], lienzo = useRef<HTMLCanvasElement>(null), clave = `${tamano}|${sexo}|${edad}|${elegido}|${gesto}|${JSON.stringify(aspecto)}`;
   // `clave` resume todo lo demás.
-  useLayoutEffect(() => dibujar(lienzo.current!.getContext('2d')!, poseDe(aspecto, sexo, edad, elegido), ancho, alto, tamano === 'grande'), [clave]);
+  useLayoutEffect(() => dibujar(lienzo.current!.getContext('2d')!, poseDe(aspecto, sexo, edad, elegido), ancho, alto, tamano === 'grande', gesto), [clave]);
   return <canvas ref={lienzo} className="foto" width={ancho} height={alto} />;
 }
 

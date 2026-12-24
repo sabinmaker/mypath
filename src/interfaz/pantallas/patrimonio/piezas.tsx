@@ -4,11 +4,12 @@ import type { Mundo } from '../../../motor/tipos';
 export interface PropsPatrimonio { mundo: Mundo; alCambiar: (mundo: Mundo) => void; /** Abre la pantalla para irse a otra ciudad. */ alMudarse?: () => void }
 
 /** Una línea de una lista con su cifra y su botón. */
-export function Fila({ titulo, detalle, precio, bajo, motivo, boton, etiqueta, alPulsar }: {
-  titulo: ReactNode; detalle?: ReactNode; precio?: string; bajo?: ReactNode; motivo?: string | null; boton?: string; etiqueta?: string; alPulsar?: () => void;
+export function Fila({ dibujo, titulo, detalle, precio, bajo, motivo, boton, etiqueta, alPulsar }: {
+  dibujo?: ReactNode; titulo: ReactNode; detalle?: ReactNode; precio?: string; bajo?: ReactNode; motivo?: string | null; boton?: string; etiqueta?: string; alPulsar?: () => void;
 }) {
   return (
-    <li>
+    <li className={dibujo ? 'con-dibujo' : undefined}>
+      {dibujo}
       <span><strong>{titulo}</strong>{detalle && <small>{detalle}</small>}{propio(motivo ?? null) && <small className="falta">{propio(motivo ?? null)}</small>}</span>
       <span className="cifra">{precio && <b>{precio}</b>}{bajo && <small>{bajo}</small>}</span>
       {boton && <button className="boton" disabled={!!motivo} onClick={alPulsar} aria-label={etiqueta}>{boton}</button>}

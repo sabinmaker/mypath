@@ -626,11 +626,29 @@ Pedido por el usuario (24-12-2026). «Iniciar» lleva a «Continuar partida» y 
 ### D-131. Portada «Una ventana, una vida»
 Elegida por el usuario (24-12-2026) entre tres, que están en `docs/propuesta-portada/`. Un edificio de noche con una persona distinta en cada ventana, que cambian cada vez que se abre el juego. Sustituye al paisaje con el árbol.
 
+### D-132. Gestos en las caras
+Propuesta 3, elegida por el usuario (24-12-2026). La cara sonríe, se entristece, se enfada o se sorprende según lo que acaba de pasar, en la ficha y en el cuadro de cada interacción. Es el mismo personaje de siempre: solo se mueven cejas, ojos y boca.
+
+### D-133. Los cambios, a la vista
+Propuesta 5, elegida por el usuario. Al hacer algo sale lo que ha sumado o restado, y en cada medidor un tramo rayado. **Al envejecer un año no se enseña**, por petición expresa: solo tras interactuar o hacer una actividad. Tampoco al cargar una partida ni al cambiar de personaje.
+
+### D-134. Tu mundo
+Propuesta 8, elegida por el usuario. En Viajes, un mapa con los países donde se ha vivido y a los que se ha viajado, y una postal de los últimos viajes. Sale de los datos que ya se guardaban.
+
+### D-135. Comprar o vivir de alquiler
+Pedido por el usuario. Las casas anunciadas se compran o se alquilan, y se elige entre todas las propias en cuál vivir. El presupuesto acaba en el precio final: lo que se paga al firmar más todas las cuotas. Las casas en muy mal estado solo se venden. Cada casa tiene su fachada, según tipo, zona y estado.
+
+### D-136. Joyería nueva cada año
+Pedido por el usuario. Las joyas se combinan por estilo, metal y gema, y el escaparate cambia cada año; dentro del año es el mismo. Todos los objetos llevan dibujo. Las joyas ya compradas se conservan.
+
+### D-137. Mascotas por categorías y razas
+Pedido por el usuario. Las categorías van en vertical y con dibujo; dentro, cada animal, y al elegirlo, sus razas dibujadas. Hay más razas de todos los animales; de perro, 45. Al adoptar en una protectora no se elige raza, como antes.
+
 ## Pendientes
 
 ### P-04. Propuestas visuales
-**Estado:** a la espera de lo que decida el usuario.
-Hay diez, dibujadas en `docs/propuestas-visuales/`. No se hace ninguna hasta que diga cuáles.
+**Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.
+La 4, iconos en los botones, espera a que el usuario vea cómo quedarían las acciones reales: `docs/propuestas-visuales/4-acciones-reales.png`. Los acontecimientos propuestos no se añaden todavía.
 
 ### P-03. Interfaz nueva
 **Estado:** sustituida en parte por D-109, a la espera de lo que decida el usuario.

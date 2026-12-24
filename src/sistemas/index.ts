@@ -279,6 +279,7 @@ export const estudiarIdioma = (mundo: Mundo, idioma: string): Mundo => motor.env
 export const comprarCasa = (mundo: Mundo, compra: Compra): Mundo => motor.enviar(mundo, 'vivienda.comprar', compra);
 export const venderCasa = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.vender', { id });
 export const reformarCasa = (mundo: Mundo, id: number, reforma: Reforma): Mundo => motor.enviar(mundo, 'vivienda.reformar', { id, reforma });
+export const alquilarCasa = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'vivienda.alquilar', { ofertaId });
 export const usarCasa = (mundo: Mundo, id: number, uso: Uso): Mundo => motor.enviar(mundo, 'vivienda.usar', { id, uso });
 export const cancelarHipoteca = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.amortizar', { id });
 export const examinarse = (mundo: Mundo, carnet: Carnet, respuestas?: number[]): Mundo => motor.enviar(mundo, 'carnet.examen', { carnet, ...(respuestas && { respuestas }) });

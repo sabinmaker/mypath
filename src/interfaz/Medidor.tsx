@@ -3,13 +3,13 @@ export const palabra = (valor: number, escala: [string, string, string, string])
 /** En el estrés, más es peor. */
 export const palabraEstres = (valor: number) => palabra(valor, ['Al límite', 'Alto', 'Llevadero', 'Bajo']);
 
-/** `tope` marca hasta dónde puede llegar. */
-export function Medidor({ nombre, valor, texto, tope }: { nombre: string; valor: number; texto: string; tope?: number }) {
+/** `tope` marca hasta dónde puede llegar; `suma`, lo que acaba de subir o bajar. */
+export function Medidor({ nombre, valor, texto, tope, suma = 0 }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number }) {
   return (
     <div className="medidor">
       <span>{nombre}</span><b>{texto}</b><output>{valor}</output>
       <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${valor} de 100${texto && `, ${texto}`}${tope ? `, puede llegar a ${tope}` : ''}`}>
-        <i style={{ transform: `scaleX(${valor / 100})` }} />{tope !== undefined && <u style={{ left: `${tope}%` }} />}
+        <i style={{ transform: `scaleX(${valor / 100})` }} />{suma !== 0 && <s className={suma > 0 ? 'sube' : 'baja'} style={{ left: `${Math.min(valor, valor - suma)}%`, width: `${Math.abs(suma)}%` }} />}{tope !== undefined && <u style={{ left: `${tope}%` }} />}
       </div>
     </div>
   );

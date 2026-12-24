@@ -289,6 +289,7 @@ export const mascotas: Sistema = {
     },
 
     'residencia.cambia': (ctx) => mudarse(ctx),
+    'vivienda.alquilar': (ctx) => mudarse(ctx),
     'vivienda.usar': (ctx, { uso }) => { if (uso === 'hogar') mudarse(ctx); },
     'vivienda.comprar': (ctx, { uso }) => { if (uso === 'hogar') mudarse(ctx); },
 

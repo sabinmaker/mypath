@@ -3,6 +3,7 @@ import { edadDe } from '../../motor/consultas';
 import type { Mundo, Sexo } from '../../motor/tipos';
 import type { Aspecto } from '../../sistemas/aspecto';
 import { Foto } from '../Retrato';
+import type { Gesto } from '../retratos/gestos';
 import { pala } from './formas';
 import { DECORADOS, type NombreDecorado } from './decorados';
 
@@ -11,7 +12,7 @@ export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', 
   return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false" dangerouslySetInnerHTML={{ __html: s }} />;
 });
 
-export interface Figura { clave: string; aspecto: Aspecto; sexo: Sexo; edad: number; elegido?: boolean; ausente?: boolean }
+export interface Figura { clave: string; aspecto: Aspecto; sexo: Sexo; edad: number; elegido?: boolean; ausente?: boolean; gesto?: Gesto | null }
 /** Quien vive en la partida, con la edad que tenía entonces si se indica. */
 export function figura(mundo: Mundo, id: string | undefined, edad?: number): Figura | null {
   const p = id ? mundo.personas[id] : undefined, aspecto = id ? mundo.datos.aspecto[id] : undefined;
@@ -39,7 +40,7 @@ export function Escenario({ lugar, gente, clase = '', sitios: fijos, levanta, de
       <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={fondo} />
       {detras}
       {quienes.map((g, i) => (
-        <span key={g.clave} className={g.ausente ? 'figura ausente' : 'figura'} style={{ left: `${sitios[i]}%`, height: `${74 * talla(g.edad)}%` }}><Foto aspecto={g.aspecto} sexo={g.sexo} edad={g.edad} elegido={!!g.elegido} />{levanta === i && <Pala numero={12 + i * 17} />}</span>
+        <span key={g.clave} className={g.ausente ? 'figura ausente' : 'figura'} style={{ left: `${sitios[i]}%`, height: `${74 * talla(g.edad)}%` }}><Foto aspecto={g.aspecto} sexo={g.sexo} edad={g.edad} elegido={!!g.elegido} gesto={g.gesto ?? null} />{levanta === i && <Pala numero={12 + i * 17} />}</span>
       ))}
       <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={frente} />
       {children}

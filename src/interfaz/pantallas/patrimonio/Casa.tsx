@@ -3,40 +3,66 @@ import { ciudadPorId } from '../../../datos/paises';
 import { NOMBRE_VIVIENDA, type TipoVivienda } from '../../../datos/precios';
 import { ENTRADAS, GASTOS_VENTA, PLAZOS, REFORMAS, type Reforma } from '../../../datos/viviendas';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
-import { cancelarHipoteca, comprarCasa, mudarse, reformarCasa, usarCasa, venderCasa } from '../../../sistemas';
+import { alquilarCasa, cancelarHipoteca, comprarCasa, mudarse, reformarCasa, usarCasa, venderCasa } from '../../../sistemas';
 import { conviviente, costeMudanza, costeVivienda, motivoNoMudar, padresVivos } from '../../../sistemas/dinero';
+import { aqui as enLugar } from '../../../sistemas/lugar';
 import { enMoneda } from '../../../sistemas/textos';
 import {
-  alquilerCasa, alVenderCasa, costeCasa, costeReforma, describirCasa, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoVenderCasa, presupuesto, tuParte, valorCasa, type OfertaCasa, type Vivienda,
+  alquilerCasa, alVenderCasa, costeCasa, costeEntrarDeAlquiler, costeReforma, describirCasa, ESTADO_ALQUILABLE, motivoNoAlquilar, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoVenderCasa, pisoAlquilado, presupuesto, tuParte, valorCasa, type OfertaCasa, type Vivienda,
 } from '../../../sistemas/viviendas';
 import { Dialogo } from '../../Dialogo';
 import { Opciones } from '../../Opciones';
+import { fachada } from '../../escenas/casas';
+import { Dibujo } from '../../escenas/Escenario';
 import { Datos, Fila, palabraEstado, porcentaje, propio, type PropsPatrimonio } from './piezas';
 
-function Comprar({ mundo, alCambiar, oferta, alCerrar }: PropsPatrimonio & { oferta: OfertaCasa; alCerrar: () => void }) {
-  const [entrada, setEntrada] = useState('0.2');
-  const [plazo, setPlazo] = useState('25');
-  const [uso, setUso] = useState<'hogar' | 'inversion'>('hogar');
-  const [quien, setQuien] = useState<'solo' | 'medias'>('solo');
-  const pareja = conviviente(mundo), aMedias = quien === 'medias', e = Number(entrada);
-  const compra = { ofertaId: oferta.id, entrada: e, plazo: Number(plazo), uso, aMedias };
-  const p = presupuesto(mundo, oferta.precio, e, Number(plazo), aMedias), motivo = motivoNoComprar(mundo, compra);
+/** Cómo se ve por fuera. */
+const Fachada = ({ de }: { de: Parameters<typeof fachada>[0] }) => <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(de)} />;
+type Trato = 'compra' | 'alquiler';
+const TRATOS: [Trato, string][] = [['compra', 'Comprar'], ['alquiler', 'Vivir de alquiler']];
+
+function Anuncio({ mundo, alCambiar, oferta, trato: primero, alCerrar }: PropsPatrimonio & { oferta: OfertaCasa; trato: Trato; alCerrar: () => void }) {
+  const [trato, setTrato] = useState(primero), [entrada, setEntrada] = useState('0.2'), [plazo, setPlazo] = useState('25');
+  const [uso, setUso] = useState<'hogar' | 'inversion'>('hogar'), [quien, setQuien] = useState<'solo' | 'medias'>('solo');
+  const pareja = conviviente(mundo), aMedias = quien === 'medias', e = Number(entrada), renta = alquilerCasa(mundo, oferta), seAlquila = oferta.estado >= ESTADO_ALQUILABLE;
+  const compra = { ofertaId: oferta.id, entrada: e, plazo: Number(plazo), uso, aMedias }, comprando = trato === 'compra';
+  const p = presupuesto(mundo, oferta.precio, e, Number(plazo), aMedias), motivo = comprando ? motivoNoComprar(mundo, compra) : motivoNoAlquilar(mundo, oferta.id);
+  const tuya = aMedias ? 'Tu parte de la ' : '';
   return (
     <Dialogo titulo={describirCasa(oferta)} alCerrar={alCerrar}>
-      <p>{palabraEstado(oferta.estado)}. Piden {enMoneda(mundo, oferta.precio)}. En alquiler daría unos {enMoneda(mundo, alquilerCasa(mundo, oferta) / 12)} al mes, y mantenerla cuesta {enMoneda(mundo, costeCasa(mundo, oferta))} al año.</p>
-      <div className="formulario">
-        <div><h3>Entrada</h3><Opciones nombre="Entrada" valor={entrada} opciones={ENTRADAS.map((x) => [String(x), x === 1 ? 'Todo' : `${x * 100} %`])} alElegir={setEntrada} /></div>
-        {e < 1 && <div><h3>Años de hipoteca</h3><Opciones nombre="Años de hipoteca" valor={plazo} opciones={PLAZOS.map((x) => [String(x), String(x)])} alElegir={setPlazo} /></div>}
-        <div><h3>Para qué</h3><Opciones nombre="Para qué" valor={uso} opciones={[['hogar', 'Vivir en ella'], ['inversion', 'Alquilarla o venderla']]} alElegir={setUso} /></div>
-        {pareja && <div><h3>Quién compra</h3><Opciones nombre="Quién compra" valor={quien} opciones={[['solo', 'Solo tú'], ['medias', `A medias con ${persona(mundo, pareja).nombre}`]]} alElegir={setQuien} />{!aMedias && motivoNoAMedias(mundo, oferta.precio, e) && <p className="tranquilo">{motivoNoAMedias(mundo, oferta.precio, e)}.</p>}</div>}
-      </div>
-      <Datos datos={[
-        [aMedias ? 'Tu parte al firmar' : 'Al firmar', enMoneda(mundo, p.alFirmar)], ['De eso, agencia y notaría', enMoneda(mundo, p.gastos)],
-        ...(p.cuota ? [[aMedias ? 'Tu parte de la cuota' : 'Cuota', `${enMoneda(mundo, p.cuota / 12)} al mes`], ['Interés', porcentaje(mundo.datos.mercado.interes).slice(1)]] as [string, string][] : []),
-      ]} />
+      <Fachada de={oferta} />
+      <p>{palabraEstado(oferta.estado)}. {seAlquila ? 'Puedes comprarla o vivir en ella de alquiler.' : 'Solo se vende: así como está, nadie puede alquilarla.'}</p>
+      {seAlquila && <div className="grandes"><Opciones nombre="Comprar o alquilar" valor={trato} opciones={TRATOS} alElegir={setTrato} /></div>}
+      {comprando ? (
+        <>
+          <div className="formulario">
+            <div><h3>Entrada</h3><Opciones nombre="Entrada" valor={entrada} opciones={ENTRADAS.map((x) => [String(x), x === 1 ? 'Todo' : `${x * 100} %`])} alElegir={setEntrada} /></div>
+            {e < 1 && <div><h3>Años de hipoteca</h3><Opciones nombre="Años de hipoteca" valor={plazo} opciones={PLAZOS.map((x) => [String(x), String(x)])} alElegir={setPlazo} /></div>}
+            <div><h3>Cuando sea tuya</h3><Opciones nombre="Cuando sea tuya" valor={uso} opciones={[['hogar', 'Me mudo a ella'], ['inversion', 'Sigo donde vivo']]} alElegir={setUso} />{uso === 'inversion' && <p className="tranquilo">Podrás alquilársela a otros por unos {enMoneda(mundo, renta / 12)} al mes, venderla o mudarte más adelante.</p>}</div>
+            {pareja && <div><h3>Quién compra</h3><Opciones nombre="Quién compra" valor={quien} opciones={[['solo', 'Solo tú'], ['medias', `A medias con ${persona(mundo, pareja).nombre}`]]} alElegir={setQuien} />{!aMedias && motivoNoAMedias(mundo, oferta.precio, e) && <p className="tranquilo">{motivoNoAMedias(mundo, oferta.precio, e)}.</p>}</div>}
+          </div>
+          <h3>Tu presupuesto</h3>
+          <Datos datos={[
+            ['Precio de la casa', enMoneda(mundo, oferta.precio)],
+            [`${tuya}${tuya ? 'entrada' : 'Entrada'}`, enMoneda(mundo, p.entrada)], ['Agencia y notaría', enMoneda(mundo, p.gastos)], ['Pagas al firmar', <b key="f">{enMoneda(mundo, p.alFirmar)}</b>],
+            ...(p.cuota ? [
+              [`${tuya}${tuya ? 'cuota' : 'Cuota'}`, `${enMoneda(mundo, p.cuota / 12)} al mes durante ${plazo} años`],
+              [`Intereses, al ${porcentaje(mundo.datos.mercado.interes).slice(1)}`, enMoneda(mundo, p.intereses)],
+            ] as [string, string][] : []),
+          ]} />
+          <p className="total"><span>{aMedias ? 'Precio final, tu mitad' : 'Precio final'}</span><b>{enMoneda(mundo, p.total)}</b></p>
+          <p className="tranquilo">Aparte, mantenerla cuesta unos {enMoneda(mundo, costeCasa(mundo, oferta))} al año.</p>
+        </>
+      ) : (
+        <>
+          <Datos datos={[['Alquiler', `${enMoneda(mundo, renta / 12)} al mes`], ['Al año', enMoneda(mundo, renta)]]} />
+          <p className="total"><span>Pagas al entrar</span><b>{enMoneda(mundo, costeEntrarDeAlquiler(mundo, oferta))}</b></p>
+          <p className="tranquilo">Es el primer mes y la mudanza. La casa no será tuya, pero podrás irte cuando quieras.</p>
+        </>
+      )}
       {motivo && <p className="impide">{motivo}.</p>}
       <div className="acciones">
-        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(comprarCasa(mundo, compra)); alCerrar(); }}>Comprar</button>
+        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(comprando ? comprarCasa(mundo, compra) : alquilarCasa(mundo, oferta.id)); alCerrar(); }}>{comprando ? 'Comprar' : 'Alquilar y mudarme'}</button>
         <button className="boton suave" onClick={alCerrar}>Volver</button>
       </div>
     </Dialogo>
@@ -61,15 +87,51 @@ function Vender({ mundo, alCambiar, casa, alCerrar }: PropsPatrimonio & { casa: 
   );
 }
 
+/** Donde se puede vivir sin que haya una casa concreta. */
+const DE_SIEMPRE = {
+  familia: { id: 6, tipo: 'adosado', zona: 'barrio', estado: 70, metros: 110 }, compartido: { id: 9, tipo: 'piso', zona: 'barrio', estado: 55, metros: 90 }, alquiler: { id: 4, tipo: 'estudio', zona: 'centro', estado: 65, metros: 40 },
+  pareja: { id: 12, tipo: 'piso', zona: 'centro', estado: 75, metros: 80 }, propia: { id: 1, tipo: 'piso', zona: 'barrio', estado: 70, metros: 80 },
+} as const satisfies Record<TipoVivienda, Omit<Parameters<typeof fachada>[0], 'ciudadId'>>;
+
 export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
-  const [comprar, setComprar] = useState<OfertaCasa | null>(null);
+  const [ver, setVer] = useState<OfertaCasa | null>(null), [trato, setTrato] = useState<Trato>('compra');
   const [vender, setVender] = useState<Vivienda | null>(null);
   const yo = protagonista(mundo), viva = !yo.fallecimiento, { vivienda, efectivo } = mundo.datos.dinero, { tuyas, ofertas } = mundo.datos.viviendas;
   const { vivienda: indice, interes } = mundo.datos.mercado;
   const mercado = indice < 0.85 ? 'Las casas están baratas' : indice < 1.1 ? 'Las casas están a un precio normal' : indice < 1.3 ? 'Las casas están caras' : 'Las casas están carísimas';
-  const donde = (['familia', 'compartido', 'alquiler', 'pareja', 'propia'] as TipoVivienda[]).filter((v) => v === vivienda || (v !== 'propia' && (v !== 'pareja' || !motivoNoMudar(mundo, v))));
+  const donde = (['familia', 'compartido', 'alquiler', 'pareja', 'propia'] as TipoVivienda[]).filter((v) => v !== 'propia' && (v === vivienda || (v !== 'pareja' || !motivoNoMudar(mundo, v))));
   return (
     <>
+      {viva && (
+        <section>
+          <h2>Dónde vives</h2>
+          <div className="elecciones casas">
+            {donde.map((v) => {
+              const aqui = v === vivienda, no = motivoNoMudar(mundo, v), coste = costeVivienda(mundo, v), piso = v === 'alquiler' ? pisoAlquilado(mundo) : null;
+              return (
+                <button key={v} aria-pressed={aqui} disabled={!aqui && !!no} onClick={() => !aqui && alCambiar(mudarse(mundo, v))}>
+                  <Fachada de={piso ?? { ...DE_SIEMPRE[v], ciudadId: yo.ciudadId }} />
+                  <strong>{piso ? `De alquiler: ${describirCasa(piso).toLowerCase()}` : v === 'familia' && !padresVivos(mundo).length ? 'Casa familiar' : NOMBRE_VIVIENDA[v]}</strong>
+                  <small>{aqui ? 'Vives aquí' : no ?? (costeMudanza(mundo, v) ? `Mudarte cuesta ${enMoneda(mundo, costeMudanza(mundo, v))}` : 'Puedes ir cuando quieras')}</small>
+                  <b>{coste ? `${enMoneda(mundo, coste / 12)} al mes` : 'Sin alquiler'}</b>
+                </button>
+              );
+            })}
+            {tuyas.map((v) => {
+              const aqui = v.uso === 'hogar', no = motivoNoUsar(mundo, v, 'hogar');
+              return (
+                <button key={v.id} aria-pressed={aqui} disabled={!aqui && !!no} onClick={() => !aqui && alCambiar(usarCasa(mundo, v.id, 'hogar'))}>
+                  <Fachada de={v} />
+                  <strong>Tu {describirCasa(v).toLowerCase()}</strong>
+                  <small>{aqui ? 'Vives aquí' : no ?? (v.uso === 'alquilada' ? 'Tendría que irse tu inquilino' : `Mudarte cuesta ${enMoneda(mundo, enLugar(mundo, 300))}`)}</small>
+                  <b>Es tuya</b>
+                </button>
+              );
+            })}
+          </div>
+          {edadDe(mundo, yo) >= 18 && alMudarse && <button className="boton antes" onClick={alMudarse}>Mudarte a otra ciudad o país</button>}
+        </section>
+      )}
       {tuyas.length > 0 && (
         <section>
           <h2>{tuyas.length === 1 ? 'Tu casa' : 'Tus casas'}</h2>
@@ -79,6 +141,7 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
               const falta = v.hipoteca?.pendiente ?? 0;
               return (
                 <article key={v.id}>
+                  <Fachada de={v} />
                   <header><h3>{describirCasa(v)}</h3><b>{enMoneda(mundo, valorCasa(mundo, v))}</b></header>
                   <p>{ciudad}. {v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? `Alquilada por ${enMoneda(mundo, alquilerCasa(mundo, v) / 12)} al mes` : 'Vacía'}. {palabraEstado(v.estado)}.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}</p>
                   {v.hipoteca && <p>Quedan {enMoneda(mundo, falta)} de hipoteca. {v.con ? 'Tu parte son ' : 'Pagas '}{enMoneda(mundo, (v.hipoteca.cuota * tuParte(v)) / 12)} al mes.</p>}
@@ -102,36 +165,22 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
       )}
       {viva && (
         <section>
-          <h2>Dónde vives</h2>
-          <div className="elecciones">
-            {donde.map((v) => {
-              const aqui = v === vivienda, no = motivoNoMudar(mundo, v), coste = costeVivienda(mundo, v);
-              return (
-                <button key={v} aria-pressed={aqui} disabled={!aqui && !!no} onClick={() => !aqui && alCambiar(mudarse(mundo, v))}>
-                  <strong>{v === 'familia' && !padresVivos(mundo).length ? 'Casa familiar' : NOMBRE_VIVIENDA[v]}</strong>
-                  <small>{aqui ? 'Vives aquí' : no ?? (costeMudanza(mundo, v) ? `Mudarte cuesta ${enMoneda(mundo, costeMudanza(mundo, v))}` : 'Puedes ir cuando quieras')}</small>
-                  <b>{coste ? `${enMoneda(mundo, coste / 12)} al mes` : 'Sin alquiler'}</b>
-                </button>
-              );
-            })}
-          </div>
-          {edadDe(mundo, yo) >= 18 && alMudarse && <button className="boton antes" onClick={alMudarse}>Mudarte a otra ciudad o país</button>}
-        </section>
-      )}
-      {viva && (
-        <section>
-          <h2>En venta en {ciudadPorId(yo.ciudadId).nombre}</h2>
-          {edadDe(mundo, yo) < 18 ? <p className="tranquilo">Podrás comprar una casa a los 18 años.</p> : !ofertas.length ? <p className="tranquilo">El año que viene saldrán casas a la venta.</p> : (
+          <h2>Casas en {ciudadPorId(yo.ciudadId).nombre}</h2>
+          {edadDe(mundo, yo) < 18 ? <p className="tranquilo">Podrás comprar o alquilar una casa a los 18 años.</p> : !ofertas.length ? <p className="tranquilo">El año que viene saldrán casas.</p> : (
             <>
-              <p className="tranquilo">{mercado}. Las hipotecas están al {porcentaje(interes).slice(1)}. Al comprar se va un 5 % más en agencia y notaría.</p>
+              <div className="grandes"><Opciones nombre="Comprar o alquilar" valor={trato} opciones={TRATOS} alElegir={setTrato} /></div>
+              <p className="tranquilo">{trato === 'compra' ? `La casa será tuya. ${mercado}. Las hipotecas están al ${porcentaje(interes).slice(1)}.` : 'Pagas cada mes y te mudas ya. La casa no será tuya.'}</p>
               <ul className="listado">
-                {ofertas.map((o) => <Fila key={o.id} titulo={describirCasa(o)} detalle={palabraEstado(o.estado)} precio={enMoneda(mundo, o.precio)} bajo={`${enMoneda(mundo, o.precio / o.metros)}/m²`} boton="Ver" etiqueta={`Ver ${describirCasa(o)}`} alPulsar={() => setComprar(o)} />)}
+                {ofertas.filter((o) => trato === 'compra' || o.estado >= ESTADO_ALQUILABLE).map((o) => (
+                  <Fila key={o.id} dibujo={<Fachada de={o} />} titulo={describirCasa(o)} detalle={palabraEstado(o.estado)} precio={enMoneda(mundo, trato === 'compra' ? o.precio : alquilerCasa(mundo, o) / 12)}
+                    bajo={trato === 'compra' ? `${enMoneda(mundo, o.precio / o.metros)}/m²` : 'al mes'} boton="Ver" etiqueta={`Ver ${describirCasa(o)}`} alPulsar={() => setVer(o)} />
+                ))}
               </ul>
             </>
           )}
         </section>
       )}
-      {comprar && <Comprar mundo={mundo} alCambiar={alCambiar} oferta={comprar} alCerrar={() => setComprar(null)} />}
+      {ver && <Anuncio mundo={mundo} alCambiar={alCambiar} oferta={ver} trato={trato === 'alquiler' && ver.estado >= ESTADO_ALQUILABLE ? 'alquiler' : 'compra'} alCerrar={() => setVer(null)} />}
       {vender && <Vender mundo={mundo} alCambiar={alCambiar} casa={vender} alCerrar={() => setVender(null)} />}
     </>
   );

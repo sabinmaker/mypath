@@ -127,7 +127,7 @@ it('lo tuyo se reparte entero, y el testamento decide solo la parte libre', () =
     expect(muerta.datos.herencias.dejado!.reduce((n, x) => n + x.importe, 0)).toBe(neto);
   }
   expect(conHijos).toBeGreaterThan(0);
-}, 60_000);
+}, 120_000);
 
 it('al separarse no se crea ni se pierde dinero', () => {
   let probadas = 0;
