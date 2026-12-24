@@ -21,9 +21,14 @@ import { nombrePuesto } from '../sistemas/ocupaciones';
 import { hijosDe } from '../sistemas/parentesco';
 import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
+import { ACCIONES, PASOS } from '../datos/acciones';
+import { ACCIONES_VECINO } from '../datos/vecinos';
+import { nombreLugar } from '../sistemas/emigracion';
+import { cuadrilla, esFamilia, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
+import { ocupacionDe } from '../sistemas/ocupaciones';
 import type { NombreDecorado } from './escenas/decorados';
 import type { Tema } from './temas';
-import { enAnios, enLista } from './textos';
+import { enAnios, enLista, mayuscula } from './textos';
 
 export interface Momento {
   tema: Tema; titulo: string; frase: string; lugar: NombreDecorado; gente: string[]; datos: [string, string][];
@@ -151,8 +156,53 @@ const condena: Mira = (a, m) => {
 
 const MIRADAS: Mira[] = [condena, hijos, boda, equipo, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
 
+/** Dónde se ve cada cosa que haces con alguien. */
+const DONDE: Record<string, NombreDecorado> = {
+  llamada: 'movil', cocinar: 'cocina', desayuno: 'cocina', partida: 'juegos', jugar: 'juegos', ejercicio: 'gimnasio', tomaralgo: 'bar', vuelta: 'calle', paseo: 'parque', parque: 'columpios', cinejuntos: 'ciudad', cine: 'ciudad', comerfuera: 'restaurante',
+  cena: 'restaurante', cita: 'restaurante', aniversario: 'restaurante', compras: 'tienda', regalar: 'tienda', concierto: 'escenario', excursion: 'campo', escapada: 'hotel', viajehijo: 'aeropuerto', cuento: 'dormitorio', estudios: 'aula', aprender: 'taller', ensenar: 'taller',
+  regalo: 'taller', aficion: 'taller', plan: 'parque', foto: 'parque', cuidar: 'hospital', casarse: 'restaurante', acto: 'escenario', broma: 'calle', ignorar: 'movil', bloquear: 'movil', desbloquear: 'movil', intimidad: 'dormitorio', intimidadSin: 'dormitorio', salir: 'bar', amistad: 'parque',
+};
+const PLAN_CON: Record<Cuadrilla, [titulo: string, tema: Tema, lugar: NombreDecorado]> = { amigos: ['Un día con los tuyos', 'Amistad', 'parque'], familia: ['Un día en familia', 'Familia', 'comedor'], clase: ['Plan con toda la clase', 'Amistad', 'parque'], trabajo: ['Plan con el equipo', 'Trabajo', 'restaurante'] };
+
+/** Cada cosa que haces con alguien se cuenta en su cuadro. Lo que se acaba de hacer es lo que ha subido en la cuenta del año. */
+const trato: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const antes = a.datos.energia.veces, clave = Object.keys(m.datos.energia.veces).find((k) => /^(con|pedir|dar|prestar|vecino|tumba|reencontrar|quedar|conocer)\b/.test(k) && m.datos.energia.veces[k]! > (antes[k] ?? 0));
+  const nuevas = m.datos.diario.slice(a.datos.diario.length);
+  if (!clave || !nuevas.length) return null;
+  const [que, x = '', y = ''] = clave.split(':'), frase = nuevas.map((e) => e.texto).join(' '), preso = !!m.datos.justicia.condena;
+  if (que === 'quedar') {
+    const [titulo, tema, lugar] = PLAN_CON[x as Cuadrilla], gente = cuadrilla(a, x as Cuadrilla), mejor = gente.filter((id) => (vinculoCon(m, id)?.cercania ?? 0) > (vinculoCon(a, id)?.cercania ?? 0)).length;
+    return { tema, titulo, frase, lugar, gente: [yo(m), ...gente.filter((id) => m.personas[id]).slice(0, 4)], datos: [['Habéis estado', `${gente.length + 1} personas`], ['Os lleváis mejor', mejor === gente.length ? 'Con todos' : `Con ${mejor} de ${gente.length}`]] };
+  }
+  const id = que === 'vecino' ? y : que === 'conocer' ? nuevas.flatMap((e) => e.personas ?? [])[0] : x, p = id ? m.personas[id] : undefined;
+  if (que === 'conocer') return { tema: 'Amistad', titulo: p ? `Conoces a ${p.nombre}` : 'Hoy no ha habido suerte', frase, lugar: 'bar', gente: [yo(m), ...(p ? [p.id] : [])], datos: p ? [['Edad', enAnios(edadDe(m, p))], ['Se dedica a', ocupacionDe(m, p.id) ?? 'Nada, de momento']] : [] };
+  if (!p) return que === 'reencontrar' ? { tema: 'Amistad', titulo: 'Alguien de antes', frase, lugar: 'movil', gente: [yo(m)], datos: [] } : null;
+  const v = vinculoCon(m, p.id), va = vinculoCon(a, p.id), ahora = Math.round(v?.cercania ?? 0), era = Math.round(va?.cercania ?? 0), quien = mayuscula(tuPersona(m, p.id));
+  const tema: Tema = que === 'tumba' ? 'La vida' : que === 'vecino' ? 'Vecinos' : ['pedir', 'dar', 'prestar'].includes(que!) ? 'Dinero' : esMiPareja(m, p.id) || esMiPareja(a, p.id) ? 'Amor' : esFamilia(m, p.id) ? 'Familia' : 'Amistad';
+  const relacion: [string, string][] = v && !p.fallecimiento ? [['Vuestra relación', `${ahora > era ? 'Mejora' : ahora < era ? 'Empeora' : 'Sigue igual'}: ${ahora} de 100`]] : [];
+  const base = { tema, frase, gente: [yo(m), p.id] };
+  if (que === 'con') return { ...base, titulo: ACCIONES.find((f) => f.id === y)?.nombre ?? PASOS[y] ?? quien, lugar: preso ? 'rejas' : DONDE[y] ?? 'salon', datos: [['Con', quien], ...relacion] };
+  if (que === 'vecino') return { ...base, titulo: ACCIONES_VECINO[x as keyof typeof ACCIONES_VECINO].nombre, lugar: 'portal', datos: [['Con', quien], ...relacion] };
+  if (que === 'tumba') return { ...base, titulo: `Has ido a ver a ${p.nombre}`, lugar: 'parque', datos: [] };
+  if (que === 'reencontrar') return { ...base, titulo: 'Os volvéis a ver', lugar: 'bar', datos: [['Con', quien], ...relacion] };
+  // El dinero: lo que ha cambiado de manos y si hay que devolverlo.
+  const importe = Math.abs(m.datos.dinero.efectivo - a.datos.dinero.efectivo), deuda = m.datos.dinero.prestamos.length > a.datos.dinero.prestamos.length;
+  const titulo = que === 'dar' ? 'Un regalo' : que === 'prestar' ? 'Le dejas dinero' : !importe ? 'Te dice que no' : deuda ? 'Te lo presta' : 'Te lo da';
+  return { ...base, titulo, lugar: 'salon', datos: [['Con', quien], ...(importe ? [['Cantidad', enMoneda(m, importe)], ['Hay que devolverlo', que === 'pedir' ? (deuda ? 'Sí, en cuatro años' : 'No, es un regalo') : que === 'prestar' ? 'Sí, te lo ha prometido' : 'No, es un regalo']] as [string, string][] : []), ...relacion] };
+};
+
+/** Dejar una vida a medias y seguir con la de un hijo. */
+function relevo(a: Mundo, m: Mundo): Momento[] {
+  const antes = protagonista(a), p = protagonista(m);
+  if (a.semilla !== m.semilla || a.anio !== m.anio || antes.fallecimiento || !p.progenitores.includes(antes.id)) return [];
+  return [{ tema: 'La vida', titulo: `Ahora eres ${p.nombre}`, frase: `${antes.nombre} sigue con su vida, y tú con la tuya.`, lugar: 'salon', gente: [p.id, antes.id], datos: [['Edad', enAnios(edadDe(m, p))], ['Vives en', nombreLugar(p.ciudadId)], ['Te dedicas a', ocupacionDe(a, p.id) ?? 'Crecer']] }];
+}
+
 /** Lo importante que ha pasado entre un momento y el siguiente de la misma vida. */
 export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
-  if (!antes || antes.protagonistaId !== despues.protagonistaId || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
-  return MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO);
+  if (antes && antes.protagonistaId !== despues.protagonistaId) return relevo(antes, despues);
+  if (!antes || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
+  const grandes = MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && trato(antes, despues);
+  return pequeno ? [pequeno] : grandes;
 }

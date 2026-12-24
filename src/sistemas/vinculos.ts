@@ -329,11 +329,13 @@ export const motivoNoReencontrar = (mundo: Mundo, id: string): string | null => 
   return !r?.v || r.p.fallecimiento ? 'Ya no es posible' : motivoNoHacer(mundo, LOCALIZAR(id));
 };
 
-export type Cuadrilla = 'clase' | 'trabajo' | 'amigos';
+export type Cuadrilla = 'clase' | 'trabajo' | 'amigos' | 'familia';
+/** Con los tuyos, quien vive lejos se apunta por videollamada. */
+const POR_VIDEO = (grupo: Cuadrilla) => grupo === 'amigos' || grupo === 'familia';
 /** Quiénes vendrían a un plan en grupo. */
 export function cuadrilla(mundo: Mundo, grupo: Cuadrilla): string[] {
-  return (grupo === 'amigos' ? amistades(mundo).filter((id) => vinculoCon(mundo, id)!.cercania >= AMIGO) : conPapel(mundo, grupo))
-    .filter((id) => !vinculoCon(mundo, id)!.enemistad && !lejosDeTi(mundo, id) && !esMiPareja(mundo, id));
+  const quienes = grupo === 'familia' ? vivos(mundo).filter((id) => esFamilia(mundo, id) || esMiPareja(mundo, id)) : grupo === 'amigos' ? amistades(mundo).filter((id) => vinculoCon(mundo, id)!.cercania >= AMIGO) : conPapel(mundo, grupo);
+  return quienes.filter((id) => { const v = vinculoCon(mundo, id)!; return !v.enemistad && !v.distante && !bloqueado(mundo, id) && !estaPreso(mundo, id) && (POR_VIDEO(grupo) || !lejosDeTi(mundo, id)) && (grupo === 'familia' || !esMiPareja(mundo, id)); });
 }
 const QUEDAR = (grupo: Cuadrilla): Requisitos => ({ clave: `quedar:${grupo}`, edad: [4, 120] });
 export const motivoNoQuedar = (mundo: Mundo, grupo: Cuadrilla): string | null => (cuadrilla(mundo, grupo).length < 2 ? 'Hace falta más gente' : motivoNoHacer(mundo, QUEDAR(grupo)));
@@ -341,6 +343,7 @@ const PLANES: Record<Cuadrilla, [texto: string, hasta: number][]> = {
   clase: [['Has invitado a toda la clase a tu cumpleaños. Ha sobrado tarta, pero por poco.', 13], ['Has organizado un partido contra la otra clase. Habéis perdido y os da igual.', 13], ['Habéis hecho una excursión toda la clase y has acabado hablando con gente con la que nunca hablabas.', 17], ['Has juntado a toda la clase para celebrar el final de los exámenes.', 120]],
   trabajo: [['Has convencido a todo el equipo para ir a cenar. Nadie ha hablado de trabajo hasta el postre.', 120], ['Has organizado una comida con la gente del trabajo y os habéis reído como hacía tiempo.', 120]],
   amigos: [['Has reunido a todas tus amistades en casa y nadie quería irse a la suya.', 17], ['Habéis pasado un día entero todos juntos. Tienes fotos para rato.', 120], ['Has conseguido juntar a todo el grupo, que ya es mérito, y ha merecido la pena.', 120]],
+  familia: [['Habéis pasado el domingo toda la familia junta. Te han dicho cuatro veces lo que has crecido.', 17], ['Has juntado a toda la familia alrededor de una mesa. Faltaban sillas y ha sobrado de todo.', 120], ['Habéis pasado el día en familia. Se han contado las historias de siempre y os habéis reído como si fueran nuevas.', 120]],
 };
 
 /** Dos personas pueden empezar una relación si ambas son adultas, o ambas adolescentes de edad parecida. */
@@ -658,10 +661,10 @@ export const vinculos: Sistema = {
       for (const id of cuadrilla(mundo, grupo)) {
         const antes = sinAmistad(mundo, id);
         vinculoCon(mundo, id)!.accion = mundo.anio;
-        cambiar(mundo, id, Math.max(0.5, 4 + social / 25 + compatibilidad(mundo, yo.id, id) / 8 + azar.normal(2)) * parte * cunde);
+        cambiar(mundo, id, Math.max(0.5, 4 + social / 25 + compatibilidad(mundo, yo.id, id) / 8 + azar.normal(2)) * parte * cunde * (lejosDeTi(mundo, id) ? 0.6 : 1));
         if (antes && !sinAmistad(mundo, id)) nuevos.push(id);
       }
-      ctx.emitir('diario.anotar', { texto: azar.elegir(PLANES[grupo].filter(([, hasta]) => edad <= hasta))[0], tipo: 'amistad', menor: true });
+      ctx.emitir('diario.anotar', { texto: azar.elegir(PLANES[grupo].filter(([, hasta]) => edad <= hasta))[0], tipo: grupo === 'familia' ? 'familia' : 'amistad', menor: true });
       if (nuevos.length) ctx.emitir('diario.anotar', { texto: `Del plan has salido con ${nuevos.length === 1 ? 'una amistad nueva' : 'amistades nuevas'}: ${nuevos.map((id) => persona(mundo, id).nombre).join(', ').replace(/, ([^,]*)$/, ' y $1')}.`, tipo: 'amistad', personas: nuevos });
       ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 5 * parte });
     },

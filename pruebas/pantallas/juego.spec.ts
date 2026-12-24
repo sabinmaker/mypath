@@ -147,7 +147,6 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await foto('10a-recomendadas');
   await verTodas(page);
   await page.getByRole('button', { name: 'Hablar un rato' }).click();
-  await expect(page.locator('.lo-ultimo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hablar un rato' })).toHaveCount(0);
   await sinDesbordes(page);
   await reveladas(page);
@@ -169,13 +168,13 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await foto('36-sin-amistad');
   await verTodas(page);
   await page.getByRole('button', { name: 'Pedirle ser amigos' }).click();
-  await expect(page.locator('.lo-ultimo')).toContainText('Le has pedido a');
+  await desplegar(page, 'Vuestra historia');
+  await expect(page.locator('.historia')).toContainText('Le has pedido a');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await clase.getByRole('button', { name: 'Plan con toda la clase' }).click();
   await libre(page);
   await gente(page, 'Amigos');
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Conocer gente' }).click();
-  await expect(page.locator('.conocer p')).toContainText('Has salido a conocer gente');
   await libre(page);
 
   await ir(page, 'Actividades');
@@ -725,8 +724,11 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   await pasado.getByLabel('Buscar por nombre, sitio o ciudad').fill('zzzz');
   await expect(pasado.getByText('No recuerdas a nadie así')).toBeVisible();
   await pasado.getByLabel('Buscar por nombre, sitio o ciudad').fill('');
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
   await pasado.getByRole('button', { name: /^Escribir a/ }).first().click();
-  await expect(page.getByText(/Has (vuelto a hablar con|escrito a) /).first()).toBeVisible();
+  await expect(page.locator('dialog.cuadro').getByText(/Has (vuelto a hablar con|escrito a) /)).toBeVisible();
+  await cerrarCuadros(page);
+  await page.addLocatorHandler(page.locator('dialog.cuadro'), async () => { await cerrarCuadros(page); });
   // La ficha de alguien enseña su vida y su gente.
   if (await page.getByRole('button', { name: 'Volver', exact: true }).count()) { await foto('41-reencuentro'); await page.getByRole('button', { name: 'Volver', exact: true }).click(); }
   await page.locator('.lista .tarjeta').first().click();
@@ -1574,4 +1576,58 @@ test('salir de fiesta se decide paso a paso', async ({ page }, info) => {
   await foto('5-dentro');
   await libre(page);
   await expect(page.getByText(/Has pasado la noche en una discoteca/).first()).toBeVisible();
+});
+
+test('lo que haces con alguien sale en un cuadro, se pide dinero, se queda con todos y se cambia de vida', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-trato-${nombre}.png` }), cuadro = page.locator('dialog.cuadro');
+  await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/con-hijos.json', 'utf8'));
+  await page.reload();
+  await page.locator('button.espacio').click();
+  await ir(page, 'Gente');
+  await gente(page, 'Familia');
+  await foto('1-familia');
+  await page.getByRole('button', { name: 'Pasar tiempo con todos' }).click();
+  await expect(cuadro.getByRole('heading', { name: 'Un día en familia' })).toBeVisible();
+  await expect(cuadro.getByText('Os lleváis mejor')).toBeVisible();
+  await foto('2-todos');
+  await cuadro.getByRole('button', { name: 'Seguir' }).click();
+  await expect(cuadro).toHaveCount(0);
+  await page.locator('.lista').getByRole('button', { name: /(Madre|Padre), / }).first().click();
+  await verTodas(page);
+  await page.getByRole('button', { name: 'Darle un abrazo' }).click();
+  await expect(cuadro.getByRole('heading', { name: 'Darle un abrazo' })).toBeVisible();
+  await expect(cuadro).toContainText('Vuestra relación');
+  await foto('3-abrazo');
+  await page.keyboard.press('Escape');
+  await expect(cuadro).toHaveCount(0);
+  // Nada se va llenando en la ficha: queda en vuestra historia.
+  await expect(page.locator('.ficha .lo-ultimo')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ver menos' }).click();
+  await foto('4-ficha');
+  await page.getByRole('button', { name: 'Hacerle un cumplido' }).click();
+  await foto('5-cumplidos');
+  await page.getByRole('dialog').getByRole('button', { name: 'Decirle que te gusta cómo es' }).click();
+  await expect(cuadro.getByRole('heading', { name: 'Decirle que te gusta cómo es' })).toBeVisible();
+  await cuadro.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Pedirle dinero' }).click();
+  await foto('6-pedir');
+  await sinDesbordes(page);
+  await page.getByRole('dialog').getByRole('button', { name: /^Pedir / }).click();
+  await expect(cuadro.getByRole('heading', { name: /^Te (lo da|lo presta|dice que no)$/ })).toBeVisible();
+  await foto('7-dinero');
+  await cuadro.getByRole('button', { name: 'Seguir' }).click();
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Cambiar de vida');
+  await foto('8-cambiar');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: /^Seguir con / }).first().click();
+  await expect(page.getByRole('dialog')).toContainText('No podrás volver a ser');
+  await foto('9-confirmar');
+  await page.getByRole('dialog').getByRole('button', { name: 'Cambiar de vida' }).click();
+  await expect(cuadro.getByRole('heading', { name: /^Ahora eres / })).toBeVisible();
+  await foto('10-relevo');
+  await cuadro.getByRole('button', { name: 'Seguir' }).click();
+  await sinDesbordes(page);
+  await foto('11-despues');
 });

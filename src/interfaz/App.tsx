@@ -205,11 +205,11 @@ export function App() {
         }} />
         {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'redes' && apartado !== 'salud' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}
         <Red lugar={`${apartado}|${elegida}|${mundo.anio}`} alVolver={apartado === 'anio' ? undefined : () => ir('anio')}>
-        {apartado === 'perfil' ? <Perfil mundo={mundo} inicio={partePerfil} alCambiar={cambiar} />
+        {apartado === 'perfil' ? <Perfil mundo={mundo} inicio={partePerfil} alCambiar={cambiar} alSeguir={seguir} />
           : apartado === 'relaciones' ? (
             <Relaciones mundo={mundo} elegida={elegida} alElegir={setElegida} alCambiar={cambiar}
               alActuar={(id, accion) => cambiar(actuar(mundo, id, accion))} alConocer={() => cambiar(conocerGente(mundo))} alQuedar={(grupo) => cambiar(quedar(mundo, grupo))}
-              alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} />
+              alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} alSeguir={seguir} />
           )
           : apartado === 'actividades' ? (
             <Actividades key={visita} mundo={mundo} inicio={parte} alIr={(d) => (d === 'casa' ? irACasa() : ir(d))} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}

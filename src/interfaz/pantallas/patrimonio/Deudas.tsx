@@ -48,7 +48,7 @@ function EntreConocidos({ mundo, alCambiar }: PropsPatrimonio) {
         <Opciones nombre="Dar, prestar o pedir dinero" valor={que} opciones={Object.entries(TRATOS) as [keyof typeof TRATOS, string][]} alElegir={setQue} />
         <label className="campo"><span>{que === 'pedir' ? 'A quién se lo pides' : 'Para quién es'}</span><select value={id} onChange={(e) => setId(e.target.value)}>{gente.map((x) => <option key={x} value={x}>{persona(mundo, x).nombre}, tu {etiqueta(mundo, x)}</option>)}</select></label>
         <CampoDinero texto="Cuánto" valor={importe} alCambiar={setImporte} />
-        <p className="tranquilo">{que === 'dar' ? 'Es un regalo: no te lo devolverá.' : que === 'prestar' ? 'Lo normal es que te lo devuelva en unos años. Lo normal.' : 'Si acepta, se lo devolverás en cuatro años y sin intereses.'}</p>
+        <p className="tranquilo">{que === 'dar' ? 'Es un regalo: no te lo devolverá.' : que === 'prestar' ? 'Lo normal es que te lo devuelva en unos años. Lo normal.' : 'Hay quien te lo da y hay quien te lo presta: lo decide esa persona. Tus padres casi nunca lo cuentan como deuda.'}</p>
         {motivo && importe > 0 && <p className="impide">{motivo}.</p>}
         <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(moverDinero(mundo, que, id, importe)); setImporte(0); }}>{TRATOS[que]} {importe > 0 && enMoneda(mundo, importe)}</button>
       </div>

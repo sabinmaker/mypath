@@ -107,6 +107,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Las personas conocidas no desaparecen: siguen su vida y pueden reaparecer años después.
 - La ficha de cada persona dice de dónde es, de dónde vienen sus antepasados y qué ha estudiado.
 - Al morir se ve pasar la vida y se recibe un título según cómo se ha vivido. Después se puede ver el resumen, seguir con un hijo o empezar otra vida.
+- También se puede cambiar a la vida de un hijo sin morir; quien dejas sigue viviendo por su cuenta (D-128).
 - Las personas y los acontecimientos relevantes se conservan aunque el jugador cambie de generación.
 
 ## 9. Deportes
@@ -152,7 +153,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - El juego se ve dibujado: ciudad, casa por dentro, decisiones como escenas, álbum de fotos, subasta y plató, con los personajes de siempre.
 - Navegación principal: Este año, Gente, Actividades, Trabajo y dinero, y Tú, con Envejecer siempre a mano (en prueba, D-109).
 - El diario está dentro de Tú.
-- Lo importante sale en un cuadro con su tema, su dibujo y sus datos, y cada decisión también.
+- Lo importante sale en un cuadro con su tema, su dibujo y sus datos, y cada decisión también. Lo que haces con alguien, también (D-124).
 - «Volver» lleva al inicio para cambiar de partida.
 - El diseño es propio, no una copia de la imagen. De ella se conservan las fotos de cada persona, el resumen del personaje y el botón destacado de envejecer.
 - El personaje es el centro: ocupa un lado de la pantalla, delante del número de su edad, y el color de todo el juego cambia con los años.

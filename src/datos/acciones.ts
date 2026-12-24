@@ -4,7 +4,7 @@ import type { Trato } from '../sistemas/trato';
 import { MAS_ACCIONES } from './masAcciones';
 
 export type Grupo = 'pareja' | 'familia' | 'amistad';
-export type ClaseAccion = 'charla' | 'juntos' | 'salir' | 'detalle' | 'hijos' | 'roce' | 'paso';
+export type ClaseAccion = 'charla' | 'juntos' | 'salir' | 'detalle' | 'hijos' | 'cumplido' | 'roce' | 'paso';
 
 export interface FichaAccion {
   id: string;
@@ -112,10 +112,40 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: 0, textos: ['Le has dado las gracias a {persona} y se ha quedado pensando qué querías pedirle.'] },
   },
   {
-    id: 'cumplido', nombre: 'Hacer un cumplido', clase: 'charla', edad: [8, 6], base: 0.68, atributo: 'carisma', ayuda: ['alegre', 'extrovertido'], molesta: ['timido', 'desconfiado'],
+    id: 'cumplido', nombre: 'Decirle algo bonito', clase: 'cumplido', edad: [8, 6], base: 0.68, atributo: 'carisma', ayuda: ['alegre', 'extrovertido'], molesta: ['timido', 'desconfiado'],
     bien: { cercania: 4, felicidad: 1, quimica: 5, textos: ['Le has hecho un cumplido a {persona} y se ha puesto <colorado|colorada>.', 'Le has dicho a {persona} algo bonito y era verdad.'] },
     regular: ['Le has hecho un cumplido a {persona}. Ha dicho que gracias y ha mirado el móvil.'],
     mal: { cercania: -2, quimica: -4, textos: ['Le has hecho un cumplido a {persona} y ha sonado rarísimo.'] },
+  },
+  {
+    id: 'cumplidoaspecto', nombre: 'Decirle que hoy va genial', clase: 'cumplido', edad: [6, 6], base: 0.66, atributo: 'carisma', ayuda: ['alegre', 'extrovertido'], molesta: ['timido', 'desconfiado'],
+    bien: { cercania: 4, felicidad: 1, textos: ['Le has dicho a {persona} que hoy iba genial. Se ha mirado en el primer escaparate que ha encontrado.', 'Le has dicho a {persona} que ese corte de pelo le queda de maravilla. Llevaba toda la mañana esperando que alguien lo notara.'] },
+    regular: ['Le has dicho a {persona} que iba genial. «¿Esto? Es viejísimo», ha contestado.'],
+    mal: { cercania: -2, textos: ['Le has dicho a {persona} que hoy iba genial. «¿Hoy?», ha preguntado.'] },
+  },
+  {
+    id: 'cumplidoforma', nombre: 'Decirle que te gusta cómo es', clase: 'cumplido', edad: [8, 6], base: 0.7, atributo: 'carisma', ayuda: ['melancolico', 'timido'], molesta: ['desconfiado'],
+    bien: { cercania: 5, felicidad: 2, trato: { intimidad: 4 }, textos: ['Le has dicho a {persona} que te gusta su forma de ser. Se ha quedado sin palabras, y eso no pasa casi nunca.', 'Le has dicho a {persona} que ojalá hubiera más gente así. Te ha dado las gracias bajito.'] },
+    regular: ['Le has dicho a {persona} que te gusta cómo es. Ha cambiado de tema, pero sonreía.'],
+    mal: { cercania: -1, textos: ['Le has dicho a {persona} que te gusta cómo es. Te ha preguntado qué querías pedirle.'] },
+  },
+  {
+    id: 'cumplidologro', nombre: 'Reconocerle algo que hace bien', clase: 'cumplido', edad: [6, 4], base: 0.74, atributo: 'carisma', ayuda: ['trabajador', 'leal'], molesta: ['desconfiado'],
+    bien: { cercania: 4, felicidad: 1, trato: { respeto: 5 }, textos: ['Le has dicho a {persona} lo bien que se le da lo que hace. Se ha puesto a explicarte cómo, con todo detalle.', 'Le has reconocido a {persona} un esfuerzo que nadie había mencionado. Se le ha notado en la cara.'] },
+    regular: ['Le has dicho a {persona} que lo hace muy bien. «Bah, eso lo hace cualquiera», ha dicho.'],
+    mal: { cercania: -1, textos: ['Has felicitado a {persona} por algo que había hecho otra persona.'] },
+  },
+  {
+    id: 'cumplidogracia', nombre: 'Decirle que te hace reír', clase: 'cumplido', edad: [5, 4], base: 0.72, atributo: 'carisma', ayuda: ['alegre'],
+    bien: { cercania: 4, felicidad: 2, textos: ['Le has dicho a {persona} que nadie te hace reír igual. Lo ha celebrado contándote otro chiste.', 'Le has dicho a {persona} que con su compañía se te pasa el rato volando. Ha dicho que a los dos os pasa.'] },
+    regular: ['Le has dicho a {persona} que te hace mucha gracia. Se ha quedado pensando si era un cumplido.'],
+    mal: { cercania: -2, textos: ['Le has dicho a {persona} que te hace mucha gracia justo cuando hablaba en serio.'] },
+  },
+  {
+    id: 'cumplidoamor', nombre: 'Decirle que te gusta como el primer día', clase: 'cumplido', edad: [14, 14], con: ['pareja'], base: 0.78, atributo: 'carisma', ayuda: ['alegre', 'leal'],
+    bien: { cercania: 5, felicidad: 3, quimica: 4, trato: { intimidad: 4 }, textos: ['Le has dicho a {persona} que te gusta como el primer día. Ha dicho que tú estás mejor que el primer día.', 'Le has dicho a {persona} lo mucho que te gusta, sin venir a cuento. Es cuando mejor sienta.'] },
+    regular: ['Le has dicho a {persona} que te gusta como el primer día. Te ha preguntado si te acordabas de qué día fue.'],
+    mal: { cercania: -1, textos: ['Le has dicho a {persona} que te gusta como el primer día. Has equivocado el día.'] },
   },
   {
     id: 'broma', nombre: 'Gastar una broma', clase: 'charla', edad: [6, 5], base: 0.6, atributo: 'carisma', ayuda: ['alegre', 'extrovertido'], molesta: ['rencoroso', 'melancolico', 'desconfiado'],

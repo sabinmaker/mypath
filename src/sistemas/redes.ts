@@ -289,6 +289,11 @@ export const redes: Sistema = {
     ctx.mundo.datos.redes = { cuentas: [], creadores: {}, tendencias: [], disponibles: [] };
   },
   olvida: ({ mundo }, id) => void delete mundo.datos.redes.creadores[id],
+  /** Si sigue con su vida, sigue también publicando. */
+  despide({ mundo, azar }) {
+    const yo = protagonista(mundo), c = principal(mundo);
+    if (c && !yo.fallecimiento) mundo.datos.redes.creadores[yo.id] = { red: c.red, usuario: c.usuario, tema: azar.elegir(TEMAS_IDS), seguidores: c.seguidores, antes: c.seguidores, desde: c.desde, gancho: Math.log(Math.max(0.05, c.gancho)), ...(c.verificada && { verificada: true as const }) };
+  },
 
   anual(ctx) {
     const { mundo, azar } = ctx, d = mundo.datos.redes, yo = protagonista(mundo);

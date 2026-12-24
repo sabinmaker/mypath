@@ -17,6 +17,7 @@ import { enAnios } from '../textos';
 import { enMoneda } from '../../sistemas/textos';
 import { Plegable } from '../Plegable';
 import { Hitos } from './Pasado';
+import { CambiarVida } from './CambiarVida';
 
 const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' });
 const FILTROS = { todo: 'Todo', importante: 'Importante', familia: 'Familia', amor: 'Amor', amistad: 'Amistad', salud: 'Salud' };
@@ -72,12 +73,13 @@ function Diario({ mundo }: { mundo: Mundo }) {
 
 /** Las vidas que ya has jugado en esta misma partida. */
 function Antepasados({ mundo }: { mundo: Mundo }) {
+  const murio = (id: string) => (mundo.personas[id] ?? mundo.datos.pasado.gente[id]?.p)?.fallecimiento?.anio;
   return (
     <div className="antepasados">
       {mundo.datos.linaje.vidas.toReversed().map((v) => (
         <article key={v.id}>
           <h3>{v.nombre}</h3>
-          <p className="nota">{v.titulo && `${v.titulo}. `}{v.desde} – {v.hasta}{v.oficio && `. ${v.oficio}`}. Dejó {enMoneda(mundo, Math.max(0, v.patrimonio))}.</p>
+          <p className="nota">{v.titulo && `${v.titulo}. `}{v.desde} – {v.sigue ? murio(v.id) ?? 'hoy' : v.hasta}{v.oficio && `. ${v.oficio}`}. {v.sigue ? `Dejaste de llevar su vida en ${v.hasta}, con` : 'Dejó'} {enMoneda(mundo, Math.max(0, v.patrimonio))}.</p>
           {(v.casas.length > 0 || v.negocios.length > 0) && <p>{[v.casas.length > 0 && `Tenía ${v.casas.map((c) => c[0]!.toLowerCase() + c.slice(1)).join(', ')}`, v.negocios.length > 0 && `Llevó ${v.negocios.map((n) => `${n.nombre} (${n.desde}–${n.hasta})`).join(', ')}`].filter(Boolean).join('. ')}.</p>}
           <details><summary>Lo más importante de su diario</summary><Hitos hitos={v.momentos} /></details>
         </article>
@@ -87,7 +89,7 @@ function Antepasados({ mundo }: { mundo: Mundo }) {
 }
 
 export type PartePerfil = 'antes' | 'diario' | 'caracter' | 'imagen' | 'lugar';
-export function Perfil({ mundo, inicio = 'diario', alCambiar }: { mundo: Mundo; inicio?: PartePerfil; alCambiar: (mundo: Mundo) => void }) {
+export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mundo: Mundo; inicio?: PartePerfil; alCambiar: (mundo: Mundo) => void; alSeguir: (id: string) => void }) {
   const yo = protagonista(mundo);
   const lugar = ciudadPorId(mundo.datos.residencia.historial[0]!.ciudadId);
   const { dia, mes, anio } = yo.nacimiento, fisico = mundo.datos.aspecto[yo.id]!, raices = raicesDe(fisico);
@@ -113,6 +115,7 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar }: { mundo: Mundo; 
         <Plegable titulo="Carácter" abierto={inicio === 'caracter'}><Caracter mundo={mundo} /></Plegable>
         {!yo.fallecimiento && <Plegable titulo="Imagen" abierto={inicio === 'imagen'}><Imagen mundo={mundo} alCambiar={alCambiar} /><Identidad mundo={mundo} alCambiar={alCambiar} /></Plegable>}
         <Plegable titulo="Lugar" nota={ciudadPorId(yo.ciudadId).nombre} abierto={inicio === 'lugar'}><TuLugar mundo={mundo} alCambiar={alCambiar} /></Plegable>
+        {!yo.fallecimiento && <Plegable titulo="Cambiar de vida"><CambiarVida mundo={mundo} alSeguir={alSeguir} /></Plegable>}
         {mundo.datos.linaje.vidas.length > 0 && <Plegable titulo="Quienes vinieron antes" nota={mundo.datos.linaje.vidas.length} abierto={inicio === 'antes'}><Antepasados mundo={mundo} /></Plegable>}
       </div>
     </div>

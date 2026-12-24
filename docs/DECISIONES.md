@@ -601,6 +601,24 @@ Pedido por el usuario (24-12-2026). Donde tiene sentido se elige «Al azar» o a
 ### D-123. Un delito puede traer cola, de vez en cuando
 Pedido por el usuario (24-12-2026): más acontecimientos por cometer delitos, pero no siempre. Hay 22, según el delito y según si la víctima sabe que fuiste tú. Pueden salir en el momento o años después, con al menos dos años entre uno y otro. Lo que se decide acerca o aleja a la policía.
 
+### D-124. Lo que haces con alguien sale en un cuadro
+Pedido por el usuario (24-12-2026). Cada interacción (abrazos, charlas, planes, vecinos, dinero, conocer gente) sale en su cuadro, con las dos personas, lo que ha pasado y cómo queda la relación. En la ficha ya no se va llenando una caja: queda en «Vuestra historia». El cuadro no se guarda; se deduce comparando la partida antes y después.
+
+### D-125. Cumplidos
+Pedido por el usuario (24-12-2026). «Hacerle un cumplido» está siempre a la vista en la ficha y deja elegir entre cinco, más uno solo para la pareja.
+
+### D-126. Pasar tiempo con todos
+Pedido por el usuario (24-12-2026). Un botón en Familia y otro en Amigos mejora la relación con todos a la vez, hasta dos veces al año. Quien vive lejos se apunta por videollamada y mejora algo menos. No vienen quienes están peleados contigo ni quienes están en prisión.
+
+### D-127. Pedir dinero: regalo o deuda
+Pedido por el usuario (24-12-2026). Se pide desde la ficha de cada persona. Decide ella: los padres y los abuelos casi nunca lo cuentan como deuda; otros familiares, a veces; los amigos, según su carácter, lo cercanos que seáis y la cantidad. El cuadro dice si hay que devolverlo. Desde los 10 años se puede pedir a los mayores de la familia, y de menor nunca se debe nada.
+
+### D-128. Cambiar a la vida de un hijo sin morir
+Pedido por el usuario (24-12-2026). Desde la ficha del hijo o en «Tú». Se confirma siempre, porque no se puede volver. Quien dejas no muere ni deja herencia: conserva casa, coche, dinero, negocio principal, trabajo y amistades, y la relación entre los dos es la que había. Hay que esperar si hay una decisión pendiente, un embarazo o una adopción en curso.
+
+### D-129. País al nacer
+Pedido por el usuario (24-12-2026). El diario dice la ciudad y el país donde naces.
+
 ## Pendientes
 
 ### P-03. Interfaz nueva

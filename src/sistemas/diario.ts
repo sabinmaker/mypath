@@ -1,5 +1,6 @@
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { nombreLugar } from './emigracion';
 import { gemeloDe, palabraGemelo, parentesco, segundoDelParto } from './parentesco';
 import { porCausa, rellenar } from './textos';
 import { esMiPareja, etiqueta, vinculoCon, tuPersona } from './vinculos';
@@ -64,7 +65,7 @@ export const diario: Sistema = {
   poblar(ctx) {
     const { mundo } = ctx, padres = protagonista(mundo).progenitores.map((id) => persona(mundo, id).nombre), rota = mundo.datos.parejas.some((x) => x.fin === 'ruptura' && x.hasta === mundo.anio);
     const otro = gemeloDe(mundo, mundo.protagonistaId);
-    anotar(ctx, { texto: `Has nacido en {ciudad}${otro ? `, con unos minutos de diferencia de tu ${palabraGemelo(otro)} ${otro.nombre}` : ''}. ${padres.length > 1 ? `${padres.join(' y ')} te han llamado` : `${padres[0]}, que te va a criar a solas, te ha llamado`} {nombre}.${rota && padres.length > 1 ? ' Se separaron poco antes: tendrás dos casas.' : ''}`, importante: true });
+    anotar(ctx, { texto: `Has nacido en ${nombreLugar(protagonista(mundo).ciudadId)}${otro ? `, con unos minutos de diferencia de tu ${palabraGemelo(otro)} ${otro.nombre}` : ''}. ${padres.length > 1 ? `${padres.join(' y ')} te han llamado` : `${padres[0]}, que te va a criar a solas, te ha llamado`} {nombre}.${rota && padres.length > 1 ? ' Se separaron poco antes: tendrás dos casas.' : ''}`, importante: true });
   },
 
   anual({ mundo }) {

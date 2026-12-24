@@ -6,6 +6,7 @@ import { oficioPorId } from '../datos/oficios';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { holguraDe } from './cuna';
+import { nombreLugar } from './emigracion';
 import { patrimonioNeto } from './dinero';
 import { cuerposDe } from './ejercito';
 import { mandas, nombrarDirector, ofertaEmpresa, parteEmpresa, traspasarParte, type Empresa } from './empresas';
@@ -28,6 +29,7 @@ import { buscarOfertas, incorporarse } from './trabajo';
 import { describirCasa, habitar, recibirCasa, tuParte, valorCasa, type Vivienda } from './viviendas';
 import { tratoInicial } from './trato';
 import { tituloDeVida } from './titulosVida';
+import { seQueda } from './relevo';
 import { AMIGO, esFamilia, esMiPareja, presentar, unir, vinculoCon, type Vinculo } from './vinculos';
 
 /** Lo que queda escrito de alguien con quien ya jugaste. */
@@ -46,6 +48,8 @@ export interface VidaPasada {
   /** Cómo se la recuerda. Las vidas anteriores a la versión 0.26 no lo tienen. */
   titulo?: string;
   dejado: { nombre: string; importe: number }[];
+  /** Cambiaste de vida cuando seguía viva: `hasta` es el año en que dejaste de llevarla. */
+  sigue?: true;
 }
 interface Traspaso {
   viviendas: { v: Vivienda; valor: number }[];
@@ -65,6 +69,7 @@ interface Traspaso {
   importe: number;
   reputacion: number;
   vinculos: Record<string, Vinculo>;
+  sigue?: true;
 }
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -73,10 +78,13 @@ declare module '../motor/tipos' {
   }
 }
 
-/** Con quién puede seguir la partida: tus hijos vivos, biológicos o adoptados. */
-export const sucesores = (mundo: Mundo): Persona[] => (protagonista(mundo).fallecimiento ? hijosDe(mundo, mundo.protagonistaId).filter((h) => !h.fallecimiento).sort((a, b) => a.nacimiento.anio - b.nacimiento.anio) : []);
+/** Con quién puede seguir la partida, ahora o al terminar tu vida: tus hijos vivos, biológicos o adoptados. */
+export const sucesores = (mundo: Mundo): Persona[] => hijosDe(mundo, mundo.protagonistaId).filter((h) => !h.fallecimiento).sort((a, b) => a.nacimiento.anio - b.nacimiento.anio);
 export function motivoNoSeguir(mundo: Mundo, id: string): string | null {
-  return !protagonista(mundo).fallecimiento ? 'Tu vida todavía no ha terminado' : sucesores(mundo).some((h) => h.id === id) ? null : 'Solo puedes seguir con un hijo o una hija que viva';
+  if (!sucesores(mundo).some((h) => h.id === id)) return 'Solo puedes seguir con un hijo o una hija que viva';
+  if (protagonista(mundo).fallecimiento) return null;
+  const { sucesos, descendencia } = mundo.datos;
+  return sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : descendencia.embarazo ? 'Espera a que nazca el bebé' : descendencia.adopcion ? 'Espera a que termine la adopción' : null;
 }
 
 const MOMENTOS = 60;
@@ -249,12 +257,18 @@ export const linaje: Sistema = {
   despide({ mundo }, siguienteId) {
     const yo = protagonista(mundo), d = mundo.datos, dejado = d.herencias.dejado ?? [], ultimo = d.trabajo.empleo ?? d.trabajo.historial.at(-1);
     d.linaje.vidas.push({
-      id: yo.id, nombre: nombreCompleto(yo), desde: yo.nacimiento.anio, hasta: yo.fallecimiento!.anio, oficio: ultimo ? nombrePuesto(ultimo.oficio, ultimo.puesto, yo) : null, patrimonio: patrimonioNeto(mundo),
+      id: yo.id, nombre: nombreCompleto(yo), desde: yo.nacimiento.anio, hasta: yo.fallecimiento?.anio ?? mundo.anio, ...(!yo.fallecimiento && { sigue: true as const }), oficio: ultimo ? nombrePuesto(ultimo.oficio, ultimo.puesto, yo) : null, patrimonio: patrimonioNeto(mundo),
       momentos: d.diario.filter((x) => x.importante).slice(-MOMENTOS).map(({ anio, edad, texto }) => ({ anio, edad, texto })),
       casas: d.viviendas.tuyas.map((v) => `${describirCasa(v)} en ${ciudadPorId(v.ciudadId).nombre}`),
       negocios: [...d.empresas.pasadas.map(({ nombre, desde, hasta }) => ({ nombre, desde, hasta })), ...d.empresas.tuyas.map((e) => ({ nombre: e.nombre, desde: e.desde, hasta: mundo.anio }))],
       titulo: tituloDeVida(mundo).nombre, heredero: siguienteId, dejado: dejado.map(({ nombre, importe }) => ({ nombre, importe })),
     });
+    // Quien sigue con su vida conserva todo lo que tenía: no hay nada que repartir.
+    if (!yo.fallecimiento) {
+      const conHijo = edadDe(mundo, persona(mundo, siguienteId)) < 18;
+      d.linaje.traspaso = { sigue: true, viviendas: [], empresas: [], cartera: {}, vehiculos: [], objetos: [], grupos: [], reparto: [], mascotas: conHijo ? d.mascotas.tuyas : [], importe: 0, reputacion: d.reputacion.valor, vinculos: d.vinculos.con };
+      return seQueda(mundo, yo);
+    }
     // La casa a medias se la queda quien enviuda; tu mitad ya va en el reparto.
     for (const v of d.viviendas.tuyas) {
       const r = v.con && !persona(mundo, v.con).fallecimiento ? d.riqueza[v.con] : null;
@@ -286,12 +300,20 @@ export const linaje: Sistema = {
     const para = (id: number) => aQuien(t.testamento ?? null, t.reparto, `mascota:${id}`), tuyas = t.mascotas.filter((m) => para(m.id) === yo.id || (para(m.id) === null && antes.ciudadId === yo.ciudadId));
     if (tuyas.length) d.mascotas = { tuyas, recordadas: [], siguiente: Math.max(0, ...tuyas.map((m) => m.id)) + 1, permiso: null };
 
-    d.diario.push({ anio: yo.nacimiento.anio, edad: 0, texto: `Naciste${natal ? ` en ${ciudadPorId(natal).nombre}` : ''}. ${antes.sexo === 'hombre' ? 'Tu padre' : 'Tu madre'} era ${nombreCompleto(antes)}.`, importante: true, tipo: 'familia', personas: [antes.id] });
+    d.diario.push({ anio: yo.nacimiento.anio, edad: 0, texto: `Naciste${natal ? ` en ${nombreLugar(natal)}` : ''}. ${antes.sexo === 'hombre' ? 'Tu padre' : 'Tu madre'} ${t.sigue ? 'es' : 'era'} ${nombreCompleto(antes)}.`, importante: true, tipo: 'familia', personas: [antes.id] });
     for (const h of historia) { const texto = enSegunda(h.texto); if (texto) d.diario.push({ anio: h.anio, edad: h.anio - yo.nacimiento.anio, texto: `${texto}.`, importante: false, tipo: 'vida' }); }
     dineroYCasas(ctx, yo, t);
     gente(ctx, yo, antes, t);
     estudiosYTrabajo(ctx, yo);
     if (edad < 18) d.cuna.holgura = holguraDe(mundo);
+    if (t.sigue) {
+      // Entre vosotros sigue habiendo lo mismo que había.
+      const v = vinculoCon(mundo, antes.id), habia = t.vinculos[yo.id];
+      if (v && habia) Object.assign(v, { cercania: habia.cercania, maxima: habia.maxima, trato: { ...habia.trato } });
+      d.diario.push({ anio: mundo.anio, edad, texto: `A partir de aquí, la historia es la tuya. ${antes.nombre}, tu ${antes.sexo === 'hombre' ? 'padre' : 'madre'}, sigue con la suya.`, importante: true, tipo: 'familia', personas: [antes.id] });
+      d.resumen = { foto: retratar(mundo), ultimo: null };
+      return;
+    }
     d.diario.push({ anio: mundo.anio, edad, texto: `Has perdido a ${antes.sexo === 'hombre' ? 'tu padre' : 'tu madre'}, ${antes.nombre}. A partir de aquí, la historia es la tuya.`, importante: true, tipo: 'familia', personas: [antes.id] });
     ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -10 });
     // Si el testamento os enfrentó, ahora te toca a ti resolverlo.

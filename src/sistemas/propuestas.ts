@@ -49,16 +49,30 @@ declare module '../motor/tipos' {
 
 /** Con quién se puede mover dinero: gente adulta de tu círculo. */
 export const paraDinero = (mundo: Mundo): string[] => Object.entries(mundo.datos.vinculos.con).filter(([id, v]) => mundo.datos.riqueza[id] && !persona(mundo, id).fallecimiento && !v.distante && !v.enemistad && !bloqueado(mundo, id) && edadDe(mundo, persona(mundo, id)) >= 18).sort(([, a], [, b]) => b.cercania - a.cercania).map(([id]) => id);
+const PEDIR = (id: string) => ({ ...paso('pedir', id), edad: [PEDIR_EN_CASA, 120] as [number, number] });
 const paso = (que: string, id: string, coste = 0) => ({ clave: `${que}:${id}`, coste, porAnio: 1, edad: [18, 120] as [number, number] });
+/** A quién se le puede pedir. De menor, solo a los mayores de tu familia. */
+export const puedeDejarte = (mundo: Mundo, id: string): boolean => {
+  const edad = edadDe(mundo, protagonista(mundo));
+  return edad >= 18 ? paraDinero(mundo).includes(id) : edad >= PEDIR_EN_CASA && paraDinero(mundo).includes(id) && esFamilia(mundo, id);
+};
+const PEDIR_EN_CASA = 10;
+/** Lo que de verdad pasa por la cabeza de cada cual: unos lo dan y otros lo apuntan. */
+export function loCuentaComoDeuda(mundo: Mundo, id: string, importe: number): number {
+  if (edadDe(mundo, protagonista(mundo)) < 18) return 0;
+  const v = vinculoCon(mundo, id)!, que = parentesco(mundo, mundo.protagonistaId, id) ?? '', r = mundo.datos.riqueza[id], pesa = r?.ahorros ? importe / r.ahorros : 1;
+  const base = /^(padre|madre)$|^abuel/.test(que) ? 0.02 : esMiPareja(mundo, id) ? 0.05 : que ? 0.35 : 0.62;
+  return limitar(base + pesa * (base < 0.1 ? 0.5 : 0.9) + (55 - v.cercania) / 170 + (tieneRasgo(mundo, id, 'generoso') ? -0.25 : tieneRasgo(mundo, id, 'egoista') ? 0.35 : 0), 0, 0.97);
+}
 export function motivoNoDinero(mundo: Mundo, que: 'dar' | 'prestar' | 'pedir', id: string, importe: number): string | null {
-  if (!paraDinero(mundo).includes(id)) return 'Ahora no puedes hablar de dinero con esa persona';
+  if (!(que === 'pedir' ? puedeDejarte(mundo, id) : paraDinero(mundo).includes(id))) return 'Ahora no puedes hablar de dinero con esa persona';
   if (!(importe >= 1)) return 'Elige una cantidad';
   if (que === 'prestar' && debe(mundo, id)) return 'Todavía tiene algo pendiente contigo';
   if (que === 'pedir') {
-    if (mundo.anio - (mundo.datos.propuestas.pedidos[id] ?? -9) < 2) return 'Ya se lo pediste hace poco';
+    if (mundo.anio - (mundo.datos.propuestas.pedidos[id] ?? -9) < (persona(mundo, mundo.protagonistaId).progenitores.includes(id) ? 1 : 2)) return 'Ya se lo pediste hace poco';
     if (mundo.datos.dinero.prestamos.some((p) => p.a === persona(mundo, id).nombre)) return 'Antes tienes que devolverle lo que le debes';
   }
-  return motivoNoHacer(mundo, paso(que, id, que === 'pedir' ? 0 : importe));
+  return motivoNoHacer(mundo, que === 'pedir' ? PEDIR(id) : paso(que, id, importe));
 }
 /** Da dinero a alguien: primero tapa sus deudas. */
 function entregar(mundo: Mundo, id: string, importe: number) {
@@ -356,17 +370,23 @@ export const propuestas: Sistema = {
     'dinero.pedir'(ctx, { personaId, importe }) {
       const { mundo, azar } = ctx, motivo = motivoNoDinero(mundo, 'pedir', personaId, importe), pide = Math.round(importe);
       if (motivo) throw new Error(motivo);
-      hacer(ctx, paso('pedir', personaId));
+      const seguido = mundo.anio - (mundo.datos.propuestas.pedidos[personaId] ?? -9) < 3 ? 0.2 : 0;
+      hacer(ctx, PEDIR(personaId));
       mundo.datos.propuestas.pedidos[personaId] = mundo.anio;
       const v = vinculoCon(mundo, personaId)!, r = mundo.datos.riqueza[personaId]!, familia = parentesco(mundo, mundo.protagonistaId, personaId) !== null, generoso = tieneRasgo(mundo, personaId, 'generoso') ? 0.25 : tieneRasgo(mundo, personaId, 'egoista') ? -0.35 : 0;
-      const puede = pide <= r.ahorros * 0.5, quiere = limitar(v.cercania / 100 - 0.12 + (familia ? 0.15 : 0) + generoso - (r.ahorros ? pide / r.ahorros : 1) * 0.5, 0, 0.95);
+      const puede = pide <= r.ahorros * 0.5, quiere = limitar(v.cercania / 100 - 0.12 + (familia ? 0.15 : 0) + generoso - (r.ahorros ? pide / r.ahorros : 1) * 0.5 - seguido, 0, 0.95);
       const decir = (texto: string, cercania: number) => { ctx.emitir('vinculo.cambia', { personaId, cercania, suceso: true }); ctx.emitir('diario.anotar', { texto, tipo: 'dinero', personas: [personaId] }); };
-      if (!puede || !azar.ocurre(quiere)) return decir(puede ? '{persona} te ha dicho que no presta dinero, y ha cambiado de tema.' : '{persona} no tiene tanto. Te ha enseñado la cuenta para que le creas.', puede ? -5 : -2);
+      if (!puede || !azar.ocurre(quiere)) return decir(!puede ? '{persona} no tiene tanto. Te ha enseñado la cuenta para que le creas.' : seguido ? '{persona} te ha dicho que no: todavía se acuerda de la última vez.' : familia ? '{persona} te ha dicho que esta vez no. Dice que te vendrá bien apañarte.' : '{persona} te ha dicho que no presta dinero, y ha cambiado de tema.', puede ? -5 : -2);
       r.ahorros -= pide;
-      const regalo = familia && pide < r.ahorros * 0.08 && azar.ocurre(0.5 + generoso);
+      const regalo = !azar.ocurre(loCuentaComoDeuda(mundo, personaId, pide)), dado = enMoneda(mundo, pide), padres = protagonista(mundo).progenitores.includes(personaId);
       ctx.emitir('dinero.mueve', { concepto: regalo ? 'Regalos de los tuyos' : 'Préstamos de los tuyos', importe: pide });
       if (!regalo) deber(mundo, { pendiente: pide, interes: 0, cuota: Math.ceil(pide / 4), a: persona(mundo, personaId).nombre });
-      decir(regalo ? `{persona} te ha dado ${enMoneda(mundo, pide)} y no quiere que se los devuelvas.` : `{persona} te ha prestado ${enMoneda(mundo, pide)}. Se lo devolverás en cuatro años, sin intereses.`, regalo ? 2 : -2);
+      const frases = regalo
+        ? edadDe(mundo, protagonista(mundo)) < 18 ? [`{persona} te ha dado ${dado}. «No te lo gastes todo el primer día», ha dicho.`, `{persona} te ha dado ${dado} y te ha guiñado un ojo: «De esto, ni palabra».`]
+          : padres ? [`{persona} te ha dado ${dado}. «Para eso estamos», ha dicho, y no quiere ni oír hablar de devolverlo.`, `{persona} te ha dado ${dado} y ha pedido una sola cosa a cambio: que llames más.`]
+          : familia ? [`{persona} te ha dado ${dado} y no quiere que se lo devuelvas.`] : [`{persona} te ha dado ${dado}. Dice que no es un préstamo, que ya le invitarás a algo.`, `{persona} te ha dado ${dado} y ha dicho que entre vosotros no se lleva la cuenta.`]
+        : padres ? [`{persona} te ha dejado ${dado}, pero esta vez quiere que se lo devuelvas. Lo harás en cuatro años, sin intereses.`] : [`{persona} te ha prestado ${dado} y lo ha apuntado. Se lo devolverás en cuatro años, sin intereses.`, `{persona} te ha prestado ${dado}: «Pero me lo devuelves, ¿eh?». Lo harás en cuatro años, sin intereses.`];
+      decir(azar.elegir(frases), regalo ? 1 : -2);
     },
     'decision.respondida'(ctx, { origen, opcionId }) {
       const d = ctx.mundo.datos.propuestas, x = d.actual;

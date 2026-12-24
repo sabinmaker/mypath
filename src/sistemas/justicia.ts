@@ -451,7 +451,13 @@ function resolverAjeno(ctx: Contexto, id: string, f: Delito, ayuda: 'apoyar' | '
 export const justicia: Sistema = {
   id: 'justicia',
   propio: true,
-  iniciar: ({ mundo }) => void (mundo.datos.justicia = justiciaInicial()),
+  // Lo de los demás no se borra al cambiar de protagonista.
+  iniciar: ({ mundo }) => void (mundo.datos.justicia = { ...justiciaInicial(), otros: mundo.datos.justicia?.otros ?? {} }),
+  /** Si dejas de llevar a alguien que está en prisión, sigue allí. */
+  despide({ mundo }) {
+    const { condena: c, otros } = datos(mundo), yo = protagonista(mundo);
+    if (c && !yo.fallecimiento) otros[yo.id] = { delito: c.delito, gravedad: delitoPorId(c.delito).gravedad, anio: c.desde, resultado: c.centro, hasta: c.hasta };
+  },
   olvida({ mundo }, id) {
     const d = datos(mundo);
     delete d.otros[id];

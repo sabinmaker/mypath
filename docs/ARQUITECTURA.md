@@ -114,6 +114,7 @@ Sistemas que describen a una persona:
 | `sitios` | Sitios habituales, su dueño, su gente y cómo les va |
 | `propuestas` | Lo que otros piden u ofrecen, lo aceptado sin terminar y las respuestas |
 | `linaje` | Las vidas anteriores de la partida y el paso de una a otra |
+| `relevo` | No es un sistema: convierte al protagonista que sigue vivo en una persona más, con su `riqueza`, su `ocupaciones` y sus lazos. Lo llama `linaje.despide` |
 | `ocupaciones` | Estudios y trabajo de todos los demás, y el paro del país |
 | `estudios` | Curso, notas y titulaciones del protagonista |
 | `trabajo` | Empleo, ofertas, paro, cotización y jubilación del protagonista |
@@ -371,7 +372,7 @@ Todo acontecimiento con decisión necesita su título en `datos/sucesos/titulos.
 
 ### Cuadros de lo importante
 
-`interfaz/momentos.ts` compara la vida antes y después de cada cambio y devuelve los cuadros que tocan, cuatro como mucho. No guarda nada. Para añadir uno basta con otra función en `MIRADAS`.
+`interfaz/momentos.ts` compara la vida antes y después de cada cambio y devuelve los cuadros que tocan, cuatro como mucho. No guarda nada. Para añadir uno basta con otra función en `MIRADAS`. Si no hay nada importante, `trato` cuenta lo que acabas de hacer con alguien: lo reconoce porque su clave (`con:`, `quedar:`, `pedir:`, `vecino:`…) ha subido en `energia.veces`.
 
 ## 7. Lugares, contenido y épocas
 
