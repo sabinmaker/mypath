@@ -2,7 +2,7 @@ import { objetoPorId } from '../../datos/objetos';
 import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
-import { ArrowLeft, HandCoins, MessageCircleHeart, PartyPopper, Search, UserPlus } from 'lucide-react';
+import { ArrowLeft, PartyPopper, Search, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo, Persona } from '../../motor/tipos';
@@ -25,6 +25,7 @@ import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad'
 import { FICHAS_RED, TEMAS } from '../../datos/redes';
 import { lazosDe } from '../../sistemas/sociedad';
 import { complexionDe, enMetros, estatura } from '../../sistemas/aspecto';
+import { BotonIcono } from '../BotonIcono';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { Plegable } from '../Plegable';
@@ -143,13 +144,13 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const v = vinculoCon(mundo, id)!;
   const acciones = accionesCon(mundo, id), mejores = recomendadas(mundo, id, acciones);
   const boton = (a: AccionPosible) => (
-    <button key={a.id} disabled={a.falta} className={`boton ${DELICADAS[a.id] ? 'delicado' : ''}`} onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))}>
-      {a.nombre}{a.coste > 0 && <small className="gasto"><span className="precio">{enMoneda(mundo, a.coste)}</span></small>}
-    </button>
+    <BotonIcono key={a.id} id={a.id} nombre={a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
+      onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))} />
   );
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
-  const pedir = dinero && <button className="boton" onClick={() => setExtra('dinero')}><HandCoins aria-hidden size={18} />Pedirle dinero</button>;
+  const pedir = dinero && <BotonIcono id="dinero" nombre="Pedirle dinero" clase="roce" onClick={() => setExtra('dinero')} />;
+  const variosCumplidos = cumplidos.length > 0 && acciones.length > mejores.length;
   const cercania = Math.round(v.cercania), conocidos = deQueOsConoceis(mundo, id, v), hitos = hitosDe(mundo, id);
   const { pareja, hijos } = familiaDe(mundo, id);
   const PAREJA = { noviazgo: ['Su novio', 'Su novia'], convivencia: ['Su pareja', 'Su pareja'], matrimonio: ['Su marido', 'Su mujer'] };
@@ -189,21 +190,20 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       {acciones.length > 0 && (
         <section>
           <h3>¿Qué quieres hacer?</h3>
-          {!todas ? <div className="opciones">{mejores.map(boton)}</div> : CLASES.map(([clase, titulo]) => {
-            const suyas = acciones.filter((a) => a.clase === clase);
-            return suyas.length > 0 && (
+          {!todas ? <div className="iconos">{mejores.map(boton)}{variosCumplidos && <BotonIcono id="piropos" nombre="Hacerle un cumplido" clase="cumplido" onClick={() => setExtra('cumplido')} />}{pedir}</div> : CLASES.map(([clase, titulo]) => {
+            const suyas = acciones.filter((a) => a.clase === clase), aqui = clase === 'roce' && pedir;
+            return (suyas.length > 0 || aqui) && (
               <div className="por-clase" key={clase} role="group" aria-label={titulo}>
                 <h4>{titulo}</h4>
-                <div className="opciones">{suyas.map(boton)}</div>
+                <div className="iconos">{suyas.map(boton)}{aqui}</div>
               </div>
             );
           })}
-          {((!todas && cumplidos.length > 0 && acciones.length > mejores.length) || dinero) && <div className="opciones extras">{!todas && cumplidos.length > 0 && acciones.length > mejores.length && <button className="boton" onClick={() => setExtra('cumplido')}><MessageCircleHeart aria-hidden size={18} />Hacerle un cumplido</button>}{pedir}</div>}
           {acciones.length > mejores.length && <button className="boton suave ver-todas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? 'Ver menos' : `Ver todas (${acciones.length})`}</button>}
         </section>
       )}
       {motivo && <p className="tranquilo">{motivo}</p>}
-      {!acciones.length && pedir && <div className="opciones extras">{pedir}</div>}
+      {!acciones.length && pedir && <div className="iconos">{pedir}</div>}
       {!protagonista(mundo).fallecimiento && !p.fallecimiento && p.progenitores.includes(yo) && (
         <section>
           <h3>Seguir con su vida</h3>

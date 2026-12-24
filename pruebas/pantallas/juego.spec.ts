@@ -143,7 +143,9 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await sinDesbordes(page);
   await page.locator('.lista').getByRole('button', { name: /(Madre|Padre), / }).first().click();
-  await expect(page.locator('.ficha .opciones').first().getByRole('button')).toHaveCount(6);
+  const iconos = page.locator('.ficha .iconos').first().locator('button:not([aria-label="Hacerle un cumplido"], [aria-label="Pedirle dinero"])');
+  await expect(iconos).toHaveCount(6);
+  await expect(iconos.locator('svg')).toHaveCount(6);
   await foto('10a-recomendadas');
   await verTodas(page);
   await page.getByRole('button', { name: 'Hablar un rato' }).click();
