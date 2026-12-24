@@ -319,5 +319,36 @@ m-nieto-tarea: Entrevista para el colegio
 m-conducir-mayor: Las llaves del coche
 m-amor-tarde: Te guarda el sitio
 m-ultimo-viaje: Los veranos de siempre
+med-vacuna: El día de la vacuna
+med-aparato: Un aparato en los dientes
+med-oido: La prueba de oído
+med-apendice: Un dolor en el costado
+med-alergia: Algo te ha sentado mal
+med-lunar: Un lunar distinto
+med-sangre: La aguja
+med-espalda: La espalda
+med-resultados: Los resultados
+med-muela: La muela del juicio
+med-ensayo: Un tratamiento nuevo
+med-memoria: Cinco palabras y un reloj
+n-escenario: Al escenario
+n-conocer: Una risa en la barra
+n-ligue: En mitad de la pista
+n-tentacion: Una mirada de más
+n-bronca: Un empujón
+n-amigo-mal: Ha bebido demasiado
+n-vomitona: El suelo se mueve
+n-mensaje: Un mensaje a las cuatro
+n-video: Encima de una mesa
+n-video-vuelve: Aquel vídeo
+n-perdido: Los bolsillos vacíos
+n-famoso: Una cara conocida
+n-negocio: En el reservado
+n-cuenta: La cuenta
+n-guardia: Sin pulsera
+n-ruido: Llaman al timbre
+n-trago: Un vaso que no has pedido
+n-amanecer: Se encienden las luces
+n-conductor: Unas llaves en la mano
 `;
 export const TITULO_SUCESO: Record<string, string> = Object.fromEntries(LISTA.trim().split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));

@@ -41,7 +41,7 @@ it('los planes se pagan, cansan, quedan apuntados y mueven las relaciones', () =
   expect(invitas.datos.dinero.efectivo).toBeLessThan(solo.datos.dinero.efectivo);
   expect(m.datos.energia.valor).toBeLessThan(100);
   expect(m.datos.diario.length).toBeGreaterThan(base.datos.diario.length);
-  const cambios = Array.from({ length: 60 }, (_, i) => hacerPlan(otra(i), 'fiesta', con).datos.vinculos.con[con]!.cercania - base.datos.vinculos.con[con]!.cercania);
+  const cambios = Array.from({ length: 60 }, (_, i) => hacerPlan(otra(i), 'bar', con).datos.vinculos.con[con]!.cercania - base.datos.vinculos.con[con]!.cercania);
   expect(new Set(cambios).size).toBeGreaterThan(1);
   expect(cambios.some((x) => x > 0)).toBe(true);
   for (const p of PLANES) if (!motivoNoPlan(base, p.id, con)) hacerPlan(base, p.id, con);

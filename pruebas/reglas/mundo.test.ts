@@ -7,6 +7,7 @@ import type { Mundo, OpcionesVida } from '../../src/motor/tipos';
 import { buscarFuera, decidir, emigrar, envejecer, nuevaVida, pedirNacionalidad } from '../../src/sistemas';
 import { objetoEn, vehiculoEn } from '../../src/sistemas/bienes';
 import { holguraDe } from '../../src/sistemas/cuna';
+import { enPrision } from '../../src/sistemas/ausencia';
 import { conviviente, costeVivienda } from '../../src/sistemas/dinero';
 import { aqui, costeVida, sueldoHabitual } from '../../src/sistemas/lugar';
 import { motivoNoAficion } from '../../src/sistemas/ocio';
@@ -163,7 +164,7 @@ describe('cambiar de residencia', () => {
       const yo = m.protagonistaId, otro = Object.values(m.personas).find((p) => p.id !== yo && !p.fallecimiento && p.ciudadId === 'madrid' && edadDe(m, p) >= 20 && edadDe(m, p) < 40 && !p.progenitores.length && !m.datos.parejas.some((x) => x.hasta === null && (x.a === p.id || x.b === p.id)) && m.datos.vinculos.con[p.id]);
       if (!otro || m.datos.parejas.some((x) => x.hasta === null && (x.a === yo || x.b === yo))) continue;
       m = con(m, (x) => { x.datos.parejas.push({ a: yo, b: otro.id, tipo: 'convivencia', desde: x.anio - 2, hasta: null } as never); x.datos.vinculos.con[otro.id]!.cercania = 95; });
-      if (conviviente(m)) juntos = listo(m);
+      if (conviviente(m) && !enPrision(m)) juntos = listo(m);
     }
     const id = conviviente(juntos!)!;
     expect(planMudanza(juntos!, 'fr-paris', 'libre', true)).toMatchObject({ pareja: { id, acepta: true }, acompanan: [id] });

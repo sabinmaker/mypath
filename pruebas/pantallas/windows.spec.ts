@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron, expect, test, type ElectronApplication, type Locator } from '@playwright/test';
-import { hastaElFinal, nacer, reveladas, unAnio } from './ayudas';
+import { cerrarCuadros, hastaElFinal, nacer, reveladas, unAnio } from './ayudas';
 
 test('el programa de Windows guarda en archivos y avisa al cerrar', async () => {
   test.setTimeout(120_000); // Abre el programa dos veces y vive una vida entera.
@@ -17,7 +17,9 @@ test('el programa de Windows guarda en archivos y avisa al cerrar', async () => 
     const externas: string[] = [];
     app.context().on('request', (r) => { if (!/^(blob:)?mivida:/.test(r.url())) externas.push(r.url()); });
     procesos.push(app.process());
-    return { app, externas, p: await app.firstWindow() };
+    const p = await app.firstWindow();
+    await p.addLocatorHandler(p.locator('dialog.cuadro'), async () => { await cerrarCuadros(p); });
+    return { app, externas, p };
   };
   const cerrarVentana = (app: Awaited<ReturnType<typeof abrir>>['app']) =>
     app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close());

@@ -92,7 +92,7 @@ describe('noticias', () => {
     const m = adulto(), con = (id: string, extra = {}) => { const x = structuredClone(m); x.datos.noticias.activas = [{ id, desde: x.anio, ...extra }]; return x; }, plan = { paisId: 'fr', con: 'solo', transporte: 'avion', alojamiento: 'economico' } as never;
     expect(motivoNoViajar(con('terremoto', { paisId: 'fr' }), plan)).toMatch(/no se puede viajar/);
     expect(motivoNoViajar(con('terremoto', { paisId: 'it' }), plan) ?? '').not.toMatch(/no se puede viajar/);
-    expect(motivoNoPlan(con('epidemia'), 'discoteca')).toBe('Con la epidemia no se puede');
+    expect(motivoNoPlan(con('epidemia'), 'fiesta')).toBe('Con la epidemia no se puede');
     expect(efectoMundo(con('terremoto', { paisId: 'fr' }), 'felicidad')).toBe(0);
     expect(efectoMundo(con('inundaciones', { paisId: protagonista(m).paisId, ciudadId: protagonista(m).ciudadId }), 'felicidad')).toBeLessThan(0);
     const negocio = { id: 1, tipo: 'cafeteria', ciudadId: protagonista(m).ciudadId, desde: m.anio - 5, tiron: 1, fama: 60, rivales: 30, precios: 'normales', publicidad: false, empleados: 3, locales: 1, otras: [], director: null, contrato: null, deuda: null, grupo: null, socios: [], historial: [], caja: 0 } as never;

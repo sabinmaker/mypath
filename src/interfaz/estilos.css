@@ -134,6 +134,12 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .vestuario .equipacion { height: 190px; min-width: 0; }
 .vestuario .escudo { width: 74px; height: auto; flex: none; }
 .decision h2:focus { outline: none; }
+.decision { scroll-margin-top: 104px; }
+.cartel { position: relative; display: grid; place-items: center; height: 230px; margin: -28px -30px 24px; border-radius: 22px 22px 0 0; background: #f6f8f7; color: #111; overflow: hidden; }
+.cartel b { font-weight: 800; line-height: 1; }
+.caminos.letras { margin-top: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.decision .caminos.letras button { text-align: center; font-size: 1.4rem; }
+.decision .caminos.letras button:last-child { grid-column: 1 / -1; font-size: 1.05rem; }
 .contenido > .decision, .contenido > .suelto { margin-bottom: 38px; max-width: 780px; }
 .decision .escenario { margin: -28px -30px 24px; border-radius: 22px 22px 0 0; }
 .decision .figura { animation: asomar 460ms var(--salir) backwards; }
@@ -640,6 +646,7 @@ dialog p { margin-bottom: 14px; }
   .envejecer p { font-size: .92rem; text-align: center; }
   .decision { padding: 22px 18px 18px; border-radius: 18px; }
   .decision .escenario { margin: -22px -18px 18px; aspect-ratio: 2; border-radius: 18px 18px 0 0; }
+  .cartel { height: 190px; margin: -22px -18px 18px; border-radius: 18px 18px 0 0; }
   .contenido .decision h2 { font-size: 1.5rem; }
   .decision > p { font-size: 1.05rem; }
   .vestuario .equipacion { height: 150px; }

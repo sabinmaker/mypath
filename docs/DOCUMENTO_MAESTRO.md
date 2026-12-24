@@ -73,7 +73,9 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Trabajo por cuenta ajena, por cuenta propia, en el ejército o en la política, siempre con partidos inventados y sin detalles de combate.
 - Sitios habituales con dueño, trabajadores y clientes.
 - Salud, herencia, enfermedades, sanidad de cada país, lesiones, envejecimiento y fallecimiento.
-- Bienestar emocional, hábitos y dependencias, tratados de forma narrativa y sin detalles prácticos.
+- Bienestar emocional y dependencias, tratados de forma narrativa y sin detalles prácticos. Prueba de la vista en pantalla, con gafas o lentillas.
+- Salir de fiesta con decisiones encadenadas: compañía, sitio, entrada, bebida y vuelta a casa.
+- Paso del instituto a la universidad con cuadros: rama, carrera, pública o privada y quién la paga.
 - Funciones propias en cada trabajo.
 - Cine, música, libros y demás artes, con audiciones, obras, críticas, giras y premios inventados.
 - Identidad e imagen: orientación, cambio de nombre, tatuajes y cirugía estética.

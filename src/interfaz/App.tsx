@@ -6,7 +6,7 @@ import { Azar } from '../motor/azar';
 import type { Mundo, OpcionesVida } from '../motor/tipos';
 import { lugarAlAzar } from '../sistemas/creacion';
 import {
-  abandonarEstudios, actuar, conocerGente, quedar, cuidarse, decidir, dejarAdiccion, descansar, proyecto, entrevistarse, envejecer, esforzarse, gestionarTrabajo, irAlMedico, matricular, motivoBloqueo, nuevaVida, practicar, reencontrarse, seguirCon, tratarse,
+  abandonarEstudios, actuar, conocerGente, quedar, decidir, dejarAdiccion, descansar, proyecto, entrevistarse, envejecer, esforzarse, gestionarTrabajo, irAlMedico, matricular, motivoBloqueo, nuevaVida, practicar, reencontrarse, seguirCon, tratarse,
 } from '../sistemas';
 import { Decision } from './Decision';
 import { Dialogo } from './Dialogo';
@@ -216,7 +216,7 @@ export function App() {
               alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'salud' ? (
-            <TuSalud key={visita} mundo={mundo} alCuidarse={(h, g) => cambiar(cuidarse(mundo, h, g))} alDejar={(a, m) => cambiar(dejarAdiccion(mundo, a, m))} alRevisar={(p) => cambiar(irAlMedico(mundo, p))}
+            <TuSalud key={visita} mundo={mundo} alDejar={(a, m) => cambiar(dejarAdiccion(mundo, a, m))} alRevisar={(p) => cambiar(irAlMedico(mundo, p))}
               alTratar={(id, via) => cambiar(tratarse(mundo, id, via))} alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'redes' ? <Redes key={mundo.protagonistaId} mundo={mundo} alCambiar={cambiar} alAbrirPersona={(id) => ir('relaciones', id)} />

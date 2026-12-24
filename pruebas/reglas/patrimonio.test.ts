@@ -76,9 +76,9 @@ it('una hipoteca se paga entera y desaparece al vender', () => {
   expect(Math.abs(debe)).toBeLessThan(50);
   const vendida = venderCasa(m, v.id);
   expect(vendida.datos.viviendas.tuyas).toHaveLength(0);
-  // Puede que por su vida ya tuviera algo invertido: lo que no puede quedar es la casa ni su deuda.
+  // Puede que por su vida ya tuviera otras cosas: lo que no puede quedar es la casa ni su deuda.
   expect(loQueTienes(vendida).casas).toBe(0);
-  expect(patrimonioNeto(vendida)).toBe(Math.round(vendida.datos.dinero.efectivo + loQueTienes(vendida).inversiones));
+  expect(patrimonioNeto(vendida)).toBe(Math.round(vendida.datos.dinero.efectivo + Object.values(loQueTienes(vendida)).reduce((a, b) => a + b, 0)));
   expect(() => venderCasa(vendida, v.id)).toThrow('no es tuya');
   m.datos.dinero.efectivo = 1e6;
   expect(cancelarHipoteca(m, v.id).datos.viviendas.tuyas[0]!.hipoteca).toBeNull();

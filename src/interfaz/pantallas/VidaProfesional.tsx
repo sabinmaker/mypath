@@ -2,7 +2,7 @@ import { preguntasEntrevista } from '../../sistemas/trabajo';
 import { Patio } from './Patio';
 import { enElColegio } from '../../sistemas/colegio';
 import { Preguntas } from './Preguntas';
-import { volverAClase } from '../../sistemas';
+import { irALaUniversidad, volverAClase } from '../../sistemas';
 import { motivoNoVolver } from '../../sistemas/apuros';
 import { useState } from 'react';
 import { NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD } from '../../datos/caracter';
@@ -12,7 +12,7 @@ import { tituloPorId } from '../../datos/titulos';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import {
-  describirCurso, idCurso, mediaCurso, motivoNoAbandonar, nombreEstudio, notaAcceso, opcionesEstudio, opcionesOposicion, tusTitulos, type Esfuerzo, type OpcionEstudio,
+  describirCurso, motivoNoUniversidad, idCurso, mediaCurso, motivoNoAbandonar, nombreEstudio, notaAcceso, opcionesEstudio, opcionesOposicion, tusTitulos, type Esfuerzo, type OpcionEstudio,
 } from '../../sistemas/estudios';
 import { notaPrevista } from '../../sistemas/rendimiento';
 import { cumpleRequisitos, nombrePuesto } from '../../sistemas/ocupaciones';
@@ -281,6 +281,7 @@ function Estudios({ mundo, ...a }: Props) {
             {grupos.map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
           </div>
           {comun && <p className="tranquilo antes">{comun}.</p>}
+          {opciones.some((o) => o.grupo === grupo && o.costePrivado !== null) && !mundo.datos.estudios.curso && !motivoNoUniversidad(mundo) && <button className="boton suave" onClick={() => a.alCambiar(irALaUniversidad(mundo))}>Elegir carrera y universidad paso a paso</button>}
           {grupo === 'Grados universitarios' && acceso !== null && <p className="tranquilo antes">Tu nota de acceso es {decimal(acceso)} sobre 14.</p>}
           <ul className="listado">
             {visibles.map((o) => (

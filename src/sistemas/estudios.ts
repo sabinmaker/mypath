@@ -5,7 +5,7 @@ import { OFICIOS, oficioPorId } from '../datos/oficios';
 import { APRETURA, AULA, LLEGA_ALGUIEN, SIGUEN_AL_REPETIR, type Aula } from '../datos/clases';
 import { ESPECIALIDADES, especialidadDe } from '../datos/formacion';
 import { aniosDe, edadesDe, nombreNivel, PLAZAS } from '../datos/lugares/escuelas';
-import { RANGO, TITULOS, tituloPorId, type Nivel, type Titulo } from '../datos/titulos';
+import { NOMBRE_CAMPO, RANGO, TITULOS, tituloPorId, type Campo, type Nivel, type Titulo } from '../datos/titulos';
 import { DE_ESTUDIAR } from '../datos/crecimiento';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -21,6 +21,7 @@ import { becaDeportiva } from './escolares';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { decimal, enMoneda } from './textos';
+import { comoLlamas } from './parentesco';
 import { cambiarCompanero, conPapel, dejarDeCoincidir, llegar, renovarEntorno, vinculoCon, type Llegada, type Papel } from './vinculos';
 
 export type Etapa = 'infantil' | 'primaria' | 'eso' | 'bach' | 'titulo' | 'oposicion';
@@ -49,6 +50,8 @@ export interface Curso {
   especialidad?: string;
   /** Matrículas de honor y premios. */
   honores?: number;
+  /** Quién quedó en pagarlo. Si no se habló, la familia si puede. */
+  paga?: 'familia' | 'tu';
 }
 export interface Logro { id: string; nota: number; anio: number; especialidad?: string; honores?: number }
 /** Unos estudios a medias: lo aprobado se guarda para retomarlos. */
@@ -57,7 +60,7 @@ export interface Dejado { id: string; anio: number; notas?: number[]; de?: numbe
 declare module '../motor/tipos' {
   interface DatosSistemas {
     /** Estudios del protagonista. */
-    estudios: { curso: Curso | null; esfuerzo: Esfuerzo; logros: Logro[]; dejados: Dejado[]; acceso: number | null; /** Décimas ganadas este curso con lo que haces aparte. */ refuerzo: number; /** Has acabado la secundaria y falta el examen para la universidad. */ examen: { media: number } | null; /** Los centros por los que has pasado, del primero al último. */ centros: { nombre: string; etapa: Etapa; tipo: TipoCentro; desde: number }[] };
+    estudios: { curso: Curso | null; esfuerzo: Esfuerzo; logros: Logro[]; dejados: Dejado[]; acceso: number | null; /** Décimas ganadas este curso con lo que haces aparte. */ refuerzo: number; /** Has acabado la secundaria y falta el examen para la universidad. */ examen: { media: number } | null; /** Año en que dejaste para más tarde la matrícula. */ aplazada?: number; /** Año en que tus padres dijeron que no a pagarte la privada. */ negada?: number; /** Los centros por los que has pasado, del primero al último. */ centros: { nombre: string; etapa: Etapa; tipo: TipoCentro; desde: number }[] };
   }
   interface Eventos {
     'estudios.matricular': { id: string; privado?: boolean };
@@ -78,7 +81,9 @@ declare module '../motor/tipos' {
     'estudios.premia': { texto: string; honor?: true };
     'estudios.esfuerzo': { esfuerzo: Esfuerzo };
     /** Hay que pagar un curso; quién lo hace lo decide el dinero. */
-    'estudios.cuesta': { importe: number; concepto: string };
+    'estudios.cuesta': { importe: number; concepto: string; paga?: 'familia' | 'tu' };
+    /** Elegir carrera y universidad, paso a paso. */
+    'estudios.universidad': Record<string, never>;
     'oposicion.aprobada': { oficioId: string };
   }
 }
@@ -299,7 +304,7 @@ function terminar(ctx: Contexto, c: Curso) {
     const clases = aqui(mundo, 380), puede = mundo.datos.dinero.efectivo >= clases || edadDe(mundo, protagonista(mundo)) < 18;
     ctx.emitir('diario.anotar', { texto: `Has terminado ${nombreEstudio(mundo, 'bach')} con un ${decimal(media)} de media. Solo queda ${escuelaDe(mundo).acceso}.`, importante: true });
     return ctx.emitir('decision.plantear', {
-      origen: 'estudios', sucesoId: 'acceso', texto: `Tienes delante ${escuelaDe(mundo).acceso}, que decide a qué puedes entrar en la universidad. ¿Cómo lo preparas?`,
+      origen: 'estudios', sucesoId: 'acceso', ya: true, texto: `Tienes delante ${escuelaDe(mundo).acceso}, que decide a qué puedes entrar en la universidad. ¿Cómo lo preparas?`,
       opciones: [
         { id: 'intensivo', texto: 'Encerrarte a estudiar hasta el último día' },
         puede ? { id: 'academia', texto: `Apuntarte a una academia (${enMoneda(mundo, clases)})` } : { id: 'companeros', texto: 'Prepararlo con gente de clase' },
@@ -361,15 +366,84 @@ function proponer(ctx: Contexto, id: string) {
   };
   const nivel = nivelDe(id);
   const caminos = id === 'eso' ? [{ id: 'bach', texto: `Seguir con ${escuela.superior}` }, ...algunas(G.medio!, 2)]
-    : id === 'bach' ? [...algunas(G.grado!, 3), ...algunas(G.superior!, 1)]
-    : nivel === 'medio' ? algunas(G.superior!, 2) : nivel === 'superior' ? algunas(G.grado!, 2) : nivel === 'grado' ? algunas(G.master!, 2) : [];
+    : id === 'bach' ? [aLaUniversidad(mundo), ...algunas(G.superior!, 2)]
+    : nivel === 'medio' ? algunas(G.superior!, 2) : nivel === 'superior' ? [aLaUniversidad(mundo)] : nivel === 'grado' ? algunas(G.master!, 2) : [];
   if (caminos.length === 0) return;
   ctx.emitir('decision.plantear', {
-    origen: 'estudios', sucesoId: `fin-${id}`,
-    texto: `Has terminado ${id === 'eso' ? escuela.basica[1] : nombreEstudio(mundo, id)}. ¿Y ahora qué?`,
+    origen: 'estudios', sucesoId: `fin-${id}`, ya: true,
+    texto: `Has terminado ${id === 'eso' ? escuela.basica[1] : nombreEstudio(mundo, id)}. ${id === 'bach' && mundo.datos.estudios.acceso !== null ? ` Tu nota para entrar en la universidad es ${decimal(mundo.datos.estudios.acceso)}.` : ''} ¿Y ahora qué?`,
     // Hasta la edad que marca la ley hay que seguir.
-    opciones: [...caminos, ...(edadDe(mundo, protagonista(mundo)) < leyesDe(mundo).escolar ? [] : [{ id: 'mirar', texto: 'Ver todas las opciones con calma' }, { id: 'trabajar', texto: 'Dejar de estudiar y buscar trabajo' }])],
+    opciones: [...caminos, ...(edadDe(mundo, protagonista(mundo)) < leyesDe(mundo).escolar ? [] : [{ id: 'mirar', texto: 'Decidir más tarde', detalle: 'Podrás hacerlo cuando quieras en «Trabajo y estudios»' }, { id: 'trabajar', texto: 'Dejar de estudiar y buscar trabajo' }])],
   });
+}
+
+const aLaUniversidad = (mundo: Mundo) => {
+  const motivo = motivoNoUniversidad(mundo);
+  return { id: 'uni', texto: 'Matricularte en la universidad', detalle: 'Eliges carrera y universidad', ...(motivo && { no: motivo }) };
+};
+const carreras = (mundo: Mundo) => opcionesEstudio(mundo).filter((o) => !o.motivo && !o.id.includes(':') && nivelDe(o.id) === 'grado');
+export function motivoNoUniversidad(mundo: Mundo): string | null {
+  const todas = opcionesEstudio(mundo).filter((o) => !o.id.includes(':') && nivelDe(o.id) === 'grado');
+  return todas.some((o) => !o.motivo) ? null : notaAcceso(mundo) === null && mundo.datos.estudios.logros.some((l) => l.id === 'bach') ? `Antes tienes que presentarte a ${escuelaDe(mundo).acceso}` : todas[0]?.motivo ?? 'No te queda ninguna carrera por hacer';
+}
+/** Tus padres, si viven, y lo fácil que es que te paguen la universidad privada: su dinero primero y luego cómo os lleváis. */
+const padresVivos = (mundo: Mundo) => protagonista(mundo).progenitores.filter((id) => !persona(mundo, id).fallecimiento);
+export function probabilidadQuePaguen(mundo: Mundo, coste: number): number {
+  const padres = padresVivos(mundo), renta3 = rentaFamiliar(mundo);
+  if (!padres.length || renta3 < coste * 1.8) return 0;
+  const cercania = padres.reduce((n, id) => n + (vinculoCon(mundo, id)?.cercania ?? 40), 0) / padres.length;
+  return limitar((renta3 / Math.max(1, coste) - 1.8) / 4 + (cercania - 50) / 90, 0.05, 0.96);
+}
+const MAS_TARDE = { id: 'mirar', texto: 'Decidir más tarde' };
+const paso = (ctx: Contexto, sucesoId: string, texto: string, opciones: { id: string; texto: string; detalle?: string; no?: string }[]) =>
+  ctx.emitir('decision.plantear', { origen: 'estudios', sucesoId: `uni ${sucesoId}`, texto, opciones, ya: true });
+
+function elegirRama(ctx: Contexto) {
+  // Primero, donde llega la nota.
+  const { mundo } = ctx, posibles = carreras(mundo).sort((a, b) => Number(!!a.motivoPublico) - Number(!!b.motivoPublico)), acceso = notaAcceso(mundo);
+  if (!posibles.length) return;
+  const ramas = [...new Set(posibles.map((o) => tituloPorId(o.id).campo))];
+  paso(ctx, 'rama', `¿Qué te gustaría estudiar?${acceso !== null ? ` Tu nota de acceso es ${decimal(acceso)}.` : ''}`, [
+    ...ramas.map((r) => { const suyas = posibles.filter((o) => tituloPorId(o.id).campo === r); return { id: r, texto: NOMBRE_CAMPO[r], detalle: suyas.length > 3 ? `${suyas.slice(0, 3).map((o) => o.nombre).join(', ')} y más` : suyas.map((o) => o.nombre).join(', ') }; }), MAS_TARDE,
+  ]);
+}
+function elegirCarrera(ctx: Contexto, campo: Campo) {
+  const { mundo } = ctx;
+  paso(ctx, `carrera ${campo}`, `${NOMBRE_CAMPO[campo]}. ¿Qué carrera?`, [
+    ...carreras(mundo).filter((o) => tituloPorId(o.id).campo === campo).sort((a, b) => Number(!!a.motivoPublico) - Number(!!b.motivoPublico)).map((o) => ({
+      id: o.id, texto: o.nombre, detalle: `${o.anios} años. ${o.motivoPublico ? `En la pública piden ${decimal(o.corte!)}: solo entras en la privada` : o.corte !== null ? `Piden ${decimal(o.corte)} y llegas` : 'Entras seguro'}`,
+    })), { id: 'ramas', texto: 'Ver otras ramas' }, MAS_TARDE,
+  ]);
+}
+function elegirUniversidad(ctx: Contexto, id: string, texto?: string) {
+  const { mundo } = ctx, o = carreras(mundo).find((x) => x.id === id);
+  if (!o) return elegirRama(ctx);
+  const { efectivo } = mundo.datos.dinero, edad = edadDe(mundo, protagonista(mundo)), padres = padresVivos(mundo), alAnio = (n: number) => (n ? `${enMoneda(mundo, n)} al año` : 'Gratis');
+  const ayudan = edad <= 27 && rentaFamiliar(mundo) > renta(mundo, 21_000) + o.coste * 3.2;
+  paso(ctx, `centro ${id}`, texto ?? `${o.nombre}. ¿En qué universidad?`, [
+    { id: 'publica', texto: 'Universidad pública', detalle: `${alAnio(o.coste)}${o.coste && ayudan ? '. La paga tu familia' : ''}`, ...(o.motivoPublico && { no: o.motivoPublico }) },
+    ...(o.costePrivado === null ? [] : [
+      ...(padres.length && edad <= 30 ? [{ id: 'padres', texto: `Universidad privada: pedírselo a ${padres.length > 1 ? 'tus padres' : comoLlamas(mundo, padres[0]!)}`, detalle: alAnio(o.costePrivado), ...(mundo.datos.estudios.negada === mundo.anio && { no: 'Este año ya te han dicho que no' }) }] : []),
+      { id: 'privada', texto: 'Universidad privada: pagarla tú', detalle: alAnio(o.costePrivado), ...(o.costePrivado > efectivo && { no: `Tienes ${enMoneda(mundo, Math.max(0, efectivo))}` }) },
+    ]),
+    MAS_TARDE, { id: 'ramas', texto: 'Elegir otra carrera' },
+  ]);
+}
+function responderUniversidad(ctx: Contexto, sucesoId: string, opcionId: string) {
+  const { mundo, azar } = ctx, [, cual, dato] = sucesoId.split(' ');
+  if (opcionId === 'ramas') return elegirRama(ctx);
+  if (cual === 'rama') return elegirCarrera(ctx, opcionId as Campo);
+  if (cual === 'carrera') return elegirUniversidad(ctx, opcionId);
+  if (opcionId === 'publica') return matricular(ctx, dato!);
+  if (opcionId === 'privada') return matricular(ctx, dato!, true, 'tu');
+  const coste = costeEstudio(mundo, dato!, true), padres = padresVivos(mundo), p = probabilidadQuePaguen(mundo, coste);
+  if (azar.ocurre(p)) {
+    for (const personaId of padres) ctx.emitir('vinculo.cambia', { personaId, cercania: 3 });
+    ctx.emitir('diario.anotar', { texto: 'Se lo has pedido a los tuyos y han dicho que sí: te pagan la universidad privada. «Pero aprueba», han añadido.', tipo: 'familia', personas: padres.slice(0, 1) });
+    return matricular(ctx, dato!, true, 'familia');
+  }
+  mundo.datos.estudios.negada = mundo.anio;
+  elegirUniversidad(ctx, dato!, p ? 'Se lo han pensado una noche entera y te han dicho que no: es mucho dinero para una carrera que también hay en la pública. ¿Qué haces?' : 'Han hecho cuentas en la mesa de la cocina y no salen por ningún lado. No pueden pagarla. ¿Qué haces?');
 }
 
 function empezarEtapa(ctx: Contexto, etapa: 'infantil' | 'primaria' | 'eso', anterior?: TipoCentro) {
@@ -399,7 +473,7 @@ function pasarCurso(ctx: Contexto, c: Curso) {
   const t = ficha(c), ramas = t?.nivel === 'grado' && ESPECIALIDADES[t.campo];
   if (!ramas || c.especialidad || c.anio !== Math.max(2, c.de - 1)) return;
   ctx.emitir('decision.plantear', {
-    origen: 'estudios', sucesoId: 'rama', texto: `En ${nombreEstudio(ctx.mundo, t.id)} toca elegir por dónde vas a tirar en los últimos años.`,
+    origen: 'estudios', sucesoId: 'rama', espera: true, texto: `En ${nombreEstudio(ctx.mundo, t.id)} toca elegir por dónde vas a tirar en los últimos años.`,
     opciones: ramas.map((r) => ({ id: r.id, texto: r.nombre })),
   });
 }
@@ -455,7 +529,7 @@ function evaluar(ctx: Contexto, c: Curso) {
     const coste = c.etapa === 'titulo' ? costeEstudio(mundo, c.id!, !publico) : c.adulto ? aqui(mundo, 80) : 0;
     // La beca cubre la matrícula y da algo más donde el Estado ayuda.
     if (c.beca) ctx.emitir('dinero.mueve', { concepto: c.beca === 'merito' ? 'Beca por tus notas' : c.beca === 'deporte' ? 'Beca deportiva' : 'Beca de estudios', importe: Math.max(1, renta(mundo, c.beca !== 'renta' ? 600 : 2000 * Math.min(1.3, paisDe(mundo).ayudas))) });
-    else if (coste) ctx.emitir('estudios.cuesta', { importe: coste, concepto: 'Matrícula' });
+    else if (coste) ctx.emitir('estudios.cuesta', { importe: coste, concepto: 'Matrícula', ...(c.paga && { paga: c.paga }) });
     if (c.id === 'doctorado' && mundo.datos.trabajo.empleo?.jornada !== 'completa') ctx.emitir('dinero.mueve', { concepto: 'Contrato predoctoral', importe: renta(mundo, 16_200) });
   }
   const curso = describirCurso(mundo, c);
@@ -470,7 +544,7 @@ function evaluar(ctx: Contexto, c: Curso) {
     c.recupera = nota;
     const clases = aqui(mundo, 300);
     return ctx.emitir('decision.plantear', {
-      origen: 'estudios', sucesoId: 'recuperar', texto: `Has suspendido ${curso} con un ${decimal(nota)}, por muy poco. Aún puedes presentarte a la recuperación.`,
+      origen: 'estudios', sucesoId: 'recuperar', espera: true, texto: `Has suspendido ${curso} con un ${decimal(nota)}, por muy poco. Aún puedes presentarte a la recuperación.`,
       opciones: [
         { id: 'fondo', texto: 'Pasar las vacaciones estudiando' },
         ...(edad < 18 || mundo.datos.dinero.efectivo >= clases ? [{ id: 'clases', texto: `Pagar clases de recuperación (${enMoneda(mundo, clases)})` }] : []),
@@ -498,7 +572,7 @@ function suspender(ctx: Contexto, c: Curso, nota: number) {
   dejar(ctx, c.etapa === 'eso' ? `Has cumplido la edad máxima en el instituto y te vas sin terminar ${escuelaDe(mundo).basica[1]}.` : `Has agotado las convocatorias y tienes que dejar ${nombreEstudio(mundo, idCurso(c))}.`);
 }
 
-function matricular(ctx: Contexto, id: string, privado = false) {
+function matricular(ctx: Contexto, id: string, privado = false, paga?: 'familia' | 'tu') {
   const { mundo } = ctx;
   const o = opcionesEstudio(mundo).find((x) => x.id === id);
   if (!o || o.motivo || (!privado && o.motivoPublico) || (privado && o.costePrivado === null)) throw new Error(o?.motivo ?? o?.motivoPublico ?? 'No puedes estudiar eso');
@@ -507,6 +581,8 @@ function matricular(ctx: Contexto, id: string, privado = false) {
   else if (id === 'eso' || id === 'bach') empezar(ctx, id, o.anios, !adulto && d.centros.at(-1)?.etapa === 'eso' ? d.centros.at(-1)!.tipo : 'publico', undefined, adulto);
   else empezar(ctx, 'titulo', o.anios, privado ? 'privado' : 'publico', id);
   const c = d.curso!, { centro } = c;
+  if (paga) c.paga = paga;
+  delete d.aplazada;
   if (o.convalida) {
     c.anio = o.convalida + 1;
     c.notas = Array.from({ length: o.convalida }, (_, i) => antes?.notas?.[i] ?? 6.5);
@@ -601,6 +677,9 @@ export const estudios: Sistema = {
       if (datos.esfuerzo !== 'normal') {
         ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: datos.esfuerzo === 'mucho' ? -2.5 : 1 });
       }
+    } else if (datos.aplazada !== undefined && datos.aplazada < mundo.anio && edad <= 24 && mundo.datos.trabajo.empleo?.jornada !== 'completa' && !motivoNoUniversidad(mundo)) {
+      delete datos.aplazada;
+      ctx.emitir('decision.plantear', { origen: 'estudios', sucesoId: 'fin-pausa', texto: 'Se abre otra vez el plazo de matrícula. ¿Este año sí?', espera: true, cede: true, opciones: [aLaUniversidad(mundo), { id: 'mirar', texto: 'Decidir más tarde' }, { id: 'trabajar', texto: 'Dejar de estudiar y buscar trabajo' }] });
     } else if (edad === escuela.inicio) empezarEtapa(ctx, 'infantil');
     else if (edad > escuela.inicio && !mundo.datos.apuros.fuera && edad < Math.min(16, leyesDe(mundo).escolar) && !(edad >= edadesDe(escuela).eso && estudiosCerrados(mundo))) escolarizar(ctx, datos.centros.at(-1)?.tipo ?? 'publico');
     else if (conPapel(mundo, 'clase', 'profesor').length) renovarEntorno(ctx, 'estudios', []);
@@ -681,6 +760,12 @@ export const estudios: Sistema = {
 
     'estudios.matricular': (ctx, { id, privado }) => matricular(ctx, id, privado),
 
+    'estudios.universidad'(ctx) {
+      const motivo = motivoNoUniversidad(ctx.mundo);
+      if (motivo) throw new Error(motivo);
+      elegirRama(ctx);
+    },
+
     'estudios.deja'(ctx, { texto }) { if (ctx.mundo.datos.estudios.curso) dejar(ctx, texto); },
     'estudios.reanuda'(ctx, { tipo, notas, repetidos }) {
       const { mundo } = ctx;
@@ -712,6 +797,9 @@ export const estudios: Sistema = {
         ctx.emitir('persona.aprende', { personaId: ctx.mundo.protagonistaId, habilidad: [r.habilidad, 3] });
         return ctx.emitir('diario.anotar', { texto: `Has elegido tu especialidad: ${r.nombre.toLowerCase()}.` });
       }
+      if (opcionId === 'uni') return elegirRama(ctx);
+      if (opcionId === 'mirar' && d.acceso !== null) d.aplazada = ctx.mundo.anio;
+      if (sucesoId.startsWith('uni ') && opcionId !== 'mirar') return responderUniversidad(ctx, sucesoId, opcionId);
       if (opcionId === 'trabajar') ctx.emitir('diario.anotar', { texto: 'Has decidido no seguir estudiando por ahora. Toca buscar trabajo.', importante: true });
       else if (opcionId === 'mirar') ctx.emitir('diario.anotar', { texto: 'Te has tomado un tiempo para pensar qué estudiar. En «Trabajo y estudios» tienes todas las opciones.', menor: true });
       else matricular(ctx, opcionId);

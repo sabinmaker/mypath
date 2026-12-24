@@ -121,7 +121,7 @@ export const nivelAficion = (mundo: Mundo, id: string): number =>
   (esHabilidad(id) ? caracterDe(mundo, mundo.protagonistaId).habilidades[id] : mundo.datos.ocio.niveles[id]) ?? 0;
 
 /** Paga, gasta la energía y devuelve cuánto ilusiona: menos cuantas más cosas llevas este año y cuanto más lo repites. */
-function gastar(ctx: Contexto, r: Requisitos, concepto: string): { ilusion: number; repetido: number } {
+export function gastar(ctx: Contexto, r: Requisitos, concepto: string): { ilusion: number; repetido: number } {
   const antes = Object.entries(ctx.mundo.datos.energia.veces).reduce((n, [clave, veces]) => n + (esOcio(clave) ? veces : 0), 0);
   const repetido = hacer(ctx, r);
   if (r.coste) ctx.emitir('dinero.mueve', { concepto, importe: -r.coste });
@@ -197,6 +197,7 @@ export const ocio: Sistema = {
     'ocio.plan'(ctx, { id, con, invita = false }) {
       const { mundo, azar } = ctx, motivo = motivoNoPlan(mundo, id, con, invita);
       if (motivo) throw new Error(motivo);
+      if (id === 'fiesta') return ctx.emitir('noche.salir', { con });
       const p = planPorId(id), yo = mundo.protagonistaId, van = acompanantes(mundo, id, con), solo1 = van.length === 1 ? van[0]! : null;
       // Quien apenas te conoce puede tener otros planes.
       if (solo1 && !p.organiza) {

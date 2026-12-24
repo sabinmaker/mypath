@@ -10,7 +10,7 @@ export const HABITOS: Record<Habito, { nombre: string; factor: Factor; grados: {
     grados: [
       { nombre: 'Nada', detalle: 'Del sofá a la nevera y de la nevera al sofá.', salud: -5, animo: -1, coste: 0 },
       { nombre: 'Algo', detalle: 'Te mueves varias veces por semana.', salud: 0, animo: 0, coste: 0 },
-      { nombre: 'Mucho', detalle: 'Entrenas en serio. Ocupa un hueco de tu tiempo libre.', salud: 5, animo: 1, coste: 250 },
+      { nombre: 'Mucho', detalle: 'Entrenas en serio. Ocupa un hueco de tu tiempo libre.', salud: 5, animo: 1, coste: 0 },
     ],
   },
   comida: {

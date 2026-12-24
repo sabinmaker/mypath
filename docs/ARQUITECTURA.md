@@ -70,7 +70,7 @@ Los sistemas actúan siempre en este orden:
 
 1. Mundo.
 2. Personas.
-3. Hábitos, salud, enfermedades, atención médica, estrés, bienestar y ánimo.
+3. Hábitos (por dentro, sin pantalla propia), salud, enfermedades, atención médica, vista (`vista.ts`), estrés, bienestar y ánimo.
 4. Estudios, formación y trabajo.
 5. Mercados, viviendas, bienes, inversiones, empresas y dinero.
 6. Familias, gente del pasado, lazos entre los demás, vínculos con el protagonista, romance, descendencia, riqueza de los demás y herencias.
@@ -134,6 +134,8 @@ Sistemas que describen a una persona:
 | `habitos` | Ejercicio, alimentación, sueño y adicciones del protagonista |
 | `enfermedades` | Enfermedades, diagnósticos, tratamientos, secuelas y bajas de todos |
 | `ocio` | Aficiones, planes y viajes. Las reglas de los viajes están en `viajes.ts` |
+| `noches` | La noche de fiesta en curso (compañía, sitio, entrada, copas) y cuántas llevas. Va encadenando decisiones con `ya` en `decision.plantear` |
+| `vista` | Cómo ves sin y con corrección, la última revisión y la prueba en curso |
 | `energia` | La energía de este año, de qué depende y cuántas veces se ha hecho cada cosa. Las formas de descansar están en `datos/descanso.ts` y `sistemas/descanso.ts`, que no guarda nada propio |
 | `sucesos` | Decisión pendiente, registro de decisiones, huellas y consecuencias aplazadas |
 | `suerte` | La de toda la vida y la de este año |

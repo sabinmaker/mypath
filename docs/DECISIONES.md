@@ -574,6 +574,18 @@ Pedido por el usuario (24-12-2026). Solo algunos colegios, institutos y universi
 ### D-114. Escudos y equipaciones
 Pedido por el usuario (24-12-2026). Los 140 clubes de verdad (LaLiga, Premier, Serie A, Bundesliga, Ligue 1, NBA e invitados europeos) visten con sus colores y su dibujo de camiseta. Los escudos son **diseños propios**, con iniciales y un símbolo sencillo: los oficiales son marcas registradas y no se copian, y se evitan el símbolo y la silueta más reconocibles de cada club. Tampoco salen patrocinadores ni marcas de ropa. Los clubes inventados y los centros de estudios tienen el suyo, siempre igual. Todo se busca por el club al dibujarlo, así que vale también para partidas ya empezadas. Los colores y dibujos se han puesto sin consultar cada temporada.
 
+### D-115. Fuera los hábitos
+Pedido por el usuario (24-12-2026). Se quitan de la pantalla Ejercicio, Alimentación, Sueño e Higiene. El ejercicio sale ahora de lo que se hace: gimnasio, aficiones de cuerpo o competir. Los otros tres vuelven solos a lo normal cada año; los acontecimientos pueden moverlos mientras tanto.
+
+### D-116. La vista y más médicos
+Pedido por el usuario (24-12-2026). La prueba de la vista se hace en pantalla: cinco letras cada vez más pequeñas y más borrosas cuanto peor se ve. Con menos de cuatro aciertos hay que elegir gafas o, desde los 14 años, lentillas. Sale a los 7 años en el colegio y después de vez en cuando, y también se puede pedir desde Salud una vez al año. Es una prueba de juego, no una medición real. Además hay 12 acontecimientos médicos.
+
+### D-117. Salir de fiesta
+Pedido por el usuario (24-12-2026). Se decide con quién, a qué sitio (ocho tipos), entrada normal, VIP o colarse, y cuánto beber; según eso surgen 19 acontecimientos y una vuelta a casa. Desde los 16 años, sin alcohol hasta la edad legal de cada país. Conducir bebido tiene consecuencias serias. Colarse se cuenta sin decir cómo se hace. El plan «Discoteca» pasa a ser uno de los tipos de fiesta.
+
+### D-118. Del instituto a la universidad
+Pedido por el usuario (24-12-2026). Al acabar el último curso, con el nombre que tenga en cada país, sale un cuadro y después el examen de acceso, la rama, la carrera y la universidad. La privada se puede pagar o pedírsela a los padres, que deciden según su dinero y la relación. «Decidir más tarde» lo vuelve a preguntar al año siguiente, y se puede abrir desde los estudios.
+
 ## Pendientes
 
 ### P-03. Interfaz nueva

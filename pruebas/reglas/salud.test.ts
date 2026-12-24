@@ -7,7 +7,7 @@ import { ENFERMEDADES, tasaDe } from '../../src/datos/enfermedades';
 import { PERCANCES, VIAJES } from '../../src/datos/viajes';
 import { protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
-import { adoptarMascota, cuidarse, decidir, dejarAdiccion, envejecer, hacerPlan, irAlMedico, nuevaVida, tratarse, viajar } from '../../src/sistemas';
+import { adoptarMascota, decidir, dejarAdiccion, envejecer, hacerPlan, irAlMedico, nuevaVida, practicar, tratarse, viajar } from '../../src/sistemas';
 import { costeRevisionMedica, expediente, saludPorEnfermedad } from '../../src/sistemas/enfermedades';
 import { probabilidadDejar, saludPorHabitos } from '../../src/sistemas/habitos';
 import { conQuien, motivoNoPlan } from '../../src/sistemas/ocio';
@@ -89,7 +89,8 @@ it('tratarse salva vidas, sin garantizarlo', () => {
 it('los hábitos cambian la salud y dejar una adicción es más fácil con ayuda', () => {
   let m = adulto();
   const antes = saludPorHabitos(m);
-  for (const h of ['ejercicio', 'comida', 'sueno'] as const) m = cuidarse(m, h, 2);
+  m = practicar(m, 'gimnasio');
+  expect(m.datos.habitos.grado.ejercicio).toBe(2);
   expect(saludPorHabitos(m)).toBeGreaterThan(antes);
   m.datos.habitos.adicciones.tabaco = 60;
   expect(probabilidadDejar(m, 'tabaco', 'ayuda')).toBeGreaterThan(probabilidadDejar(m, 'tabaco', 'solo'));

@@ -377,8 +377,10 @@ export const dinero: Sistema = {
     'dinero.historial'({ mundo: { datos: { dinero: d } } }, { puntos }) { d.credito = limitar(d.credito + puntos); },
     'dinero.mueve': (ctx, { concepto, importe }) => mover(ctx, concepto, importe),
 
-    'estudios.cuesta'(ctx, { importe, concepto }) {
+    'estudios.cuesta'(ctx, { importe, concepto, paga }) {
       const { mundo } = ctx;
+      if (paga === 'tu') return mover(ctx, concepto, -importe);
+      if (paga === 'familia' && mundo.personas[mundo.protagonistaId]!.progenitores.some((id) => !mundo.personas[id]!.fallecimiento)) return;
       const familia = rentaFamiliar(mundo), edad = edadDe(mundo, protagonista(mundo));
       // Tu familia lo paga mientras seas joven y pueda permitírselo.
       if (edad <= 27 && mundo.datos.trabajo.empleo?.jornada !== 'completa' && familia > renta(mundo, 21_000) + importe * 3.2) return;

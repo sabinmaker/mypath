@@ -14,9 +14,10 @@ const POR_MOMENTO: Record<Momento, NombreDecorado> = {
 type Regla = [RegExp, NombreDecorado];
 /** Quien plantea la decisión ya dice casi siempre dónde estás. */
 const POR_ORIGEN: Regla[] = [
+  [/^\S* ?med-/, 'hospital'], [/^\S* ?n-(escenario)/, 'escenario'], [/^\S* ?n-(conductor|amanecer)/, 'calle'],
   [/^prision |^\S+ preso-/, 'celda'], [/^(ejercito|servicio) /, 'cuartel'], [/^politica /, 'atril'], [/^realeza /, 'palacio'],
   [/^justicia (declara|juicio|recurso)|^demandas |testigo\b.*juicio/, 'juzgado'], [/^justicia /, 'rejas'], [/^despedidas (entierro|palabras|organizar)/, 'despedida'], [/^(despedidas|herencias|apuros|oportunidades inversion) /, 'despacho'],
-  [/^salud /, 'hospital'], [/^colegio (baile|momento)/, 'fiesta'], [/^colegio /, 'aula'], [/^estudios fin-/, 'graduacion'], [/^estudios /, 'aula'], [/^(trabajo|empresas) /, 'oficina'], [/^emigracion irse/, 'aeropuerto'], [/^residencia /, 'aeropuerto'],
+  [/^noches (con|invitacion)/, 'dormitorio'], [/^noches (sitio|entrada|pillada) /, 'calle'], [/^noches beber/, 'bar'], [/^noches vuelta/, 'coche'], [/^vista /, 'hospital'], [/^salud /, 'hospital'], [/^colegio (baile|momento)/, 'fiesta'], [/^colegio /, 'aula'], [/^estudios fin-/, 'graduacion'], [/^estudios /, 'aula'], [/^(trabajo|empresas) /, 'oficina'], [/^emigracion irse/, 'aeropuerto'], [/^residencia /, 'aeropuerto'],
 ];
 const POR_TEXTO: Regla[] = [
   [/puerta estaba abierta/i, 'salon'], [/Una noche, alguien empuja/i, 'bar'], [/dirección por algo|se burla cada día/i, 'aula'], [/tu antigua clase/i, 'fiesta'], [/\bboda\b|cas(ar|arse|aros)\b|prometid/i, 'boda'], [/embaraz|vacuna|supositorio|bastón|riñón|médico insiste|pastillas para dormir|ambulancia/i, 'hospital'],

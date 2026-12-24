@@ -52,7 +52,7 @@ const estudios: Mira = (a, m) => {
     };
   }
   if (!logro || logro.id === 'primaria') return null;
-  return { tema: 'Educación', titulo: 'Has terminado', frase: `Ya tienes ${nombreEstudio(m, logro.id)}. Toca hacerse la foto.`, lugar: 'graduacion', gente: [yo(m)], datos: [['Título', nombreEstudio(m, logro.id)], ['Nota media', nota(logro.nota)], ['Año', String(logro.anio)]] };
+  return { tema: 'Educación', titulo: `Has terminado ${nombreEstudio(m, logro.id)}`, frase: logro.id === 'bach' ? 'Se acabó el instituto. Toca hacerse la foto y decidir qué viene ahora.' : 'Ya tienes el título. Toca hacerse la foto.', lugar: 'graduacion', gente: [yo(m)], datos: [['Título', nombreEstudio(m, logro.id)], ['Nota media', nota(logro.nota)], ['Año', String(logro.anio)]] };
 };
 
 /** Un centro de estudios, con sus colores, como si fuera un club. */

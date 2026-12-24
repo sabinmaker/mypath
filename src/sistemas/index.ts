@@ -67,7 +67,7 @@ import { madurez } from './madurez';
 import { aspecto } from './aspecto';
 import { caracter } from './caracter';
 import { diario } from './diario';
-import type { Adiccion, Grado, Habito } from '../datos/habitos';
+import type { Adiccion } from '../datos/habitos';
 import { enfermedades, type Via } from './enfermedades';
 import type { Cobertura, Cuidado, Prueba } from '../datos/atencion';
 import { atencion } from './atencion';
@@ -75,6 +75,8 @@ import { bienestar } from './bienestar';
 import type { Descanso } from '../datos/descanso';
 import { descanso } from './descanso';
 import { habitos, type Metodo } from './habitos';
+import { noches } from './noches';
+import { vista } from './vista';
 import { dinero } from './dinero';
 import { estudios, type Esfuerzo, type TipoCentro } from './estudios';
 import { formacion } from './formacion';
@@ -110,7 +112,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, atleta, deportes, madurez, apariencia, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, atleta, deportes, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -164,6 +166,10 @@ export const cederMascota = (mundo: Mundo, id: number): Mundo => motor.enviar(mu
 /** Cambiar de peinado, de color de pelo, de barba, de gafas o de forma de vestir. */
 export const cambiarImagen = (mundo: Mundo, cambio: Cambio): Mundo => motor.enviar(mundo, 'imagen.cambiar', cambio);
 
+/** Mirarse la vista cuando quieras, una vez al año. */
+export const mirarseLaVista = (mundo: Mundo): Mundo => motor.enviar(mundo, 'vista.revisar', {});
+/** Elegir carrera y universidad con cuadros, cuando no es al acabar un curso. */
+export const irALaUniversidad = (mundo: Mundo): Mundo => motor.enviar(mundo, 'estudios.universidad', {});
 export const descansar = (mundo: Mundo, id: Descanso = 'dias'): Mundo => motor.enviar(mundo, 'energia.descansar', { id });
 export const proyecto = (mundo: Mundo): Mundo => motor.enviar(mundo, 'trabajo.proyecto', {});
 
@@ -244,7 +250,6 @@ export const pedirPrestamo = (mundo: Mundo, importe: number, plazo = 5): Mundo =
 export const amortizarPrestamo = (mundo: Mundo, id: number, importe: number): Mundo => motor.enviar(mundo, 'dinero.amortizar', { id, importe });
 export const moverDinero = (mundo: Mundo, que: 'dar' | 'prestar' | 'pedir', personaId: string, importe: number): Mundo => motor.enviar(mundo, `dinero.${que}`, { personaId, importe });
 export const cancelarPrestamo = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'dinero.amortizar', { id });
-export const cuidarse = (mundo: Mundo, habito: Habito, grado: Grado): Mundo => motor.enviar(mundo, 'habito.cambiar', { habito, grado });
 export const dejarAdiccion = (mundo: Mundo, adiccion: Adiccion, metodo: Metodo): Mundo => motor.enviar(mundo, 'habito.dejar', { adiccion, metodo });
 export const irAlMedico = (mundo: Mundo, privada: boolean): Mundo => motor.enviar(mundo, 'salud.revision', { privada });
 export const tratarse = (mundo: Mundo, enfermedad: string, via: Via | null): Mundo => motor.enviar(mundo, 'salud.tratar', { enfermedad, via });

@@ -1,3 +1,4 @@
+import { AFICIONES } from '../datos/aficiones';
 import { ADICCIONES, HABITOS, type Adiccion, type Grado, type Habito } from '../datos/habitos';
 import type { Factor } from '../datos/enfermedades';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -69,7 +70,6 @@ export function exposicion(mundo: Mundo, id: string, factor: Factor): number {
 const comun = (mundo: Mundo): string | null =>
   protagonista(mundo).fallecimiento ? 'Esta vida ha terminado'
     : edadDe(mundo, protagonista(mundo)) < EDAD_HABITOS ? `Podrás decidirlo a partir de los ${EDAD_HABITOS} años` : null;
-export const motivoNoHabito = comun;
 
 export function motivoNoDejar(mundo: Mundo, adiccion: Adiccion): string | null {
   if (!mundo.datos.habitos.adicciones[adiccion]) return 'No la tienes';
@@ -118,6 +118,9 @@ function consecuencias(ctx: Contexto) {
   if (cerca[0] && azar.ocurre(0.3)) ctx.emitir('diario.anotar', { texto: `{persona} te ha dicho que ${con} te ${con.startsWith('las') ? 'están' : 'está'} cambiando. Te ha dolido porque tiene razón.`, tipo: 'salud', personas: [cerca[0][0]] });
 }
 
+/** Si este año ha ido al gimnasio, ha hecho deporte o compite. */
+export const seMueve = (mundo: Mundo): boolean => !!mundo.datos.atleta?.deporte || AFICIONES.some((a) => (a.grupo === 'Cuerpo' || a.id === 'senderismo') && mundo.datos.energia?.veces[`aficion:${a.id}`]);
+
 export const habitos: Sistema = {
   id: 'habitos',
   propio: true,
@@ -154,18 +157,20 @@ export const habitos: Sistema = {
       if (edad >= 18) gasto += ADICCIONES[a].coste * (dep / 100);
     }
     if (gasto) ctx.emitir('dinero.mueve', { concepto: 'Vicios', importe: -gasto });
+    // No hace falta decidirlo: el cuerpo recuerda lo que has hecho este año, y lo demás vuelve a su sitio.
     if (edad >= 18) {
       const extra = (Object.keys(HABITOS) as Habito[]).reduce((n, h) => n + HABITOS[h].grados[d.grado[h]]!.coste, 0);
       if (extra > 0) ctx.emitir('dinero.mueve', { concepto: 'Cuidarte', importe: -extra });
     }
+    d.grado = { ejercicio: seMueve(mundo) ? 2 : 1, comida: 1, sueno: 1, higiene: 1 };
   },
 
   escucha: {
     'habito.cambiar'({ mundo }, { habito, grado }) {
-      const motivo = comun(mundo);
-      if (motivo) throw new Error(motivo);
       mundo.datos.habitos.grado[habito] = grado;
     },
+
+    'actividad.hecha'({ mundo }) { if (seMueve(mundo)) mundo.datos.habitos.grado.ejercicio = 2; },
 
     'adiccion.crece'({ mundo }, { adiccion, puntos }) {
       const { adicciones, dejadas } = mundo.datos.habitos;

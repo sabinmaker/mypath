@@ -41,9 +41,12 @@ export interface DecisionPendiente {
   momento?: Momento;
   /** Sistema que plantea la decisión, si no es un suceso. */
   origen?: string;
+  /** Es algo rutinario: si llega otra cosa el mismo año, se pregunta después. */
+  cede?: true;
 }
 /** Lo mismo, pero si ya hay algo pendiente se pregunta después en vez de perderse. */
-type Planteada = DecisionPendiente & { origen: string; espera?: true };
+/** Con `espera` se pone a la cola; con `ya` pasa delante, porque sigue a lo que se acaba de responder. */
+type Planteada = DecisionPendiente & { origen: string; espera?: true; ya?: true };
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -70,6 +73,8 @@ declare module '../motor/tipos' {
     'decision.tomada': { opcionId: string };
     /** Algo que ha pasado provoca ese suceso este mismo año, si puede ocurrir. */
     'suceso.encargar': { suceso: string; personaId?: string };
+    /** Lo mismo, pero ya: lo que hubiera pendiente espera su turno. */
+    'suceso.ahora': { suceso: string; personaId?: string };
     /** Otro sistema necesita que el jugador elija; la respuesta llega con `decision.respondida`. */
     'decision.plantear': Planteada;
     'decision.respondida': { origen: string; sucesoId: string; opcionId: string };
@@ -159,8 +164,8 @@ function enSituacion(mundo: Mundo, s: Situacion): boolean {
     case 'noApuesta': return !adicciones.apuestas;
     case 'noPantallas': return !adicciones.pantallas;
     case 'activo': return grado.ejercicio >= 1;
-    case 'parado': return grado.ejercicio === 0;
-    case 'comeMal': return grado.comida === 0;
+    case 'parado': return grado.ejercicio < 2;
+    case 'comeMal': return grado.comida === 0 || !!mundo.datos.energia.veces['plan:comidarapida'];
     case 'conPerro': return tuyas.some((m) => m.especie === 'perro');
     case 'sinPerro': return !tuyas.some((m) => m.especie === 'perro');
     case 'conMascota': return tuyas.length > 0;
@@ -411,8 +416,11 @@ export const sucesos: Sistema = {
   },
 
   escucha: {
-    'decision.plantear'({ mundo: { datos: { sucesos: d } } }, { espera, ...decision }) {
-      if (!d.pendiente) d.pendiente = decision;
+    'decision.plantear'({ mundo: { datos: { sucesos: d } } }, { espera, ya, ...decision }) {
+      // Lo rutinario (una revisión, una invitación) deja paso a lo que no puede esperar.
+      const pasa = ya || (d.pendiente?.cede && !decision.cede && !espera);
+      if (pasa && d.pendiente) d.cola.unshift(d.pendiente);
+      if (!d.pendiente || pasa) d.pendiente = decision;
       else if (espera) d.cola.push(decision);
     },
 
@@ -434,6 +442,13 @@ export const sucesos: Sistema = {
     },
 
     'suceso.encargar'({ mundo }, { suceso, personaId }) { const d = mundo.datos.sucesos; if (!d.futuro.some((f) => f.suceso === suceso)) d.futuro.push({ suceso, anio: mundo.anio, ...(personaId && { personaId }) }); },
+
+    'suceso.ahora'(ctx, { suceso, personaId }) {
+      const d = ctx.mundo.datos.sucesos;
+      if (d.pendiente) { d.cola.unshift(d.pendiente); d.pendiente = null; }
+      suceder(ctx, porId.get(suceso)!, personaId);
+      if (d.pendiente) (d.pendiente as DecisionPendiente).momento = 'fiesta';
+    },
 
     'decision.sigue': ({ mundo }) => siguiente(mundo),
 

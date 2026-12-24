@@ -12,7 +12,7 @@ export const POR_ACCION: Record<string, Empujon[]> = {
   amistad: [['extrovertido', 0.4]], salir: [['valiente', 0.5]], alejarse: [['desconfiado', 0.8]],
 };
 export const POR_PLAN: Record<string, Empujon[]> = {
-  voluntariado: [['generoso', 0.9]], casino: [['impulsivo', 0.8]], fiesta: [['extrovertido', 0.5]], discoteca: [['extrovertido', 0.4]], bar: [['sociable', 0.3]], encasa: [['sociable', 0.6]], cumple: [['alegre', 0.3]], reunion: [['generoso', 0.3]], festival: [['extrovertido', 0.6]], teatro: [['curioso', 0.3]], opera: [['curioso', 0.3]], museo: [['curioso', 0.3]],
+  voluntariado: [['generoso', 0.9]], casino: [['impulsivo', 0.8]], fiesta: [['extrovertido', 0.5]], bar: [['sociable', 0.3]], encasa: [['sociable', 0.6]], cumple: [['alegre', 0.3]], reunion: [['generoso', 0.3]], festival: [['extrovertido', 0.6]], teatro: [['curioso', 0.3]], opera: [['curioso', 0.3]], museo: [['curioso', 0.3]],
   parque: [['tranquilo', 0.3]], spa: [['tranquilo', 0.3]], juegos: [['sociable', 0.2]], atracciones: [['valiente', 0.2]],
 };
 export const POR_AFICION: Record<GrupoAficion, Empujon[]> = {

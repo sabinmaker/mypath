@@ -11,7 +11,7 @@ export async function nacer(p: Page) {
 
 /** Avanza un año, resolviendo antes la decisión pendiente si la hay. */
 export async function unAnio(p: Page) {
-  while (await envejecer(p).isDisabled()) await decision(p).getByRole('button').first().click();
+  while (await envejecer(p).isDisabled()) await decision(p).locator('button:enabled').first().click();
   await envejecer(p).click();
 }
 

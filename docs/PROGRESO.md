@@ -4,6 +4,17 @@
 
 ## Estado actual
 
+**Versión 0.28.0 (guardado 30): fiesta, vista, médicos y universidad.** Terminada, a falta de que el usuario la revise. Decisiones: D-115 a D-118.
+- Fuera los hábitos; el ejercicio es ir al gimnasio o hacer deporte.
+- Prueba de la vista de verdad, con gafas o lentillas si se suspende.
+- 12 acontecimientos médicos.
+- Salir de fiesta paso a paso, con 19 acontecimientos según lo que se elige.
+- Cuadro al acabar el instituto y matrícula por rama, carrera y universidad pública o privada.
+
+**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
+
+### Versión 0.27.0
+
 **Versión 0.27.0 (guardado 29): testamento, menú nuevo, cuadros y más acontecimientos.** Terminada, a falta de que el usuario la revise. Decisiones: D-107 a D-114.
 - Testamento con reparto y peleas entre herederos.
 - Menú de cinco sitios, en prueba.
@@ -13,8 +24,6 @@
 - 49 acontecimientos nuevos.
 - Equipos deportivos en algunos centros de estudios, según el país y el tipo de centro.
 - Escudos y equipaciones nuevos para todos los clubes, con los colores y el estilo de cada uno.
-
-**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
 
 ### Versión 0.26.0
 

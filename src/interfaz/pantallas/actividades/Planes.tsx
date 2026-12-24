@@ -46,7 +46,7 @@ export function Planes(props: Props) {
   const quien = gente.includes(con) || (esGrupo(con) && grupos.includes(con)) ? con : null;
   const fila = (p: FichaPlan) => {
     const van = acompanantes(mundo, p.id, quien).length, pago = invita && !!quien, hecho = vecesHecho(mundo, `plan:${p.id}`), boton = hecho ? 'Repetir' : 'Hacerlo';
-    return <Fila key={p.id} titulo={p.nombre} detalle={[p.detalle, quien && esGrupo(quien) && van > 1 && `Seréis ${van + 1}`].filter(Boolean).join('. ') || undefined} precio={gratis(mundo, costePlan(mundo, p.id, quien, pago))} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqPlan(mundo, p.id, quien, pago))} />}
+    return <Fila key={p.id} titulo={p.nombre} detalle={[p.detalle, quien && esGrupo(quien) && van > 1 && `Seréis ${van + 1}`].filter(Boolean).join('. ') || undefined} precio={p.id === 'fiesta' ? 'Según el sitio' : gratis(mundo, costePlan(mundo, p.id, quien, pago))} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqPlan(mundo, p.id, quien, pago))} />}
       motivo={motivoNoPlan(mundo, p.id, quien, pago)} boton={boton} etiqueta={`${p.nombre}: ${boton.toLowerCase()}`} alPulsar={() => alCambiar(hacerPlan(mundo, p.id, quien, pago && !planPorId(p.id).organiza))} />;
   };
   return (

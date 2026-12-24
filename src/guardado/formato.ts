@@ -27,13 +27,14 @@ import { de25a26 } from './de25a26';
 import { de26a27 } from './de26a27';
 import { de27a28 } from './de27a28';
 import { de28a29 } from './de28a29';
+import { de29a30 } from './de29a30';
 import type { Mundo } from '../motor/tipos';
 
 /** Sube en uno cada vez que cambian los datos guardados, junto con su entrada en CONVERSIONES. */
-export const VERSION_ACTUAL = 29;
+export const VERSION_ACTUAL = 30;
 
 /** `CONVERSIONES[1]` convierte el mundo de la versión 1 a la 2, y así sucesivamente. */
-export const CONVERSIONES: Record<number, (mundo: any) => any> = { 1: de1a2, 2: de2a3, 3: de3a4, 4: de4a5, 5: de5a6, 6: de6a7, 7: de7a8, 8: de8a9, 9: de9a10, 10: de10a11, 11: de11a12, 12: de12a13, 13: de13a14, 14: de14a15, 15: de15a16, 16: de16a17, 17: de17a18, 18: de18a19, 19: de19a20, 20: de20a21, 21: de21a22, 22: de22a23, 23: de23a24, 24: de24a25, 25: de25a26, 26: de26a27, 27: de27a28, 28: de28a29 };
+export const CONVERSIONES: Record<number, (mundo: any) => any> = { 1: de1a2, 2: de2a3, 3: de3a4, 4: de4a5, 5: de5a6, 6: de6a7, 7: de7a8, 8: de8a9, 9: de9a10, 10: de10a11, 11: de11a12, 12: de12a13, 13: de13a14, 14: de14a15, 15: de15a16, 16: de16a17, 17: de17a18, 18: de18a19, 19: de19a20, 20: de20a21, 21: de21a22, 22: de22a23, 23: de23a24, 24: de24a25, 25: de25a26, 26: de26a27, 27: de27a28, 28: de28a29, 29: de29a30 };
 
 export interface ResumenPartida {
   nombre: string;

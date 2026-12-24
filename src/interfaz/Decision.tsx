@@ -6,6 +6,8 @@ import { Escenario, figura } from './escenas/Escenario';
 import { genteDeDecision, lugarDeDecision } from './escenas/lugares';
 import { Medidor, palabra } from './Medidor';
 import { Cinta } from './Momento';
+import { FILAS } from '../datos/vista';
+import { borroso } from '../sistemas/vista';
 import { medidasDecision, temaDecision, tituloDecision } from './temas';
 import { nombreRasgo } from './textos';
 
@@ -22,17 +24,21 @@ export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcio
   const clave = pendiente ? `${mundo.anio}-${pendiente.sucesoId}` : null;
   // Si surge haciendo algo más abajo en la página, hay que llevar hasta aquí la vista y el teclado.
   useEffect(() => { if (pendiente?.momento) { titulo.current?.scrollIntoView({ block: 'center' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
+  // Lo que va paso a paso se ve siempre entero, con su dibujo, y el teclado no se pierde.
+  useEffect(() => { if (pendiente && /^(noches|vista|estudios)$/.test(pendiente.origen ?? '')) { titulo.current?.closest('.decision')?.scrollIntoView({ block: 'start' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
   if (!pendiente) return null;
+  const letra = pendiente.origen === 'vista' ? /^letra:(\d):(.)$/.exec(pendiente.sucesoId) : null;
   const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente);
   return (
     <section className="decision" aria-labelledby="pregunta" aria-describedby="suceso" key={clave}>
-      <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))}><Cinta tema={temaDecision(mundo, pendiente)} /></Escenario>
+      {letra ? <div className="cartel"><b style={{ fontSize: FILAS[Number(letra[1])]!, filter: `blur(${borroso(mundo, Number(letra[1]))}em)` }} role="img" aria-label={`Una letra del cartel, en la fila ${Number(letra[1]) + 1}`}>{letra[2]}</b><Cinta tema={temaDecision(mundo, pendiente)} /></div>
+        : <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))}><Cinta tema={temaDecision(mundo, pendiente)} /></Escenario>}
       <h2 id="pregunta" ref={titulo} tabIndex={-1}>{tituloDecision(pendiente)}</h2>
       <p id="suceso">{pendiente.texto}{pendiente.momento && <small>{DONDE[pendiente.momento]}</small>}</p>
-      <div className="medidas">
+      {!letra && <div className="medidas">
         {medidas.map((m) => (m.tipo === 'medidor' ? <Medidor key={m.nombre} nombre={m.nombre} valor={m.valor} texto={palabra(m.valor, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} /> : <p key={m.nombre} className="cuenta"><span>{m.nombre}</span><b>{m.valor}</b></p>))}
-      </div>
-      <div className="caminos">
+      </div>}
+      <div className={letra ? 'caminos letras' : 'caminos'}>
         {pendiente.opciones.map((o) => (
           <button key={o.id} disabled={!!o.no} onClick={() => alDecidir(o.id)}>
             {o.texto}{(o.no ?? o.detalle) && <small>{o.no ? `${o.detalle ? `${o.detalle}. ` : ""}${o.no}` : o.detalle}</small>}{o.rasgo && <small>Por ser {nombreRasgo(o.rasgo, protagonista(mundo).sexo).toLowerCase()}</small>}

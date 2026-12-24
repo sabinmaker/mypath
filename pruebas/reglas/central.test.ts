@@ -100,7 +100,7 @@ describe('energía', () => {
     m = resolver(viajar(m, ESCAPADA));
     expect(m.datos.energia.veces).toMatchObject({ 'plan:cine': 2, 'plan:museo': 1, 'viaje:es': 1 });
     expect(motivoNoPlan({ ...m, datos: { ...m.datos, dinero: { ...m.datos.dinero, efectivo: 0 } } }, 'cine')).toContain('Necesitas');
-    expect(motivoNoPlan({ ...de(8), datos: { ...de(8).datos, cuna: { origen: null, holgura: 'holgada', recuerdos: [] } } }, 'fiesta')).toContain('18 años');
+    expect(motivoNoPlan({ ...de(8), datos: { ...de(8).datos, cuna: { origen: null, holgura: 'holgada', recuerdos: [] } } }, 'fiesta')).toContain('16 años');
     m.datos.enfermedades.baja = 0.8;
     expect(motivoNoAficion(m, 'futbol')).toContain('salud');
     expect(motivoNoAficion(m, 'lectura')).toBeNull();

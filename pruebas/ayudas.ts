@@ -20,7 +20,7 @@ import type { Mundo, OpcionesVida } from '../src/motor/tipos';
 import * as juego from '../src/sistemas';
 import { DESCANSOS } from '../src/datos/descanso';
 import { motivoNoDescansar } from '../src/sistemas/descanso';
-import { adoptarMascota, cuidarMascota, cuidarse, dejarAdiccion, irAlMedico, tratarse, conocerGente, decidir, descansar, envejecer, esforzarse, gestionarTrabajo, matricular, mudarse, nuevaVida, pedirPrestamo, vivirComo } from '../src/sistemas';
+import { adoptarMascota, cuidarMascota, dejarAdiccion, irAlMedico, tratarse, conocerGente, decidir, descansar, envejecer, esforzarse, gestionarTrabajo, matricular, mudarse, nuevaVida, pedirPrestamo, vivirComo } from '../src/sistemas';
 import { importesPrestamo, motivoNoMudar, motivoNoNivel, motivoNoPrestamo, prevision } from '../src/sistemas/dinero';
 import { opcionesEstudio } from '../src/sistemas/estudios';
 import { ACCIONES_TRABAJO } from '../src/datos/carrera';
@@ -50,7 +50,7 @@ import { ALOJAMIENTOS } from '../src/datos/viajes';
 import { motivoNoViajar, presupuestoViaje, type PlanViaje } from '../src/sistemas/viajes';
 import type { Adiccion } from '../src/datos/habitos';
 import { expediente, motivoNoRevision, motivoNoTratar } from '../src/sistemas/enfermedades';
-import { motivoNoDejar, motivoNoHabito } from '../src/sistemas/habitos';
+import { motivoNoDejar } from '../src/sistemas/habitos';
 import { cuidadosDe, motivoNoAdoptar, motivoNoCuidar } from '../src/sistemas/mascotas';
 import { conQuien, motivoNoAficion, motivoNoPlan } from '../src/sistemas/ocio';
 import { motivoNoAdoptar as motivoNoAdoptarHijo } from '../src/sistemas/descendencia';
@@ -285,8 +285,8 @@ function atenderse(m: Mundo, turno: number): Mundo {
 export const cuidado = (semilla: number) => (['sano', 'normal', 'descuidado'] as const)[semilla % 3]!;
 
 function disfrutar(m: Mundo, semilla: number, turno: number, modo: ReturnType<typeof cuidado>): Mundo {
-  const edad = m.anio - protagonista(m).nacimiento.anio;
-  if (edad === 18 && !motivoNoHabito(m) && modo !== 'normal') for (const h of ['ejercicio', 'comida', 'sueno', 'higiene'] as const) m = cuidarse(m, h, modo === 'sano' ? 2 : 0);
+  // Quien se cuida va al gimnasio; quien se descuida, no.
+  if (modo === 'sano' && !motivoNoAficion(m, 'gimnasio')) m = practicar(m, 'gimnasio');
   if (modo !== 'descuidado' && turno % 3 === 0 && !motivoNoRevision(m, false)) m = irAlMedico(m, false);
   while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id);
   m = formarse(m, semilla, turno);

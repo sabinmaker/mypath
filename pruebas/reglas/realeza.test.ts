@@ -32,7 +32,7 @@ it('solo se nace en la familia real donde hay corona', () => {
 });
 
 it('reinar, abdicar y seguir con un hijo', () => {
-  let m = hasta(nuevaVida(5, 2026, { paisId: 'es', realeza: true }), 30);
+  let m = hasta(nuevaVida(6, 2026, { paisId: 'es', realeza: true }), 30);
   const d = m.datos.realeza, yo = m.protagonistaId;
   d.renuncias = sucesion(m).flatMap((x) => ('id' in x && x.id !== yo ? [x.id] : []));
   expect(lugarEnLinea(m)).toBe(0);

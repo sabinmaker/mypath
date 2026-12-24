@@ -26,7 +26,7 @@ const con = (m: Mundo, oficio: string): Mundo => {
   x.datos.trabajo.empleo = { oficio, puesto: 0, empresa: 'Pruebas', sueldo: o.puestos[0]!.sueldo, desde: x.anio - 2, jornada: 'completa', rendimiento: 60, indefinido: true, turno: o.turno ?? 'dia', horas: 40, ventajas: [], prestigio: 30, ambiente: 60 } as never;
   return x;
 };
-const base = hasta(juego.nuevaVida(12, 2026, { paisId: 'es' }), 27);
+const base = hasta(juego.nuevaVida(14, 2026, { paisId: 'es' }), 27);
 
 it('cada oficio tiene tres funciones propias y distintas', () => {
   const sinElla = OFICIOS.filter((o) => !o.aparte && !FAENAS[o.id]).map((o) => o.id), nombres = new Set<string>();
@@ -67,7 +67,7 @@ it('las artes: obras, audiciones, fama y premios', () => {
     m = resolver(juego.envejecer(m));
     caracterDe(m, m.protagonistaId).habilidades[ARTES[arte].habilidad] = 95;
     m.datos.popularidad.de[m.protagonistaId] = 80; m.datos.dinero.efectivo = 500_000; m.datos.energia.valor = 100;
-    m.datos.justicia.condena = null;
+    m.datos.justicia.condena = null; m.datos.salud[m.protagonistaId]!.valor = 90; m.datos.enfermedades.baja = 0;
     const antes = m.datos.obras.hechas.length;
     expect(motivoNoObra(m, arte, t.id), `${arte} ${t.id}`).toBeNull();
     m = juego.crearObra(m, arte, t.id, '  Mi <obra>  ', ARTES[arte].generos[0]!);

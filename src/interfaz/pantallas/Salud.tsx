@@ -2,18 +2,21 @@ import { HeartPulse, Stethoscope } from 'lucide-react';
 import { CUIDADOS, PRUEBAS, type Cobertura } from '../../datos/atencion';
 import { enfermedadPorId } from '../../datos/enfermedades';
 import { GENES, NOMBRE_GEN } from '../../datos/genes';
-import { ADICCIONES, HABITOS, type Adiccion, type Grado, type Habito } from '../../datos/habitos';
+import { ADICCIONES, type Adiccion } from '../../datos/habitos';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { cambiarCobertura, consultar, cuidarMente, hacerPrueba, operarse, rehabilitar, revisarseSiempre, seguirTratamiento } from '../../sistemas';
+import { cambiarCobertura, consultar, cuidarMente, hacerPrueba, mirarseLaVista, operarse, practicar, rehabilitar, revisarseSiempre, seguirTratamiento } from '../../sistemas';
 import {
   coberturas, costeCompleta, costeConsulta, costeOperacion, costePrueba, costeRehabilitar, costeSeguimiento, motivoNoCobertura, motivoNoConsulta, motivoNoOperar, motivoNoPrueba, motivoNoRehabilitar, motivoNoSeguimiento, probabilidadOperacion,
 } from '../../sistemas/atencion';
 import { ansiedadDe, bienestarDe, cansancioDe, causasCansancio, costeCuidado, motivoNoCuidado } from '../../sistemas/bienestar';
 import { antecedentes, costeRevisionMedica, costeTratamiento, EDAD_MEDICO, expediente, graveDe, motivoNoRevision, motivoNoTratar, viaNormal, type Via } from '../../sistemas/enfermedades';
 import { causasEstres, estresDe } from '../../sistemas/estres';
-import { motivoNoDejar, motivoNoHabito, probabilidadDejar } from '../../sistemas/habitos';
+import { motivoNoDejar, probabilidadDejar, seMueve } from '../../sistemas/habitos';
 import { aqui } from '../../sistemas/lugar';
+import { motivoNoAficion, reqAficion } from '../../sistemas/ocio';
+import { llevaGafas, motivoNoMirarVista } from '../../sistemas/vista';
+import { Fila } from './actividades/piezas';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { vinculoCon } from '../../sistemas/vinculos';
 import { Medidor, palabra } from '../Medidor';
@@ -25,7 +28,6 @@ import { useState } from 'react';
 
 interface Props {
   mundo: Mundo;
-  alCuidarse: (habito: Habito, grado: Grado) => void;
   alDejar: (adiccion: Adiccion, metodo: Metodo) => void;
   alRevisar: (privada: boolean) => void;
   alTratar: (enfermedad: string, via: Via | null) => void;
@@ -82,17 +84,17 @@ export function TuSalud(props: Props) {
   );
 }
 
-function Salud({ mundo, alRevisar, alTratar, alCuidarse, alDejar, alAbrirPersona, alCambiar }: Props) {
+function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar }: Props) {
   const { atencion: { cobertura, periodicas, pruebas, lesiones, ingresos } } = mundo.datos;
   const hacer = (nuevo: Mundo) => alCambiar(nuevo);
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), viva = !yo.fallecimiento;
   const { activas, pasadas, secuelas } = expediente(mundo, yo.id);
-  const { grado, adicciones, historial } = mundo.datos.habitos;
+  const { habitos: { adicciones }, vista } = mundo.datos;
   const { ultimaRevision, baja } = mundo.datos.enfermedades;
   const diagnosticadas = activas.filter((d) => d.detectada), ocultas = activas.filter((d) => !d.detectada);
   const familia = [...antecedentes(mundo, yo.id)];
   const enfermos = Object.keys(mundo.datos.vinculos.con).filter((id) => !persona(mundo, id).fallecimiento && graveDe(mundo, id) && (vinculoCon(mundo, id)?.cercania ?? 0) >= 25);
-  const noRevision = motivoNoRevision(mundo, false), noHabito = motivoNoHabito(mundo);
+  const noRevision = motivoNoRevision(mundo, false);
   return (
     <>
       <section>
@@ -182,23 +184,13 @@ function Salud({ mundo, alRevisar, alTratar, alCuidarse, alDejar, alAbrirPersona
         </section>
       )}
 
-      {viva && (
+      {viva && edad >= 6 && (
         <section>
-          <h2>Tus hábitos</h2>
-          {noHabito ? <p className="tranquilo">{noHabito}.</p> : (
-            <div className="habitos">
-              {(Object.keys(HABITOS) as Habito[]).map((h) => {
-                const { nombre, grados } = HABITOS[h];
-                return (
-                  <div key={h}>
-                    <h3>{nombre}</h3>
-                    <Opciones nombre={nombre} valor={String(grado[h]) as '0' | '1' | '2'} opciones={grados.map((g, i) => [String(i) as '0' | '1' | '2', g.nombre])} alElegir={(g) => alCuidarse(h, Number(g) as Grado)} />
-                    <p>{grados[grado[h]]!.detalle}{Math.abs(historial[h]) >= 0.25 && (historial[h] > 0 ? ' Tus años de buenas costumbres te protegen.' : ' Los años de descuido se notan, y se van despacio.')}</p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <h2>Ponte en forma y mira tu vista</h2>
+          <ul className="listado">
+            <Fila titulo="Ir al gimnasio" detalle={seMueve(mundo) ? 'Este año te estás moviendo, y tu cuerpo lo nota' : 'Más salud, más energía y menos estrés'} precio={precio(mundo, reqAficion(mundo, 'gimnasio').coste ?? 0)} motivo={motivoNoAficion(mundo, 'gimnasio')} boton="Ir" etiqueta="Ir al gimnasio" alPulsar={() => alCambiar(practicar(mundo, 'gimnasio'))} />
+            <Fila titulo="Prueba de la vista" detalle={vista.con === null ? 'No usas gafas' : vista.lentillas ? 'Usas lentillas' : llevaGafas(mundo) ? 'Usas gafas' : 'Necesitas gafas y no las llevas'} precio="Gratis" motivo={motivoNoMirarVista(mundo)} boton="Hacer" etiqueta="Hacer la prueba de la vista" alPulsar={() => alCambiar(mirarseLaVista(mundo))} />
+          </ul>
         </section>
       )}
 

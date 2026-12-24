@@ -66,8 +66,8 @@ export const DESDE_CASA = new Set(['artesano', 'cocinero', 'traductor', 'program
 
 const conjunto = (x: string) => new Set(x.split(' '));
 export const PLANES_VETADOS: Partial<Record<Norma, Set<string>>> = {
-  alcohol: conjunto('fiesta discoteca bar casino'),
-  musica: conjunto('fiesta discoteca festival concierto opera teatro monologos circo cine'),
+  alcohol: conjunto('fiesta bar casino'),
+  musica: conjunto('fiesta festival concierto opera teatro monologos circo cine'),
   salir: conjunto('parque atracciones spa partido carreras'),
 };
 export const AFICIONES_VETADAS: Partial<Record<Norma, Set<string>>> = {
