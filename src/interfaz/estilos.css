@@ -624,7 +624,7 @@ dialog p { margin-bottom: 14px; }
   .tarjeta:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (max-width: 1660px) { .utiles .enlace span { display: none; } .utiles .enlace { padding: 0 11px; } .utiles .punto { position: absolute; top: 7px; right: 7px; } }
-@media (max-width: 1660px) and (min-width: 1521px) { .utiles .al-inicio span { display: inline; } }
+@media (min-width: 1521px) and (max-width: 1660px), (min-width: 1240px) and (max-width: 1300px) { .utiles .al-inicio span { display: inline; } }
 @media (max-width: 1300px) and (min-width: 901px) { .menu svg { display: none; } }
 @media (max-width: 1780px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
 @media (max-width: 1340px) and (min-width: 901px) {

@@ -568,7 +568,12 @@ for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
     await expect(page.getByRole('heading', { name: 'Tu carácter' })).toBeVisible();
     await ir(page, 'Este año');
     // En una vida larga puede llegar el final por el camino: también vale.
-    for (let i = 0; i < 3 && !(await page.getByText(/^Falleció a los/).count()); i++) await unAnio(page);
+    const fin = page.getByText(/^Falleció a los/).or(page.getByRole('button', { name: 'Saltar', exact: true })).first();
+    for (let i = 0; i < 3; i++) {
+      await expect(fin.or(envejecer(page)).first()).toBeVisible();
+      if (await fin.count()) break;
+      await unAnio(page);
+    }
   });
 }
 
