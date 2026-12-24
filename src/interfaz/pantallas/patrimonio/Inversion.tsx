@@ -10,6 +10,8 @@ import { COYUNTURAS, nombreActivo } from '../../../sistemas/mercado';
 import { Dialogo } from '../../Dialogo';
 import { GraficoAnual } from '../../GraficoSaldo';
 import { Datos, porcentaje, propio, type PropsPatrimonio } from './piezas';
+import { Estampa } from '../../Estampa';
+import { estampaActivo } from '../../estampas/tablas';
 
 const TIPOS: [TipoActivo, string][] = [['ahorro', 'Depósitos'], ['fondo', 'Fondos'], ['accion', 'Acciones'], ['pensiones', 'Pensiones'], ['cripto', 'Criptomonedas']];
 const AVISO: Record<TipoActivo, string> = {
@@ -73,7 +75,8 @@ export function Inversion({ mundo, alCambiar }: PropsPatrimonio) {
             {tuyas.map(([id, p]) => {
               const motivo = motivoNoVender(mundo, id), nombre = nombreActivo(mundo, id);
               return (
-                <li key={id}>
+                <li key={id} className="con-dibujo">
+                  <Estampa de={estampaActivo(activoPorId(id))} />
                   <span><strong>{nombreActivo(mundo, id)}</strong><small>{participacion(mundo, id) >= 0.01 && `Tienes el ${porcentaje(participacion(mundo, id)).replace("+", "")}. `}Pusiste {enMoneda(mundo, p.coste)}{cambio[id] !== undefined && `. El último año, ${porcentaje(cambio[id]!)}`}</small>{propio(motivo) && viva && <small className="falta">{propio(motivo)}</small>}</span>
                   <span className="cifra"><b>{enMoneda(mundo, p.valor)}</b><small>{porcentaje(p.valor / p.coste - 1)}</small></span>
                   {viva && !motivo && <span className="opciones">
@@ -96,12 +99,13 @@ export function Inversion({ mundo, alCambiar }: PropsPatrimonio) {
           <h2>Dónde invertir</h2>
           {edadDe(mundo, protagonista(mundo)) < 18 ? <p className="tranquilo">Podrás invertir a los 18 años.</p> : (
             <>
-              <div className="fichas" role="group" aria-label="Tipo de inversión">{TIPOS.map(([id, nombre]) => <button key={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>{nombre}</button>)}</div>
+              <div className="fichas" role="group" aria-label="Tipo de inversión">{TIPOS.map(([id, nombre]) => <button key={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}><Estampa de={estampaActivo({ id: '', tipo: id })} mini />{nombre}</button>)}</div>
               <p className="tranquilo antes">{AVISO[tipo]}</p>
               {tipo === 'accion' && <label className="campo"><span>Sector</span><select value={sector} onChange={(e) => setSector(e.target.value as SectorBolsa)}>{Object.entries(SECTORES_BOLSA).map(([id, s]) => <option key={id} value={id}>{s.nombre}</option>)}</select></label>}
               <ul className="listado activos">
                 {ACTIVOS.filter((a) => a.tipo === tipo && (tipo !== 'accion' || a.sector === sector)).map((a) => ({ ...a, nombre: nombreActivo(mundo, a.id), detalle: bolsa[a.id]?.noticia ?? (bolsa[a.id] && bolsa[a.id]!.nombre !== a.nombre ? 'Acaba de llegar a la bolsa.' : a.detalle) })).map((a) => (
-                  <li key={a.id}>
+                  <li key={a.id} className="con-dibujo">
+                    <Estampa de={estampaActivo(a)} />
                     <span><strong>{a.nombre}</strong><small>{a.detalle}</small></span>
                     <span className="cifra">{bolsa[a.id] && <b>{precioAccion(mundo, bolsa[a.id]!.precio)}</b>}<Pasado cambios={pasado[a.id] ?? []} nombre={a.nombre} />{cambio[a.id] !== undefined && <small>{porcentaje(cambio[a.id]!)} este año</small>}</span>
                     <button className="boton" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setElegida(a.id)} aria-label={`Invertir en ${a.nombre}`}>{tipo === 'accion' ? 'Ver' : 'Invertir'}</button>

@@ -20,6 +20,8 @@ import { Equipacion, Escudo } from '../Equipacion';
 import { Medidor } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { Tarjeta } from '../Tarjeta';
+import { Estampa } from '../Estampa';
+import { DE_DEPORTE } from '../estampas/tablas';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void };
 const numero = (n: number) => n.toLocaleString('es-ES');
@@ -42,7 +44,7 @@ function Elegir({ mundo, alCambiar, alCerrar }: { mundo: Mundo; alCambiar: Props
     <section>
       <h2>{alCerrar ? 'Cambiar de deporte' : 'Elige un deporte'}</h2>
       <p className="tranquilo">Puedes tomártelo como un juego o intentar llegar lejos. Lo que hayas practicado como afición cuenta.</p>
-      <div className="fichas" role="group" aria-label="Deportes">{deportesOrdenados.map((x) => <button key={x.id} aria-pressed={id === x.id} onClick={() => { setId(x.id); setPos(0); }}>{x.nombre}</button>)}</div>
+      <div className="fichas" role="group" aria-label="Deportes">{deportesOrdenados.map((x) => <button key={x.id} aria-pressed={id === x.id} onClick={() => { setId(x.id); setPos(0); }}><Estampa de={DE_DEPORTE[x.id]!} mini />{x.nombre}</button>)}</div>
       {f.posiciones && <div className="ajuste"><h3>Tu posición</h3><div className="fichas" role="group" aria-label="Posición">{f.posiciones.map((p, i) => <button key={p.nombre} aria-pressed={pos === i} onClick={() => setPos(i)}>{segunGenero(p.nombre, sexo)}</button>)}</div></div>}
       {pesos.length > 0 && <div className="ajuste"><h3>Tu categoría de peso</h3><div className="fichas" role="group" aria-label="Categoría de peso">{pesos.map(([n, k]) => <button key={n} aria-pressed={suyo === n} onClick={() => setPeso(n)}>{n}, hasta {n1(k)} kg</button>)}</div></div>}
       <p className="tranquilo antes">Se compite desde los {f.compite} años y se puede ser profesional desde los 18. Cuenta sobre todo: {f.tecnica.slice(0, 4).map(([, n]) => n.toLowerCase()).join(', ')}.</p>
@@ -226,7 +228,7 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
   return (
     <>
       <section>
-        <h2>{f.nombre}</h2>
+        <h2 className="con-mini"><Estampa de={DE_DEPORTE[f.id]!} />{f.nombre}</h2>
         <p className="situacion">{[f.posiciones && segunGenero(f.posiciones[at.posicion]!.nombre, protagonista(mundo).sexo), at.peso && `Peso ${at.peso.toLowerCase()}`].filter(Boolean).join('. ') || 'Deporte individual'}. {describirNivel(at.nivel)}.</p>
         <Fuerza valor={at.nivel} nombre="tu juego" />
         {at.merma > 0 && <p className="tranquilo">Una lesión te resta ahora mismo {n1(at.merma)} puntos de nivel. Los recuperarás al curarte.</p>}

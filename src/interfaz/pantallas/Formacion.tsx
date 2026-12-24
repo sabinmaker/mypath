@@ -10,6 +10,8 @@ import { dominio } from '../../sistemas/residencia';
 import { enMoneda } from '../../sistemas/textos';
 import { edadDe, protagonista } from '../../motor/consultas';
 import { mayuscula } from '../textos';
+import { Estampa } from '../Estampa';
+import { DE_ACCION_ESTUDIO, DE_CURSO } from '../estampas/tablas';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 /** A un menor los cursos se los paga su familia. */
@@ -38,13 +40,13 @@ export function EsteCurso({ mundo, alCambiar }: Props) {
       <div className="elecciones">
         {accionesEstudio(mundo).map((a) => (
           <button key={a.id} disabled={!!a.motivo} onClick={() => alCambiar(estudiarMas(mundo, a.id))}>
-            <strong>{a.nombre}</strong><small>{a.motivo ?? `${a.detalle}. Energía: ${a.energia}`}</small><b>{precio(mundo, a.coste, accionEstudioPorId(a.id).coste)}</b>
+            <Estampa de={DE_ACCION_ESTUDIO[a.id]!} /><strong>{a.nombre}</strong><small>{a.motivo ?? `${a.detalle}. Energía: ${a.energia}`}</small><b>{precio(mundo, a.coste, accionEstudioPorId(a.id).coste)}</b>
           </button>
         ))}
       </div>
       {centros.length > 0 && (cambiando ? (
         <div className="elecciones">
-          {centros.map((o) => <button key={o.tipo} disabled={!!o.motivo} onClick={() => { setCambiando(false); alCambiar(cambiarCentro(mundo, o.tipo)); }}><strong>Otro centro {nombreCentro(mundo, o.tipo)}</strong><small>{o.motivo ?? 'Clase nueva y unos meses para adaptarte'}</small></button>)}
+          {centros.map((o) => <button key={o.tipo} disabled={!!o.motivo} onClick={() => { setCambiando(false); alCambiar(cambiarCentro(mundo, o.tipo)); }}><Estampa de={'mochila'} /><strong>Otro centro {nombreCentro(mundo, o.tipo)}</strong><small>{o.motivo ?? 'Clase nueva y unos meses para adaptarte'}</small></button>)}
         </div>
       ) : <button className="boton suave" onClick={() => setCambiando(true)}>Cambiar de centro</button>)}
     </section>
@@ -62,9 +64,9 @@ export function CursosLibres({ mundo, alCambiar }: Props) {
     <div>
       <p className="tranquilo">Se hacen a cualquier edad, sin dejar lo que tengas entre manos.</p>
       <div className="elecciones">
-        {idiomas.slice(0, 3).map((i) => { const motivo = motivoNoIdioma(mundo, i); return <button key={i} disabled={!!motivo} onClick={() => alCambiar(cursoDeIdioma(mundo, i))}><strong>Curso de {i}</strong><small>{motivo ?? `Ahora lo hablas al ${Math.round(dominio(mundo, i))} %`}</small><b>{precio(mundo, costeIdioma(mundo), 1)}</b></button>; })}
-        {acceso !== undefined && edad >= 17 && <button disabled={!!acceso} onClick={() => alCambiar(repetirAcceso(mundo))}><strong>{mayuscula(escuelaDe(mundo).acceso)}</strong><small>{acceso ?? 'Presentarte otra vez. Se queda la mejor nota'}</small></button>}
-        {pendientes.slice(0, todos ? undefined : 4).map((c) => <button key={c.id} disabled={!!c.motivo} onClick={() => alCambiar(hacerCurso(mundo, c.id))}><strong>{c.nombre}</strong><small>{c.motivo ?? `Energía: ${c.energia}`}</small><b>{precio(mundo, c.coste, 1)}</b></button>)}
+        {idiomas.slice(0, 3).map((i) => { const motivo = motivoNoIdioma(mundo, i); return <button key={i} disabled={!!motivo} onClick={() => alCambiar(cursoDeIdioma(mundo, i))}><Estampa de={'bocadillos'} /><strong>Curso de {i}</strong><small>{motivo ?? `Ahora lo hablas al ${Math.round(dominio(mundo, i))} %`}</small><b>{precio(mundo, costeIdioma(mundo), 1)}</b></button>; })}
+        {acceso !== undefined && edad >= 17 && <button disabled={!!acceso} onClick={() => alCambiar(repetirAcceso(mundo))}><Estampa de={'examen'} /><strong>{mayuscula(escuelaDe(mundo).acceso)}</strong><small>{acceso ?? 'Presentarte otra vez. Se queda la mejor nota'}</small></button>}
+        {pendientes.slice(0, todos ? undefined : 4).map((c) => <button key={c.id} disabled={!!c.motivo} onClick={() => alCambiar(hacerCurso(mundo, c.id))}><Estampa de={DE_CURSO[c.id]!} /><strong>{c.nombre}</strong><small>{c.motivo ?? `Energía: ${c.energia}`}</small><b>{precio(mundo, c.coste, 1)}</b></button>)}
       </div>
       {pendientes.length > 4 && <button className="boton suave" onClick={() => setTodos(!todos)}>{todos ? 'Ver menos' : `Ver los ${pendientes.length} cursos`}</button>}
       {hechos.length > 0 && <div className="ajuste"><h3>Tus certificados</h3><ul className="huellas">{hechos.map((c) => <li key={c.id}>{c.nombre}, {mundo.datos.formacion.certificados[c.id]}</li>)}</ul></div>}

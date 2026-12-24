@@ -19,6 +19,8 @@ import { GraficoAnual } from '../../GraficoSaldo';
 import { Medidor, palabra } from '../../Medidor';
 import { Opciones } from '../../Opciones';
 import { CampoDinero, Datos, Fila, partePorCiento, porcentaje, propio, type PropsPatrimonio } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_NEGOCIO } from '../../estampas/tablas';
 
 const capaz = (n: number) => palabra(n, ['Muy alta', 'Alta', 'Normal', 'Baja']).toLowerCase();
 const comoEs = (d: Director) => `Gestión ${capaz(d.gestion)}, experiencia ${capaz(d.experiencia)}, fiabilidad ${capaz(d.fiabilidad)}`;
@@ -225,7 +227,7 @@ export function Negocios({ mundo, alCambiar }: PropsPatrimonio) {
           <ul className="empresas">
             {tuyas.map((e) => (
               <li key={e.id}>
-                <button aria-expanded={abierta === e.id} onClick={() => setAbierta(abierta === e.id ? null : e.id)}><strong>{e.nombre}</strong><small>{SECTORES_NEGOCIO[negocioPorId(e.tipo).sector]}. {situacion(e)}{parteEmpresa(e) < 1 ? `. Tuyo, el ${partePorCiento(parteEmpresa(e))}` : ''}</small><b>{e.historial.length ? resultado(mundo, e.historial.at(-1)!.beneficio) : 'Primer año'}</b></button>
+                <button aria-expanded={abierta === e.id} onClick={() => setAbierta(abierta === e.id ? null : e.id)}><Estampa de={DE_NEGOCIO[e.tipo]!} /><strong>{e.nombre}</strong><small>{SECTORES_NEGOCIO[negocioPorId(e.tipo).sector]}. {situacion(e)}{parteEmpresa(e) < 1 ? `. Tuyo, el ${partePorCiento(parteEmpresa(e))}` : ''}</small><b>{e.historial.length ? resultado(mundo, e.historial.at(-1)!.beneficio) : 'Primer año'}</b></button>
                 {abierta === e.id && <Negocio mundo={mundo} alCambiar={alCambiar} e={e} />}
               </li>
             ))}
@@ -242,7 +244,7 @@ export function Negocios({ mundo, alCambiar }: PropsPatrimonio) {
               <label className="campo antes"><span>Sector</span><select value={sector} onChange={(e) => setSector(e.target.value as SectorNegocio | '')}><option value="">Todos</option>{Object.entries(SECTORES_NEGOCIO).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label>
               <ul className="listado">
                 {NEGOCIOS.filter((n) => !sector || n.sector === sector).map((n) => negocioEn(mundo, n.id)).sort((a, b) => a.inversion - b.inversion).map((n) => (
-                  <Fila key={n.id} titulo={n.nombre} detalle={n.detalle} precio={enMoneda(mundo, n.inversion)} bajo="para abrir" boton="Ver" etiqueta={`Ver ${n.nombre.toLowerCase()}`} alPulsar={() => setTipo(n.id)} />
+                  <Fila key={n.id} dibujo={<Estampa de={DE_NEGOCIO[n.id]!} />} titulo={n.nombre} detalle={n.detalle} precio={enMoneda(mundo, n.inversion)} bajo="para abrir" boton="Ver" etiqueta={`Ver ${n.nombre.toLowerCase()}`} alPulsar={() => setTipo(n.id)} />
                 ))}
               </ul>
             </>
@@ -253,7 +255,7 @@ export function Negocios({ mundo, alCambiar }: PropsPatrimonio) {
         <section>
           <h2>Empresas en venta</h2>
           <p className="tranquilo">Ya funcionan, para bien o para mal. Cada año salen otras.</p>
-          <ul className="listado">{venta.map((o) => <Fila key={o.id} titulo={o.e.nombre} detalle={`${negocioPorId(o.e.tipo).nombre} en ${ciudadPorId(o.e.ciudadId).nombre}. ${o.parte < 1 ? `Se vende el ${partePorCiento(o.parte)}` : 'Se vende entera'}. ${resultado(mundo, o.e.historial.at(-1)!.beneficio)} al año.`} precio={enMoneda(mundo, o.precio)} boton="Ver" etiqueta={`Ver la oferta de ${o.e.nombre}`} alPulsar={() => setCompra(o.id)} />)}</ul>
+          <ul className="listado">{venta.map((o) => <Fila key={o.id} dibujo={<Estampa de={DE_NEGOCIO[o.e.tipo]!} />} titulo={o.e.nombre} detalle={`${negocioPorId(o.e.tipo).nombre} en ${ciudadPorId(o.e.ciudadId).nombre}. ${o.parte < 1 ? `Se vende el ${partePorCiento(o.parte)}` : 'Se vende entera'}. ${resultado(mundo, o.e.historial.at(-1)!.beneficio)} al año.`} precio={enMoneda(mundo, o.precio)} boton="Ver" etiqueta={`Ver la oferta de ${o.e.nombre}`} alPulsar={() => setCompra(o.id)} />)}</ul>
         </section>
       )}
       {pasadas.length > 0 && <section><h2>Los que tuviste</h2><ul className="huellas">{pasadas.map((p, i) => <li key={i}>{p.nombre}, {p.desde}–{p.hasta}, {FINALES[p.fin]}</li>)}</ul></section>}

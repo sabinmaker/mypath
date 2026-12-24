@@ -15,6 +15,8 @@ import { motivoNoBuscarSector, motivoNoSolicitar, probabilidadLlamada, type MiEm
 import { protagonista } from '../../motor/consultas';
 import { Medidor, palabra } from '../Medidor';
 import { mayuscula } from '../textos';
+import { Estampa } from '../Estampa';
+import { DE_ACCION_TRABAJO, DE_SECTOR } from '../estampas/tablas';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 export const JORNADA = { completa: 'Jornada completa', parcial: 'Media jornada', verano: 'Solo en verano' };
@@ -59,7 +61,7 @@ export function EnElTrabajo({ mundo, alCambiar }: Props) {
       <div className="elecciones dobles">
         {ACCIONES_TRABAJO.map(({ id }) => {
           const a = accionTrabajoPorId(id), no = motivoNoAccion(mundo, id), energia = costeEnergia(mundo, a);
-          return <button key={id} disabled={!!no} onClick={() => alCambiar(enElTrabajo(mundo, id))}><strong>{a.nombre}</strong><small>{no ?? [a.detalle, ...(energia ? [`Energía: ${energia}`] : []), ...(a.prueba || a.mal ? [probable(probabilidadAccion(mundo, id))] : [])].join('. ')}</small></button>;
+          return <button key={id} disabled={!!no} onClick={() => alCambiar(enElTrabajo(mundo, id))}><Estampa de={DE_ACCION_TRABAJO[id]!} /><strong>{a.nombre}</strong><small>{no ?? [a.detalle, ...(energia ? [`Energía: ${energia}`] : []), ...(a.prueba || a.mal ? [probable(probabilidadAccion(mundo, id))] : [])].join('. ')}</small></button>;
         })}
       </div>
     </div>
@@ -70,7 +72,8 @@ export function EnElTrabajo({ mundo, alCambiar }: Props) {
 export function FilaOferta({ mundo, o, alMes, alEntrevista, alCambiar, motivo }: Props & { o: Oferta; alMes: string; alEntrevista: () => void; motivo: string | null }) {
   const yo = protagonista(mundo), oficio = oficioPorId(o.oficio), nombre = nombrePuesto(o.oficio, o.puesto, yo), pide = experienciaPedida(paisDe(mundo), oficio, o.puesto), falta = pide - experienciaEn(mundo, oficio), no = o.llaman ? motivo : motivoNoSolicitar(mundo, o);
   return (
-    <li>
+    <li className="con-dibujo">
+      <Estampa de={DE_SECTOR[oficio.sector]} />
       <div>
         <strong>{nombre}</strong>
         <small>{o.empresa}. {JORNADA[o.jornada]}{o.jornada === 'verano' ? '' : `, ${horasDe(o)}, ${TURNOS[o.turno].nombre.toLowerCase()}`}. {o.jornada === 'verano' ? '' : o.indefinido ? 'Contrato indefinido.' : 'Empiezas con contrato temporal.'}{o.ventajas.length > 0 && ` ${mayuscula(ventajas(o.ventajas).join(', '))}.`}</small>
@@ -91,9 +94,9 @@ export function BuscarEnSector({ mundo, alCambiar }: Props) {
   return (
     <div className="ajuste">
       <h3>Buscar en otro sector</h3>
-      <label className="campo sector"><span>Sector</span>
+      <div className="campo-dibujo"><Estampa de={DE_SECTOR[sector]} /><label className="campo sector"><span>Sector</span>
         <select value={sector} onChange={(x) => setSector(x.target.value as Sector)}>{Object.entries(SECTORES).filter(([id]) => id !== 'ejercito' && id !== 'politica').map(([id, s]) => <option key={id} value={id}>{s.nombre}</option>)}</select>
-      </label>
+      </label></div>
       <button className="boton" disabled={!!no} onClick={() => alCambiar(buscarSector(mundo, sector))}>Buscar ofertas</button>
       <p className="tranquilo">{no ?? 'Preguntas, miras anuncios y mueves tu currículum. Algo suele salir.'}</p>
     </div>

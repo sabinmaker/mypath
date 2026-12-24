@@ -14,6 +14,8 @@ import { Banda } from './Banda';
 import { Demandas } from './Demandas';
 import { Fila } from './piezas';
 import { Prision } from './Prision';
+import { Estampa } from '../../Estampa';
+import { DE_DELITO } from '../../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void }
 
@@ -100,7 +102,7 @@ function Delitos(props: Props) {
           <Opciones nombre="Tipo de delito" valor={categoria} opciones={Object.entries(CATEGORIAS_DELITO) as [CategoriaDelito, string][]} alElegir={setCategoria} />
           {ES_GOLPE.has(categoria) && d.golpes > 0 && <p className="tranquilo antes">{d.golpes === 1 ? 'Te ha salido bien un robo' : `Te han salido bien ${d.golpes} robos`}. {oficioGolpes(mundo) >= 0.06 ? 'Se te nota la experiencia.' : 'Algo has aprendido.'}</p>}
           <ul className="listado">
-            {DELITOS.filter((x) => x.categoria === categoria && !x.oculto).map((x) => <Fila key={x.id} titulo={x.nombre} detalle={`${x.detalle}. ${riesgo(mundo, x)}`} precio={GRAVEDAD[x.gravedad]} motivo={motivoNoDelito(mundo, x)} boton="Elegir" etiqueta={`Elegir: ${x.nombre}`} alPulsar={() => setElegido(x)} />)}
+            {DELITOS.filter((x) => x.categoria === categoria && !x.oculto).map((x) => <Fila key={x.id} dibujo={<Estampa de={DE_DELITO[x.categoria]!} />} titulo={x.nombre} detalle={`${x.detalle}. ${riesgo(mundo, x)}`} precio={GRAVEDAD[x.gravedad]} motivo={motivoNoDelito(mundo, x)} boton="Elegir" etiqueta={`Elegir: ${x.nombre}`} alPulsar={() => setElegido(x)} />)}
           </ul>
         </section>
       )}

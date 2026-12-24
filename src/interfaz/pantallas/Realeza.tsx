@@ -12,6 +12,8 @@ import { Dialogo } from '../Dialogo';
 import { Medidor, palabra } from '../Medidor';
 import { Datos } from './patrimonio/piezas';
 import { Fila, Gasto } from './actividades/piezas';
+import { Estampa } from '../Estampa';
+import { DE_REAL } from '../estampas/tablas';
 
 /** La familia real: la tuya, o la del país si no eres de ella. */
 export function Realeza({ mundo, alCambiar, alAbrirPersona }: { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void }) {
@@ -39,14 +41,14 @@ export function Realeza({ mundo, alCambiar, alAbrirPersona }: { mundo: Mundo; al
           <ul className="listado">
             {(Object.keys(ACTOS) as Acto[]).map((id) => {
               const f = ACTOS[id], coste = costeActo(mundo, id);
-              return <Fila key={id} titulo={f.nombre} detalle={f.detalle} precio={coste ? enMoneda(mundo, coste) : undefined} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqActo(mundo, id))} />} motivo={motivoNoActo(mundo, id)} boton="Hacer" etiqueta={f.nombre} alPulsar={() => alCambiar(hacerActo(mundo, id))} />;
+              return <Fila key={id} dibujo={<Estampa de={DE_REAL[id]!} />} titulo={f.nombre} detalle={f.detalle} precio={coste ? enMoneda(mundo, coste) : undefined} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqActo(mundo, id))} />} motivo={motivoNoActo(mundo, id)} boton="Hacer" etiqueta={f.nombre} alPulsar={() => alCambiar(hacerActo(mundo, id))} />;
             })}
           </ul>
         </section>
       )}
       {!yo.fallecimiento && !real && !d.fuera && edadDe(mundo, yo) >= 18 && (
         <section>
-          <ul className="listado"><Fila titulo="Ir a una gala benéfica" detalle="Va la familia real. El carisma y la fama ayudan a que alguien se acerque" precio={enMoneda(mundo, costeGala(mundo))} gasto={<Gasto mundo={mundo} energia={REALEZA.gala.energia} />} motivo={motivoNoGala(mundo)} boton="Ir" etiqueta="Ir a una gala benéfica" alPulsar={() => alCambiar(irDeGala(mundo))} /></ul>
+          <ul className="listado"><Fila dibujo={<Estampa de={'celebrar'} />} titulo="Ir a una gala benéfica" detalle="Va la familia real. El carisma y la fama ayudan a que alguien se acerque" precio={enMoneda(mundo, costeGala(mundo))} gasto={<Gasto mundo={mundo} energia={REALEZA.gala.energia} />} motivo={motivoNoGala(mundo)} boton="Ir" etiqueta="Ir a una gala benéfica" alPulsar={() => alCambiar(irDeGala(mundo))} /></ul>
         </section>
       )}
 

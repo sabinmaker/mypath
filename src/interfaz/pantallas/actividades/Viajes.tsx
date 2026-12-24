@@ -10,6 +10,8 @@ import { EDAD_VIAJAR, energiaViaje, motivoNoClase, motivoNoTransporte, motivoNoV
 import { Bandera } from '../../Bandera';
 import { MapaMundo } from '../../MapaMundo';
 import { Gasto } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_ALOJAMIENTO, DE_TRANSPORTE } from '../../estampas/tablas';
 
 export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: Mundo) => void }) {
   const yo = protagonista(mundo), { viajes } = mundo.datos.ocio, visitados = paisesVisitados(mundo);
@@ -41,7 +43,7 @@ export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: 
             </label>
             <div role="group" aria-label="Transporte">
               <h3>Transporte</h3>
-              <div className="fichas">{(Object.keys(TRANSPORTES) as Transporte[]).map((t) => <button key={t} aria-pressed={transporte === t} onClick={() => setTransporte(t)}>{TRANSPORTES[t].nombre}</button>)}</div>
+              <div className="fichas">{(Object.keys(TRANSPORTES) as Transporte[]).map((t) => <button key={t} aria-pressed={transporte === t} onClick={() => setTransporte(t)}><Estampa de={DE_TRANSPORTE[t]!} mini />{TRANSPORTES[t].nombre}</button>)}</div>
               {motivoNoTransporte(mundo, plan) && <small className="falta">{motivoNoTransporte(mundo, plan)}</small>}
             </div>
             {transporte === 'avion' && (
@@ -50,10 +52,10 @@ export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: 
                 <div className="fichas">{(Object.keys(CLASES) as Clase[]).map((c) => <button key={c} disabled={!!motivoNoClase(mundo, paisId, c)} aria-pressed={plan.clase === c} onClick={() => setClase(c)}>{CLASES[c].nombre}</button>)}</div>
               </div>
             )}
-            <label className="campo"><span>Alojamiento</span>
+            <div className="campo-dibujo"><Estampa de={DE_ALOJAMIENTO[alojamiento]!} /><label className="campo"><span>Alojamiento</span>
               <select value={alojamiento} onChange={(e) => setAlojamiento(e.target.value)}>{ALOJAMIENTOS.map((a) => <option key={a.id} value={a.id}>{a.nombre}: {enMoneda(mundo, presupuestoViaje(mundo, { ...plan, alojamiento: a.id }).alojamiento)}</option>)}</select>
               <small>{alojamientoPorId(alojamiento).detalle}</small>
-            </label>
+            </label></div>
           </div>
           <dl className="cuentas-breves">
             <div><dt>Duración</dt><dd>{cuesta.dias} días</dd></div>

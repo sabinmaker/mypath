@@ -12,6 +12,8 @@ import { GraficoAnual } from '../../GraficoSaldo';
 import { Opciones } from '../../Opciones';
 import type { Parte } from '../Patrimonio';
 import type { PropsPatrimonio } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_VIDA } from '../../estampas/tablas';
 
 type Ritmo = 'anio' | 'mes';
 function Tabla({ mundo, lineas, total, texto, ritmo }: { mundo: Mundo; lineas: Linea[]; total: number; texto: string; ritmo: Ritmo }) {
@@ -84,7 +86,7 @@ export function Cuentas({ mundo, alCambiar, irA }: PropsPatrimonio & { irA: (p: 
               const no = n === nivel ? null : motivoNoNivel(mundo, n), { total } = prevision(mundo, vivienda, n);
               return (
                 <button key={n} aria-pressed={n === nivel} disabled={!!no} onClick={() => n !== nivel && alCambiar(vivirComo(mundo, n))}>
-                  <strong>{NIVELES_VIDA[n].nombre}</strong><small>{no ?? NIVELES_VIDA[n].detalle}</small>
+                  <Estampa de={DE_VIDA[n]!} /><strong>{NIVELES_VIDA[n].nombre}</strong><small>{no ?? NIVELES_VIDA[n].detalle}</small>
                   <b>{total >= 0 ? `Ahorras ${enMoneda(mundo, total)}` : `Pierdes ${enMoneda(mundo, -total)}`} al año</b>
                 </button>
               );

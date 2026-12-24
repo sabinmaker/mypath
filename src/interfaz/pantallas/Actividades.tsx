@@ -21,6 +21,8 @@ import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
 
 import type { Descanso } from '../../datos/descanso';
+import { Estampa } from '../Estampa';
+import { DE_AFICION, DE_GRUPO_AFICION } from '../estampas/tablas';
 
 export type ParteActividades = 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'casino' | 'concursos' | 'justicia';
 const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'deporte', 'viajes', 'casino', 'concursos'];
@@ -51,7 +53,8 @@ function Aficiones({ mundo, alPracticar }: Props) {
               const nivel = Math.round(nivelAficion(mundo, a.id)), motivo = motivoNoAficion(mundo, a.id);
               const logro = ocio.logros.findLast((l) => l.aficion === a.id);
               return (
-                <div key={a.id}>
+                <div key={a.id} className="con-estampa">
+                  <Estampa de={DE_AFICION[a.id]!} />
                   <Medidor nombre={a.nombre} valor={nivel} tope={descubierto(c, a.don) ? potencialEn(c, a.don, a.id) : undefined} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
                   {logro && <p>{logro.anio}: {segunGenero(a.logros[[25, 50, 75].indexOf(logro.nivel)]!, yo.sexo).replace('{ciudad}', 'tu ciudad')}</p>}
                   <p>{talento(a)}</p>
@@ -66,13 +69,13 @@ function Aficiones({ mundo, alPracticar }: Props) {
         <section>
           <h2>{tuyas.length ? 'Probar algo nuevo' : 'Encuentra algo que te guste'}</h2>
           <div className="fichas" role="group" aria-label="Tipo de afición">
-            {grupos.map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g}</button>)}
+            {grupos.map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}><Estampa de={DE_GRUPO_AFICION[g]!} mini />{g}</button>)}
           </div>
           <ul className="listado">
             {nuevas.filter((a) => a.grupo === grupo).map((a) => {
               const motivo = motivoNoAficion(mundo, a.id), coste = costeOcio(mundo, a.coste);
               return (
-                <Fila key={a.id} titulo={a.nombre} precio={coste ? enMoneda(mundo, coste) : 'Gratis'} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, a.id))} />} motivo={motivo} boton="Probar" etiqueta={`Practicar ${a.nombre.toLowerCase()}`} alPulsar={() => alPracticar(a.id)}
+                <Fila key={a.id} dibujo={<Estampa de={DE_AFICION[a.id]!} />} titulo={a.nombre} precio={coste ? enMoneda(mundo, coste) : 'Gratis'} gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, a.id))} />} motivo={motivo} boton="Probar" etiqueta={`Practicar ${a.nombre.toLowerCase()}`} alPulsar={() => alPracticar(a.id)}
                   detalle={[a.salud >= 1 && 'Buena para la salud', a.gente >= 0.2 && 'Se conoce gente'].filter(Boolean).join('. ') || undefined} />
               );
             })}

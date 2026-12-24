@@ -6,6 +6,8 @@ import { hacerTravesura, juntarse, molestar, pedirPerdonClase, responderAcoso } 
 import { encajarEn, enElColegio, motivoNoGrupo, motivoNoMolestar, motivoNoPerdon, motivoNoResponder, motivoNoTravesura, travesurasPosibles, victimasClase } from '../../sistemas/colegio';
 import { Dialogo } from '../Dialogo';
 import { Fila } from './actividades/piezas';
+import { Estampa } from '../Estampa';
+import { DE_GRUPO_CLASE, DE_RESPUESTA, DE_TRAVESURA } from '../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void }
 
@@ -22,7 +24,7 @@ export function Patio({ mundo, alCambiar, alAbrirPersona }: Props) {
         <section>
           <h2>{nombre(d.acoso.quien)} se mete contigo</h2>
           <p className="situacion">No es culpa tuya, y pedir ayuda funciona. Si no sale a la primera, a la siguiente es más fácil.</p>
-          <ul className="listado">{(Object.keys(RESPUESTAS) as Respuesta[]).filter((r) => r !== 'callar').map((r) => <Fila key={r} titulo={RESPUESTAS[r].nombre} detalle="" motivo={motivoNoResponder(mundo, r)} boton="Hacerlo" etiqueta={`Hacerlo: ${RESPUESTAS[r].nombre}`} alPulsar={() => alCambiar(responderAcoso(mundo, r))} />)}</ul>
+          <ul className="listado">{(Object.keys(RESPUESTAS) as Respuesta[]).filter((r) => r !== 'callar').map((r) => <Fila key={r} dibujo={<Estampa de={DE_RESPUESTA[r]!} />} titulo={RESPUESTAS[r].nombre} detalle="" motivo={motivoNoResponder(mundo, r)} boton="Hacerlo" etiqueta={`Hacerlo: ${RESPUESTAS[r].nombre}`} alPulsar={() => alCambiar(responderAcoso(mundo, r))} />)}</ul>
         </section>
       )}
       <section>
@@ -31,7 +33,7 @@ export function Patio({ mundo, alCambiar, alAbrirPersona }: Props) {
         {edad >= EDAD_GRUPO ? (
           <>
             <p className="tranquilo">{d.grupo ? `Vas con ${GRUPOS_CLASE[d.grupo.id].con}: ` : 'Todavía no vas con nadie en concreto.'}{d.grupo?.gente.map((id, i) => <span key={id}>{i > 0 && ', '}<button className="enlace-texto" onClick={() => alAbrirPersona(id)}>{nombre(id)}</button></span>)}</p>
-            <ul className="listado">{(Object.keys(GRUPOS_CLASE) as Grupo[]).filter((g) => g !== d.grupo?.id).map((g) => <Fila key={g} titulo={GRUPOS_CLASE[g].nombre} detalle={`${GRUPOS_CLASE[g].detalle}. ${facil(encajarEn(mundo, g))}`} motivo={motivoNoGrupo(mundo, g)} boton="Acercarte" etiqueta={`Acercarte a ${GRUPOS_CLASE[g].con}`} alPulsar={() => alCambiar(juntarse(mundo, g))} />)}</ul>
+            <ul className="listado">{(Object.keys(GRUPOS_CLASE) as Grupo[]).filter((g) => g !== d.grupo?.id).map((g) => <Fila key={g} dibujo={<Estampa de={DE_GRUPO_CLASE[g]!} />} titulo={GRUPOS_CLASE[g].nombre} detalle={`${GRUPOS_CLASE[g].detalle}. ${facil(encajarEn(mundo, g))}`} motivo={motivoNoGrupo(mundo, g)} boton="Acercarte" etiqueta={`Acercarte a ${GRUPOS_CLASE[g].con}`} alPulsar={() => alCambiar(juntarse(mundo, g))} />)}</ul>
           </>
         ) : <p className="tranquilo">A tu edad se juega con quien esté más cerca.</p>}
       </section>
@@ -39,8 +41,8 @@ export function Patio({ mundo, alCambiar, alAbrirPersona }: Props) {
         <h2>Hacer una travesura</h2>
         <p className="tranquilo">{d.faltas === 0 ? 'Este curso no tienes ninguna falta.' : d.faltas >= CASTIGOS.expulsion ? 'Ya te han expulsado una vez este curso. Otra más y tendrás que cambiar de centro.' : 'Ya tienes alguna falta este curso. Si sigues, te expulsarán unos días.'}</p>
         <ul className="listado">
-          {travesurasPosibles(mundo).map((t) => <Fila key={t.id} titulo={t.nombre} detalle={t.peso === 1 ? 'Castigo pequeño si te pillan' : t.peso === 2 ? 'Castigo serio si te pillan' : 'Llamarán a tu casa si te pillan'} motivo={motivoNoTravesura(mundo, t)} boton="Hacerlo" etiqueta={`Hacerlo: ${t.nombre}`} alPulsar={() => alCambiar(hacerTravesura(mundo, t.id))} />)}
-          {edad >= 8 && <Fila titulo="Meterte con alguien" detalle="Le harás daño, y la gente se acuerda" motivo={nadie} boton="Elegir" etiqueta="Elegir: Meterte con alguien" alPulsar={() => setQuien(clase[0]!)} />}
+          {travesurasPosibles(mundo).map((t) => <Fila key={t.id} dibujo={<Estampa de={DE_TRAVESURA[t.id]!} />} titulo={t.nombre} detalle={t.peso === 1 ? 'Castigo pequeño si te pillan' : t.peso === 2 ? 'Castigo serio si te pillan' : 'Llamarán a tu casa si te pillan'} motivo={motivoNoTravesura(mundo, t)} boton="Hacerlo" etiqueta={`Hacerlo: ${t.nombre}`} alPulsar={() => alCambiar(hacerTravesura(mundo, t.id))} />)}
+          {edad >= 8 && <Fila dibujo={<Estampa de={'puno'} />} titulo="Meterte con alguien" detalle="Le harás daño, y la gente se acuerda" motivo={nadie} boton="Elegir" etiqueta="Elegir: Meterte con alguien" alPulsar={() => setQuien(clase[0]!)} />}
         </ul>
       </section>
       {quien && (

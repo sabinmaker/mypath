@@ -15,6 +15,8 @@ import { TusCosas } from '../actividades/Compras';
 import { Dialogo } from '../../Dialogo';
 import { Opciones } from '../../Opciones';
 import { Datos, Fila, palabraEstado, type PropsPatrimonio } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_CARNET, DE_GRUPO_VEHICULO, DE_VEHICULO } from '../../estampas/tablas';
 
 const GRUPOS = ['Coches', 'Motos', 'Furgonetas', 'Ligeros'] as const;
 const anios = (n: number) => (n === 0 ? 'Recién estrenado' : n === 1 ? '1 año' : `${n} años`);
@@ -52,7 +54,7 @@ export function Bienes({ mundo, alCambiar }: PropsPatrimonio) {
           <div className="propiedades">
             {vehiculos.map((v) => (
               <article key={v.id}>
-                <header><h3>{vehiculoPorId(v.modelo).nombre}</h3><b>{enMoneda(mundo, valorVehiculo(mundo, v))}</b></header>
+                <header><Estampa de={DE_VEHICULO(v.modelo)} /><h3>{vehiculoPorId(v.modelo).nombre}</h3><b>{enMoneda(mundo, valorVehiculo(mundo, v))}</b></header>
                 <p>{anios(v.edad)}. {palabraEstado(v.estado)}. Cuesta {enMoneda(mundo, costeVehiculo(mundo, v))} al año, con seguro {v.seguro === 'todo' ? 'a todo riesgo' : 'a terceros'}.</p>
                 {viva && (
                   <div className="opciones">
@@ -73,8 +75,8 @@ export function Bienes({ mundo, alCambiar }: PropsPatrimonio) {
           <p className="tranquilo">Prepararse y examinarse gasta 12 de energía. Primero hay cinco preguntas: con cuatro aciertos pasas al práctico, y con cinco vas con ventaja. {facil >= 0.7 ? 'Se te dará bien.' : facil >= 0.5 ? 'Tienes buenas posibilidades de aprobar.' : 'Es probable que necesites más de un intento.'}</p>
           <ul className="listado">
             {(Object.keys(CARNETS) as Carnet[]).map((c) => carnets.includes(c)
-              ? <Fila key={c} titulo={CARNETS[c].nombre} detalle="Lo tienes" />
-              : <Fila key={c} titulo={CARNETS[c].nombre} detalle={CARNETS[c].detalle} precio={enMoneda(mundo, costeCarnet(mundo, c))} motivo={motivoNoExamen(mundo, c)} boton="Examinarte" etiqueta={`Examinarte del ${CARNETS[c].nombre.toLowerCase()}`} alPulsar={() => setExamen(c)} />)}
+              ? <Fila key={c} dibujo={<Estampa de={DE_CARNET[c]!} />} titulo={CARNETS[c].nombre} detalle="Lo tienes" />
+              : <Fila key={c} dibujo={<Estampa de={DE_CARNET[c]!} />} titulo={CARNETS[c].nombre} detalle={CARNETS[c].detalle} precio={enMoneda(mundo, costeCarnet(mundo, c))} motivo={motivoNoExamen(mundo, c)} boton="Examinarte" etiqueta={`Examinarte del ${CARNETS[c].nombre.toLowerCase()}`} alPulsar={() => setExamen(c)} />)}
           </ul>
         </section>
       )}
@@ -82,12 +84,12 @@ export function Bienes({ mundo, alCambiar }: PropsPatrimonio) {
         <section>
           <h2>Comprar un vehículo</h2>
           <div className="fichas" role="group" aria-label="Tipo de vehículo">
-            {(['Usados', ...GRUPOS] as const).map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{g === 'Usados' ? 'Segunda mano' : g}</button>)}
+            {(['Usados', ...GRUPOS] as const).map((g) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}><Estampa de={DE_GRUPO_VEHICULO[g]!} mini />{g === 'Usados' ? 'Segunda mano' : g}</button>)}
           </div>
           <ul className="listado">
             {grupo === 'Usados'
-              ? usados.map((u) => <Fila key={u.id} titulo={vehiculoPorId(u.modelo).nombre} detalle={`${anios(u.edad)}. ${palabraEstado(u.estado)}`} precio={enMoneda(mundo, u.precio)} boton="Ver" etiqueta={`Ver ${vehiculoPorId(u.modelo).nombre}, ${anios(u.edad)}`} alPulsar={() => setEleccion({ modelo: u.modelo, usado: u })} />)
-              : VEHICULOS.filter((v) => v.grupo === grupo && aparecido('vehiculo', v.id, mundo.anio)).map((v) => vehiculoEn(mundo, v.id)).map((v) => <Fila key={v.id} titulo={v.nombre} detalle={v.carnet && !carnets.includes(v.carnet) ? `Necesitas el ${CARNETS[v.carnet].nombre.toLowerCase()}` : v.clasico ? 'Clásico' : undefined} precio={enMoneda(mundo, v.precio)} boton="Ver" etiqueta={`Ver ${v.nombre}`} alPulsar={() => setEleccion({ modelo: v.id, usado: null })} />)}
+              ? usados.map((u) => <Fila key={u.id} dibujo={<Estampa de={DE_VEHICULO(u.modelo)} />} titulo={vehiculoPorId(u.modelo).nombre} detalle={`${anios(u.edad)}. ${palabraEstado(u.estado)}`} precio={enMoneda(mundo, u.precio)} boton="Ver" etiqueta={`Ver ${vehiculoPorId(u.modelo).nombre}, ${anios(u.edad)}`} alPulsar={() => setEleccion({ modelo: u.modelo, usado: u })} />)
+              : VEHICULOS.filter((v) => v.grupo === grupo && aparecido('vehiculo', v.id, mundo.anio)).map((v) => vehiculoEn(mundo, v.id)).map((v) => <Fila key={v.id} dibujo={<Estampa de={DE_VEHICULO(v.id)} />} titulo={v.nombre} detalle={v.carnet && !carnets.includes(v.carnet) ? `Necesitas el ${CARNETS[v.carnet].nombre.toLowerCase()}` : v.clasico ? 'Clásico' : undefined} precio={enMoneda(mundo, v.precio)} boton="Ver" etiqueta={`Ver ${v.nombre}`} alPulsar={() => setEleccion({ modelo: v.id, usado: null })} />)}
           </ul>
           {grupo === 'Usados' && !usados.length && <p className="tranquilo antes">Los anuncios de segunda mano llegarán el año que viene.</p>}
         </section>

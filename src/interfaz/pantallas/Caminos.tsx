@@ -19,6 +19,8 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
 import { Faenas } from './Faenas';
+import { Estampa } from '../Estampa';
+import { DE_ACCION_MILITAR, DE_CUERPO, DE_ESCALA, DE_POLITICA, DE_PROFESION } from '../estampas/tablas';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 
@@ -44,7 +46,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
     const h = tuya.historial.at(-1), este = cuentasAutonomo(mundo, tuya).neto, ratos = soloRatos(mundo);
     return (
       <section>
-        <h2>{nombreProfesion(mundo, tuya.ficha)}</h2>
+        <h2 className="con-mini"><Estampa de={DE_PROFESION[tuya.ficha.id]!} />{nombreProfesion(mundo, tuya.ficha)}</h2>
         <p className="situacion">Desde {tuya.desde}. Vives de lo que publicas: hazlo en el apartado Redes sociales. Lo que ganas se te ingresa con cada publicación.</p>
         <dl className="datos">
           <div><dt>Este año</dt><dd>{enMoneda(mundo, este)}</dd></div>
@@ -63,7 +65,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
     ];
     return (
       <section>
-        <h2>{nombreProfesion(mundo, tuya.ficha)}</h2>
+        <h2 className="con-mini"><Estampa de={DE_PROFESION[tuya.ficha.id]!} />{nombreProfesion(mundo, tuya.ficha)}</h2>
         <p className="situacion">Desde {tuya.desde}. {ratos ? 'Con tu situación actual, solo le dedicas ratos.' : ''}</p>
         <div className="atributos"><Medidor nombre="Agenda" valor={Math.round(tuya.clientes)} texto={palabra(tuya.clientes, ['Llena', 'Con trabajo', 'Con huecos', 'Casi vacía'])} /></div>
         <p className="tranquilo antes">{tiende > tuya.clientes + 6 ? 'Cada vez te llama más gente.' : tiende < tuya.clientes - 6 ? 'Si no haces nada, irás perdiendo clientes.' : 'Tu clientela está estable.'}</p>
@@ -78,7 +80,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
         </div>
         {!ratos && <div className="ajuste"><h3>Tu dedicación</h3><Opciones<Dedicacion> nombre="Tu dedicación" valor={dedica} opciones={[['ratos', DEDICACION.ratos.nombre], ['completa', DEDICACION.completa.nombre]]} alElegir={(dedicacion) => alCambiar(ajustarTuCuenta(mundo, { dedicacion }))} /></div>}
         <Faenas mundo={mundo} propio alCambiar={alCambiar} />
-        <div className="ajuste"><div className="elecciones">{acciones.map(([n, d, no, hacer]) => <button key={n} disabled={!!no} onClick={hacer}><strong>{n}</strong><small>{no ?? d}</small></button>)}</div></div>
+        <div className="ajuste"><div className="elecciones">{acciones.map(([n, d, no, hacer]) => <button key={n} disabled={!!no} onClick={hacer}><Estampa de={n === 'Buscar clientes' ? 'charla' : 'documento'} /><strong>{n}</strong><small>{no ?? d}</small></button>)}</div></div>
         <div className="ajuste"><Dejar texto="Dejarlo" titulo="¿Dejar de trabajar por tu cuenta?" detalle="Perderás tus clientes. Lo que has aprendido se queda contigo." alDejar={() => alCambiar(cerrarTuCuenta(mundo))} /></div>
       </section>
     );
@@ -91,7 +93,8 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
       <p className="tranquilo">Sin jefe y sin sueldo fijo: vives de quien te llama. Puedes hacerlo a ratos, además de tu trabajo, o dedicarle todo tu tiempo.</p>
       <ul className="listado">
         {visibles.map(({ p, falta, no }) => (
-          <li key={p.id} className={falta ? 'cerrado' : undefined}>
+          <li key={p.id} className={`con-dibujo ${falta ? 'cerrado' : ''}`}>
+            <Estampa de={DE_PROFESION[p.id]!} />
             <div><strong>{nombreProfesion(mundo, p)}</strong><small className={no ? 'falta' : undefined}>{no ?? `Empezar cuesta ${enMoneda(mundo, costeEmpezar(mundo, p))}`}</small></div>
             {!no && <div className="opciones">
               <button className="boton" onClick={() => alCambiar(empezarPorTuCuenta(mundo, p.id, 'ratos'))} aria-label={`Empezar a ratos: ${nombreProfesion(mundo, p)}`}>A ratos</button>
@@ -112,7 +115,7 @@ function Ejercito({ mundo, alCambiar }: Props) {
     const rango = motivoNoAscenso(mundo), destino = motivoNoDestino(mundo), medallas = [...antes.flatMap((a) => a.medallas), ...s.medallas];
     return (
       <section>
-        <h2>{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
+        <h2 className="con-mini"><Estampa de={DE_CUERPO[s.cuerpo]!} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
         <p className="situacion">{CUERPOS[s.cuerpo].nombre}. {s.fase === 'instruccion' ? 'Estás en la instrucción: este año eliges especialidad.' : `${s.especialidad ? `${especialidadMilitar(s.especialidad).nombre}. ` : ''}Destino: ${s.destino}${s.lejos ? ', lejos de casa' : ''}.`}{s.mision && ` Ahora estás fuera: ${misionPorId(s.mision).nombre.toLowerCase()}.`}</p>
         <div className="atributos">
           <Medidor nombre="Formación" valor={Math.round(s.formacion)} texto={palabra(s.formacion, ['Muy alta', 'Alta', 'Media', 'Básica'])} />
@@ -125,9 +128,9 @@ function Ejercito({ mundo, alCambiar }: Props) {
         </dl>
         <div className="ajuste"><h3>Qué puedes hacer</h3>
           <div className="elecciones dobles">
-            {ACCIONES_MILITARES.map((a) => { const no = motivoNoAccionMilitar(mundo, a.id), n = costeEnergia(mundo, a); return <button key={a.id} disabled={!!no} onClick={() => alCambiar(enElEjercito(mundo, a.id))}><strong>{a.nombre}</strong><small>{no ?? `${a.detalle}${n ? `. Energía: ${n}` : ''}`}</small></button>; })}
-            <button disabled={!!rango} onClick={() => alCambiar(pedirRango(mundo))}><strong>Presentarte al ascenso</strong><small>{rango ?? probable(probabilidadRango(mundo))}</small></button>
-            <button disabled={!!destino} onClick={() => alCambiar(pedirDestino(mundo))}><strong>Pedir un destino cerca de casa</strong><small>{destino ?? 'Depende de tu rango y tu rendimiento'}</small></button>
+            {ACCIONES_MILITARES.map((a) => { const no = motivoNoAccionMilitar(mundo, a.id), n = costeEnergia(mundo, a); return <button key={a.id} disabled={!!no} onClick={() => alCambiar(enElEjercito(mundo, a.id))}><Estampa de={DE_ACCION_MILITAR[a.id]!} /><strong>{a.nombre}</strong><small>{no ?? `${a.detalle}${n ? `. Energía: ${n}` : ''}`}</small></button>; })}
+            <button disabled={!!rango} onClick={() => alCambiar(pedirRango(mundo))}><Estampa de={'medalla'} /><strong>Presentarte al ascenso</strong><small>{rango ?? probable(probabilidadRango(mundo))}</small></button>
+            <button disabled={!!destino} onClick={() => alCambiar(pedirDestino(mundo))}><Estampa de={'maleta'} /><strong>Pedir un destino cerca de casa</strong><small>{destino ?? 'Depende de tu rango y tu rendimiento'}</small></button>
           </div>
         </div>
         {medallas.length > 0 && <div className="ajuste"><h3>Tus medallas</h3><ul className="huellas">{medallas.map((m, i) => <li key={i}>{m.nombre}, {m.anio}</li>)}</ul></div>}
@@ -143,7 +146,7 @@ function Ejercito({ mundo, alCambiar }: Props) {
         <div className="ajuste"><Opciones<Cuerpo> nombre="Dónde servir" valor={cuerpo} opciones={cuerpos.map((c) => [c, CUERPOS[c].nombre.replace('Ejército de ', '')])} alElegir={setCuerpo} /><p className="tranquilo">{CUERPOS[cuerpo].detalle}.</p></div>
         <ul className="listado">
           {(Object.keys(ESCALAS) as Escala[]).map((id) => { const x = ESCALAS[id], no = motivoNoAlistarse(mundo, id); return (
-            <li key={id}><div><strong>{x.nombre}</strong><small>{x.pide}, de {x.edad[0]} a {x.edad[1]} años y buena forma física</small><small className={no ? 'falta' : 'cumple'}>{no ?? probable(probabilidadAlistarse(mundo, id))}</small></div>
+            <li key={id} className="con-dibujo"><Estampa de={id === 'tropa' ? DE_CUERPO[cuerpo]! : DE_ESCALA[id]!} /><div><strong>{x.nombre}</strong><small>{x.pide}, de {x.edad[0]} a {x.edad[1]} años y buena forma física</small><small className={no ? 'falta' : 'cumple'}>{no ?? probable(probabilidadAlistarse(mundo, id))}</small></div>
               <button className="boton" disabled={!!no} onClick={() => alCambiar(alistarse(mundo, cuerpo, id))} aria-label={`Presentarte a las pruebas: ${x.nombre}`}>Presentarte</button></li>
           ); })}
         </ul>
@@ -192,7 +195,7 @@ function Politica({ mundo, alCambiar }: Props) {
           <>
             <div className="ajuste"><h3>Qué puedes hacer</h3>
               <div className="elecciones dobles">
-                {ACCIONES_POLITICAS.map((a) => { const no = motivoNoPolitica(mundo, a.id); return <button key={a.id} disabled={!!no} onClick={() => alCambiar(hacerPolitica(mundo, a.id))}><strong>{a.nombre}</strong><small>{no ?? `${a.detalle}. Energía: ${costeEnergia(mundo, a)}. ${probable(probabilidadPolitica(mundo, a.id))}`}</small></button>; })}
+                {ACCIONES_POLITICAS.map((a) => { const no = motivoNoPolitica(mundo, a.id); return <button key={a.id} disabled={!!no} onClick={() => alCambiar(hacerPolitica(mundo, a.id))}><Estampa de={DE_POLITICA[a.id]!} /><strong>{a.nombre}</strong><small>{no ?? `${a.detalle}. Energía: ${costeEnergia(mundo, a)}. ${probable(probabilidadPolitica(mundo, a.id))}`}</small></button>; })}
               </div>
             </div>
             <div className="ajuste"><h3>Los cargos</h3>
@@ -229,7 +232,7 @@ export function Caminos(props: Props) {
   return (
     <>
       <div className="fichas" role="group" aria-label="Otros caminos">
-        {([['cuenta', 'Por tu cuenta'], ['ejercito', 'Ejército'], ['politica', 'Política']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}>{t}</button>)}
+        {([['cuenta', 'Por tu cuenta'], ['ejercito', 'Ejército'], ['politica', 'Política']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}><Estampa de={id === 'cuenta' ? 'maletin' : id === 'ejercito' ? 'boina' : 'urna'} mini />{t}</button>)}
       </div>
       {camino === 'cuenta' ? <PorTuCuenta {...props} /> : camino === 'ejercito' ? <Ejercito {...props} /> : <Politica {...props} />}
     </>

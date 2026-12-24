@@ -25,6 +25,8 @@ import { Tarjeta } from '../Tarjeta';
 import { mayuscula } from '../textos';
 import type { Metodo } from '../../sistemas/habitos';
 import { useState } from 'react';
+import { Estampa } from '../Estampa';
+import { DE_CUIDADO, DE_DOLENCIA, DE_PRUEBA } from '../estampas/tablas';
 
 interface Props {
   mundo: Mundo;
@@ -63,7 +65,7 @@ function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
       <div className="elecciones">
         {CUIDADOS.filter((c) => edad >= c.edad).map((c) => {
           const motivo = motivoNoCuidado(mundo, c.id);
-          return <button key={c.id} disabled={!!motivo} onClick={() => alCambiar(cuidarMente(mundo, c.id))}><strong>{c.nombre}</strong><small>{motivo ?? c.detalle}</small><b>{precio(mundo, costeCuidado(mundo, c.id))}</b></button>;
+          return <button key={c.id} disabled={!!motivo} onClick={() => alCambiar(cuidarMente(mundo, c.id))}><Estampa de={DE_CUIDADO[c.id]!} /><strong>{c.nombre}</strong><small>{motivo ?? c.detalle}</small><b>{precio(mundo, costeCuidado(mundo, c.id))}</b></button>;
         })}
       </div>
       <p className="tranquilo">Una mala temporada es parte de la vida. Se pasa con tiempo, apoyo y descanso.</p>
@@ -108,7 +110,8 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               const vias = ([['publica', conPrecio(viaNormal(mundo)[0], costeTratamiento(mundo, d.id, 'publica'))], ['privada', `Privada, ${enMoneda(mundo, costeTratamiento(mundo, d.id, 'privada'))}`], ['nada', 'Sin tratar']] as [Via | 'nada', string][])
                 .filter(([v]) => (v === 'nada' ? null : v) === d.via || !motivoNoTratar(mundo, d.id, v === 'nada' ? null : v));
               return (
-                <div key={d.id}>
+                <div key={d.id} className="con-estampa">
+                  <Estampa de={DE_DOLENCIA[e.tipo] ?? 'botiquin'} />
                   <Medidor nombre={mayuscula(e.nombre)} valor={Math.round(d.avance)} texto={palabra(d.avance, GRAVEDAD)} />
                   <p>Desde {d.desde}. {e.tratamiento}{e.cura >= 0.15 ? '. Se puede curar' : e.trata >= 0.6 ? '. Se controla con tratamiento' : '. El tratamiento solo la frena'}.{e.privada > 0 && viva && edad >= EDAD_MEDICO ? ' La privada se paga cada año.' : ''}</p>
                   {viva && edad >= EDAD_MEDICO && (vias.length > 1
@@ -116,8 +119,8 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
                     : <p>{d.via ? `Te tratan en ${viaNormal(mundo)[1]}.` : 'Sin tratamiento.'}</p>)}
                   {viva && edad >= EDAD_MEDICO && d.via && (
                     <div className="elecciones">
-                      <button disabled={!!motivoNoSeguimiento(mundo, d.id)} onClick={() => hacer(seguirTratamiento(mundo, d.id))}><strong>Consulta de seguimiento</strong><small>{motivoNoSeguimiento(mundo, d.id) ?? 'Ajustar el tratamiento frena la enfermedad'}</small><b>{precio(mundo, costeSeguimiento(mundo))}</b></button>
-                      {e.opera && !(d.operada && !e.opera.cura) && <button disabled={!!motivoNoOperar(mundo, d.id)} onClick={() => hacer(operarse(mundo, d.id))}><strong>{e.opera.nombre}</strong><small>{motivoNoOperar(mundo, d.id) ?? `${probable(probabilidadOperacion(mundo, d.id))} que salga bien`}</small><b>{precio(mundo, costeOperacion(mundo, d.id))}</b></button>}
+                      <button disabled={!!motivoNoSeguimiento(mundo, d.id)} onClick={() => hacer(seguirTratamiento(mundo, d.id))}><Estampa de="botiquin" /><strong>Consulta de seguimiento</strong><small>{motivoNoSeguimiento(mundo, d.id) ?? 'Ajustar el tratamiento frena la enfermedad'}</small><b>{precio(mundo, costeSeguimiento(mundo))}</b></button>
+                      {e.opera && !(d.operada && !e.opera.cura) && <button disabled={!!motivoNoOperar(mundo, d.id)} onClick={() => hacer(operarse(mundo, d.id))}><Estampa de="hospital" /><strong>{e.opera.nombre}</strong><small>{motivoNoOperar(mundo, d.id) ?? `${probable(probabilidadOperacion(mundo, d.id))} que salga bien`}</small><b>{precio(mundo, costeOperacion(mundo, d.id))}</b></button>}
                     </div>
                   )}
                 </div>
@@ -136,7 +139,7 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               <div key={l.id}>
                 <Medidor nombre={mayuscula(enfermedadPorId(l.id).nombre)} valor={Math.max(0, 100 - l.falta)} texto={l.falta >= 60 ? 'Empezando a recuperarte' : l.falta >= 20 ? 'A medio camino' : 'Casi bien'} />
                 <p>{l.falta >= 20 ? 'Hasta que mejores no puedes hacer esfuerzos físicos.' : 'Ya puedes volver a moverte con normalidad.'}</p>
-                <div className="elecciones"><button disabled={!!motivoNoRehabilitar(mundo, l.id)} onClick={() => hacer(rehabilitar(mundo, l.id))}><strong>Ir a rehabilitación</strong><small>{motivoNoRehabilitar(mundo, l.id) ?? 'Te recuperas antes. Ocupa tiempo y energía'}</small><b>{precio(mundo, costeRehabilitar(mundo))}</b></button></div>
+                <div className="elecciones"><button disabled={!!motivoNoRehabilitar(mundo, l.id)} onClick={() => hacer(rehabilitar(mundo, l.id))}><Estampa de="camilla" /><strong>Ir a rehabilitación</strong><small>{motivoNoRehabilitar(mundo, l.id) ?? 'Te recuperas antes. Ocupa tiempo y energía'}</small><b>{precio(mundo, costeRehabilitar(mundo))}</b></button></div>
               </div>
             ))}
           </div>
@@ -168,7 +171,7 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               <div className="elecciones">
                 {PRUEBAS.filter((p) => edad >= p.edad).map((p) => {
                   const motivo = motivoNoPrueba(mundo, p.id), hecha = pruebas[p.id];
-                  return <button key={p.id} disabled={!!motivo} onClick={() => hacer(hacerPrueba(mundo, p.id))}><strong>{p.nombre}</strong><small>{motivo ?? `${p.detalle}${hecha ? `. La última, en ${hecha}` : ''}`}</small><b>{precio(mundo, costePrueba(mundo, p.id))}</b></button>;
+                  return <button key={p.id} disabled={!!motivo} onClick={() => hacer(hacerPrueba(mundo, p.id))}><Estampa de={DE_PRUEBA[p.id]!} /><strong>{p.nombre}</strong><small>{motivo ?? `${p.detalle}${hecha ? `. La última, en ${hecha}` : ''}`}</small><b>{precio(mundo, costePrueba(mundo, p.id))}</b></button>;
                 })}
               </div>
               </div>
@@ -188,8 +191,8 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
         <section>
           <h2>Ponte en forma y mira tu vista</h2>
           <ul className="listado">
-            <Fila titulo="Ir al gimnasio" detalle={seMueve(mundo) ? 'Este año te estás moviendo, y tu cuerpo lo nota' : 'Más salud, más energía y menos estrés'} precio={precio(mundo, reqAficion(mundo, 'gimnasio').coste ?? 0)} motivo={motivoNoAficion(mundo, 'gimnasio')} boton="Ir" etiqueta="Ir al gimnasio" alPulsar={() => alCambiar(practicar(mundo, 'gimnasio'))} />
-            <Fila titulo="Prueba de la vista" detalle={vista.con === null ? 'No usas gafas' : vista.lentillas ? 'Usas lentillas' : llevaGafas(mundo) ? 'Usas gafas' : 'Necesitas gafas y no las llevas'} precio="Gratis" motivo={motivoNoMirarVista(mundo)} boton="Hacer" etiqueta="Hacer la prueba de la vista" alPulsar={() => alCambiar(mirarseLaVista(mundo))} />
+            <Fila dibujo={<Estampa de={'gimnasio'} />} titulo="Ir al gimnasio" detalle={seMueve(mundo) ? 'Este año te estás moviendo, y tu cuerpo lo nota' : 'Más salud, más energía y menos estrés'} precio={precio(mundo, reqAficion(mundo, 'gimnasio').coste ?? 0)} motivo={motivoNoAficion(mundo, 'gimnasio')} boton="Ir" etiqueta="Ir al gimnasio" alPulsar={() => alCambiar(practicar(mundo, 'gimnasio'))} />
+            <Fila dibujo={<Estampa de={'gafas'} />} titulo="Prueba de la vista" detalle={vista.con === null ? 'No usas gafas' : vista.lentillas ? 'Usas lentillas' : llevaGafas(mundo) ? 'Usas gafas' : 'Necesitas gafas y no las llevas'} precio="Gratis" motivo={motivoNoMirarVista(mundo)} boton="Hacer" etiqueta="Hacer la prueba de la vista" alPulsar={() => alCambiar(mirarseLaVista(mundo))} />
           </ul>
         </section>
       )}
@@ -206,9 +209,9 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
                   <p>{segunGenero(x.detalle, yo.sexo)}{x.coste ? `. Te cuesta unos ${enMoneda(mundo, aqui(mundo, (x.coste * n) / 100))} al año` : ''}.</p>
                   {viva && (motivo ? <p>{motivo}.</p> : (
                     <div className="elecciones">
-                      <button onClick={() => alDejar(a, 'ayuda')}><strong>{x.dejar} con ayuda</strong><small>Un grupo y un profesional, gratis</small><b>{probable(probabilidadDejar(mundo, a, 'ayuda'))}</b></button>
-                      <button onClick={() => alDejar(a, 'solo')}><strong>{x.dejar} por tu cuenta</strong><small>Con tu disciplina y los tuyos</small><b>{probable(probabilidadDejar(mundo, a, 'solo'))}</b></button>
-                      <button onClick={() => alDejar(a, 'poco')}><strong>Reducir poco a poco</strong><small>No lo quita de golpe, pero falla menos</small><b>{probable(probabilidadDejar(mundo, a, 'poco'))}</b></button>
+                      <button onClick={() => alDejar(a, 'ayuda')}><Estampa de="apreton" /><strong>{x.dejar} con ayuda</strong><small>Un grupo y un profesional, gratis</small><b>{probable(probabilidadDejar(mundo, a, 'ayuda'))}</b></button>
+                      <button onClick={() => alDejar(a, 'solo')}><Estampa de="puno" /><strong>{x.dejar} por tu cuenta</strong><small>Con tu disciplina y los tuyos</small><b>{probable(probabilidadDejar(mundo, a, 'solo'))}</b></button>
+                      <button onClick={() => alDejar(a, 'poco')}><Estampa de="calendario" /><strong>Reducir poco a poco</strong><small>No lo quita de golpe, pero falla menos</small><b>{probable(probabilidadDejar(mundo, a, 'poco'))}</b></button>
                     </div>
                   ))}
                 </div>

@@ -11,6 +11,8 @@ import { Dialogo } from '../../Dialogo';
 import { Medidor } from '../../Medidor';
 import { Tarjeta } from '../../Tarjeta';
 import { Fila } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_SALIDA } from '../../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void }
 const SALIDAS: Record<Salida, { titulo: string; detalle: string; boton: string; aviso: string }> = {
@@ -36,12 +38,12 @@ export function Banda({ mundo, alCambiar, alAbrirPersona }: Props) {
             <Medidor nombre="Enemigos" valor={a.amenaza} texto={a.amenaza >= 60 ? 'Mucha gente te busca' : a.amenaza >= 25 ? 'Alguien te la tiene jurada' : 'De momento, tranquilo'} />
             <p className="tranquilo antes">{mundo.datos.justicia.condena ? 'Mientras estés en prisión no te pedirán nada.' : 'Los encargos llegan al pasar el año. Puedes aceptar, negarte o hacerlos a medias.'}</p>
           </section>
-          {a.rango === 3 && <section><h2>Subir al último escalón</h2><ul className="listado"><Fila titulo="Quedarte con el mando" detalle={`${probabilidadMandar(mundo) >= 0.5 ? 'Tienes bastante apoyo' : probabilidadMandar(mundo) >= 0.3 ? 'Está en el aire' : 'Tienes poco apoyo'}. Si sale mal, te quedas fuera y con enemigos`} motivo={motivoNoMandar(mundo)} boton="Intentarlo" etiqueta="Quedarte con el mando de la banda" alPulsar={() => alCambiar(tomarElMando(mundo))} /></ul></section>}
+          {a.rango === 3 && <section><h2>Subir al último escalón</h2><ul className="listado"><Fila dibujo={<Estampa de={'corona'} />} titulo="Quedarte con el mando" detalle={`${probabilidadMandar(mundo) >= 0.5 ? 'Tienes bastante apoyo' : probabilidadMandar(mundo) >= 0.3 ? 'Está en el aire' : 'Tienes poco apoyo'}. Si sale mal, te quedas fuera y con enemigos`} motivo={motivoNoMandar(mundo)} boton="Intentarlo" etiqueta="Quedarte con el mando de la banda" alPulsar={() => alCambiar(tomarElMando(mundo))} /></ul></section>}
           {gente.length > 0 && <section><h2>Quién la forma</h2><div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div></section>}
           <section>
             <h2>Salir de esto</h2>
             <ul className="listado">
-              {(Object.keys(SALIDAS) as Salida[]).map((s) => <Fila key={s} titulo={SALIDAS[s].titulo} detalle={SALIDAS[s].detalle} {...(s === 'pagar' && { precio: enMoneda(mundo, costeSalir(mundo)) })} motivo={motivoNoSalir(mundo, s, s === 'huir' ? destinos.toSorted((x, y) => costeHuida(mundo, x) - costeHuida(mundo, y))[0] : undefined)} boton={SALIDAS[s].boton} etiqueta={SALIDAS[s].titulo} alPulsar={() => setSaliendo(s)} />)}
+              {(Object.keys(SALIDAS) as Salida[]).map((s) => <Fila key={s} dibujo={<Estampa de={DE_SALIDA[s]!} />} titulo={SALIDAS[s].titulo} detalle={SALIDAS[s].detalle} {...(s === 'pagar' && { precio: enMoneda(mundo, costeSalir(mundo)) })} motivo={motivoNoSalir(mundo, s, s === 'huir' ? destinos.toSorted((x, y) => costeHuida(mundo, x) - costeHuida(mundo, y))[0] : undefined)} boton={SALIDAS[s].boton} etiqueta={SALIDAS[s].titulo} alPulsar={() => setSaliendo(s)} />)}
             </ul>
           </section>
         </>
@@ -49,7 +51,7 @@ export function Banda({ mundo, alCambiar, alAbrirPersona }: Props) {
         <section>
           <h2>Entrar en una banda</h2>
           <p className="tranquilo">Da dinero y cada año te pedirán algo. Cuanto más subes, más enemigos y más riesgo de prisión. Salir cuesta más que entrar.</p>
-          <ul className="listado"><Fila titulo="Preguntar por ahí" detalle={con ? `${persona(mundo, con).nombre} conoce a gente` : 'Hace falta haberse saltado la ley, o conocer a alguien que lo haya hecho'} motivo={motivo} boton="Preguntar" etiqueta="Buscar una banda" alPulsar={() => alCambiar(buscarBanda(mundo))} /></ul>
+          <ul className="listado"><Fila dibujo={<Estampa de={'charla'} />} titulo="Preguntar por ahí" detalle={con ? `${persona(mundo, con).nombre} conoce a gente` : 'Hace falta haberse saltado la ley, o conocer a alguien que lo haya hecho'} motivo={motivo} boton="Preguntar" etiqueta="Buscar una banda" alPulsar={() => alCambiar(buscarBanda(mundo))} /></ul>
         </section>
       )}
       {d.antes.length > 0 && <section><h2>Lo que dejaste atrás</h2><ul className="listado">{d.antes.toReversed().map((x) => <li key={`${x.nombre}${x.hasta}`}><span><strong>{x.nombre}</strong><small>{COMO[x.salida]}. {x.peligro >= 25 ? 'Todavía se acuerdan de ti' : x.peligro > 4 ? 'Cada vez se acuerdan menos de ti' : 'Nadie te busca'}</small></span><span className="cifra"><b>{x.desde} a {x.hasta}</b></span></li>)}</ul></section>}

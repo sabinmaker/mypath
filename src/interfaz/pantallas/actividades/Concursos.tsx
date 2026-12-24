@@ -8,6 +8,8 @@ import { Plato } from '../../escenas/Sala';
 import { Dialogo } from '../../Dialogo';
 import { Medidor, palabra } from '../../Medidor';
 import { Fila, Gasto } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_CONCURSO } from '../../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 
@@ -68,7 +70,7 @@ export function Concursos({ mundo, alCambiar }: Props) {
         <ul className="listado programas">
           {(Object.keys(CONCURSOS) as TipoConcurso[]).map((id) => {
             const f = CONCURSOS[id], p = probabilidadCasting(mundo, id);
-            return <Fila key={id} titulo={f.nombre} detalle={<>{f.que}. {f.detalle}. {p >= 0.55 ? 'Es fácil que te cojan' : p >= 0.3 ? 'Puede que te cojan' : 'Es difícil que te cojan'}.</>} precio={enMoneda(mundo, premioFinal(mundo, id))} gasto={<Gasto mundo={mundo} energia={f.energia} />} motivo={motivoNoCasting(mundo, id)} boton="Ir al casting" etiqueta={`Ir al casting de ${f.nombre}`} alPulsar={() => alCambiar(irACasting(mundo, id))} />;
+            return <Fila key={id} dibujo={<Estampa de={DE_CONCURSO[id]!} />} titulo={f.nombre} detalle={<>{f.que}. {f.detalle}. {p >= 0.55 ? 'Es fácil que te cojan' : p >= 0.3 ? 'Puede que te cojan' : 'Es difícil que te cojan'}.</>} precio={enMoneda(mundo, premioFinal(mundo, id))} gasto={<Gasto mundo={mundo} energia={f.energia} />} motivo={motivoNoCasting(mundo, id)} boton="Ir al casting" etiqueta={`Ir al casting de ${f.nombre}`} alPulsar={() => alCambiar(irACasting(mundo, id))} />;
           })}
         </ul>
       </section>

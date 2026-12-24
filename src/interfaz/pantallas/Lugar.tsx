@@ -27,6 +27,8 @@ import { ElegirLugar, type Lugar } from '../ElegirLugar';
 import { Medidor } from '../Medidor';
 import { mayuscula } from '../textos';
 import { Datos } from './patrimonio/piezas';
+import { Estampa } from '../Estampa';
+import { DE_APARTE } from '../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 const probable = (p: number) => (p >= 0.65 ? 'Muy probable' : p >= 0.45 ? 'Probable' : p >= 0.25 ? 'Difícil' : 'Muy difícil');
@@ -72,7 +74,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
       <h2>Aprender por tu cuenta</h2>
       <p className="tranquilo">{cursos > 0 ? `Llevas ${Math.floor(cursos) === 1 ? '1 curso' : `${Math.floor(cursos)} cursos`} del instituto. ${faltan ? `Te ${faltan === 1 ? 'falta 1' : `faltan ${faltan}`}.` : 'Ya lo has aprendido todo.'} ` : ''}Si un día vives donde te dejen estudiar, podrán reconocértelo.</p>
       <div className="elecciones antes">
-        {(Object.keys(APARTE) as Aparte[]).map((q) => { const no = motivoNoAparte(mundo, q), activo = aparte?.que === q; return <button key={q} aria-pressed={activo} disabled={!activo && !!no} onClick={() => alCambiar(aprenderAparte(mundo, activo ? null : q))}><strong>{APARTE[q].nombre}</strong><small>{activo ? 'Lo estás haciendo. Pulsa para dejarlo' : no ?? APARTE[q].explica}</small></button>; })}
+        {(Object.keys(APARTE) as Aparte[]).map((q) => { const no = motivoNoAparte(mundo, q), activo = aparte?.que === q; return <button key={q} aria-pressed={activo} disabled={!activo && !!no} onClick={() => alCambiar(aprenderAparte(mundo, activo ? null : q))}><Estampa de={DE_APARTE[q]!} /><strong>{APARTE[q].nombre}</strong><small>{activo ? 'Lo estás haciendo. Pulsa para dejarlo' : no ?? APARTE[q].explica}</small></button>; })}
       </div>
       {menor && <><button className="boton antes" disabled={!!noHablar} onClick={() => alCambiar(hablarDeMarcharse(mundo))}>Hablar con tu familia de ir a otro país</button>{noHablar && <p className="impide">{noHablar}.</p>}</>}
       {!menor && <p className="tranquilo antes">Si te mudas a otro país, puedes pedir asilo.</p>}

@@ -41,6 +41,8 @@ import { Plegable } from '../Plegable';
 import { EquiposCentro } from './EquiposCentro';
 import { tuCentro } from '../../sistemas/escolares';
 import { Tarjeta } from '../Tarjeta';
+import { Estampa } from '../Estampa';
+import { DE_SECTOR, estampaEstudio, estampaOficio } from '../estampas/tablas';
 
 export interface AccionesProfesionales {
   alMatricular: (id: string, privado: boolean) => void;
@@ -106,7 +108,7 @@ function Trabajo({ mundo, ...a }: Props) {
       <Novedades mundo={mundo} de="trabajo" />
       {e && oficio ? (
         <section>
-          <h2>{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
+          <h2 className="con-mini"><Estampa de={DE_SECTOR[oficio.sector]} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
           <p className="situacion">{e.empresa}, desde {e.desde}. {oficio.oposicion ? 'Plaza fija' : e.fijo ? 'Contrato indefinido' : 'Contrato temporal'}, {JORNADA[e.jornada].toLowerCase()}.</p>
           <dl className="datos">
             <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
@@ -196,7 +198,7 @@ function Trabajo({ mundo, ...a }: Props) {
       {historial.length > 0 && (
         <Plegable titulo="Donde has trabajado" nota={historial.length}>
           <ol className="historia">
-            {historial.toReversed().map((h, i) => <li key={i}><small>{h.desde}</small><p>{nombrePuesto(h.oficio, h.puesto, yo)} en {h.empresa}, hasta {h.hasta}</p></li>)}
+            {historial.toReversed().map((h, i) => <li key={i}><small>{h.desde}</small><p className="con-mini"><Estampa de={estampaOficio(h.oficio)} mini /><span>{nombrePuesto(h.oficio, h.puesto, yo)} en {h.empresa}, hasta {h.hasta}</span></p></li>)}
           </ol>
         </Plegable>
       )}
@@ -238,7 +240,7 @@ function Estudios({ mundo, ...a }: Props) {
       <Novedades mundo={mundo} de="estudios" />
       {c ? (
         <section>
-          <h2>{describirCurso(mundo, c)[0]!.toUpperCase() + describirCurso(mundo, c).slice(1)}</h2>
+          <h2 className="con-mini"><Estampa de={estampaEstudio(idCurso(c))} />{describirCurso(mundo, c)[0]!.toUpperCase() + describirCurso(mundo, c).slice(1)}</h2>
           <p className="situacion">{c.centro.nombre}{c.etapa !== 'oposicion' && `, centro ${nombreCentro(mundo, c.centro.tipo)}`}.{c.beca && (c.beca === 'deporte' ? ' Tu matrícula la paga el equipo.' : c.beca === 'merito' ? ' Tienes una beca por tus notas.' : ' Tienes una beca por la renta de tu casa.')}{c.especialidad && ` Especialidad: ${especialidadDe(tituloPorId(c.id!).campo, c.especialidad)?.nombre ?? ''}.`}{c.adapta ? ' Todavía te estás adaptando.' : ''}</p>
           {c.etapa !== 'infantil' && (
             <dl className="datos">
@@ -285,7 +287,8 @@ function Estudios({ mundo, ...a }: Props) {
           {grupo === 'Grados universitarios' && acceso !== null && <p className="tranquilo antes">Tu nota de acceso es {decimal(acceso)} sobre 14.</p>}
           <ul className="listado">
             {visibles.map((o) => (
-              <li key={o.id} className={o.motivo ? 'cerrado' : undefined}>
+              <li key={o.id} className={`con-dibujo ${o.motivo ? 'cerrado' : ''}`}>
+                <Estampa de={estampaEstudio(o.id)} />
                 <div><strong>{o.nombre}</strong><small>{precio(o)}{o.convalida ? `. Te reconocen ${o.convalida === 1 ? 'un curso' : `${o.convalida} cursos`}` : ''}</small>{(o.motivoPublico || (o.motivo && !comun)) && <small className="falta">{o.motivo ?? o.motivoPublico}</small>}</div>
                 {!o.motivo && (
                   <div className="opciones">
@@ -340,7 +343,8 @@ function Explorar({ mundo }: { mundo: Mundo }) {
       </label>
       <ul className="listado oficios">
         {OFICIOS.filter((o) => o.sector === sector).map((o) => (
-          <li key={o.id}>
+          <li key={o.id} className="con-dibujo">
+            <Estampa de={DE_SECTOR[o.sector]} />
             <div>
               <strong>{o.puestos.map((_, i) => nombrePuesto(o.id, i, yo)).join(', luego ')}</strong>
               <DetalleOficio mundo={mundo} o={o} />

@@ -10,6 +10,8 @@ import { enMoneda } from '../../sistemas/textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { mayuscula } from '../textos';
+import { Estampa } from '../Estampa';
+import { DE_CIRUGIA } from '../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (m: Mundo) => void }
 
@@ -70,7 +72,7 @@ function Cirugias({ mundo, alCambiar }: Props) {
       <div className="elecciones dobles">
         {CIRUGIAS.filter((c) => !c.solo || c.solo === sexo).map((c) => {
           const no = motivoNoOperar(mundo, c);
-          return <button key={c.id} disabled={!!no} onClick={() => setElegida(c)}><strong>{c.nombre}</strong><small>{no ?? `${c.detalle}. ${enMoneda(mundo, costeCirugia(mundo, c))}`}</small></button>;
+          return <button key={c.id} disabled={!!no} onClick={() => setElegida(c)}><Estampa de={DE_CIRUGIA[c.id]!} /><strong>{c.nombre}</strong><small>{no ?? `${c.detalle}. ${enMoneda(mundo, costeCirugia(mundo, c))}`}</small></button>;
         })}
       </div>
       {elegida && (

@@ -9,6 +9,8 @@ import { COYUNTURAS } from '../../sistemas/mercado';
 import { activasAqui, noticiaPorId, noticiasDe, type Noticia } from '../../sistemas/noticias';
 import { partidoPorId, seVota } from '../../sistemas/partidos';
 import { Opciones } from '../Opciones';
+import { Estampa } from '../Estampa';
+import { DE_NOTICIA } from '../estampas/tablas';
 
 const COMO_VA: Record<Fase, string> = { tension: 'Hay tensión', sanciones: 'Con sanciones', ruptura: 'Sin relaciones', guerra: 'En conflicto armado', negociacion: 'Negociando', paz: 'En paz', calma: 'En calma' };
 const POR_TANDA = 5;
@@ -16,6 +18,7 @@ const POR_TANDA = 5;
 export function Titular({ n, grande = false }: { n: Noticia; grande?: boolean }) {
   return (
     <li className={grande ? 'portada' : undefined}>
+      <Estampa de={DE_NOTICIA[n.categoria]!} />
       <small><b>{AMBITOS[n.ambito]}</b> {CATEGORIAS_NOTICIA[n.categoria]}{n.donde && `, ${n.donde}`}</small>
       <h3>{n.titulo}</h3>
       <p>{n.texto}</p>

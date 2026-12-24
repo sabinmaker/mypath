@@ -10,6 +10,8 @@ import { conPapel, etiqueta, vinculoCon } from '../../../sistemas/vinculos';
 import { Medidor } from '../../Medidor';
 import { Tarjeta } from '../../Tarjeta';
 import { Fila, Gasto } from './piezas';
+import { Estampa } from '../../Estampa';
+import { DE_PRISION, DE_RUTINA } from '../../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void }
 const anios = (n: number) => (n === 1 ? '1 año' : `${n} años`);
@@ -22,8 +24,8 @@ function EnFuga({ mundo, alCambiar }: Props) {
       <h2>Te están buscando</h2>
       <p className="situacion">Te fugaste cuando te quedaban {anios(f.quedaban)}. Mientras te busquen no puedes trabajar, estudiar ni mudarte. Cada año pueden encontrarte.</p>
       <ul className="listado">
-        <Fila titulo="Cambiar de escondite" detalle="La búsqueda se cierra dos años antes" precio={enMoneda(mundo, costeEscondite(mundo))} motivo={motivoNoEscondite(mundo)} boton="Cambiar" etiqueta="Cambiar de escondite" alPulsar={() => alCambiar(cambiarEscondite(mundo))} />
-        <Fila titulo="Entregarte" detalle={`Vuelves a prisión, con ${anios(f.quedaban + 1)} por delante. Es menos que si te encuentran`} motivo={null} boton="Entregarte" etiqueta="Entregarte y volver a prisión" alPulsar={() => alCambiar(volverAPrision(mundo))} />
+        <Fila dibujo={<Estampa de={'casa'} />} titulo="Cambiar de escondite" detalle="La búsqueda se cierra dos años antes" precio={enMoneda(mundo, costeEscondite(mundo))} motivo={motivoNoEscondite(mundo)} boton="Cambiar" etiqueta="Cambiar de escondite" alPulsar={() => alCambiar(cambiarEscondite(mundo))} />
+        <Fila dibujo={<Estampa de={'placa'} />} titulo="Entregarte" detalle={`Vuelves a prisión, con ${anios(f.quedaban + 1)} por delante. Es menos que si te encuentran`} motivo={null} boton="Entregarte" etiqueta="Entregarte y volver a prisión" alPulsar={() => alCambiar(volverAPrision(mundo))} />
       </ul>
     </section>
   );
@@ -44,14 +46,14 @@ export function Prision(props: Props) {
         <Medidor nombre="Conducta" valor={c.conducta} texto={c.conducta >= SALIR_ANTES.conducta ? 'Buena' : c.conducta >= 40 ? 'Normal' : 'Mala'} />
         <Medidor nombre="Respeto" valor={d.respeto} texto={d.respeto >= 60 ? 'Te respetan' : d.respeto >= 30 ? 'Pasas sin llamar la atención' : 'Se meten contigo'} />
         <div className="elecciones antes" role="group" aria-label="Cómo pasas los días">
-          {(Object.keys(RUTINAS) as Rutina[]).map((r) => <button key={r} aria-pressed={c.rutina === r} onClick={() => alCambiar(cambiarRutina(mundo, r))}><strong>{RUTINAS[r].nombre}</strong><small>{RUTINAS[r].detalle}</small></button>)}
+          {(Object.keys(RUTINAS) as Rutina[]).map((r) => <button key={r} aria-pressed={c.rutina === r} onClick={() => alCambiar(cambiarRutina(mundo, r))}><Estampa de={DE_RUTINA[r]!} /><strong>{RUTINAS[r].nombre}</strong><small>{RUTINAS[r].detalle}</small></button>)}
         </div>
       </section>
       <section>
         <h2>Aquí dentro</h2>
         {enemigo && <p className="situacion">{enemigo} va a por ti.</p>}
         <ul className="listado">
-          {acciones.map((q) => <Fila key={q} titulo={q === 'paces' ? `Hacer las paces con ${enemigo}` : q === 'enfrentarse' ? `Plantar cara a ${enemigo}` : ACCIONES_PRISION[q].nombre} detalle={q === 'fuga' ? `${ACCIONES_PRISION.fuga.detalle}. ${fuga(probabilidadFuga(mundo))}` : q === 'plan' && d.plan ? `Lo tienes pensado al ${d.plan} %` : ACCIONES_PRISION[q].detalle} {...(q === 'recurso' && { precio: enMoneda(mundo, costeRecurso(mundo)) })} gasto={<Gasto mundo={mundo} energia={ACCIONES_PRISION[q].energia} />} motivo={motivoNoPrision(mundo, q)} boton={q === 'fuga' ? 'Intentarlo' : 'Hacerlo'} etiqueta={ACCIONES_PRISION[q].nombre} alPulsar={() => alCambiar(hacerEnPrision(mundo, q))} />)}
+          {acciones.map((q) => <Fila key={q} dibujo={<Estampa de={DE_PRISION[q]!} />} titulo={q === 'paces' ? `Hacer las paces con ${enemigo}` : q === 'enfrentarse' ? `Plantar cara a ${enemigo}` : ACCIONES_PRISION[q].nombre} detalle={q === 'fuga' ? `${ACCIONES_PRISION.fuga.detalle}. ${fuga(probabilidadFuga(mundo))}` : q === 'plan' && d.plan ? `Lo tienes pensado al ${d.plan} %` : ACCIONES_PRISION[q].detalle} {...(q === 'recurso' && { precio: enMoneda(mundo, costeRecurso(mundo)) })} gasto={<Gasto mundo={mundo} energia={ACCIONES_PRISION[q].energia} />} motivo={motivoNoPrision(mundo, q)} boton={q === 'fuga' ? 'Intentarlo' : 'Hacerlo'} etiqueta={ACCIONES_PRISION[q].nombre} alPulsar={() => alCambiar(hacerEnPrision(mundo, q))} />)}
         </ul>
       </section>
       {gente.length > 0 && <section><h2>Con quién compartes esto</h2><div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div></section>}

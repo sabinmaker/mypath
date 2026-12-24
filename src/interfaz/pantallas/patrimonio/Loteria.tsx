@@ -5,6 +5,7 @@ import { jugarLoteria } from '../../../sistemas';
 import { motivoNoJugar, totalPremios } from '../../../sistemas/loteria';
 import { enMoneda } from '../../../sistemas/textos';
 import { Datos, propio, type PropsPatrimonio } from './piezas';
+import { Estampa } from '../../Estampa';
 
 const numero = (n: number) => n.toLocaleString('es-ES', { useGrouping: 'always' });
 const enBoletos = (n: number) => `${numero(n)} ${n === 1 ? 'boleto' : 'boletos'}`;
@@ -17,7 +18,7 @@ export function Loteria({ mundo, alCambiar }: PropsPatrimonio) {
     <>
       {!yo.fallecimiento && (
         <section>
-          <h2>Jugar a la lotería</h2>
+          <h2 className="con-mini"><Estampa de={'boleto'} />Jugar a la lotería</h2>
           {edadDe(mundo, yo) < 18 ? <p className="tranquilo">Podrás jugar a los 18 años.</p> : (
             <>
               <p className="situacion">Cada boleto cuesta {enMoneda(mundo, PRECIO_BOLETO)} y se sortea al momento. Tienes {enMoneda(mundo, mundo.datos.dinero.efectivo)}.</p>

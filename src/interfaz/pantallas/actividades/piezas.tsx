@@ -7,6 +7,8 @@ import { descansosDe, devuelve, motivoNoDescansar } from '../../../sistemas/desc
 import { energiaDe } from '../../../sistemas/energia';
 import { enMoneda } from '../../../sistemas/textos';
 import { Medidor } from '../../Medidor';
+import { Estampa } from '../../Estampa';
+import { DE_DESCANSO } from '../../estampas/tablas';
 
 export const gratis = (mundo: Mundo, n: number) => (n ? enMoneda(mundo, n) : 'Gratis');
 
@@ -26,6 +28,7 @@ export function Energia({ mundo, alDescansar }: { mundo: Mundo; alDescansar: (id
         <ul>
           {descansosDe(mundo).map((d) => (
             <li key={d.id}>
+              <Estampa de={DE_DESCANSO[d.id]!} />
               <span><strong>{d.nombre}</strong><small>{d.motivo ?? d.detalle}</small></span>
               <span className="cifra"><b>+{d.devuelve}</b>{d.precio > 0 && <small>{enMoneda(mundo, d.precio)}</small>}</span>
               <button className="boton" disabled={!!d.motivo} onClick={() => alDescansar(d.id)} aria-label={`${d.nombre}: hacerlo`}>Hacerlo</button>

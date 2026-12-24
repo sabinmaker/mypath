@@ -9,13 +9,15 @@ import { arteActual, deModa, limpiarTitulo, motivoNoAudicion, motivoNoObra, obra
 import { enMoneda } from '../../sistemas/textos';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
+import { Estampa } from '../Estampa';
+import { DE_ARTE } from '../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (m: Mundo) => void }
 
 function Audiciones({ mundo, alCambiar }: Props) {
   return (
     <section>
-      <h2>Audiciones de este año</h2>
+      <h2 className="con-mini"><Estampa de={'claqueta'} />Audiciones de este año</h2>
       <p className="nota">Ensayar a fondo gasta más energía y sube las posibilidades. Cuanto más pequeño es el papel, más fácil.</p>
       <ul className="listado">
         {papelesDe(mundo).map((p) => {
@@ -92,7 +94,7 @@ export function TuArte({ mundo, alCambiar }: Props) {
       {artes.length > 1 && <Opciones nombre="Tus artes" valor={arte} opciones={artes.map((a) => [a, ARTES[a].nombre] as [Arte, string])} alElegir={setArte} />}
       {vive && (arte === 'actor' ? <Audiciones mundo={mundo} alCambiar={alCambiar} /> : <Crear key={arte} mundo={mundo} arte={arte} alCambiar={alCambiar} />)}
       <section>
-        <h2>{ARTES[arte].obras}</h2>
+        <h2 className="con-mini"><Estampa de={DE_ARTE[arte]!} />{ARTES[arte].obras}</h2>
         {hechas.length ? <ul className="listado">{hechas.map((o) => <Hecha key={o.id} mundo={mundo} o={o} />)}</ul> : <p className="tranquilo">Aquí irá quedando todo lo que hagas, con lo que diga la crítica.</p>}
       </section>
     </>
