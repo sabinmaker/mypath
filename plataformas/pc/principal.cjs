@@ -51,6 +51,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('partida:leer', (_e, espacio) => archivos.leer(espacio));
     ipcMain.handle('partida:leer-copia', (_e, espacio) => archivos.leerCopia(espacio));
     ipcMain.handle('partida:escribir', (_e, espacio, texto) => archivos.escribir(espacio, texto));
+    ipcMain.handle('partida:borrar', (_e, espacio) => archivos.borrar(espacio));
     ipcMain.on('cambios', (_e, si) => { hayCambios = si === true; });
     ipcMain.on('salir', () => { hayCambios = false; app.quit(); });
     Menu.setApplicationMenu(null);

@@ -15,6 +15,7 @@ type Regla = [RegExp, NombreDecorado];
 /** Quien plantea la decisión ya dice casi siempre dónde estás. */
 const POR_ORIGEN: Regla[] = [
   [/^\S* ?med-/, 'hospital'], [/^\S* ?n-(escenario)/, 'escenario'], [/^\S* ?n-(conductor|amanecer)/, 'calle'],
+  [/^\S* ?del-(agentes|venganza|testigo)/, 'portal'], [/^\S* ?del-(amigos|arreglo|cartel)/, 'calle'], [/^\S* ?del-(insomnio)/, 'dormitorio'], [/^\S* ?del-familia-suya/, 'tienda'], [/^\S* ?del-sillita/, 'coche'], [/^\S* ?del-(imagen|estafados)/, 'movil'], [/^\S* ?del-ingreso/, 'despacho'], [/^\S* ?del-(orgullo|propuesta|chantaje)/, 'bar'],
   [/^prision |^\S+ preso-/, 'celda'], [/^(ejercito|servicio) /, 'cuartel'], [/^politica /, 'atril'], [/^realeza /, 'palacio'],
   [/^justicia (declara|juicio|recurso)|^demandas |testigo\b.*juicio/, 'juzgado'], [/^justicia /, 'rejas'], [/^despedidas (entierro|palabras|organizar)/, 'despedida'], [/^(despedidas|herencias|apuros|oportunidades inversion) /, 'despacho'],
   [/^noches (con|invitacion)/, 'dormitorio'], [/^noches (sitio|entrada|pillada) /, 'calle'], [/^noches beber/, 'bar'], [/^noches vuelta/, 'coche'], [/^vista /, 'hospital'], [/^salud /, 'hospital'], [/^colegio (baile|momento)/, 'fiesta'], [/^colegio /, 'aula'], [/^estudios fin-/, 'graduacion'], [/^estudios /, 'aula'], [/^(trabajo|empresas) /, 'oficina'], [/^emigracion irse/, 'aeropuerto'], [/^residencia /, 'aeropuerto'],

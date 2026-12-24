@@ -124,7 +124,7 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
             <option value="">Sin anillo</option>
           </select>
         </label>
-      ) : <p>No tienes ningún anillo. Puedes pedírselo igualmente, o comprar uno antes en Ocio, en Compras. Ayuda a que diga que sí.</p>}
+      ) : <p>No tienes ningún anillo. Puedes pedírselo igualmente, o comprar uno antes en Actividades, en Compras. Ayuda a que diga que sí.</p>}
       <div className="acciones">
         <button className="boton principal" onClick={() => { alCerrar(); alCambiar(pedirMatrimonio(mundo, id, anillo ? Number(anillo) : null)); }}>{anillo ? 'Pedir matrimonio' : 'Pedírselo sin anillo'}</button>
         <button className="boton suave" onClick={alCerrar}>Cancelar</button>

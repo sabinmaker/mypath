@@ -26,4 +26,5 @@ export const almacenWeb: Almacen = {
     if (actual !== null) localStorage.setItem(`mi-vida-${e}-anterior`, actual);
     localStorage.setItem(`mi-vida-${e}`, nuevo);
   },
+  borrar: async (e) => { localStorage.removeItem(`mi-vida-${e}`); localStorage.removeItem(`mi-vida-${e}-anterior`); },
 };

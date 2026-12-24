@@ -109,7 +109,7 @@ function carreras(m: Mundo, semilla: number, turno: number): Mundo {
 }
 
 /** Estudia, busca trabajo y administra su casa como lo haría una persona sensata. */
-function ganarseLaVida(m: Mundo, semilla: number, turno: number): Mundo {
+function ganarseLaVida(m: Mundo, semilla: number, turno: number, soloEmpleo = false): Mundo {
   const edad = m.anio - protagonista(m).nacimiento.anio;
   if (edad < 16) return m;
   const { curso } = m.datos.estudios;
@@ -137,7 +137,7 @@ function ganarseLaVida(m: Mundo, semilla: number, turno: number): Mundo {
     if (m.datos.sucesos.pendiente?.origen === 'trabajo') m = decidir(m, turno % 4 ? 'aceptar' : 'negociar');
     m = resolver(m);
   }
-  m = carreras(m, semilla, turno);
+  if (!soloEmpleo) m = carreras(m, semilla, turno);
   if (turno % 4 === 0 && !motivoNoProyecto(m)) m = proyecto(m);
   if (!motivoNoPedir(m, 'ascenso')) m = gestionarTrabajo(m, 'ascenso');
   else if (!motivoNoPedir(m, 'aumento')) m = gestionarTrabajo(m, 'aumento');
@@ -371,6 +371,28 @@ export function emigrarSiPuede(m: Mundo, destinos: string[]): Mundo {
 /** Vive una vida entera con decisiones, acciones y prácticas que dependen solo de la semilla. */
 export function vivir(semilla: number, cadaPaso?: (mundo: Mundo) => void, opciones: OpcionesVida = {}, modo = cuidado(semilla), destinos: string[] = []): Mundo {
   return vivirDesde(nuevaVida(semilla, 2026, opciones), semilla, cadaPaso, modo, destinos);
+}
+
+/** Una vida corriente: trabaja, compra casa, sale y quiere a los suyos. Sin delitos, negocios, inversiones ni arte. Sirve para medir el dinero de quien juega sin buscarlo. */
+export function vivirCorriente(semilla: number, cadaPaso?: (mundo: Mundo) => void, opciones: OpcionesVida = {}): Mundo {
+  let mundo = nuevaVida(semilla, 2026, opciones), turno = semilla;
+  while (!protagonista(mundo).fallecimiento) {
+    mundo = resolver(mundo);
+    if (turno % 3 === 0 && !motivoNoBuscar(mundo)) mundo = resolver(conocerGente(mundo));
+    mundo = resolver(disfrutar(mundo, semilla, turno, cuidado(semilla)));
+    mundo = resolver(ganarseLaVida(mundo, semilla, turno, true));
+    // Con este número, `administrar` solo lleva coche, casa y cuentas.
+    mundo = resolver(administrar(mundo, 15, turno));
+    for (const id of Object.keys(mundo.datos.vinculos.con)) {
+      const posibles = accionesCon(mundo, id).filter((a) => !a.falta).map((a) => a.id);
+      const paso = posibles.includes('salir') ? 'salir' : !posibles.includes('romper') ? undefined : (mundo.anio % 2 ? ['cita'] : ['hijo', 'casarse', 'convivir', 'cita']).find((x) => (x !== 'hijo' || semilla % 3) && sensato(mundo, x) && posibles.includes(x));
+      if (paso) mundo = actuar(mundo, id, paso);
+    }
+    turno++;
+    mundo = envejecer(resolver(mundo));
+    cadaPaso?.(mundo);
+  }
+  return mundo;
 }
 
 /** Lo mismo, pero a partir de una vida ya empezada. */

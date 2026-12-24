@@ -37,7 +37,7 @@ type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 're
 const MENU: { nombre: string; corto?: string; Icono: typeof Sun; dentro: [Apartado, string][] }[] = [
   { nombre: 'Este año', Icono: Sun, dentro: [['anio', 'Tu año'], ['noticias', 'Noticias']] },
   { nombre: 'Gente', Icono: Users, dentro: [['relaciones', 'Gente']] },
-  { nombre: 'Ocio', Icono: Compass, dentro: [['actividades', 'Actividades'], ['redes', 'Redes sociales']] },
+  { nombre: 'Actividades', Icono: Compass, dentro: [['actividades', 'Qué hacer'], ['redes', 'Redes sociales']] },
   { nombre: 'Trabajo y dinero', corto: 'Trabajo', Icono: BriefcaseBusiness, dentro: [['profesional', 'Trabajo y estudios'], ['patrimonio', 'Dinero']] },
   { nombre: 'Tú', Icono: UserRound, dentro: [['perfil', 'Quién eres'], ['salud', 'Salud']] },
 ];

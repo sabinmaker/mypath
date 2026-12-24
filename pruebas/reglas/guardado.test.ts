@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cargar, guardar, mirarEspacio, type Almacen } from '../../src/guardado/almacen';
+import { borrar, cargar, guardar, mirarEspacio, type Almacen } from '../../src/guardado/almacen';
 import { raicesDe } from '../../src/sistemas/aspecto';
 import { aTexto, CONVERSIONES, deTexto, VERSION_ACTUAL } from '../../src/guardado/formato';
 import { decidir, envejecer, nuevaVida } from '../../src/sistemas';
@@ -43,6 +43,17 @@ describe('guardado en archivos', () => {
       return envejecer(p ? decidir(m, p.opciones.find((o) => !o.no)!.id) : m);
     };
     expect(seguir(cargada)).toEqual(seguir(joven));
+  });
+
+  it('borrar deja vacío ese espacio, copia incluida, y no toca el otro', async () => {
+    await guardar(almacen, 1, nuevaVida(1, 2026));
+    await guardar(almacen, 1, nuevaVida(3, 2026));
+    await guardar(almacen, 2, nuevaVida(2, 2026));
+    await borrar(almacen, 1);
+    expect(await mirarEspacio(almacen, 1)).toEqual({ tipo: 'vacio' });
+    expect(await almacen.leerCopia(1)).toBeNull();
+    expect((await cargar(almacen, 2)).semilla).toBe(2);
+    await borrar(almacen, 1);
   });
 
   it('los dos espacios son independientes', async () => {

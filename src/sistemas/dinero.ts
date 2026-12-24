@@ -115,7 +115,7 @@ export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.d
   const segunGana = ingresos + suyo > 0 ? ingresos / (ingresos + suyo) : 0.5, { gastos } = mundo.datos.romance.acuerdo;
   const parte = !pareja ? 1 : gastos === 'tuyos' ? 1 : gastos === 'mitad' ? (ingresos > 0 || efectivo > 0 ? 0.5 : segunGana) : segunGana;
   // Con muchos ahorros también se gasta más, casi sin darse cuenta.
-  const desahogo = Math.max(0, efectivo + valorInversiones(mundo) - renta(mundo, 60_000)) * { ajustado: 0.002, normal: 0.012, holgado: 0.03 }[nivelVida];
+  const desahogo = Math.min(Math.max(0, efectivo) * 0.12, Math.max(0, efectivo + valorInversiones(mundo) - renta(mundo, 40_000)) * { ajustado: 0.003, normal: 0.025, holgado: 0.045 }[nivelVida]);
   // Hay quien ahorra sin darse cuenta y a quien se le va de las manos.
   const personal = (aqui(mundo, GASTOS.personal) * nivel.personal + Math.max(0, ingresos - renta(mundo, 14_000)) * nivel.tiron + desahogo) * (1 - porRasgos(mundo, yo.id, 'ahorro') * 1.5);
   const dentro = enPrision(mundo) || !!enFilas(mundo);

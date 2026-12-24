@@ -18,7 +18,7 @@ export type Tema = keyof typeof TEMAS;
 
 const ficha = new Map(SUCESOS.map((s) => [s.id, s]));
 const POR_ID: [RegExp, Tema][] = [
-  [/^(partido|duelo|dep|deporte)-/, 'Deporte'], [/^(redes|fama|publicar|viral)/, 'Redes y fama'], [/^(ley|preso)-|^testigo$/, 'Justicia'], [/^(noticia|crisis)-/, 'Actualidad'], [/^pol-/, 'Política'], [/^mili?-/, 'Ejército'], [/^arte-|concurso$/, 'Arte'],
+  [/^(partido|duelo|dep|deporte)-/, 'Deporte'], [/^(redes|fama|publicar|viral)/, 'Redes y fama'], [/^(ley|preso|del)-|^testigo$/, 'Justicia'], [/^(noticia|crisis)-/, 'Actualidad'], [/^pol-/, 'Política'], [/^mili?-/, 'Ejército'], [/^arte-|concurso$/, 'Arte'],
   [/^(tabaco|dejar-fumar|chequeo-empresa|copa-diaria|beber-aviso|pastillas|despertador|demasiado|donante|volver-a-entrenar|baston|deporte|m-operacion|m-gimnasio|m-donar-sangre|m-dolor-muela|p-supositorio)$|^med-/, 'Salud'], [/^n-|^fiesta-/, 'De fiesta'],
   [/^(veterinario|paseo-perdido|adoptar-perro|perro-abandonado|m-mascota-clase)$/, 'Mascotas'], [/^(ruido-vecino|m-vecina-llaves|m-apagon|a-vecina-herencia)$/, 'Vecinos'], [/^(m-ahorros|m-regalo-caro|m-multa|negocio-inversor|gordo-primos|car-estafa|carrito-lleno)$/, 'Dinero'],
 ];

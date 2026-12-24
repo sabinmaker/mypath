@@ -71,6 +71,6 @@ export function comprobarPaises(resto: number, de: number) {
     // En ningún grupo de países todo el mundo se arruina o se hace rico, medido en sueldos de allí.
     const ahorro = mediana(vidas.flatMap((v) => (v.alos60 === null ? [] : [v.alos60])));
     expect(ahorro).toBeGreaterThan(15_000);
-    expect(ahorro).toBeLessThan(650_000);
+    expect(ahorro).toBeLessThan(500_000);
   }, 420_000);
 }

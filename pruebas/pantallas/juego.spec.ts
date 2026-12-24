@@ -1085,6 +1085,30 @@ test('normas del país: se ven, y se puede aprender por tu cuenta', async ({ pag
   await expect(page.getByRole('button', { name: 'Hablar con tu familia de ir a otro país' })).toBeVisible();
 });
 
+test('eliminar una partida pregunta antes y deja la ranura vacía', async ({ page }, info) => {
+  await nacer(page);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: /Espacio 1/ }).click();
+  await expect(page.getByText('Partida guardada en el espacio 1')).toBeVisible();
+  await page.reload();
+  const quitar = page.getByRole('button', { name: 'Eliminar la partida del espacio 1' });
+  await expect(quitar).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-eliminar-1.png`, fullPage: true });
+  await sinDesbordes(page);
+  await quitar.click();
+  await expect(page.getByRole('heading', { name: /^¿Eliminar la partida de/ })).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-eliminar-2.png`, fullPage: true });
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(quitar).toBeVisible();
+  await quitar.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(quitar).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('main, #root').first()).toBeVisible();
+  await expect(quitar).toHaveCount(0);
+});
+
 test('justicia: detención, abogado, prisión y apartado de delitos', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-justicia-${nombre}.png`, fullPage: true }); };
   await abrirPartida(page, 'detenido');
@@ -1111,7 +1135,8 @@ test('justicia: detención, abogado, prisión y apartado de delitos', async ({ p
   await foto('3-delitos');
   await sinDesbordes(page);
   await page.getByRole('button', { name: 'Elegir: Amenazar a alguien' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Alguien de tu vida' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Elegir a alguien' }).click();
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Persona' })).toBeVisible();
   await foto('4-elegir');
   await page.getByRole('dialog').getByRole('button', { name: 'Hacerlo' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

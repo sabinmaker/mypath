@@ -563,6 +563,8 @@ details .tiradores { margin-top: 10px; }
 .guardadas { display: grid; gap: 14px; }
 .espacios { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .espacio { display: grid; align-content: start; text-align: left; width: 100%; padding: 16px 18px; border-radius: 16px; background: var(--hueso); }
+.ranura { display: grid; gap: 6px; align-content: start; }
+.ranura > .boton { justify-self: start; }
 .espacio em { font-style: normal; font-size: .875rem; color: var(--texto-2); }
 .espacio strong { font-size: 1.12rem; font-weight: 700; line-height: 1.25; margin: 2px 0; }
 .espacio.vacio { background: none; border: 1px dashed oklch(.7 .035 var(--h)); color: var(--texto-2); min-height: 104px; }

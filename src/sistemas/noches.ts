@@ -130,7 +130,7 @@ function vivir(ctx: Contexto) {
   const { s } = azar.elegirPorPeso(posibles);
   n.quedan -= 1;
   n.lances.push(s.id);
-  ctx.emitir('suceso.ahora', { suceso: s.id, ...(s.con && { personaId: azar.elegir(quienPuede(mundo, n)) }) });
+  ctx.emitir('suceso.ahora', { suceso: s.id, momento: 'fiesta', ...(s.con && { personaId: azar.elegir(quienPuede(mundo, n)) }) });
 }
 function volver(ctx: Contexto) {
   const { mundo } = ctx, n = mundo.datos.noches.actual!, taxi = aqui(mundo, 18);

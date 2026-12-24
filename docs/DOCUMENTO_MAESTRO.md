@@ -58,6 +58,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Dos espacios independientes en PC y otros dos en iPhone.
 - Un guardado manual por espacio.
 - Confirmación antes de sobrescribir una partida.
+- Eliminar partidas desde la pantalla inicial, con confirmación (D-120).
 - Copia de la partida en un archivo, para llevarla a otro aparato o conservarla.
 
 ## 7. Sistemas del juego
@@ -124,6 +125,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 ### Justicia
 
 - Delitos leves, graves y muy graves, que se eligen o llegan por lo que pasa. También los cometen los demás.
+- Muchos se pueden cometer al azar o contra alguien concreto, y de vez en cuando traen acontecimientos después (D-122 y D-123).
 - No todo se descubre. Cuentan la gravedad, las pruebas y el país.
 - Un buen abogado ayuda cuando hay dudas; no salva lo muy grave con pruebas.
 - La condena afecta al trabajo, al dinero, a la reputación y a cada relación por separado. Después se puede rehacer la vida.
@@ -148,7 +150,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.
 - La imagen aportada es inspiración, no un diseño que haya que copiar. Hay libertad para mejorarla y reorganizarla.
 - El juego se ve dibujado: ciudad, casa por dentro, decisiones como escenas, álbum de fotos, subasta y plató, con los personajes de siempre.
-- Navegación principal: Este año, Gente, Ocio, Trabajo y dinero, y Tú, con Envejecer siempre a mano (en prueba, D-109).
+- Navegación principal: Este año, Gente, Actividades, Trabajo y dinero, y Tú, con Envejecer siempre a mano (en prueba, D-109).
 - El diario está dentro de Tú.
 - Lo importante sale en un cuadro con su tema, su dibujo y sus datos, y cada decisión también.
 - «Volver» lleva al inicio para cambiar de partida.

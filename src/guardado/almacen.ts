@@ -10,6 +10,8 @@ export interface Almacen {
   leerCopia(espacio: Espacio): Promise<string | null>;
   /** Debe conservar el guardado anterior como copia y no dejar nunca uno a medias. */
   escribir(espacio: Espacio, texto: string): Promise<void>;
+  /** Deja el espacio vacío: se van la partida y su copia anterior. */
+  borrar(espacio: Espacio): Promise<void>;
 }
 
 export type EstadoEspacio =
@@ -49,4 +51,9 @@ export async function guardar(almacen: Almacen, espacio: Espacio, mundo: Mundo):
   const texto = aTexto(mundo);
   await almacen.escribir(espacio, texto);
   if ((await almacen.leer(espacio)) !== texto) throw new Error('El guardado no se ha podido verificar.');
+}
+
+export async function borrar(almacen: Almacen, espacio: Espacio): Promise<void> {
+  await almacen.borrar(espacio);
+  if ((await almacen.leer(espacio)) !== null) throw new Error('La partida no se ha podido borrar.');
 }

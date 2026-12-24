@@ -586,6 +586,21 @@ Pedido por el usuario (24-12-2026). Se decide con quién, a qué sitio (ocho tip
 ### D-118. Del instituto a la universidad
 Pedido por el usuario (24-12-2026). Al acabar el último curso, con el nombre que tenga en cada país, sale un cuadro y después el examen de acceso, la rama, la carrera y la universidad. La privada se puede pagar o pedírsela a los padres, que deciden según su dinero y la relación. «Decidir más tarde» lo vuelve a preguntar al año siguiente, y se puede abrir desde los estudios.
 
+### D-119. Menos dinero al jubilarse
+Pedido por el usuario (24-12-2026): en España se llegaba a los 65 con demasiado. Al ganar más se gasta más, y quien tiene muchos ahorros vive algo mejor y ahorra menos. El premio gordo de la lotería sale bastante menos. Con una vida corriente, el patrimonio a los 65 baja de unos 433.000 a unos 314.000 € de mediana. Quien se hace rico con empresas o inversiones puede seguir haciéndolo.
+
+### D-120. Eliminar partidas
+Pedido por el usuario (24-12-2026). Cada ranura ocupada o dañada tiene «Eliminar» en la pantalla inicial. Pregunta siempre antes, enseña de quién es la partida y borra también su copia anterior.
+
+### D-121. «Ocio» pasa a llamarse «Actividades»
+Pedido por el usuario (24-12-2026). Dentro están «Qué hacer» y «Redes sociales».
+
+### D-122. Elegir a quién en los delitos
+Pedido por el usuario (24-12-2026). Donde tiene sentido se elige «Al azar» o a una persona de tu vida, con los enemigos primero. Siguen fuera los niños y la pareja, y nunca se cuenta cómo se hace nada (D-71).
+
+### D-123. Un delito puede traer cola, de vez en cuando
+Pedido por el usuario (24-12-2026): más acontecimientos por cometer delitos, pero no siempre. Hay 22, según el delito y según si la víctima sabe que fuiste tú. Pueden salir en el momento o años después, con al menos dos años entre uno y otro. Lo que se decide acerca o aleja a la policía.
+
 ## Pendientes
 
 ### P-03. Interfaz nueva

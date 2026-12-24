@@ -36,6 +36,11 @@ function crearArchivos(carpeta) {
       if ((await leer(final)) !== null) await fs.copyFile(final, ruta(espacio, '.anterior'));
       await fs.rename(temporal, final); // Sustitución de una sola vez.
     },
+
+    /** La copia anterior se va primero: si algo falla a medias, queda la partida buena. */
+    async borrar(espacio) {
+      for (const final of ['.nuevo', '.anterior', '']) await fs.rm(ruta(espacio, final), { force: true });
+    },
   };
 }
 

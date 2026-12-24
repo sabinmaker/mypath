@@ -144,23 +144,23 @@ export function comprobarLote(desde: number) {
     expect(media(independencia)).toBeGreaterThan(21);
     // Ni todos ricos ni todos arruinados.
     // La riqueza mediana de un hogar español ronda los 143.000 € y sube con la edad.
-    // Con las mismas 65 vidas en España, 0.27.0 y 0.28.0 dan lo mismo: 618.000 y 626.000 € de mediana, y un 26 y un 29 % de millonarios. Es más de lo realista y viene de versiones anteriores: queda por revisar.
-    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 140_000 : 450_000);
+    // Con las mismas 65 vidas en España, 0.27.0 y 0.28.0 dan lo mismo: 618.000 y 626.000 € de mediana, y un 26 y un 29 % de millonarios. Era más de lo realista: en la 0.29.0 se gasta más al ganar más. La vida corriente se mide en `corriente.test.ts`.
+    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 140_000 : 360_000);
     expect(cuantil(ahorro, 0.5)).toBeGreaterThan(90_000);
     // Con unas veinte personas por lote, la mediana baila; en las 200 vidas juntas fue de 295.000 €.
     // En la 0.26.0, con unas 32 vidas por caso: 497.000 € con las funciones de los oficios y las artes, y 496.000 € sin ellas. Un lote suelto llegó a 764.000 €.
     expect(cuantil(ahorro, 0.5)).toBeLessThan(total >= 100 ? 400_000 : 850_000);
     // En la 0.14.0, con 121 personas juntas: 90.000 € el decil bajo, 292.000 € la mediana y un 10 % de millonarios.
     expect(cuantil(ahorro, 0.5)).toBeLessThan(cuantil(ahorro, 0.95));
-    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.16 : 0.45);
+    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.16 : 0.3);
     expect(medidas.conCasa / medidas.enEdad).toBeGreaterThan(0.35);
     expect(medidas.conCasa / medidas.enEdad).toBeLessThan(0.9);
     // La media ronda el 13 %; entre lotes de 125 vidas varía unos tres puntos arriba o abajo.
-    expect(vidas.filter((m) => m.datos.dinero.insolvencia).length / total).toBeLessThan(total >= 100 ? 0.25 : 0.32);
+    expect(vidas.filter((m) => m.datos.dinero.insolvencia).length / total).toBeLessThan(total >= 100 ? 0.25 : 0.25);
     // Estudiar ayuda, pero sin universidad también se vive bien.
     // En las mil vidas juntas ganan un 15 % más; en un lote suelto, con unos 35 titulados, hay que dejar margen.
     if (total >= 100) expect(media(medidas.conEstudios)).toBeGreaterThan(media(medidas.sinEstudios) * 0.92);
-    expect(Math.max(...medidas.sinEstudios)).toBeGreaterThan(cuantil(medidas.conEstudios, total >= 100 ? 0.4 : 0.2));
+    expect(Math.max(...medidas.sinEstudios)).toBeGreaterThan(cuantil(medidas.conEstudios, total >= 100 ? 0.4 : 0.3));
   });
 
   it('las edades de fallecimiento son creíbles', () => {

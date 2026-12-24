@@ -7,8 +7,8 @@ export const SALARIO_MINIMO = 17_094;
 export type NivelVida = 'ajustado' | 'normal' | 'holgado';
 export const NIVELES_VIDA: Record<NivelVida, { nombre: string; detalle: string; personal: number; tiron: number; casa: number; animo: number }> = {
   ajustado: { nombre: 'Ajustado', detalle: 'Pocas salidas y pocos caprichos.', personal: 0.55, tiron: 0.08, casa: 0.82, animo: -1.5 },
-  normal: { nombre: 'Normal', detalle: 'Alguna salida y algún capricho.', personal: 1, tiron: 0.54, casa: 1, animo: 0 },
-  holgado: { nombre: 'Holgado', detalle: 'Restaurantes, viajes y pocas renuncias.', personal: 1.9, tiron: 0.65, casa: 1.25, animo: 1.5 },
+  normal: { nombre: 'Normal', detalle: 'Alguna salida y algún capricho.', personal: 1, tiron: 0.64, casa: 1, animo: 0 },
+  holgado: { nombre: 'Holgado', detalle: 'Restaurantes, viajes y pocas renuncias.', personal: 1.9, tiron: 0.74, casa: 1.25, animo: 1.5 },
 };
 
 export type TipoVivienda = 'familia' | 'compartido' | 'alquiler' | 'propia' | 'pareja';

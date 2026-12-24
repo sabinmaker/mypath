@@ -20,7 +20,7 @@ interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPerson
 const anios = (n: number) => (n === 1 ? '1 año' : `${n} años`);
 const RESULTADO: Record<ResultadoJuicio, string> = { absuelto: 'Te absolvieron', multa: 'Multa', comunitarios: 'Trabajos para la comunidad', suspendida: 'Condena sin entrar en prisión', prision: 'Prisión', menores: 'Centro de menores' };
 const pena = (s: Sentencia) => [RESULTADO[s.resultado] + (s.anios ? `, ${anios(s.anios)}` : ''), s.resultado === 'absuelto' && `con ${s.abogado}`].filter(Boolean).join(' ');
-const OBJETIVO: Record<Objetivo, string> = { azar: 'Alguien que no conoces', conocida: 'Alguien de tu vida', empresa: 'Una empresa', bien: 'Algo de otra persona', nadie: '' };
+const OBJETIVO: Record<Objetivo, string> = { azar: 'Al azar', conocida: 'Elegir a alguien', empresa: 'Una empresa', bien: 'Al azar', nadie: '' };
 
 /** Lo que puede pasar, dicho antes de hacerlo. */
 function riesgo(mundo: Mundo, d: Delito) {
@@ -31,6 +31,7 @@ function riesgo(mundo: Mundo, d: Delito) {
 function Cometer({ mundo, alCambiar, delito: d, alCerrar }: Props & { delito: Delito; alCerrar: () => void }) {
   const gente = victimasPosibles(mundo), objetivos = d.objetivos.filter((o) => o !== 'conocida' || gente.length > 0);
   const [objetivo, setObjetivo] = useState<Objetivo>(objetivos[0] ?? 'azar'), [quien, setQuien] = useState(gente[0] ?? '');
+  const enemigos = gente.filter((id) => vinculoCon(mundo, id)?.enemistad);
   const golpe = ES_GOLPE.has(d.categoria), [modo, setModo] = useState<Modo>('normal'), [con, setCon] = useState(''), ayudan = golpe ? complicesPosibles(mundo).filter((id) => objetivo !== 'conocida' || id !== quien) : [], va = ayudan.includes(con) ? con : '', querra = va ? probabilidadComplice(mundo, va, d) : 0;
   return (
     <Dialogo titulo={d.nombre} alCerrar={alCerrar}>
@@ -38,9 +39,10 @@ function Cometer({ mundo, alCambiar, delito: d, alCerrar }: Props & { delito: De
       {objetivos.length > 1 && <Opciones nombre="A quién" valor={objetivo} opciones={objetivos.map((o): [Objetivo, string] => [o, OBJETIVO[o]])} alElegir={setObjetivo} />}
       {objetivo === 'conocida' && (
         <label className="campo antes"><span>Persona</span>
-          <select value={quien} onChange={(e) => setQuien(e.target.value)}>{gente.slice(0, 60).map((id) => <option key={id} value={id}>{persona(mundo, id).nombre}, tu {etiqueta(mundo, id)}</option>)}</select>
+          <select value={quien} onChange={(e) => setQuien(e.target.value)}>{([['Con quien te llevas mal', enemigos], ['Los demás', gente.filter((id) => !enemigos.includes(id)).slice(0, 80)]] as [string, string[]][]).map(([titulo, ids]) => ids.length > 0 && <optgroup key={titulo} label={titulo}>{ids.map((id) => <option key={id} value={id}>{persona(mundo, id).nombre}, tu {etiqueta(mundo, id)}</option>)}</optgroup>)}</select>
         </label>
       )}
+      {objetivo === 'conocida' && <p className="tranquilo antes">{d.personal ? d.id === 'homicidio' ? 'Si sale mal, sabrá que has sido tú.' : 'Sabrá que has sido tú, y eso puede traer cola.' : 'Puede que lo descubra, y eso puede traer cola.'}</p>}
       {golpe && (
         <>
           <h3 className="antes">Cuánto arriesgas</h3>

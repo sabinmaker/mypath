@@ -62,6 +62,10 @@ export interface Efecto {
   delito?: string;
   /** Te detienen en el acto por ese delito, que sí has cometido. */
   detenido?: string;
+  /** Señala más o menos hacia ti por el delito del que viene el suceso. */
+  rastro?: number;
+  /** Se descubre ese delito. */
+  descubren?: true;
   /** Te acusan de algo que no has hecho. */
   acusado?: string;
   /** Otra empresa te hace una oferta. */

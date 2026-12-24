@@ -344,6 +344,7 @@ Además: reputación de 30, tu cara en la foto y no haber cambiado de nombre ese
 - Un robo o atraco con `modo` pasa por `preparar` (cómplice e imprevisto) antes de `cometer`. Lo robado espera en `botin` hasta venderse o devolverse.
 - `sistemas/ausencia.ts` solo lee: dice si estás en prisión o en filas, qué no puedes hacer y si tus antecedentes te lo impiden. Lo consultan los demás sistemas.
 - `sistemas/soltar.ts` deja de golpe trabajo, cargo, equipo y estudios.
+- `sistemas/secuelas.ts` decide si un delito trae cola, cuál encaja (`datos/sucesos/delitos.ts`) y cada cuánto (`SECUELAS` en `datos/justicia.ts`). Los efectos `rastro` y `descubren` cambian las pruebas de ese caso con `justicia.rastro`.
 - Otros sistemas meten al protagonista en un caso con `justicia.implicar`; los sucesos, con `delito`, `detenido` y `acusado`.
 - `sistemas/prision.ts` (vida dentro, visitas y fuga), `sistemas/banda.ts`, `sistemas/demandas.ts` y `sistemas/vecinos.ts` tienen cada uno sus datos y sus fichas en `datos/`. Las escenas con decisión que comparten están en `sistemas/lances.ts`.
 - `sistemas/corona.ts` solo lee: quién es de la familia real, el orden para heredar, el título y la asignación. Lo consultan los demás sistemas. `sistemas/realeza.ts` cambia los datos: actos, gala, boda, trono, votación y abdicación. Fichas en `datos/realeza.ts`.

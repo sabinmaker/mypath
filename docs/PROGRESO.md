@@ -4,14 +4,23 @@
 
 ## Estado actual
 
+**Versión 0.29.0 (guardado 30): partidas, dinero y delitos.** Terminada, a falta de que el usuario la revise. Decisiones: D-119 a D-123.
+- Eliminar partidas desde la pantalla inicial.
+- «Ocio» se llama «Actividades».
+- Se llega a los 65 con menos dinero.
+- Delitos al azar o contra alguien concreto, con los enemigos primero.
+- 22 acontecimientos nuevos que un delito puede traer de vez en cuando.
+
+**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
+
+### Versión 0.28.0
+
 **Versión 0.28.0 (guardado 30): fiesta, vista, médicos y universidad.** Terminada, a falta de que el usuario la revise. Decisiones: D-115 a D-118.
 - Fuera los hábitos; el ejercicio es ir al gimnasio o hacer deporte.
 - Prueba de la vista de verdad, con gafas o lentillas si se suspende.
 - 12 acontecimientos médicos.
 - Salir de fiesta paso a paso, con 19 acontecimientos según lo que se elige.
 - Cuadro al acabar el instituto y matrícula por rama, carrera y universidad pública o privada.
-
-**Siguiente:** lo que el usuario decida, empezando por si se queda el menú nuevo.
 
 ### Versión 0.27.0
 

@@ -6,7 +6,8 @@ import { almacen } from './plataforma';
 
 const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 
-export function useEspacios(): Record<Espacio, EstadoEspacio> | null {
+/** `vuelta` cambia cuando hay que volver a mirarlos. */
+export function useEspacios(vuelta = 0): Record<Espacio, EstadoEspacio> | null {
   const [espacios, setEspacios] = useState<Record<Espacio, EstadoEspacio> | null>(null);
   useEffect(() => {
     let vigente = true;
@@ -14,7 +15,7 @@ export function useEspacios(): Record<Espacio, EstadoEspacio> | null {
       if (vigente) setEspacios({ 1: uno!, 2: dos! });
     });
     return () => { vigente = false; };
-  }, []);
+  }, [vuelta]);
   return espacios;
 }
 

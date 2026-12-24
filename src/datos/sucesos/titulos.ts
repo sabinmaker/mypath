@@ -268,6 +268,28 @@ ley-cartera: Una cartera con dinero
 ley-robo-casa: La puerta estaba abierta
 ley-testigo: Has visto el robo
 ley-pasado: Tu condena, en la mesa
+del-sospecha: Una pregunta incómoda
+del-venganza: Pintura en la puerta
+del-amigos: Te están esperando
+del-desahogo: No sospecha de ti
+del-carta: Una carta sin rencor
+del-familia-suya: A gritos en la cola
+del-chantaje: El precio del silencio
+del-cartel: Se ofrece recompensa
+del-orgullo: Una felicitación rara
+del-agentes: Dos agentes en la puerta
+del-imagen: Una imagen borrosa
+del-inocente: Han detenido a otra persona
+del-ingreso: Llaman del banco
+del-testigo: La vecina de la ventana
+del-insomnio: Las cuatro de la mañana
+del-fotos: Un sobre con fotos
+del-sillita: El pingüino de atrás
+del-imitador: Alguien te copia
+del-propuesta: Eres de fiar
+del-arreglo: Te pasan la brocha
+del-estafados: Se han encontrado
+del-documental: Lo tuyo, en la tele
 preso-favor: Un favor peligroso
 preso-carta: Carta de casa
 mili-guardia: Guardia en tu cumpleaños

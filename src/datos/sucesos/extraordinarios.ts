@@ -4,7 +4,7 @@ import { elige, pasa, type FichaSuceso } from './fichas';
 const raro = { categoria: 'extraordinario', importante: true } as const;
 
 export const EXTRAORDINARIOS: FichaSuceso[] = [
-  pasa('gordo', 18, 95, 'Tu número. Lo has mirado siete veces, con dos pares de gafas distintos. Te ha tocado el primer premio.', { ...raro, dinero: ['Lotería', 320_000], felicidad: 22, peso: 0.35, luego: ['gordo-primos', 1, 2] }),
+  pasa('gordo', 18, 95, 'Tu número. Lo has mirado siete veces, con dos pares de gafas distintos. Te ha tocado el primer premio.', { ...raro, dinero: ['Lotería', 320_000], felicidad: 22, peso: 0.08, luego: ['gordo-primos', 1, 2] }),
   elige('desvan-cuadro', 25, 90, 'El cuadro feo del desván resulta ser de un pintor importante. Lo confirma una experta, que ha tenido que sentarse.', [
     ['Venderlo en subasta', [2, 'La sala se ha quedado en silencio y luego en aplausos.', { dinero: ['Subasta', 85_000], felicidad: 14 }], [1, 'Se ha vendido por menos de lo esperado. Sigue siendo muchísimo.', { dinero: ['Subasta', 38_000], felicidad: 9 }]],
     ['Donarlo a un museo', [1, 'Hay una placa con tu nombre. Has llevado a verla a todo el mundo.', { felicidad: 13, reputacion: 16, deja: 'heroe' }]],

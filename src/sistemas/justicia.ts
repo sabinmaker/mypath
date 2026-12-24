@@ -21,12 +21,13 @@ import { lejosDeTi } from './residencia';
 import { limitar } from './salud';
 import { soltarOcupaciones } from './soltar';
 import { planVetado } from './normas';
+import { traerSecuela } from './secuelas';
 import { conSuerte } from './suerte';
 import { enMoneda } from './textos';
 import { terminarPareja } from './familias';
 import { esFamilia, esMiPareja, vinculoCon, tuPersona } from './vinculos';
 
-export interface Caso { id: number; delito: string; anio: number; culpable: boolean; pruebas: number; ganado: number; victimaId?: string; /** Quien lo hizo contigo. */ complice?: string; seEntrega?: true }
+export interface Caso { id: number; delito: string; anio: number; culpable: boolean; pruebas: number; ganado: number; victimaId?: string; /** La víctima sabe que fuiste tú. */ sabe?: true; /** Quien lo hizo contigo. */ complice?: string; seEntrega?: true }
 /** Lo que se está haciendo ahora mismo. */
 interface Golpe { delito: string; objetivo: Objetivo; personaId?: string; modo: Modo; con?: string }
 export interface Botin { id: number; caso: number; que: string; valor: number; anio: number }
@@ -56,6 +57,8 @@ declare module '../motor/tipos' {
       botin: Botin[];
       /** Los robos y atracos que te han salido bien. */
       golpes: number;
+      /** El delito del que viene lo último que ha surgido. */
+      secuela?: number;
     };
   }
   interface Eventos {
@@ -64,6 +67,8 @@ declare module '../motor/tipos' {
     'justicia.entregarse': { id: number };
     /** Algo que ha pasado te mete en un lío. Sin `culpable: false`, lo hiciste. */
     'justicia.implicar': { delito: string; pruebas?: number; culpable?: boolean; yaMismo?: boolean };
+    /** Lo que surge después acerca o aleja a la policía de aquel delito. */
+    'justicia.rastro': { puntos?: number; descubren?: boolean };
     'justicia.rutina': { rutina: Rutina };
   }
 }
@@ -94,10 +99,10 @@ export function motivoNoDelito(mundo: Mundo, d: Delito): string | null {
   if (d.exige === 'inversiones' && !Object.keys(mundo.datos.inversiones.cartera).length) return 'Solo si inviertes en bolsa';
   return null;
 }
-/** Gente de tu vida que puede ser la víctima. Nunca niños ni tu pareja. */
+/** Gente de tu vida que puede ser la víctima. Nunca niños ni tu pareja. Primero, con quien peor te llevas. */
 export const victimasPosibles = (mundo: Mundo): string[] => Object.entries(mundo.datos.vinculos.con)
-  .filter(([id, v]) => { const p = persona(mundo, id); return !p.fallecimiento && !v.distante && edadDe(mundo, p) >= 16 && !esMiPareja(mundo, id) && !lejosDeTi(mundo, id) && !estaPreso(mundo, id); })
-  .sort((a, b) => b[1].cercania - a[1].cercania).map(([id]) => id);
+  .filter(([id, v]) => { const p = persona(mundo, id); return !p.fallecimiento && !v.distante && edadDe(mundo, p) >= (menor(mundo) ? 16 : 18) && !esMiPareja(mundo, id) && !lejosDeTi(mundo, id) && !estaPreso(mundo, id); })
+  .sort((a, b) => Number(!!b[1].enemistad) - Number(!!a[1].enemistad) || b[1].cercania - a[1].cercania).map(([id]) => id);
 
 /** A quién le puedes proponer ir contigo. */
 export const complicesPosibles = (mundo: Mundo): string[] => victimasPosibles(mundo).filter((id) => edadDe(mundo, persona(mundo, id)) >= 18 && vinculoCon(mundo, id)!.cercania >= COMPLICE.cercania && !vinculoCon(mundo, id)!.enemistad);
@@ -163,7 +168,7 @@ function cometer(ctx: Contexto, d: Delito, objetivo: Objetivo, personaId?: strin
   const caso: Caso = { id: datos(mundo).siguiente++, delito: d.id, anio: mundo.anio, culpable: true, pruebas: azar.entero(...d.pruebas), ganado, ...(personaId && { victimaId: personaId }), ...(con && { complice: con }) };
   if (sale && ES_GOLPE.has(d.categoria)) datos(mundo).golpes += 1;
   if (con) { ctx.emitir('vinculo.cambia', { personaId: con, cercania: sale ? 6 : -6, suceso: true }); ctx.emitir('persona.efecto', { personaId: con, felicidad: sale ? 2 : -5 }); }
-  const mata = d.id === 'homicidio' && sale, cuenta = d.id === 'homicidio' && !sale ? `Has intentado matar a ${victima}. Ha sobrevivido, y sabe quién ha sido.` : d.cuenta.replace('{victima}', victima);
+  const mata = d.id === 'homicidio' && sale, cuenta = d.id === 'homicidio' && !sale ? `Has intentado matar a ${victima}. Ha sobrevivido, y sabe quién ha sido.` : ((personaId && d.aConocida) || d.cuenta).replace('{victima}', victima);
   ctx.emitir('diario.anotar', { texto: `${cuenta}${ganado ? ` Has sacado ${enMoneda(mundo, ganado)}${con ? `, después de repartir con ${comoLlamas(mundo, con, true)}` : ''}.` : saca ? ` Lo tienes escondido: vale unos ${enMoneda(mundo, saca)}.` : d.gana ? ' No has sacado nada.' : ''}`, importante: d.gravedad > 1, ...(personaId && { personas: [personaId] }) });
   if (ganado) ctx.emitir('dinero.mueve', { concepto: 'Dinero de origen ilegal', importe: ganado });
   const conciencia = ['responsable', 'leal', 'generoso'].some((r) => tieneRasgo(mundo, yo.id, r));
@@ -171,12 +176,13 @@ function cometer(ctx: Contexto, d: Delito, objetivo: Objetivo, personaId?: strin
   if (personaId && !mata) {
     // Quien sufre daño sabe quién ha sido. De lo demás, no siempre se entera.
     const sabe = !!d.personal || azar.ocurre(0.25 + (tieneRasgo(mundo, personaId, 'desconfiado') ? 0.25 : 0));
-    if (sabe) { caso.pruebas = Math.min(98, caso.pruebas + 15); dolerse(ctx, personaId, d.gravedad); }
+    if (sabe) { caso.sabe = true; caso.pruebas = Math.min(98, caso.pruebas + 15); dolerse(ctx, personaId, d.gravedad); }
   }
   datos(mundo).casos.push(caso);
   if (mata && personaId) ctx.emitir('persona.fallece', { personaId, causa: 'un crimen' });
   if (saca && !ganado) datos(mundo).botin.push({ id: datos(mundo).siguiente++, caso: caso.id, que: d.botin!, valor: saca, anio: mundo.anio });
   if (azar.ocurre(limitar(d.enElActo * (0.7 + eficacia * 0.5) * (sale ? 0.7 : 1.5) * modo.pillan * ajuste.pillan * (con ? COMPLICE.pillan : 1), 0, 0.94))) detener(ctx, caso, true);
+  else traerSecuela(ctx, caso, d, 'ya');
 }
 /** Cómo se lo toma la víctima, según cómo es. */
 function dolerse(ctx: Contexto, id: string, gravedad: Gravedad) {
@@ -473,6 +479,8 @@ export const justicia: Sistema = {
     // Quien no llegó a decidir por otra persona porque ya no está.
     if (d.ajeno && (!mundo.personas[d.ajeno.personaId] || persona(mundo, d.ajeno.personaId).fallecimiento)) d.ajeno = null;
     investigar(ctx);
+    const pasado = d.casos.filter((c) => c.culpable && c.anio < mundo.anio).at(-1);
+    if (pasado && !d.enCurso && !d.condena) traerSecuela(ctx, pasado, delitoPorId(pasado.delito), 'despues');
     ajenos(ctx);
   },
 
@@ -486,6 +494,12 @@ export const justicia: Sistema = {
       if (!modo || !ES_GOLPE.has(d.categoria)) return cometer(ctx, d, objetivo, quien);
       if (con && (con === quien || !complicesPosibles(mundo).includes(con))) throw new Error('Esa persona no puede acompañarte');
       preparar(ctx, { delito, objetivo, modo, ...(quien && { personaId: quien }), ...(con && { con }) });
+    },
+    'justicia.rastro'(ctx, { puntos = 0, descubren }) {
+      const d = datos(ctx.mundo), caso = d.casos.find((c) => c.id === d.secuela);
+      if (!caso) return;
+      caso.pruebas = Math.round(limitar(caso.pruebas + puntos, 5, 98));
+      if (descubren) detener(ctx, caso);
     },
     'justicia.botin'(ctx, { id, que }) {
       const { mundo, azar } = ctx, d = datos(mundo), b = d.botin.find((x) => x.id === id), motivo = b ? motivoNoBotin(mundo) : 'Ya no lo tienes';

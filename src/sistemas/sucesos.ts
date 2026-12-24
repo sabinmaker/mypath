@@ -74,7 +74,7 @@ declare module '../motor/tipos' {
     /** Algo que ha pasado provoca ese suceso este mismo año, si puede ocurrir. */
     'suceso.encargar': { suceso: string; personaId?: string };
     /** Lo mismo, pero ya: lo que hubiera pendiente espera su turno. */
-    'suceso.ahora': { suceso: string; personaId?: string };
+    'suceso.ahora': { suceso: string; personaId?: string; momento?: Momento };
     /** Otro sistema necesita que el jugador elija; la respuesta llega con `decision.respondida`. */
     'decision.plantear': Planteada;
     'decision.respondida': { origen: string; sucesoId: string; opcionId: string };
@@ -233,7 +233,7 @@ export const probabilidadPrueba = (valor: number, dificultad: number) => limitar
 
 /** Si algo es bueno o malo para ti, a grandes rasgos. */
 const balance = (e: Efecto) =>
-  (e.felicidad ?? 0) + (e.salud ?? 0) + (e.cercania ?? 0) / 2 + (e.dinero?.[1] ?? 0) / 150 + (e.rendimiento ?? 0) / 2 + (e.reputacion ?? 0) / 2 + (e.popularidad ?? 0) / 2 + (e.seguidores ?? 0) * 20 - (e.adiccion ? 10 : 0) + (e.oferta ? 5 : 0);
+  (e.felicidad ?? 0) + (e.salud ?? 0) + (e.cercania ?? 0) / 2 + (e.dinero?.[1] ?? 0) / 150 + (e.rendimiento ?? 0) / 2 + (e.reputacion ?? 0) / 2 + (e.popularidad ?? 0) / 2 + (e.seguidores ?? 0) * 20 - (e.adiccion ? 10 : 0) + (e.oferta ? 5 : 0) - (e.rastro ?? 0) / 3 - (e.descubren ? 20 : 0);
 
 /** Sortea entre varios resultados; la suerte inclina un poco la balanza. */
 function segunSuerte<T extends { peso: number }>(ctx: Contexto, lista: T[], bueno: (x: T) => number): T {
@@ -260,6 +260,7 @@ function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string) {
   if (efecto.prestigio) ctx.emitir('carrera.prestigio', { puntos: efecto.prestigio });
   if (efecto.apoyo) ctx.emitir('politica.apoyo', { puntos: efecto.apoyo });
   if (efecto.delito) ctx.emitir('justicia.implicar', { delito: efecto.delito });
+  if (efecto.rastro || efecto.descubren) ctx.emitir('justicia.rastro', { puntos: efecto.rastro, descubren: efecto.descubren });
   if (efecto.detenido) ctx.emitir('justicia.implicar', { delito: efecto.detenido, yaMismo: true });
   if (efecto.acusado) ctx.emitir('justicia.implicar', { delito: efecto.acusado, culpable: false, pruebas: ctx.azar.entero(12, 48), yaMismo: true });
   if (efecto.externa) ctx.emitir('carrera.oferta', {});
@@ -443,11 +444,11 @@ export const sucesos: Sistema = {
 
     'suceso.encargar'({ mundo }, { suceso, personaId }) { const d = mundo.datos.sucesos; if (!d.futuro.some((f) => f.suceso === suceso)) d.futuro.push({ suceso, anio: mundo.anio, ...(personaId && { personaId }) }); },
 
-    'suceso.ahora'(ctx, { suceso, personaId }) {
+    'suceso.ahora'(ctx, { suceso, personaId, momento }) {
       const d = ctx.mundo.datos.sucesos;
       if (d.pendiente) { d.cola.unshift(d.pendiente); d.pendiente = null; }
       suceder(ctx, porId.get(suceso)!, personaId);
-      if (d.pendiente) (d.pendiente as DecisionPendiente).momento = 'fiesta';
+      if (d.pendiente && momento) (d.pendiente as DecisionPendiente).momento = momento;
     },
 
     'decision.sigue': ({ mundo }) => siguiente(mundo),

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { deTexto, ErrorPartida } from '../../guardado/formato';
+import { deTexto, ErrorPartida, type ResumenPartida } from '../../guardado/formato';
 import type { Mundo } from '../../motor/tipos';
 import { TITULOS_VIDA } from '../../sistemas/titulosVida';
 import { titulosConseguidos } from '../titulosGuardados';
-import { ESPACIOS, type Espacio } from '../../guardado/almacen';
+import { borrar, ESPACIOS, type Espacio } from '../../guardado/almacen';
+import { Dialogo } from '../Dialogo';
 import { DatosPartida, useEspacios } from '../espacios';
 import { ARBOLES, enSuelo, pintarArbol, pintarFondo } from '../paisaje';
-import { pc } from '../plataforma';
+import { almacen, pc } from '../plataforma';
 
 /** En pantallas estrechas caben cuatro árboles. */
 const TODOS = ARBOLES.map((_, i) => i), POCOS = [0, 2, 4, 5];
@@ -45,6 +46,22 @@ function Paisaje() {
   return <canvas ref={lienzo} aria-hidden />;
 }
 
+/** Borrar no se puede deshacer: se pregunta siempre, enseñando qué partida es. */
+function Eliminar({ espacio, resumen, alBorrar, alCerrar }: { espacio: Espacio; resumen: ResumenPartida | null; alBorrar: () => void; alCerrar: () => void }) {
+  const [estado, setEstado] = useState<'quieto' | 'borrando' | 'fallo'>('quieto');
+  const hacerlo = () => { setEstado('borrando'); borrar(almacen, espacio).then(alBorrar, () => setEstado('fallo')); };
+  return (
+    <Dialogo titulo={resumen ? `¿Eliminar la partida de ${resumen.nombre}?` : `¿Vaciar el espacio ${espacio}?`} alCerrar={alCerrar}>
+      <p>El espacio {espacio} quedará vacío. Esta vida no se podrá recuperar.</p>
+      {estado === 'fallo' && <p className="error" role="alert">No se ha podido eliminar. Vuelve a intentarlo.</p>}
+      <div className="acciones">
+        <button className="boton principal" disabled={estado === 'borrando'} onClick={hacerlo}>Eliminar</button>
+        <button className="boton suave" disabled={estado === 'borrando'} onClick={alCerrar}>Cancelar</button>
+      </div>
+    </Dialogo>
+  );
+}
+
 /** La colección de títulos de vida. Los que faltan dan una pista. */
 function Titulos() {
   const [ya] = useState(titulosConseguidos), cuantos = Object.keys(ya).length;
@@ -58,7 +75,7 @@ function Titulos() {
 }
 
 export function Inicio({ alEmpezar, alCargar, alImportar }: { alImportar: (m: Mundo) => void; alEmpezar: () => void; alCargar: (e: Espacio, copia: boolean) => Promise<void> }) {
-  const espacios = useEspacios();
+  const [vuelta, setVuelta] = useState(0), espacios = useEspacios(vuelta), [quitar, setQuitar] = useState<Espacio | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abrir = (e: Espacio, copia = false) =>
     alCargar(e, copia).catch((x: unknown) => setError(x instanceof Error ? x.message : 'No se ha podido cargar la partida.'));
@@ -91,9 +108,12 @@ export function Inicio({ alEmpezar, alCargar, alImportar }: { alImportar: (m: Mu
               const estado = espacios[e];
               if (estado.tipo === 'partida') {
                 return (
-                  <button key={e} className="espacio" onClick={() => abrir(e)}>
-                    <em>Espacio {e}</em><DatosPartida resumen={estado.resumen} />
-                  </button>
+                  <div key={e} className="ranura">
+                    <button className="espacio" onClick={() => abrir(e)}>
+                      <em>Espacio {e}</em><DatosPartida resumen={estado.resumen} />
+                    </button>
+                    <button className="boton suave" aria-label={`Eliminar la partida del espacio ${e}`} onClick={() => setQuitar(e)}>Eliminar</button>
+                  </div>
                 );
               }
               if (estado.tipo === 'error') {
@@ -105,6 +125,7 @@ export function Inicio({ alEmpezar, alCargar, alImportar }: { alImportar: (m: Mu
                         Recuperar la anterior ({estado.copia.nombre}, {estado.copia.anio})
                       </button>
                     )}
+                    <button className="boton suave" aria-label={`Vaciar el espacio ${e}`} onClick={() => setQuitar(e)}>Eliminar</button>
                   </div>
                 );
               }
@@ -118,6 +139,7 @@ export function Inicio({ alEmpezar, alCargar, alImportar }: { alImportar: (m: Mu
           {error && <p className="error" role="alert">{error}</p>}
         </div>
         <Titulos />
+        {quitar && <Eliminar espacio={quitar} resumen={espacios?.[quitar].tipo === 'partida' ? espacios[quitar].resumen : null} alCerrar={() => setQuitar(null)} alBorrar={() => { setQuitar(null); setError(null); setVuelta((n) => n + 1); }} />}
       </section>
     </main>
   );
