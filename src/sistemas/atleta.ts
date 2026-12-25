@@ -873,7 +873,7 @@ function unirse(ctx: Contexto) {
 }
 
 /** En las partidas de antes todas las habilidades iban a la par: cada una toma su nivel, sin que cambie el conjunto. */
-function separarHabilidades(mundo: Mundo) {
+export function separarHabilidades(mundo: Mundo) {
   const at = datos(mundo), c = caracterDe(mundo, mundo.protagonistaId);
   if (at.perfil) return;
   at.perfil = true;

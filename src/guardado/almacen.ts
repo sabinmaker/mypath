@@ -1,6 +1,8 @@
 import type { Mundo } from '../motor/tipos';
 import { aTexto, deTexto, ErrorPartida, type Partida, type ResumenPartida } from './formato';
 
+import { separarHabilidades } from '../sistemas/atleta';
+
 export const ESPACIOS = [1, 2, 3] as const;
 export type Espacio = (typeof ESPACIOS)[number];
 
@@ -45,7 +47,9 @@ export async function mirarEspacio(almacen: Almacen, espacio: Espacio): Promise<
 export async function cargar(almacen: Almacen, espacio: Espacio, copia = false): Promise<Mundo> {
   const texto = await (copia ? almacen.leerCopia(espacio) : almacen.leer(espacio));
   if (texto === null) throw new ErrorPartida('danada');
-  return deTexto(texto).mundo;
+  const { mundo } = deTexto(texto);
+  separarHabilidades(mundo);
+  return mundo;
 }
 
 export async function guardar(almacen: Almacen, espacio: Espacio, mundo: Mundo): Promise<void> {

@@ -735,6 +735,15 @@ Pedido por el usuario. Los quince deportes tienen los suyos en `datos/deportes/p
 
 ## Pendientes
 
+### P-07. Selección nacional
+**Estado:** aprobada por el usuario, sin empezar. Que te convoquen si eres de los mejores de tu país, con Mundiales, Eurocopa, Copa América, Juegos Olímpicos de distintas modalidades y otros torneos.
+
+### P-09. Dopaje
+**Estado:** pedido por el usuario. Falta que apruebe cómo funcionaría antes de hacerlo.
+
+### P-08. Entrenador personal
+**Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.
+
 ### P-06. Personajes menos infantiles
 **Estado:** diseño elegido, sin aplicar. El usuario se queda con la segunda versión y la añadirá en una versión futura, cuando lo pida. La lámina es `docs/propuesta-personajes/version-2.png` y el código completo está en `docs/propuesta-personajes/version-2/`. La primera (`ejemplo.png`) queda descartada. Mientras tanto siguen los personajes de D-98.
 

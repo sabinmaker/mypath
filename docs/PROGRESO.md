@@ -11,7 +11,9 @@
 - «Atlético» sustituye a «Deporte» en tus capacidades y sube con la actividad física.
 - Premios individuales reales en los quince deportes.
 
-**Siguiente:** las mejoras de realismo que apruebe el usuario.
+- 0.39.1: en las partidas ya empezadas, las habilidades se separan al abrirlas, sin esperar al año siguiente.
+
+**Siguiente:** selección nacional y sus torneos (P-07), cuando el usuario diga.
 
 ### Versión 0.38.0
 

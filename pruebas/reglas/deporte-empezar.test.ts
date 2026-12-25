@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { DEPORTES, FISICO } from '../../src/datos/deportes/deportes';
 import { PREMIOS } from '../../src/datos/deportes/premios';
 import { momentosDe } from '../../src/interfaz/momentos';
+import { cargar, type Almacen } from '../../src/guardado/almacen';
+import { aTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
 import { motivoNoElegir, motivoNoEntrenar, posibilidadEmpezar, techoTecnica } from '../../src/sistemas/atleta';
@@ -73,4 +75,14 @@ it('todos los deportes dan premios, y los de juventud respetan la edad', () => {
   m = resolver(juego.envejecer(m));
   const d = m.datos.deportes, jugadores = new Map(Object.values(d.clubes).flatMap((c) => c.plantilla.map((j) => [j.n + c.nombre, j] as const)));
   for (const p of d.premios.filter((x) => x.anio === d.anio && x.id === 'kopa')) { const j = jugadores.get(p.quien + p.club); if (j) expect(d.anio - j.a).toBeLessThan(21); }
+});
+
+it('una partida de antes, con todo igual, se separa al abrirla', async () => {
+  const m = structuredClone(buenos.map((x) => juego.elegirDeporte(x, 'tenis')).find((x) => x.datos.atleta.deporte === 'tenis')!), at = m.datos.atleta;
+  delete at.perfil;
+  for (const h of Object.keys(at.tecnica.tenis!)) at.tecnica.tenis![h] = 6;
+  for (const h of Object.keys(at.fisico)) at.fisico[h] = 18;
+  const texto = aTexto(m), n = (await cargar({ leer: async () => texto } as unknown as Almacen, 1)).datos.atleta;
+  expect(new Set(Object.values(n.tecnica.tenis!)).size).toBeGreaterThan(4);
+  expect(new Set(Object.values(n.fisico)).size).toBeGreaterThan(3);
 });
