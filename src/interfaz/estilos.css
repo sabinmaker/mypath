@@ -1420,3 +1420,4 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .mano h3 small:empty { display: none; }
 .mano:has(.cartas-poker) h3 { margin-bottom: 20px; }
 .situacion + h3 { margin-top: 20px; }
+.relacion { margin-top: 14px; }

@@ -4,6 +4,7 @@ import { TEORICO } from '../../src/datos/examenes';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
+import { equipoDe } from '../../src/sistemas/plantilla';
 import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
@@ -2025,4 +2026,45 @@ test('la carta del restaurante, su personal y volver a empezar', async ({ page }
   await foto('4-volver');
   await page.getByRole('button', { name: 'Empezar de cero: La Vuelta' }).click();
   await expect(page.getByText('La Vuelta').first()).toBeVisible();
+});
+
+test('lo que te cuenta un hijo, la universidad, la orientación y hablar con tu personal', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-gente-${n}.png` });
+  const hijo = (m: Mundo) => Object.values(m.personas).find((p) => p.progenitores.includes(m.protagonistaId))!;
+  const decision = (m: Mundo, origen: string, sucesoId: string, texto: string, opciones: { id: string; texto: string; detalle?: string }[]) => { m.datos.sucesos.pendiente = { origen, sucesoId, personaId: hijo(m).id, texto, opciones, espera: true } as never; };
+  await abrirCon(page, 'con-cosas', (m) => {
+    const h = hijo(m); m.datos.caracter[h.id]!.atraccion = h.sexo === 'hombre' ? 'hombres' : 'mujeres';
+    decision(m, 'armario', `hijo:${h.id}`, `${h.nombre} ha apagado la tele y se ha sentado enfrente de ti. Te ha dicho algo importante.`, [{ id: 'apoyar', texto: 'Abrazarle y decirle que le quieres igual' }, { id: 'tiempo', texto: 'Pedirle tiempo para asimilarlo' }, { id: 'echar', texto: 'Echarle de casa', detalle: 'Es menor de edad' }]);
+  });
+  await expect(page.getByRole('heading', { name: 'Algo que contarte' })).toBeVisible();
+  await foto('1-contar');
+  await page.getByRole('button', { name: /^Abrazarle/ }).click();
+  let cual = '';
+  await abrirCon(page, 'con-cosas', (m) => {
+    const h = hijo(m); cual = h.nombre; m.datos.ocupaciones.de[h.id] = { plan: { nivel: 'grado', titulos: ['derecho'], fin: 40 }, empleo: null } as never;
+    decision(m, 'campus', `quiere:${h.id}:0`, `${h.nombre} quiere ir a la universidad y estudiar Derecho.`, [{ id: 'publica', texto: 'Pagársela entera' }, { id: 'no', texto: 'Decirle que se ponga a trabajar' }]);
+  });
+  await expect(page.getByText('Quiere estudiar')).toBeVisible();
+  await foto('2-universidad');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Pagársela entera' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: `${cual} va a la universidad` })).toBeVisible();
+  await foto('3-la-pagas');
+  await page.getByRole('dialog').getByRole('button', { name: /Seguir|Siguiente/ }).click();
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: new RegExp(cual) }).first().click();
+  await expect(page.locator('.huellas').getByText(/^(Heterosexual|Gay|Lesbiana|Bisexual|No habla de quién le gusta)$/)).toBeVisible();
+  await foto('4-ficha');
+  // El personal: conversar hasta ser amigos.
+  await abrirCon(page, 'solteria', (m) => { m.datos.empresas.tuyas = []; m.datos.dinero.efectivo = 900_000; const x = abrirNegocio(m, 'restaurante', 'Casa Prueba', [], { director: 0, extra: 100_000 }), e = x.datos.empresas.tuyas[0]!; e.empleados = 3; e.equipo = equipoDe(x, e).map((t) => ({ ...t, trato: 54 })); Object.assign(m, x); x.datos.sucesos.pendiente = null; m.datos.caracter[m.protagonistaId]!.atributos.carisma = 99; });
+  await ir(page, 'Patrimonio');
+  await page.getByRole('button', { name: /Negocios|Empresas/ }).first().click();
+  await desplegar(page, 'Tu personal');
+  await page.locator('.personal button').first().click();
+  await expect(page.getByText('Vuestra relación')).toBeVisible();
+  await foto('5-personal');
+  await page.getByRole('button', { name: /^Conversar: / }).click();
+  await foto('6-amigos');
+  await sinDesbordes(page);
 });

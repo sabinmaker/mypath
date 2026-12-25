@@ -23,7 +23,7 @@ import {
 } from './familias';
 import { graveDe } from './enfermedades';
 import { apuntarHito, archivar, deDonde, hitosDe, reencontrar, yaExisten } from './pasado';
-import { afinidad, esEx, gemeloDe, grado, hijosDe, palabraGemelo, parejaActual, parentesco } from './parentesco';
+import { fuePadrastro, afinidad, esEx, gemeloDe, grado, hijosDe, palabraGemelo, parejaActual, parentesco } from './parentesco';
 import { dominioAqui, lejosDeTi } from './residencia';
 import { sortearSexo } from './personas';
 import { oficioPorId } from '../datos/oficios';
@@ -403,7 +403,7 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
     pasos.push(...pasosPareja(mundo, id));
   } else if (grupo === 'amistad') {
     const ex = esEx(mundo, id), pariente = !ex && afinidad(mundo, yo.id, id) !== null;
-    if (!ex && !pariente && edadesParaSalir(edad, suya) && !pareja && !conPareja(mundo, id) && v.cercania >= 30) pasos.push('salir');
+    if (!ex && !pariente && !fuePadrastro(mundo, id, yo.id) && edadesParaSalir(edad, suya) && !pareja && !conPareja(mundo, id) && v.cercania >= 30) pasos.push('salir');
     if (!pariente) pasos.push(...pasosRomance(mundo, id));
     if (Math.min(edad, suya) >= 4 && sinAmistad(mundo, id) && !v.enemistad && v.cercania >= PEDIR_AMISTAD) pasos.push('amistad');
     if (edad >= 8 && !v.distante && !v.papel) pasos.push('alejarse');

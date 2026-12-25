@@ -504,6 +504,9 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `celebraciones.ts`, `hijos.ts` y `consulta.ts`: celebraciones, adopción e independencia, y compra de casa con la pareja. Todo son decisiones con `espera`; siempre queda una opción sin `no`.
 - `rivales.ts`, `anfitrion.ts` y `podcast.ts`, con sus textos en `datos/`.
 - `plantilla.ts` y `datos/propio.ts`: catálogo, ideas, encargos y personal de cada negocio. Los platos están en `datos/cocina.ts` y sus dibujos en `estampas/platos.ts`.
+- `trato-equipo.ts`: relación con el personal. `Trabajador.trato` mientras solo es un nombre; `Trabajador.id` cuando ya es una persona del mundo. `Empleo.como` guarda su puesto y hace que `ocupaciones` no le cambie de trabajo.
+- `armario.ts` y `datos/armario.ts`: orientación visible y quién te lo cuenta. `campus.ts`: estudios de los hijos; `costeCampus` entra en `gastosAnuales`. Los dos usan azar propio (`aparte`) y datos opcionales, así que el guardado sigue en la 32.
+- `interfaz/momentos.ts`: `amistad` y `carrera` sacan los cuadros nuevos.
 - `casos.ts` con `datos/casos.ts` y `datos/juicios.ts`: un caso al año por oficio.
 - `destinos.ts`: teletrabajo (ventaja `remoto`) y traslados. `conserva` guarda la antigüedad mientras dura la mudanza.
 - `misiones.ts`: astronauta y espía, con los pasos como decisiones encadenadas.

@@ -1,5 +1,6 @@
 import { ahijadosDe, padrinosDe } from '../../sistemas/celebraciones';
 import { describirRivalidad, rivalDe } from '../../sistemas/rivales';
+import { orientacionDe, trasContarlo } from '../../sistemas/armario';
 import { dondeVive } from '../../sistemas/hijos';
 import { objetoPorId } from '../../datos/objetos';
 import { DeDondeEs, SusEstudios } from './Origen';
@@ -160,6 +161,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
   const pedir = dinero && <BotonIcono id="dinero" nombre="Pedirle dinero" clase="roce" onClick={() => setExtra('dinero')} />;
   const variosCumplidos = cumplidos.length > 0 && acciones.length > mejores.length;
+  const orientacion = orientacionDe(mundo, id);
   const cercania = Math.round(v.cercania), conocidos = deQueOsConoceis(mundo, id, v), hitos = hitosDe(mundo, id);
   const { pareja, hijos } = familiaDe(mundo, id);
   const PAREJA = { noviazgo: ['Su novio', 'Su novia'], convivencia: ['Su pareja', 'Su pareja'], matrimonio: ['Su marido', 'Su mujer'] };
@@ -187,10 +189,12 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       {situacion(mundo, id).length > 0 && <p className="situacion">{situacion(mundo, id).join('. ')}.</p>}
       {conocidos && <p className="nota">{conocidos}.</p>}
       <ConQuienVive mundo={mundo} id={id} />
+      {trasContarlo(mundo, id) && <p className="nota">{trasContarlo(mundo, id)}.</p>}
       <ul className="huellas">
         {cercania >= 25 || esFamilia(mundo, id)
           ? caracterDe(mundo, id).rasgos.map((r) => <li key={r}>{nombreRasgo(r, p.sexo)}</li>)
           : <li>Aún no conoces su carácter</li>}
+        {orientacion && (cercania >= 25 || esFamilia(mundo, id)) && <li>{orientacion}</li>}
       </ul>
       <ComoEs mundo={mundo} id={id} />
       {sinAmistad(mundo, id) && !esEx(mundo, id) && !v.enemistad && !protagonista(mundo).fallecimiento && (

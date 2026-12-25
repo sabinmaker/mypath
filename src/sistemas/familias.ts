@@ -10,7 +10,7 @@ import { caracterDe, compatibilidad, porRasgos } from './caracter';
 import { ajusteVida, leyesDe } from './lugar';
 import { apellidosDe, apellidosDePadres, apellidosDeUno, culturaDe, culturaPrincipal, sortearCultura } from './nombres';
 import { dedicar } from './ocupaciones';
-import { elOtro, grado, hijosDe, parejaActual, type Pareja, type TipoPareja } from './parentesco';
+import { fuePadrastro, elOtro, grado, hijosDe, parejaActual, type Pareja, type TipoPareja } from './parentesco';
 import { crearPersona, sortearSexo } from './personas';
 import { edadDeMuerte, limitar } from './salud';
 import { yaExisten, traer } from './pasado';
@@ -62,7 +62,7 @@ export function terminarPareja(ctx: Contexto, p: Pareja, motivo: 'ruptura' | 'mu
 
 export function atrae(mundo: Mundo, quien: string, a: Persona): boolean {
   const { atraccion } = caracterDe(mundo, quien);
-  return atraccion === 'ambos' || atraccion === (a.sexo === 'hombre' ? 'hombres' : 'mujeres');
+  return (atraccion === 'ambos' || atraccion === (a.sexo === 'hombre' ? 'hombres' : 'mujeres')) && !fuePadrastro(mundo, quien, a.id);
 }
 
 /** Probabilidad de embarazo en un año según la edad de la madre. */

@@ -4,10 +4,12 @@ import { SUCESOS, type FichaSuceso } from '../datos/sucesos';
 import { TITULO_SUCESO } from '../datos/sucesos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
+import { tituloPorId } from '../datos/titulos';
+import { matriculaDe } from '../sistemas/campus';
 import { caracterDe } from '../sistemas/caracter';
 import type { DecisionPendiente } from '../sistemas/sucesos';
 import { enMoneda } from '../sistemas/textos';
-import { vinculoCon } from '../sistemas/vinculos';
+import { esFamilia, vinculoCon } from '../sistemas/vinculos';
 
 /** Cada tema tiene su color en la cinta. */
 export const TEMAS = {
@@ -28,7 +30,7 @@ const POR_COMPANIA: Partial<Record<NonNullable<FichaSuceso['con']>, Tema>> = {
 };
 const POR_MOMENTO: Partial<Record<NonNullable<DecisionPendiente['momento']>, Tema>> = { trabajo: 'Trabajo', entrevista: 'Trabajo', deporte: 'Deporte', arte: 'Arte', redes: 'Redes y fama', mascota: 'Mascotas', compras: 'Dinero' };
 const POR_ORIGEN: Record<string, Tema> = {
-  misiones: 'Trabajo', destinos: 'Trabajo',
+  misiones: 'Trabajo', destinos: 'Trabajo', armario: 'Familia', campus: 'Educación', plantilla: 'Amor',
   rivales: 'Amistad', anfitrion: 'De fiesta', podcast: 'Redes y fama', celebraciones: 'Familia', hijos: 'Familia', consulta: 'Amor',
   apuros: 'Dinero', banda: 'La banda', carrera: 'Trabajo', citas: 'Amor', romance: 'Amor', coleccion: 'Dinero', colegio: 'Educación', demandas: 'Justicia', deporte: 'Deporte', seleccion: 'Deporte', dopaje: 'Deporte', descendencia: 'Familia', despedidas: 'Familia', herencias: 'Familia', ejercito: 'Ejército', servicio: 'Ejército',
   emigracion: 'Familia', residencia: 'Un país nuevo', empresas: 'Dinero', oportunidades: 'Dinero', estudios: 'Educación', limites: 'Educación', justicia: 'Justicia', prision: 'Justicia', mascotas: 'Mascotas', obras: 'Arte', ocio: 'Trabajo', politica: 'Política', propuestas: 'Amistad', realeza: 'Palacio', trabajo: 'Trabajo', vecinos: 'Vecinos', vinculos: 'Amistad', salud: 'Salud', vista: 'Salud', noches: 'De fiesta',
@@ -36,6 +38,7 @@ const POR_ORIGEN: Record<string, Tema> = {
 /** El título de lo que plantea cada sistema. Se mira de arriba abajo. */
 const TITULOS: [RegExp, string][] = [
   [/^misiones sospecha/, 'Una pregunta incómoda'], [/^misiones astronauta/, 'En el espacio'], [/^misiones/, 'En plena misión'], [/^destinos/, 'Tu empresa te quiere en otro sitio'], [/^empresas refundar/, 'Volver a empezar'],
+  [/^armario luego/, 'Una conversación pendiente'], [/^armario volver/, 'Lo que quedó sin arreglar'], [/^armario/, 'Algo que contarte'], [/^campus apuro/, 'No llega para la universidad'], [/^campus/, 'Quiere ir a la universidad'], [/^plantilla salir/, 'Algo más que trabajo'],
   [/^rivales/, 'Tu rival de siempre'], [/^anfitrion/, 'Fiesta en tu casa'], [/^podcast/, 'Lío en tu pódcast'],
   [/^celebraciones despedida/, 'Tu despedida'], [/^celebraciones lance:(beso|tatuaje|anillo|dudas|video|apuesta)/, 'Noche de despedida'], [/^celebraciones secreto/, 'Lo de aquella noche'], [/^celebraciones bienvenida/, 'Alguien nuevo en casa'], [/^celebraciones padrino/, 'Padrino o madrina'], [/^celebraciones/, 'Luna de miel'],
   [/^hijos irse/, 'Quiere independizarse'], [/^hijos sigue/, 'Un hijo mayor en casa'], [/^hijos vuelve/, 'Quiere volver a casa'], [/^hijos busca/, 'Una carta inesperada'], [/^hijos pelea/, 'Una discusión muy seria'], [/^hijos/, 'Dar en adopción'], [/^consulta no/, 'No le convence'], [/^consulta/, 'Has comprado sin preguntar'],
@@ -55,6 +58,7 @@ export function tituloDecision(d: DecisionPendiente): string {
   return (d.origen ? TITULOS.find(([r]) => r.test(`${d.origen} ${d.sucesoId}`))?.[1] : TITULO_SUCESO[d.sucesoId]) ?? 'Toca decidir';
 }
 export function temaDecision(mundo: Mundo, d: DecisionPendiente): Tema {
+  if (d.origen === 'armario' && d.personaId && !esFamilia(mundo, d.personaId)) return 'Amistad';
   if (d.origen) return POR_ORIGEN[d.origen] ?? 'La vida';
   const s = ficha.get(d.sucesoId), si = s?.si ? [s.si].flat() : [], edad = edadDe(mundo, protagonista(mundo));
   return POR_ID.find(([r]) => r.test(d.sucesoId))?.[1] ?? (s?.con ? POR_COMPANIA[s.con] ?? 'Familia' : undefined) ?? (d.momento && (POR_MOMENTO[d.momento] ?? 'Ocio'))
@@ -67,6 +71,7 @@ export function medidasDecision(mundo: Mundo, d: DecisionPendiente): Medida[] {
   const m: Medida[] = [], yo = mundo.protagonistaId, s = d.origen ? undefined : ficha.get(d.sucesoId), c = caracterDe(mundo, yo), edad = edadDe(mundo, protagonista(mundo));
   const v = d.personaId && mundo.personas[d.personaId] && !mundo.personas[d.personaId]!.fallecimiento ? vinculoCon(mundo, d.personaId) : null;
   if (v) m.push({ tipo: 'medidor', nombre: 'Vuestra afinidad', valor: Math.round(v.cercania) });
+  if (d.origen === 'campus' && d.personaId) { const [que, , k] = d.sucesoId.split(':'), id = que === 'apuro' ? matriculaDe(mundo, d.personaId)?.titulo : mundo.datos.ocupaciones.de[d.personaId]?.plan.titulos[Number(k)]; if (id) m.push({ tipo: 'dato', nombre: que === 'apuro' ? 'Estudia' : 'Quiere estudiar', valor: tituloPorId(id).nombre }); }
   for (const de of new Set((s?.opciones ?? []).filter((o) => d.opciones.some((x) => x.id === o.id)).flatMap((o) => (o.prueba ? [o.prueba.de] : [])))) {
     const propio = (ATRIBUTOS as readonly string[]).includes(de);
     m.push({ tipo: 'medidor', nombre: propio ? NOMBRE_ATRIBUTO[de as Atributo] : de === 'deporte' ? 'Tu práctica en el deporte' : NOMBRE_HABILIDAD[de as Habilidad], valor: Math.round(propio ? c.atributos[de as Atributo] : c.habilidades[de as Habilidad] ?? 0) });

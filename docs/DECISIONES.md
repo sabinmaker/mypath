@@ -791,6 +791,24 @@ Pedido por el usuario. Se retira ese acontecimiento. Tras un homicidio sin resol
 ### D-184. Teórico de tres preguntas
 Pedido por el usuario. Antes eran cinco. Se aprueba con dos aciertos, y vale para todos los carnés y licencias.
 
+### D-185. Cuadro al hacerse amigos
+Pedido por el usuario. Sale cuando alguien pasa a ser amigo, se le haya pedido o no, y al recuperar una amistad perdida. Un bache pequeño no lo repite.
+
+### D-186. Tratar al personal como personas
+Pedido por el usuario. Se añaden solo «Conversar» y «Hacerle un cumplido», una vez al año cada una. Las acciones de gestión se quedan. Al llegar a amistad, el empleado pasa a ser una persona de verdad en «Gente», sin dejar la empresa. Si hay atracción mutua y nadie tiene pareja, puede declararse.
+
+### D-187. Orientación visible
+Pedido por el usuario. Sale junto a la personalidad desde los 13 años. De quien no te lo ha contado no se delata nada: «No habla de quién le gusta», que también pone alguna gente heterosexual, para que no sirva de pista.
+
+### D-188. Que te lo cuenten
+Pedido por el usuario. Hijos, hermanos, amigos y padres, con respuestas distintas según quién sea, su edad, dónde viva y el país. Rechazar nunca cambia a nadie: solo hace daño. Quien lo hizo mal puede arreglarlo más adelante, con tres intentos como mucho. Una conversación así al año como máximo. Sin nada sexual.
+
+### D-189. La universidad de los hijos
+Pedido por el usuario. Al terminar el instituto, y otra vez antes de un máster, el hijo dice qué quiere estudiar. Se puede pagar entera, la mitad, una privada, dejar que se la pague, proponer otra carrera o negarse. Si es gratis o tiene beca, cambian las opciones. Se paga cada año y sale en la previsión de gastos.
+
+### D-190. Sin romance con quien fue pareja de tus padres
+Fallo corregido. Quien es o fue pareja de tu padre o tu madre no puede ser tu pareja, ni al revés. También se corrige que una pareja empezara a convivir viviendo en dos ciudades.
+
 ## Pendientes
 
 ### P-10. Secretos e inquilinos

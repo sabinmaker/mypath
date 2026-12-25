@@ -200,6 +200,8 @@ export { COCINAS };
 
 /** Lo que se puede hacer con alguien de tu plantilla. No se parece a tratar con un amigo: aquí mandas tú. */
 export const CON_EL_PERSONAL = {
+  conversar: { nombre: 'Conversar', detalle: 'Hablar de cualquier cosa que no sea el trabajo' },
+  cumplido: { nombre: 'Hacerle un cumplido', detalle: 'Algo que te guste de su forma de ser' },
   subir: { nombre: 'Subirle el sueldo', detalle: 'Casi siempre se nota en cómo trabaja' },
   felicitar: { nombre: 'Reconocer su trabajo', detalle: 'No cuesta nada y anima' },
   motivar: { nombre: 'Motivar', detalle: 'A cada persona le mueve una cosa distinta' },
@@ -211,6 +213,15 @@ export const CON_EL_PERSONAL = {
   despedir: { nombre: 'Despedir', detalle: 'Se paga de la caja de la empresa' },
 } as const;
 export type ConPersonal = keyof typeof CON_EL_PERSONAL;
+/** `{t}` es su nombre y [o|a], su género. */
+export const CHARLAS = {
+  bien: ['{t} te ha contado que está aprendiendo a hacer pan. Mañana trae uno, avisa.', 'Has hablado con {t} de series, y habéis acabado defendiendo a la misma villana.', 'Has tomado un café con {t}. Ibais a estar diez minutos y han sido cuarenta.', '{t} te ha enseñado fotos de su gato. Había sesenta y ocho.', 'Has preguntado a {t} por su pueblo. Ahora sabes quién se peleó con quién en 1994.', '{t} y tú habéis descubierto que os da miedo la misma tontería.', 'Has hablado con {t} de lo que quería ser de pequeñ[o|a]. No era esto, pero se ha reído.', '{t} te ha recomendado un disco. Lo has escuchado de verdad, y se lo has dicho.'],
+  mal: ['Has intentado hablar con {t} del tiempo. Ha dicho que sí, que hace tiempo.', 'Has ido a charlar con {t} justo cuando le entraba una llamada. Y luego otra.', 'Le has contado una anécdota a {t}. Ha preguntado si eso era una indirecta.'],
+};
+export const PIROPOS = {
+  bien: ['Le has dicho a {t} que da gusto hablar con alguien que escucha. Ha sonreído hasta la hora de salir.', 'Le has dicho a {t} que tiene muy buen gusto. Se ha mirado los zapatos, contenid[o|a].', 'Le has dicho a {t} que con su risa se trabaja mejor. Se ha reído, claro.', 'Le has dicho a {t} que es de fiar, y que eso se encuentra poco. No sabía dónde meterse.', 'Le has dicho a {t} que cuenta las cosas mejor que nadie. Te ha contado otra.', 'Le has dicho a {t} que hoy tenía muy buena cara. Te ha confesado que por fin ha dormido.'],
+  mal: ['Le has hecho un cumplido a {t} y ha preguntado qué necesitabas.', 'Le has dicho a {t} que se le veía descansad[o|a]. Lo ha entendido como que trabaja poco.'],
+};
 /** Lo que puede mover a alguien. `coste` es por persona. */
 export const MOTIVOS = {
   reto: { nombre: 'Darle un reto', detalle: 'Un encargo suyo, de principio a fin', coste: 0, pista: 'Lo que le gustaría es llevar algo por su cuenta.', bien: '{t} se ha hecho [dueño|dueña] del encargo. Lo cuenta hasta a los clientes.', mal: '{t} ha cumplido con el encargo. Habría preferido otra cosa.' },

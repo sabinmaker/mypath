@@ -52,7 +52,7 @@ it('los planes se pagan, cansan, quedan apuntados y mueven las relaciones', () =
 });
 
 it('una afición enseña poco a poco y un buen instrumento ayuda', () => {
-  const sube = (m: Mundo) => nivelAficion(practicar(m, 'musica'), 'musica') - nivelAficion(m, 'musica'), con = lleno(comprarObjeto(base, 'violin'));
+  const sube = (m: Mundo) => Array.from({ length: 20 }, (_, i) => { const x = structuredClone(m); x.azar += i * 7919; return nivelAficion(practicar(x, 'musica'), 'musica') - nivelAficion(x, 'musica'); }).reduce((a, b) => a + b, 0) / 20, con = lleno(comprarObjeto(base, 'violin'));
   expect(sube(base)).toBeGreaterThan(0);
   expect(sube(base)).toBeLessThan(20);
   expect(sube(con)).toBeGreaterThan(sube(base));
@@ -62,7 +62,7 @@ it('una afición enseña poco a poco y un buen instrumento ayuda', () => {
 /** La misma vida, con pareja en casa y muy unida. */
 let juntos: { m: Mundo; id: string } | null = null;
 function conPareja(): { m: Mundo; id: string } {
-  for (let s = 0; s < 12 && !juntos; s++) vivir(400 + s, (mundo) => {
+  for (let s = 0; s < 60 && !juntos; s++) vivir(400 + s, (mundo) => {
     if (juntos || mundo.datos.sucesos.pendiente || mundo.datos.justicia.condena || protagonista(mundo).fallecimiento || mundo.anio < 2050) return;
     const id = Object.keys(mundo.datos.vinculos.con).find((x) => esMiPareja(mundo, x));
     if (!id) return;

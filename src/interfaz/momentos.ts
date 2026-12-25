@@ -27,7 +27,7 @@ import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
 import { ACCIONES_VECINO } from '../datos/vecinos';
 import { nombreLugar } from '../sistemas/emigracion';
-import { cuadrilla, esFamilia, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
+import { AMIGO, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
 import type { NombreDecorado } from './escenas/decorados';
 import type { Tema } from './temas';
@@ -195,7 +195,28 @@ const condena: Mira = (a, m) => {
   return { tema: 'Justicia', titulo: c.centro === 'menores' ? 'Un centro de menores' : 'Entras en prisión', frase: 'La sentencia es firme.', lugar: 'celda', gente: [yo(m)], datos: [['Motivo', DELITOS.find((x) => x.id === c.delito)?.nombre ?? 'Un delito'], ['Condena', anios(c.hasta - c.desde)], ['Sales en', String(c.hasta)]] };
 };
 
-const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
+/** Alguien pasa a ser amigo tuyo, se lo hayas pedido o haya salido solo. */
+const amistad: Mira = (a, m) => {
+  const ahora = m.datos.vinculos.con, antes = a.datos.vinculos.con, nuevos = Object.keys(ahora).filter((id) => {
+    const v = ahora[id]!, x = antes[id];
+    if (v.cercania < AMIGO || !m.personas[id] || m.personas[id]!.fallecimiento || grupoDe(m, id) !== 'amistad' || esMiPareja(a, id)) return false;
+    return x ? x.cercania < AMIGO && (x.maxima < AMIGO || x.fin !== undefined) : !a.datos.pasado.gente[id] || v.maxima < AMIGO + 8;
+  });
+  if (!nuevos.length) return null;
+  const id = nuevos[0]!, p = m.personas[id]!, v = ahora[id]!, vuelve = (antes[id]?.maxima ?? 0) >= AMIGO, texto = m.datos.diario.slice(a.datos.diario.length).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), mujeres = protagonista(m).sexo === 'mujer' && nuevos.every((x) => m.personas[x]!.sexo === 'mujer');
+  return {
+    tema: 'Amistad', titulo: `${vuelve ? 'Volvéis a ser' : 'Ya sois'} ${mujeres ? 'amigas' : 'amigos'}`, frase: texto || (nuevos.length > 1 ? 'De un buen plan salen buenas amistades.' : `${p.nombre} y tú os habéis hecho ${mujeres ? 'amigas' : 'amigos'}.`), lugar: 'parque', gente: [yo(m), ...nuevos.slice(0, 4)],
+    datos: nuevos.length > 1 ? [['Desde hoy', enLista(nuevos.map((x) => m.personas[x]!.nombre))]] : [[mujeres ? 'Tu amiga' : p.sexo === 'mujer' ? 'Tu amiga' : 'Tu amigo', `${p.nombre}, ${enAnios(edadDe(m, p))}`], ...(v.desde < m.anio ? [['Os conocéis desde', String(v.desde)] as [string, string]] : []), ['Vuestra relación', `${Math.round(v.cercania)} de 100`]],
+  };
+};
+/** Un hijo empieza la universidad, y la pagas tú. */
+const carrera: Mira = (a, m) => {
+  const id = Object.keys(m.datos.campus?.de ?? {}).find((x) => a.datos.campus?.de[x]?.titulo !== m.datos.campus!.de[x]!.titulo), p = id && m.personas[id];
+  if (!id || !p) return null;
+  const x = m.datos.campus!.de[id]!, dura = x.hasta - m.anio;
+  return { tema: 'Educación', titulo: `${p.nombre} va a la universidad`, frase: m.datos.diario.slice(a.datos.diario.length).find((e) => e.personas?.includes(id))?.texto ?? 'Empieza una etapa nueva.', lugar: 'aula', gente: [yo(m), id], datos: [['Estudia', tituloPorId(x.titulo).nombre], ['Durante', anios(dura)], ['Pagas al año', enMoneda(m, x.coste)], ['Vuestra relación', `${Math.round(vinculoCon(m, id)?.cercania ?? 0)} de 100`]] };
+};
+const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche, carrera, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

@@ -1,6 +1,7 @@
 import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD, RASGOS, type Habilidad } from '../../datos/caracter';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
+import { detalleOrientacion, EDAD_ORIENTACION, nombreOrientacion } from '../../sistemas/armario';
 import { aparienciaDe } from '../../sistemas/apariencia';
 import { atleticoEn, atleticoParaEdad, atleticoPosible, caracterDe, descubierto, describirAtletico, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
@@ -46,11 +47,12 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
       </div>
     );
   };
+  const gusta = edadDe(mundo, yo) >= EDAD_ORIENTACION ? nombreOrientacion(yo.sexo, c.atraccion) : null;
   return (
     <div className="caracter">
       <section>
         <h2>Tu carácter</h2>
-        <dl className="explicados">{c.rasgos.map((r) => <div key={r}><dt>{nombreRasgo(r, yo.sexo)}</dt><dd>{RASGOS[r]!.detalle}</dd></div>)}</dl>
+        <dl className="explicados">{c.rasgos.map((r) => <div key={r}><dt>{nombreRasgo(r, yo.sexo)}</dt><dd>{RASGOS[r]!.detalle}</dd></div>)}{gusta && <div><dt>{gusta}</dt><dd>{detalleOrientacion(gusta).replace(/^Le/, 'Te')}</dd></div>}</dl>
         {cambios.length > 0 && (
           <details>
             <summary>Cómo has ido cambiando</summary>

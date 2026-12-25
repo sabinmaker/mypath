@@ -127,12 +127,14 @@ import { destinos } from './destinos';
 import type { Pena } from '../datos/juicios';
 import type { Especial } from '../datos/misiones';
 import { obras } from './obras';
+import { armario } from './armario';
+import { campus } from './campus';
 import { identidad } from './identidad';
 import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, descendencia, celebraciones, hijos, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 

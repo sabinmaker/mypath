@@ -68,8 +68,19 @@ describe('las amistades', () => {
   });
 
   it('nadie se hace amigo tuyo si no haces nada', () => {
-    const cuantos = Array.from({ length: 12 }, (_, i) => amigos(hasta(30 + i, 25)).length);
-    expect(cuantos).toEqual(cuantos.map(() => 0));
+    // Las decisiones sí son hacer algo: ir a una fiesta con alguien puede acabar en amistad. El paso de los años, no.
+    const solos: string[] = [];
+    let deDecidir = 0;
+    for (let i = 0; i < 12; i++) {
+      let m = nuevaVida(30 + i, 2026, { paisId: 'es' });
+      while (edadDe(m, protagonista(m)) < 25 && !protagonista(m).fallecimiento) {
+        const p = m.datos.sucesos.pendiente, antes = new Set(amigos(m)), n = p ? decidir(m, p.opciones.find((o) => !o.no)!.id) : envejecer(m), nuevos = amigos(n).filter((id) => !antes.has(id) && vinculoCon(m, id)?.cercania !== undefined);
+        if (p) deDecidir += nuevos.length; else solos.push(...nuevos);
+        m = n;
+      }
+    }
+    expect(solos).toEqual([]);
+    expect(deDecidir).toBeLessThan(6);
   });
 
   it('llegan al tratarse lo suficiente, y se cuenta en el diario', () => {

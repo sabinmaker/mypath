@@ -323,6 +323,8 @@ export const romance: Sistema = {
         return terminarPareja(ctx, p, 'ruptura');
       }
       if (sucesoId === 'convivir') {
+        // Entre que lo propuso y contestas, uno de los dos puede haberse mudado.
+        if (opcionId === 'si' && persona(mundo, id).ciudadId !== persona(mundo, yo).ciudadId) return nota('Le has dicho que sí a {persona}. Ahora vivís en ciudades distintas, así que tendrá que esperar.', 3);
         if (opcionId === 'si') { if (p.tipo === 'noviazgo') avanzarPareja(ctx, p, 'convivencia'); ctx.emitir('vinculo.cambia', { personaId: id, cercania: 9 }); return ctx.emitir('persona.efecto', { personaId: yo, felicidad: 9 }); }
         ctx.emitir('vinculo.cambia', { personaId: id, cercania: opcionId === 'pronto' ? -3 : -12 });
         return nota(opcionId === 'pronto' ? 'Le has dicho a {persona} que es pronto. Ha dejado el cepillo de dientes, por si acaso.' : 'Le has dicho a {persona} que no quieres vivir en pareja. Se ha llevado el cepillo de dientes.', -2);

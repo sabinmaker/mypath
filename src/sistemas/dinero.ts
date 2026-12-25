@@ -4,6 +4,7 @@ import {
 } from '../datos/precios';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { costeCampus } from './campus';
 import { porLey } from './legislacion';
 import { estudia, netoDe, rentaFamiliar } from './ocupaciones';
 import { porRasgos } from './caracter';
@@ -149,6 +150,7 @@ export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.d
   }
   gasto('Hijos', hijos);
   gasto('Pensión de tus hijos', pension);
+  gasto('Universidad de tus hijos', costeCampus(mundo));
   gasto('Cuotas de préstamos', prestamos.reduce((n, p) => n + Math.min(p.cuota, p.pendiente * (1 + p.interes)), 0));
   if (efectivo < 0) gasto('Intereses por números rojos', -efectivo * INTERES_DESCUBIERTO);
   return lineas;

@@ -11,7 +11,8 @@ import { paisDe } from '../../../sistemas/lugar';
 import { Dialogo } from '../../Dialogo';
 import { Estampa } from '../../Estampa';
 import { estampaPlato } from '../../estampas/platos';
-import { palabra } from '../../Medidor';
+import { queSois, tratoDe } from '../../../sistemas/trato-equipo';
+import { Medidor, palabra } from '../../Medidor';
 import { Plegable } from '../../Plegable';
 import { probable } from '../Empleo';
 import { Fila, propio, type PropsPatrimonio } from './piezas';
@@ -70,9 +71,9 @@ const tono = (n: number) => (n >= 60 ? 'verde' : n >= 40 ? 'ambar' : 'rojo');
 export const Rinde = ({ t }: { t: Pick<Trabajador, 'nombre' | 'rinde'> }) => (
   <div className={`rinde ${tono(t.rinde)}`}><span>Rendimiento</span><b>{palabraRinde(t.rinde)}, {t.rinde}</b><div role="meter" aria-label={`Rendimiento de ${t.nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.rinde} aria-valuetext={`${t.rinde} de 100, ${palabraRinde(t.rinde)}`}><i style={{ transform: `scaleX(${t.rinde / 100})` }} /></div></div>
 );
-const ORDEN: ConPersonal[] = ['subir', 'motivar', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'bajar', 'despedir'];
+const ORDEN: ConPersonal[] = ['conversar', 'cumplido', 'subir', 'motivar', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'bajar', 'despedir'];
 
-/** La gente de la empresa. Se la trata como a gente del trabajo, no como a amigos. */
+/** La gente de la empresa. Hablando y con algún cumplido se puede llegar a una amistad, o a algo más. */
 export function Equipo({ mundo, alCambiar, e }: Props) {
   const [quien, setQuien] = useState<number | null>(null), [seguro, setSeguro] = useState(false), [busca, setBusca] = useState(false), [motiva, setMotiva] = useState(false), [todos, setTodos] = useState(false), quieto = !!mundo.datos.sucesos.pendiente;
   const equipo = equipoDe(mundo, e), t = quien === null ? undefined : equipo[quien], media = equipo.length ? Math.round(equipo.reduce((n, x) => n + x.rinde, 0) / equipo.length) : 0;
@@ -93,6 +94,8 @@ export function Equipo({ mundo, alCambiar, e }: Props) {
         <Dialogo titulo={t.nombre} alCerrar={cerrar}>
           <p>{t.puesto}{t.jefe ? ', al frente del equipo' : ''}. {mundo.anio - t.nacido} años, en la empresa desde {t.desde}. Cobra {enMoneda(mundo, cobra(mundo, e, t))} al año{t.sueldo > 1.02 ? ', por encima de lo normal' : t.sueldo < 0.98 ? ', por debajo de lo normal' : ''}. Está {segunGenero(palabra(t.animo, ['muy a gusto', 'a gusto', 'algo quemad[o|a]', 'a punto de irse']), t.sexo)}.</p>
           <Rinde t={t} />
+          <div className="relacion"><Medidor nombre="Vuestra relación" valor={tratoDe(mundo, t)} texto={queSois(mundo, t)} /></div>
+          {t.id && mundo.personas[t.id] && <p className="nota">La encontrarás también en Gente, con todo lo que podéis hacer juntos.</p>}
           <ul className="listado tratar">
             {ORDEN.map((que) => {
               const m = motivoNoPersonal(mundo, e, t, que), detalle = que === 'formar' ? `Cuesta ${enMoneda(mundo, costeCurso(mundo, e))}. ${CON_EL_PERSONAL.formar.detalle}` : que === 'despedir' ? `Cuesta ${enMoneda(mundo, costeDespedir(mundo, e, t))} de la caja` : CON_EL_PERSONAL[que].detalle;

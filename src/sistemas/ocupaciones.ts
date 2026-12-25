@@ -35,6 +35,8 @@ export interface Empleo {
   empresa?: string;
   /** Lleva su propio negocio. */
   propio?: { tipo: string; nombre: string; desde: number };
+  /** El nombre de su puesto, si trabaja o trabajó para ti. */
+  como?: string;
 }
 export type CambioLaboral = 'contrato' | 'cambio' | 'profesion' | 'elecciones' | 'ascenso' | 'despido' | 'jubilacion' | 'negocio' | 'quiebra';
 
@@ -236,7 +238,7 @@ export function ocupacionDe(mundo: Mundo, id: string): string | null {
   const p = persona(mundo, id), edad = edadDe(mundo, p), datos = mundo.datos.ocupaciones.de[id];
   if (edad < 3) return null;
   const a = p.sexo === 'hombre' ? 'o' : 'a';
-  const puesto = datos?.empleo?.propio ? segunGenero(`Dueñ[o|a] de ${datos.empleo.propio.nombre}`, p.sexo) : datos?.empleo?.oficio && nombrePuesto(datos.empleo.oficio, datos.empleo.puesto, p);
+  const puesto = datos?.empleo?.propio ? segunGenero(`Dueñ[o|a] de ${datos.empleo.propio.nombre}`, p.sexo) : datos?.empleo?.como ? datos.empleo.como : datos?.empleo?.oficio && nombrePuesto(datos.empleo.oficio, datos.empleo.puesto, p);
   const fue = fueReal(mundo, id);
   if (fue) return `Fue ${fue.toLowerCase()}`;
   if (p.fallecimiento) return puesto ? `Trabajó como ${puesto.toLowerCase()}` : null;
@@ -420,6 +422,8 @@ export const ocupaciones: Sistema = {
       const edad = edadDe(mundo, p);
       if (edad < 16) continue;
       const suyo = (datos.de[p.id] ??= { plan: trazarPlan(ctx, p), empleo: null });
+      // Quien está en tu plantilla sigue ahí mientras tú, o esa persona, no digáis otra cosa.
+      if (suyo.empleo?.como && suyo.empleo.estado === 'trabaja' && edad < 66 && mundo.datos.empresas?.tuyas.some((e) => e.equipo?.some((t) => t.id === p.id))) continue;
       const intimo = () => vinculoCon(mundo, p.id) && (CERCANOS.has(grado(mundo, mundo.protagonistaId, p.id)?.join() ?? '') || parejaActual(mundo, p.id) === parejaActual(mundo, mundo.protagonistaId) && !!parejaActual(mundo, p.id));
       anioLaboral(ctx, p, suyo, caracterDe(mundo, p.id), rachaParo(mundo, p.id), (que, empresa) => {
         ctx.emitir('empleo.cambia', { personaId: p.id, que, ...(empresa && { empresa }) });

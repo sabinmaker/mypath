@@ -2,7 +2,7 @@
 
 Requisitos y funcionalidades acordadas del simulador de vida. Si algo no aparece aquí, no está acordado.
 
-Última actualización: 22 de diciembre de 2026.
+Última actualización: 26 de diciembre de 2026.
 
 ## 1. Visión
 
@@ -153,6 +153,10 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Casados, comprar casa se puede consultar o no con la pareja, con sus consecuencias.
 - Las enemistades fuertes duran y pueden seguirte al trabajo. En casa se dan fiestas con lista de invitados.
 - Cada negocio tiene catálogo, personal con rendimiento e ideas propias. Si quiebra, se puede empezar de cero.
+- Con el personal se puede conversar y hacerle cumplidos, y acabar en amistad o en pareja (D-186).
+- Al hacerte amigo de alguien sale un cuadro (D-185).
+- La orientación de cada persona se ve en su ficha, y hijos, hermanos, amigos o padres pueden contártela y esperar tu respuesta (D-187 y D-188).
+- Los hijos dicen qué quieren estudiar y decides si les pagas la universidad (D-189).
 - Cada oficio trae un caso al año que resolver; el juez, juicios con pruebas.
 - Se puede trabajar desde casa, trasladarse con la empresa, ser astronauta o espía y tener un pódcast.
 - Hay póker, dardos, ajedrez y un examen práctico de conducir que se juegan.

@@ -112,6 +112,12 @@ export function afinidad(mundo: Mundo, yo: string, otro: string): string | null 
   return antes;
 }
 
+/** Si uno es o fue pareja del padre o la madre del otro. Entre ellos no hay romance, aunque aquello se acabara. */
+export const fuePadrastro = (mundo: Mundo, a: string, b: string): boolean => {
+  const suyos = (x: string) => mundo.personas[x]?.progenitores ?? [], de = (x: string, otro: string) => suyos(x).some((p) => mundo.datos.parejas.some((q) => (q.a === p && q.b === otro) || (q.b === p && q.a === otro)));
+  return de(a, b) || de(b, a);
+};
+
 /** Alguien con quien tuviste una relación que se acabó. */
 export const esEx = (mundo: Mundo, id: string): boolean => /^ex(pareja|marido|mujer)$/.test(afinidad(mundo, mundo.protagonistaId, id) ?? '');
 

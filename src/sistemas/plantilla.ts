@@ -13,8 +13,9 @@ import { sortearApellidos, sortearCultura, sortearNombre } from './nombres';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda, segunGenero } from './textos';
+import { contestar, dejaDeTrabajar, tratarTrabajador } from './trato-equipo';
 
-export interface Trabajador { nombre: string; sexo: Sexo; nacido: number; puesto: string; desde: number; /** De 0 a 100. */ rinde: number; animo: number; /** 1 es lo corriente en su puesto. */ sueldo: number; jefe?: true; /** Lo que ya has hecho con esta persona este año. */ hecho?: { anio: number; que: ConPersonal[] }; /** Ya sabes lo que le mueve. */ sabes?: true }
+export interface Trabajador { nombre: string; sexo: Sexo; nacido: number; puesto: string; desde: number; /** De 0 a 100. */ rinde: number; animo: number; /** 1 es lo corriente en su puesto. */ sueldo: number; jefe?: true; /** Lo que ya has hecho con esta persona este año. */ hecho?: { anio: number; que: ConPersonal[] }; /** Ya sabes lo que le mueve. */ sabes?: true; /** Lo bien que os lleváis, mientras solo os une el trabajo. */ trato?: number; /** Quién es en tu vida, desde que sois amigos. */ id?: string }
 export interface LoPropio { cocina?: Cocina; oferta?: string[]; /** Lo que se vendió de cada cosa el último año, en dinero. */ vendido?: Record<string, number>; equipo?: Trabajador[]; jugadas?: Record<string, number> }
 
 declare module '../motor/tipos' {
@@ -123,8 +124,12 @@ function pasaElAnio(ctx: Contexto, e: Empresa) {
     t.animo = Math.round(limitar(t.animo + (58 + (t.sueldo - 1) * 45 - t.animo) * 0.3 + azar.normal(7)));
     t.rinde = Math.round(limitar(t.rinde + (t.animo - 55) * 0.09 + azar.normal(3.5) + (mundo.anio - t.desde < 4 ? 1.5 : 0), 8, 99));
     const jubila = mundo.anio - t.nacido >= 66;
+    const suya = t.id ? mundo.personas[t.id] : undefined;
+    if (suya?.fallecimiento) return crearTrabajador(mundo, e, `relevo:${e.id}:${i}`, mundo.anio);
+    if (suya && suya.ciudadId !== e.ciudadId) { dejaDeTrabajar(ctx, t, false); ctx.emitir('diario.anotar', { texto: `${t.nombre} deja ${e.nombre} porque se va a vivir a otro sitio.`, tipo: 'dinero', menor: true }); return crearTrabajador(mundo, e, `relevo:${e.id}:${i}`, mundo.anio); }
     if (!jubila && !(t.animo < 34 && azar.ocurre(0.4))) return t;
     if (tuya && !(e.director && e.delega)) ctx.emitir('diario.anotar', { texto: jubila ? `${t.nombre} se jubila después de ${mundo.anio - t.desde || 1} ${mundo.anio - t.desde > 1 ? 'años' : 'año'} en ${e.nombre}. Habéis comido tarta en vasos de papel.` : `${t.nombre} ha dejado ${e.nombre}. No estaba a gusto, y se veía venir.`, menor: !t.jefe && !jubila, tipo: 'dinero' });
+    if (!jubila) dejaDeTrabajar(ctx, t, false);
     return crearTrabajador(mundo, e, `relevo:${e.id}:${i}`, mundo.anio);
   });
 }
@@ -134,6 +139,7 @@ export const plantilla: Sistema = {
   id: 'plantilla',
   propio: true,
   iniciar() {},
+  olvida({ mundo }, id) { for (const e of mundo.datos.empresas.tuyas) if (e.equipo?.some((t) => t.id === id)) e.equipo = e.equipo.map((t) => { if (t.id !== id) return t; const { id: _, ...resto } = t; return { ...resto, trato: 40 }; }); },
 
   anual(ctx) {
     const { mundo } = ctx;
@@ -147,6 +153,8 @@ export const plantilla: Sistema = {
   },
 
   escucha: {
+    'decision.respondida'(ctx, { origen, sucesoId, opcionId }) { if (origen === 'plantilla') contestar(ctx, sucesoId.split(':')[1] ?? '', opcionId); },
+
     'empresa.oferta'(ctx, { id, oferta, cocina }) {
       const { mundo } = ctx, e = tuEmpresa(mundo, id), motivo = mandar(mundo, e);
       if (motivo) throw new Error(motivo);
@@ -224,7 +232,8 @@ export const plantilla: Sistema = {
         for (const o of equipo) if (o !== t && azar.ocurre(0.12)) o.animo = Math.max(0, o.animo - 4);
       } else if (que === 'bajar') {
         t.sueldo = Math.round((t.sueldo - 0.08) * 100) / 100; pon(-azar.entero(5, 12), -azar.entero(18, 28)); di('Has bajado el sueldo a {t}. Ha dicho «vale» de una forma que no era «vale».');
-      } else if (que === 'felicitar') { const cansa = t.animo > 85; pon(azar.entero(1, 4), cansa ? 2 : azar.entero(7, 13)); di('Le has dicho a {t} delante de todos que su trabajo se nota. Se ha puesto [rojo|roja] como un tomate.'); }
+      } else if (que === 'conversar' || que === 'cumplido') tratarTrabajador(ctx, e, t, que, di);
+      else if (que === 'felicitar') { const cansa = t.animo > 85; pon(azar.entero(1, 4), cansa ? 2 : azar.entero(7, 13)); di('Le has dicho a {t} delante de todos que su trabajo se nota. Se ha puesto [rojo|roja] como un tomate.'); }
       else if (que === 'motivar') {
         const m = MOTIVOS[como!], acierta = leMueve(t) === como;
         e.caja -= costeMotivo(mundo, e, como!);
@@ -246,6 +255,7 @@ export const plantilla: Sistema = {
         e.empleados -= 1;
         for (const o of e.equipo) o.animo = Math.round(limitar(o.animo - (bueno ? 9 : 2)));
         di(`Has despedido a {t}. ${bueno ? 'Nadie en el equipo entiende por qué.' : 'Se lo esperaba. El resto del equipo respira, pero mira de reojo.'}`);
+        dejaDeTrabajar(ctx, t, true);
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -2 });
       }
     },
