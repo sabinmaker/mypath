@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { DECORADOS } from '../../src/interfaz/escenas/decorados';
+import { EDIFICIOS, VISTA_EDIFICIO } from '../../src/interfaz/escenas/edificios';
+import { BULTO, imagenRealzada, realzar, type Bulto } from '../../src/interfaz/escenas/realce';
 import { AFICIONES } from '../../src/datos/aficiones';
 import { CUIDADOS, PRUEBAS } from '../../src/datos/atencion';
 import { PROFESIONES } from '../../src/datos/autonomo';
@@ -58,6 +61,7 @@ describe('cada cosa tiene su dibujo', () => {
   it('los trabajos de un mismo sector comparten dibujo', () => {
     for (const o of OFICIOS) expect(t.estampaOficio(o.id)).toBe(t.DE_SECTOR[o.sector]);
     expect(new Set(Object.values(t.DE_SECTOR)).size).toBe(Object.keys(t.DE_SECTOR).length);
+    for (const n of Object.values(t.DE_SECTOR)) { const [, s] = t.estampa(n); expect(s).toMatch(/^data:image\/svg/); expect(s).not.toMatch(/NaN|undefined/); }
   });
 });
 
@@ -82,4 +86,20 @@ describe('vehículos y casas variados', () => {
       for (const x of f) expect(x).not.toMatch(/NaN|undefined/);
     }
   });
+});
+
+it('los dibujos con volumen salen enteros: cada degradado y cada filtro que usan existe', () => {
+  const dibujos: [string, string, Bulto][] = [
+    ...Object.values(t.ESTAMPAS).filter(([fondo]) => fondo).map(([, s]): [string, string, Bulto] => ['0 0 64 64', s, BULTO.estampa]),
+    ...Object.values(EDIFICIOS).map((s): [string, string, Bulto] => [VISTA_EDIFICIO, s, BULTO.edificio]),
+    ...Object.values(DECORADOS).flatMap((d): [string, string, Bulto][] => [['0 0 800 300', d.fondo, BULTO.lugar], ['0 0 800 300', d.frente, BULTO.lugar]]),
+    ...VEHICULOS.map((v): [string, string, Bulto] => ['0 0 160 100', dibujoVehiculo(v.id), BULTO.vehiculo]),
+  ];
+  expect(dibujos.length).toBeGreaterThan(450);
+  for (const [vista, s, b] of dibujos) {
+    const x = realzar(s, b), ids = new Set([...x.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    expect(x).not.toMatch(/NaN|undefined|Infinity/);
+    expect([...x.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]).filter((id) => !ids.has(id))).toEqual([]);
+    if (s) expect(imagenRealzada(vista, s, b)).toMatch(/^data:image\/svg\+xml,/);
+  }
 });

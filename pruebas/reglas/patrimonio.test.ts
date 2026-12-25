@@ -1,8 +1,10 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { ACTIVOS } from '../../src/datos/inversiones';
 import { DILEMAS, NEGOCIOS } from '../../src/datos/negocios';
 import { OBJETOS } from '../../src/datos/objetos';
 import { VEHICULOS } from '../../src/datos/vehiculos';
+import { aTexto, deTexto } from '../../src/guardado/formato';
 import { edadDe, persona, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import {
@@ -13,7 +15,7 @@ import { loQueTienes, patrimonioNeto } from '../../src/sistemas/dinero';
 import { legado } from '../../src/sistemas/herencias';
 import { hijosDe, parejaActual } from '../../src/sistemas/parentesco';
 import { valorCoche } from '../../src/sistemas/riqueza';
-import { motivoNoComprar, recibirCasa, valorCasa } from '../../src/sistemas/viviendas';
+import { antiguedad, motivoNoComprar, recibirCasa, valorCasa } from '../../src/sistemas/viviendas';
 import { vivir } from '../ayudas';
 
 function adulto(semilla = 3, edad = 30, efectivo = 2_000_000): Mundo {
@@ -150,7 +152,7 @@ it('al separarse no se crea ni se pierde dinero', () => {
     expect(fin.datos.riqueza[ella]!.ahorros).toBeGreaterThan(20_000);
     // La casa a medias: al venderla solo se van la agencia y los impuestos.
     m.datos.herencias.matrimonio = null; m.datos.dinero.efectivo = 300_000;
-    const v = recibirCasa(m, { tipo: 'piso', metros: 90, zona: 'barrio', estado: 80, ciudadId: 'zaragoza', encanto: 1 }, { pendiente: 50_000, cuota: 5000, interes: 0.03 }, { con: ella, uso: 'hogar', vivida: 5 });
+    const v = recibirCasa(m, { tipo: 'piso', metros: 90, zona: 'barrio', estado: 80, ciudadId: 'zaragoza', encanto: 1, construida: 1990 }, { pendiente: 50_000, cuota: 5000, interes: 0.03 }, { con: ella, uso: 'hogar', vivida: 5 });
     m.datos.dinero.vivienda = 'propia';
     const pregunta = motor.enviar(m, 'pareja.termina', { a: p.a, b: p.b, motivo: 'ruptura', tipo: 'matrimonio' });
     expect(pregunta.datos.sucesos.pendiente!.origen).toBe('herencias');
@@ -180,3 +182,17 @@ it('los catálogos no tienen repetidos y las decisiones de negocio tienen salida
   expect(NEGOCIOS.length).toBeGreaterThanOrEqual(20);
   for (const d of DILEMAS) for (const [, ...r] of d.opciones) expect(r.length, d.id).toBeGreaterThan(0);
 });
+
+it('cada casa anunciada dice cuándo se construyó, y al comprarla no cambia', () => {
+  const m = deTexto(readFileSync('pruebas/partidas/con-cosas.json', 'utf8')).mundo;
+  for (const c of [...m.datos.viviendas.ofertas, ...m.datos.viviendas.tuyas]) {
+    expect(Number.isInteger(c.construida)).toBe(true);
+    expect(c.construida).toBeLessThanOrEqual(m.anio);
+    expect(antiguedad(m, c)).toMatch(/^Se (construyó hace \d+ años?|acaba de construir)$/);
+  }
+  const o = m.datos.viviendas.ofertas[0] ?? { tipo: 'piso', metros: 90, zona: 'barrio', estado: 80, ciudadId: 'zaragoza', encanto: 1, construida: 1984 } as const;
+  expect(recibirCasa(m, o, null).construida).toBe(o.construida);
+  expect(antiguedad({ ...m, anio: o.construida + 1 }, o)).toBe('Se construyó hace 1 año');
+});
+
+it.runIf(process.env.PARTIDA_32)('escribe la partida de referencia', () => writeFileSync('pruebas/partidas/v32.json', aTexto(deTexto(readFileSync('pruebas/partidas/con-cosas.json', 'utf8')).mundo, new Date('2026-12-25'))));

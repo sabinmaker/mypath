@@ -1,0 +1,31 @@
+/** Da volumen a un dibujo plano: cada pieza recibe su degradado, un canto de luz, otro de sombra y la sombra que deja en lo de detrás. */
+const hex=(c:string)=>{let h=c.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const aHex=(v:number[])=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const mez=(c:string,a:number[],k:number)=>aHex(hex(c).map((x,i)=>x+(a[i]!-x)*k));
+export const claro=(c:string,k:number)=>mez(c,[255,250,238],k);
+export const oscuro=(c:string,k:number)=>{const [r,g,b]=hex(c) as [number,number,number];const m=(r+g+b)/3;return mez(c,[r*.5-m*.04,g*.42-m*.04,b*.52+6],k)};
+const lum=(c:string)=>{const [r,g,b]=hex(c) as [number,number,number];return (r*.3+g*.59+b*.11)/255};
+let vez=0;
+export function realzar(s:string,o:{ancho:number;min?:number;relieve?:number;id?:string;lienzo?:number;brillo?:number}={ancho:64}){
+  const id=o.id??`q${++vez}`,u=o.ancho/64,min=(o.min??3.2)*u,R=o.relieve??1;const defs=new Map<string,string>();
+  const grad=(c:string,k:'v'|'h'|'d'|'b')=>{const n=`${id}${k}${c.slice(1)}`;if(!defs.has(n)){const blanco=lum(c)>.86&&hex(c)[2]!>205,negro=lum(c)<.2;
+    const L=blanco?'#ffffff':claro(c,negro?.3:k==='b'?.5:.34),M=blanco?mez(c,[232,238,244],.35):c,O=blanco?mez(c,[168,184,204],.6):oscuro(c,k==='b'?.55:.42);
+    const st=(l:[number,string][])=>l.map(([a,b])=>`<stop offset="${a}" stop-color="${b}"/>`).join('');
+    defs.set(n,k==='b'?`<radialGradient id="${n}" cx=".34" cy=".27" r=".82">${st([[0,L],[.45,M],[1,O]])}</radialGradient>`:k==='h'?`<linearGradient id="${n}">${st([[0,O],[.32,L],[.6,M],[1,O]])}</linearGradient>`:`<linearGradient id="${n}" x1="0" y1="0" x2="${k==='v'?0:.55}" y2="1">${st([[0,L],[.42,M],[1,O]])}</linearGradient>`)}return `url(#${n})`};
+  const num=(t:string,a:string)=>Number(new RegExp(` ${a}="([-\\d.]+)"`).exec(t)?.[1]??0);
+  const out=s.replace(/<(rect|path|ellipse|circle)\b[^>]*?\/>/g,(t,tag)=>{
+    const f=/ fill="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/.exec(t),k=/ stroke="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/.exec(t);
+    let w=0,h=0;
+    if(tag==='rect'){w=num(t,'width');h=num(t,'height')}else if(tag==='ellipse'){w=num(t,'rx')*2;h=num(t,'ry')*2}else if(tag==='circle'){w=h=num(t,'r')*2}
+    else{const d=/ d="([^"]+)"/.exec(t)?.[1]??'';const n=(d.match(/-?\d*\.?\d+/g)??[]).map(Number);const c=/[hvlqcast]/.test(d.replace(/z/gi,''));if(c||/[HV]/.test(d)){w=h=c?6*u:99*u;}else{const X=n.filter((_,i)=>i%2===0),Y=n.filter((_,i)=>i%2);w=Math.max(...X)-Math.min(...X);h=Math.max(...Y)-Math.min(...Y)}}
+    let z=t;
+    if(f&&!/fill="none"/.test(t)){z=z.replace(f[0],` fill="${grad(f[1]!,tag==='ellipse'||tag==='circle'?'b':tag==='rect'&&h>w*2.4?'h':tag==='rect'?'v':'d')}"`)}
+    const grande=f?Math.min(w,h)>=min||Math.max(w,h)>=min*3:!!k&&num(t,'stroke-width')>=1.7*u;
+    const todo=tag==='rect'&&w>=(o.lienzo??o.ancho*1.6)*.93;return grande&&R&&!todo?z.replace(/\/>$/,` filter="url(#${id}${f&&Math.min(w,h)<9*u||!f&&num(t,'stroke-width')<3*u?'r':'R'})"/>`):z;
+  });
+  const A=o.lienzo??o.ancho,W=o.brillo??1,uno=(ID:string,m:number,q:number)=>{const n=(x:number)=>+(x*u*R*m).toFixed(2);return `<filter id="${ID}" filterUnits="userSpaceOnUse" x="${-A}" y="${-A}" width="${A*3}" height="${A*3}"><feGaussianBlur in="SourceAlpha" stdDeviation="${n(.75)}" result="b"/><feOffset in="b" dx="${n(.9)}" dy="${n(1.1)}" result="b1"/><feComposite in="SourceAlpha" in2="b1" operator="out" result="l"/><feFlood flood-color="#fffaf0" flood-opacity="${.62*q*W}"/><feComposite in2="l" operator="in" result="L"/><feOffset in="b" dx="${n(-.9)}" dy="${n(-1.1)}" result="b2"/><feComposite in="SourceAlpha" in2="b2" operator="out" result="k"/><feFlood flood-color="#0d1a33" flood-opacity="${.32*q*(W+1)/2}"/><feComposite in2="k" operator="in" result="K"/><feOffset in="b" dx="${n(.5)}" dy="${n(1.1)}" result="c"/><feFlood flood-color="#0a1530" flood-opacity="${.3*q}"/><feComposite in2="c" operator="in" result="C"/><feMerge><feMergeNode in="C"/><feMergeNode in="SourceGraphic"/><feMergeNode in="K"/><feMergeNode in="L"/></feMerge></filter>`},filtro=uno(`${id}R`,1,1)+uno(`${id}r`,.5,.75);
+  return `<defs>${[...defs.values()].join('')}${R?filtro:''}</defs>${out}`;
+}
+/** Un fondo con luz propia en vez de un color liso. */
+export function fondo(c:string,a:number,id:string){const noche=lum(c)<.4;return `<defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${claro(c,noche?.12:.35)}"/><stop offset="1" stop-color="${oscuro(c,noche?.35:.2)}"/></linearGradient><radialGradient id="${id}l" cx=".4" cy=".34" r=".62"><stop offset="0" stop-color="#fff" stop-opacity="${noche?.26:.7}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="${a}" height="${a}" fill="url(#${id}f)"/><rect width="${a}" height="${a}" fill="url(#${id}l)"/>`}
+export const mejorEstampa=(n:string,[f,s]:readonly [string,string])=>{const id=`e${n.replace(/\W/g,'')}`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${fondo(f,64,id)}${realzar(s,{ancho:64,id})}</svg>`};

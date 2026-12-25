@@ -9,10 +9,11 @@ import { valorObjeto, valorVehiculo } from '../../sistemas/bienes';
 import { valorPieza } from '../../sistemas/coleccion';
 import { deudaTotal, loQueTienes, patrimonioNeto } from '../../sistemas/dinero';
 import { enMoneda } from '../../sistemas/textos';
-import { describirCasa, valorCasa } from '../../sistemas/viviendas';
+import { antiguedad, describirCasa, valorCasa } from '../../sistemas/viviendas';
 import { Dialogo } from '../Dialogo';
 import { fachada } from '../escenas/casas';
 import { Dibujo } from '../escenas/Escenario';
+import { BULTO } from '../escenas/realce';
 import { DibujoVehiculo } from '../escenas/Vehiculo';
 import { DibujoPieza } from '../escenas/Sala';
 import { AccionesObjeto, Articulo, conMarca, deDonde } from './actividades/Compras';
@@ -30,8 +31,8 @@ export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mu
   const enlace = (texto: string, p: SitioDinero) => <button className="boton principal" onClick={() => alDinero(p)}>{texto}</button>;
   const grupos: [string, Cosa[]][] = [
     ['Casas', viviendas.tuyas.map((v) => ({
-      clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(v)} />,
-      detalle: `En ${ciudadPorId(v.ciudadId).nombre}. ${v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? 'La tienes alquilada' : 'Está vacía'}. ${palabraEstado(v.estado)}. ${v.heredada ? 'La heredaste' : 'Es tuya'} desde ${v.desde}.`, acciones: enlace('Alquilar, reformar o vender', 'casa'),
+      clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(v)} bulto={BULTO.casa} />,
+      detalle: `En ${ciudadPorId(v.ciudadId).nombre}. ${v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? 'La tienes alquilada' : 'Está vacía'}. ${palabraEstado(v.estado)}. ${antiguedad(mundo, v)}. ${v.heredada ? 'La heredaste' : 'Es tuya'} desde ${v.desde}.`, acciones: enlace('Alquilar, reformar o vender', 'casa'),
     }))],
     ...([['tierra', 'Vehículos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']] as const).map(([medio, nombre]): [string, Cosa[]] => [nombre, bienes.vehiculos.filter((v) => medioDe(v.modelo) === medio).map((v) => ({
       clave: `vehiculo${v.id}`, nombre: vehiculoPorId(v.modelo).nombre, valor: valorVehiculo(mundo, v), dibujo: <DibujoVehiculo de={v.modelo} />, detalle: `${vehiculoPorId(v.modelo).que}. ${comoVaVehiculo(mundo, v)}`, acciones: <AccionesVehiculo mundo={mundo} alCambiar={alCambiar} v={v} />,

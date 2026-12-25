@@ -917,7 +917,7 @@ dialog h3.antes { margin: 18px 0 10px; }
 .manzana { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .manzana button { display: grid; min-width: 0; color: #14293b; font-weight: 700; border-radius: 0; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
 .manzana button::after { content: ''; height: 24px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) center / 100% 2px no-repeat; }
-.solar { position: relative; display: block; aspect-ratio: 160 / 110; transition: transform 260ms var(--salir); transform-origin: 50% 100%; }
+.solar { position: relative; display: block; aspect-ratio: 160 / 118; transition: transform 260ms var(--salir); transform-origin: 50% 100%; }
 .solar > svg { display: block; width: 100%; height: 100%; }
 .solar > i { position: absolute; top: 2px; right: 10%; width: 14px; height: 14px; border-radius: 50%; background: oklch(.62 .2 30); border: 2px solid #fff; }
 .parque { display: none; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }

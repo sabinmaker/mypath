@@ -11,13 +11,14 @@ import { enMoneda } from '../../../sistemas/textos';
 import { accionesCon, esMiPareja, etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
 import { Dibujo } from '../../escenas/Escenario';
+import { BULTO } from '../../escenas/realce';
 import { dibujoObjeto, VISTA_OBJETO } from '../../escenas/objetos';
 import { Medidor } from '../../Medidor';
 import { Fila, palabraEstado } from '../patrimonio/piezas';
 import { Cuidado, TiendaVehiculos } from '../patrimonio/Vehiculos';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
-export const Articulo = ({ ficha }: { ficha: FichaObjeto }) => <Dibujo clase="articulo" vista={VISTA_OBJETO} s={dibujoObjeto(ficha)} />;
+export const Articulo = ({ ficha }: { ficha: FichaObjeto }) => <Dibujo clase="articulo" vista={VISTA_OBJETO} s={dibujoObjeto(ficha)} bulto={BULTO.objeto} />;
 export const conMarca = (f: FichaObjeto) => (f.marca ? `${f.nombre}, de ${f.marca}`.replace('de Sin marca', 'sin marca') : f.nombre);
 
 function Regalar({ mundo, alCambiar, objeto, alCerrar }: Props & { objeto: Objeto; alCerrar: () => void }) {

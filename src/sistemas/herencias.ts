@@ -324,7 +324,7 @@ export const herencias: Sistema = {
         if (opcionId === 'vender') return venderComun(ctx, v);
         const era = v.uso === 'hogar';
         mundo.datos.viviendas.tuyas = mundo.datos.viviendas.tuyas.filter((x) => x !== v);
-        if (suyo) { suyo.ahorros -= mitad; suyo.casa ??= { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, debe: v.hipoteca?.pendiente ?? 0 }; }
+        if (suyo) { suyo.ahorros -= mitad; suyo.casa ??= { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, debe: v.hipoteca?.pendiente ?? 0 }; }
         ctx.emitir('dinero.mueve', { concepto: 'Reparto de la separación', importe: mitad });
         if (era) recolocar(mundo);
         return ctx.emitir('diario.anotar', { texto: `Le has dejado la casa a cambio de ${enMoneda(mundo, mitad)}. Has devuelto las llaves por el buzón.`, importante: true, tipo: 'dinero' });

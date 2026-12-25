@@ -123,7 +123,7 @@ const casa: Mira = (a, m) => {
   if (!v) return null;
   return {
     tema: 'Dinero', titulo: v.heredada ? 'Una casa heredada' : a.datos.viviendas.tuyas.length ? 'Otra casa' : 'Tu primera casa', frase: v.heredada ? 'Ahora es tuya.' : 'Te han dado las llaves.', lugar: 'salon', gente: [yo(m), ...(v.con && m.personas[v.con] ? [v.con] : [])],
-    datos: [['Vivienda', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', `${ciudadPorId(v.ciudadId).nombre}, ${ZONAS[v.zona].nombre}`], ...(v.heredada ? [] : [['Precio', enMoneda(m, v.compra)] as [string, string]]), ...(v.con && m.personas[v.con] ? [['A medias con', m.personas[v.con]!.nombre] as [string, string]] : []), ['Hipoteca', v.hipoteca ? `${enMoneda(m, v.hipoteca.cuota)} al año` : 'No tiene']],
+    datos: [['Vivienda', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', `${ciudadPorId(v.ciudadId).nombre}, ${ZONAS[v.zona].nombre}`], ['Construida', m.anio > v.construida ? `Hace ${m.anio - v.construida} ${m.anio - v.construida === 1 ? 'año' : 'años'}` : 'Este año'], ...(v.heredada ? [] : [['Precio', enMoneda(m, v.compra)] as [string, string]]), ...(v.con && m.personas[v.con] ? [['A medias con', m.personas[v.con]!.nombre] as [string, string]] : []), ['Hipoteca', v.hipoteca ? `${enMoneda(m, v.hipoteca.cuota)} al año` : 'No tiene']],
   };
 };
 const coche: Mira = (a, m) => {

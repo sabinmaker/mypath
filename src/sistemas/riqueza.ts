@@ -10,7 +10,7 @@ import { netoDe } from './ocupaciones';
 import { apuntarHito } from './pasado';
 import { elOtro, parejaActual } from './parentesco';
 import { nombreActivo } from './mercado';
-import { valorCasa, type Edificio } from './viviendas';
+import { anioConstruccion, valorCasa, type Edificio } from './viviendas';
 
 /** Lo que tiene cada una de las demás personas. La casa figura a nombre de uno solo aunque vivan dos. */
 export interface Riqueza {
@@ -45,7 +45,8 @@ function edificio(ctx: Contexto, ciudadId: string, neto: number): Edificio {
   const { azar } = ctx;
   const tipo = azar.elegirPorPeso([{ t: 'piso' as const, peso: 6 }, { t: 'duplex' as const, peso: 0.5 }, { t: 'rural' as const, peso: 0.7 }, { t: 'mansion' as const, peso: neto > 200_000 ? 5 : 0 }, { t: 'adosado' as const, peso: neto > 24_000 ? 3 : 1 }, { t: 'chalet' as const, peso: neto > 42_000 ? 2 : 0.05 }]).t;
   const metros = { piso: () => azar.entero(58, 105), duplex: () => azar.entero(85, 130), adosado: () => azar.entero(100, 150), rural: () => azar.entero(90, 170), chalet: () => azar.entero(160, 260), mansion: () => azar.entero(380, 700) }[tipo]();
-  return { tipo, metros, zona: ['chalet', 'rural', 'mansion'].includes(tipo) ? 'afueras' : azar.elegir(['centro', 'barrio', 'barrio', 'afueras'] as const), estado: azar.entero(40, 85), ciudadId, encanto: Math.round((0.9 + azar.decimal() * 0.2) * 100) / 100 };
+  const base = { tipo, metros, zona: ['chalet', 'rural', 'mansion'].includes(tipo) ? 'afueras' as const : azar.elegir(['centro', 'barrio', 'barrio', 'afueras'] as const), estado: azar.entero(40, 85), ciudadId, encanto: Math.round((0.9 + azar.decimal() * 0.2) * 100) / 100 };
+  return { ...base, construida: anioConstruccion(base, ctx.mundo.anio) };
 }
 function elegirCoche(ctx: Contexto, local: number, k: number): Riqueza['coche'] {
   const neto = local / k;

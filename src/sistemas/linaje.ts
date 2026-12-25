@@ -140,7 +140,7 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
       // La que no te corresponde se la queda otro de los que heredan.
       const suya = ajeno(`casa:${v.id}`) ? otros.find((x) => x.id === de(`casa:${v.id}`) && x.id && d.riqueza[x.id] && !d.riqueza[x.id]!.casa) : undefined;
       const quien = suya ?? otros.find((x) => x.id && d.riqueza[x.id] && !d.riqueza[x.id]!.casa && d.riqueza[x.id]!.ahorros >= valor * 0.6), donde = `${describirCasa(v)} en ${ciudadPorId(v.ciudadId).nombre}`;
-      if (quien) { d.riqueza[quien.id!]!.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, debe: v.hipoteca?.pendiente ?? 0 }; descontar(quien.id, valor); }
+      if (quien) { d.riqueza[quien.id!]!.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, debe: v.hipoteca?.pendiente ?? 0 }; descontar(quien.id, valor); }
       ctx.emitir('diario.anotar', { texto: quien ? `{persona} se queda con una de las casas (${donde.toLowerCase()}).` : `Una de las casas (${donde.toLowerCase()}) se ha vendido para poder repartir.`, tipo: 'familia', ...(quien && { personas: [quien.id!] }) });
     }
     for (const { v, valor } of t.vehiculos) if (cabe(valor) && !ajeno(`vehiculo:${v.id}`)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, desde: mundo.anio }); paga(valor); }
@@ -273,7 +273,7 @@ export const linaje: Sistema = {
     for (const v of d.viviendas.tuyas) {
       const r = v.con && !persona(mundo, v.con).fallecimiento ? d.riqueza[v.con] : null;
       if (!r || r.casa) continue;
-      r.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, debe: v.hipoteca?.pendiente ?? 0 };
+      r.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, debe: v.hipoteca?.pendiente ?? 0 };
       r.ahorros = Math.max(0, Math.round(r.ahorros - (valorCasa(mundo, v) - (v.hipoteca?.pendiente ?? 0)) * tuParte(v)));
     }
     d.linaje.traspaso = {

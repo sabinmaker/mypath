@@ -1,4 +1,4 @@
-import { AGUA, ARENA, AZUL, CIELO, CREMA, GRIS, LADRILLO, LILA, MELOCOTON, MENTA, NOCHE, ORO, PIEL, ROJO, ROSA, T, aro, en, estrella, l, nota, o, p, r, serie, sombra, type Estampa } from './base';
+import { AGUA, ARENA, AZUL, CIELO, CREMA, GRIS, LADRILLO, LILA, MELOCOTON, MENTA, NOCHE, ORO, PIEL, ROJO, ROSA, T, aro, en, estrella, l, luna, nota, o, p, r, serie, sombra, type Estampa } from './base';
 
 /** Una chaqueta de entrenar cruzada, con su cinturón. */
 const kimono = (tela: string, raya: string, cinto: string) => sombra(32, 20, 58) + p('M20 12L8 22L6 40L15 42L17 31V57H47V31L49 42L58 40L56 22L44 12L36 10H28Z', tela) + p('M28 10L37 34L47 39V31L44 24L36 10H28Z', raya) + p('M28 10L41 40H36L23 11ZM36 10L23 40H28L41 11Z', '#fff') + r(17, 38, 30, 5, cinto, 1) + p('M30 39L24 54L28 55L33 43L37 55L41 53L35 39Z', cinto);
@@ -39,5 +39,5 @@ export const DEPORTES = {
   aire: [CIELO, p('M0 64L24 20L38 44L46 32L64 64Z', '#7fa68c') + p('M24 20L31 32L26 36L22 31L17 34Z', '#fff') + o(50, 14, 6, 6, '#ffd84d') + p('M0 54Q30 46 64 56V64H0Z', '#5fa656')],
   medalla: [CREMA, p('M20 4H29L36 26H27Z', ROJO) + p('M44 4H35L28 26H37Z', AZUL) + o(32, 41, 17, 17, '#d9981f') + o(32, 41, 13.500, 13.500, '#ffd35c') + estrella(32, 41, .900, '#d9981f')],
   silbato: [MENTA, l('M44 12Q58 8 56 24', '#8b98a8', 2.400) + p('M22 22H54V32H42Q42 52 24 52T7 38Q7 22 22 22Z', '#f0c04f') + p('M22 22H54V26H22Q10 26 8 40Q6 22 22 22Z', '#ffe08a') + o(24, 38, 7, 7, T) + r(38, 22, 8, 5, T)],
-  luna: [NOCHE, o(32, 32, 16, 16, '#ffe9a8') + o(39, 27, 14, 14, NOCHE) + estrella(48, 40, .5, '#fff') + estrella(50, 14, .35, '#fff')],
+  luna: [NOCHE, luna(32, 32, 16) + estrella(48, 40, .5, '#fff') + estrella(50, 14, .35, '#fff')],
 } satisfies Record<string, Estampa>;

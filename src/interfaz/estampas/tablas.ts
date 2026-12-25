@@ -1,13 +1,14 @@
-import { oficioPorId, type Sector } from '../../datos/oficios';
+import { oficioPorId, SECTORES, type Sector } from '../../datos/oficios';
 import { TITULOS } from '../../datos/titulos';
 import type { Estampa } from './base';
 import { COSAS } from './cosas';
 import { DEPORTES } from './deportes';
 import { OCIO } from './ocio';
 import { OFICIOS_ESTAMPA } from './oficios';
+import { deSector, SECTORES_ESTAMPA } from './sectores';
 import { VEHICULOS_ESTAMPA } from './vehiculos';
 
-export const ESTAMPAS = { ...OCIO, ...DEPORTES, ...OFICIOS_ESTAMPA, ...COSAS, ...VEHICULOS_ESTAMPA };
+export const ESTAMPAS = { ...OCIO, ...DEPORTES, ...OFICIOS_ESTAMPA, ...COSAS, ...VEHICULOS_ESTAMPA, ...SECTORES_ESTAMPA };
 export type NombreEstampa = keyof typeof ESTAMPAS;
 export const estampa = (n: NombreEstampa): Estampa => ESTAMPAS[n];
 type Tabla = Record<string, NombreEstampa>;
@@ -28,9 +29,7 @@ export const DE_ALOJAMIENTO: Tabla = { camping: 'fogata', economico: 'hotelito',
 export const DE_CONCURSO: Tabla = { preguntas: 'interrogacion', cocina: 'chef', convivencia: 'tele' };
 
 /** Un dibujo por sector: todos los trabajos del mismo sector lo comparten. */
-export const DE_SECTOR: Record<Sector, NombreEstampa> = {
-  comercio: 'bolsa', hosteleria: 'elegante', turismo: 'maleta', oficina: 'carpeta', finanzas: 'monedas', sanidad: 'botiquin', cuidados: 'manos', educacion: 'pizarra', ingenieria: 'engranaje', tecnologia: 'portatil', industria: 'fabrica', construccion: 'casco', tecnicos: 'llave', transporte: 'camion', comunicacion: 'prensa', arte: 'teatro', derecho: 'balanza', ciencia: 'matraz', deporte: 'medalla', campo: 'tractor', seguridad: 'placa', publico: 'ayuntamiento', ejercito: 'boina', politica: 'urna', servicios: 'tijeras',
-};
+export const DE_SECTOR = Object.fromEntries(Object.keys(SECTORES).map((k) => [k, deSector(k as Sector)])) as Record<Sector, NombreEstampa>;
 export const estampaOficio = (id: string) => DE_SECTOR[oficioPorId(id).sector];
 export const DE_CAMPO: Tabla = { salud: 'botiquin', educacion: 'pizarra', derecho: 'balanza', empresa: 'monedas', ingenieria: 'engranaje', informatica: 'portatil', ciencias: 'matraz', letras: 'pluma', comunicacion: 'prensa', arte: 'paleta', social: 'manos', oficios: 'llave', hosteleria: 'chef', imagen: 'tijeras', deporte: 'medalla' };
 export function estampaEstudio(id: string): NombreEstampa {

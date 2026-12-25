@@ -691,13 +691,19 @@ Pedido por el usuario: ninguna pantalla sale en dos sitios. Cambia en parte D-14
 - Desaparece «Bienes»: lo tuyo está en «Patrimonio», y los vehículos se compran en Compras.
 - La casa de la ciudad ya no enseña a nadie en la ventana.
 
+### D-152. Dibujos de los sectores
+Elegidos por el usuario entre las dos propuestas de `docs/propuesta-sectores/`: la A en todos, salvo Comunicación y periodismo (B, el periódico) y Ciencia e investigación (B, el matraz).
+
+### D-153. Años de cada casa
+Pedido por el usuario: junto a los metros sale cuánto hace que se construyó cada casa, en los anuncios, en la propia y en la de alquiler. Las casas de partidas anteriores reciben también su año. Es un dato: no cambia el precio.
+
+### D-154. Todos los dibujos, con volumen
+Aprobado por el usuario tras ver las láminas de `docs/propuesta-dibujos/` («me gustan todos los dibujos»). Los edificios de «¿A dónde vas?» son nuevos; el resto son los mismos dibujos con luz, relieve y sombra. No afecta a los personajes.
+
 ## Pendientes
 
-### P-05. Dibujos de los sectores de trabajo
-**Estado:** a la espera de que el usuario elija. Dos propuestas por sector, más realistas, en `docs/propuesta-sectores/`. No están en el juego.
-
 ### P-06. Personajes menos infantiles
-**Estado:** solo un ejemplo, pedido por el usuario sin aplicarlo. Está en `docs/propuesta-personajes/`, con el código de la muestra. Siguen los personajes de D-98.
+**Estado:** diseño elegido, sin aplicar. El usuario se queda con la segunda versión y la añadirá en una versión futura, cuando lo pida. La lámina es `docs/propuesta-personajes/version-2.png` y el código completo está en `docs/propuesta-personajes/version-2/`. La primera (`ejemplo.png`) queda descartada. Mientras tanto siguen los personajes de D-98.
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.

@@ -1,16 +1,23 @@
 # Progreso
 
-Última actualización: 24 de diciembre de 2026.
+Última actualización: 25 de diciembre de 2026.
 
 ## Estado actual
+
+**Versión 0.36.0 (guardado 32): dibujos con volumen.** Terminada, a falta de que el usuario la revise. Decisiones: D-152 a D-154.
+- Dibujos elegidos para los sectores.
+- Todos los demás dibujos mejorados, con edificios nuevos en «¿A dónde vas?».
+- Cada casa dice cuánto hace que se construyó.
+- Personajes: segunda versión elegida y guardada para una versión futura, sin aplicar (P-06).
+
+**Siguiente:** lo que pida el usuario. Los acontecimientos propuestos siguen sin añadirse.
+
+### Versión 0.35.0
 
 **Versión 0.35.0 (guardado 31): cada cosa en su sitio.** Terminada, a falta de que el usuario la revise. Decisión: D-151.
 - Tu casa, Inversiones y Lotería, en Actividades; las empresas, en Trabajo y estudios.
 - Dinero se queda con Cuentas, Préstamos, Subastas y Herencia. «Bienes» desaparece.
 - Sin persona en la ventana de la casa de la ciudad.
-- Propuestas sin aplicar: dibujos de los sectores (P-05) y personajes (P-06).
-
-**Siguiente:** que el usuario elija los dibujos de los sectores y diga si quiere los personajes nuevos. Los acontecimientos propuestos siguen sin añadirse.
 
 ### Versión 0.34.0
 

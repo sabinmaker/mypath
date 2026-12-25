@@ -1724,9 +1724,9 @@ test('cada cosa lleva su imagen: planes, aficiones, trabajos, carnés, vehículo
   await page.evaluate((x) => localStorage.setItem('mi-vida-1', x), fs.readFileSync('pruebas/partidas/con-hijos.json', 'utf8'));
   await page.reload();
   await continuar(page);
-  const nav = page.getByRole('navigation', { name: 'Principal' }).getByRole('button'), sinImagen = page.locator('main .listado > li:not(:has(> svg)):visible');
+  const nav = page.getByRole('navigation', { name: 'Principal' }).getByRole('button'), sinImagen = page.locator('main .listado > li:not(:has(> :is(svg, img))):visible');
   const boton = (name: string) => page.locator('main').getByRole('button', { name, exact: true }).first();
-  const conImagenes = async () => { await expect(page.locator('main .listado > li > svg').first()).toBeVisible(); await expect(sinImagen).toHaveCount(0); await sinDesbordes(page); };
+  const conImagenes = async () => { await expect(page.locator('main .listado > li > :is(svg, img)').first()).toBeVisible(); await expect(sinImagen).toHaveCount(0); await sinDesbordes(page); };
   await nav.nth(2).click();
   for (const x of ['Planes', 'Aficiones', 'Concursos', 'Justicia', 'Inversiones']) { await boton(x).click(); await conImagenes(); }
   await nav.nth(3).click();

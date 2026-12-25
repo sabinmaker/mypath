@@ -11,11 +11,12 @@ import { enMoneda } from '../../../sistemas/textos';
 import { Dialogo } from '../../Dialogo';
 import { Medidor, palabra } from '../../Medidor';
 import { Dibujo } from '../../escenas/Escenario';
+import { BULTO } from '../../escenas/realce';
 import { dibujoMascota, VISTA_MASCOTA } from '../../escenas/mascotas';
 import { Fila, Gasto, gratis, propio } from './piezas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
-const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} />;
+const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} bulto={BULTO.mascota} />;
 const edad = (n: number) => (n === 0 ? 'menos de un año' : n === 1 ? '1 año' : `${n} años`);
 
 /** El nombre lo eliges tú. Los dados proponen uno que aún no tengas en casa. */

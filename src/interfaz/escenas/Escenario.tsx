@@ -5,10 +5,16 @@ import type { Aspecto } from '../../sistemas/aspecto';
 import { Foto } from '../Retrato';
 import type { Gesto } from '../retratos/gestos';
 import { pala } from './formas';
+import { BULTO, imagenRealzada, type Bulto } from './realce';
 import { DECORADOS, type NombreDecorado } from './decorados';
 
-/** Un dibujo de `formas.ts`. El texto es siempre nuestro, nunca del jugador. */
-export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', clase }: { vista: string; s: string; corte?: string; clase?: string }) {
+/** Un dibujo de `formas.ts`, con volumen si se pide. El texto es siempre nuestro, nunca del jugador. */
+export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', clase, bulto }: { vista: string; s: string; corte?: string; clase?: string | undefined; bulto?: Bulto }) {
+  if (bulto && s) {
+    // Lo que no se recorta puede asomar un poco por los lados.
+    const [x, y, w, h] = vista.split(' ').map(Number) as [number, number, number, number], m = corte.endsWith('meet') ? 0.12 : 0, caja = { x: x - w * m, y: y - h * m, width: w * (1 + 2 * m), height: h * (1 + 2 * m) };
+    return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false"><image {...caja} href={imagenRealzada(`${caja.x} ${caja.y} ${caja.width} ${caja.height}`, s, bulto)} /></svg>;
+  }
   return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false" dangerouslySetInnerHTML={{ __html: s }} />;
 });
 
@@ -37,12 +43,12 @@ export function Escenario({ lugar, gente, clase = '', sitios: fijos, levanta, de
   const { fondo, frente } = DECORADOS[lugar], quienes = gente.filter((g) => g !== null).slice(0, 5), sitios = fijos ?? SITIOS[quienes.length] ?? [];
   return (
     <div className={`escenario ${clase}`} aria-hidden data-lugar={lugar}>
-      <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={fondo} />
+      <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={fondo} bulto={BULTO.lugar} />
       {detras}
       {quienes.map((g, i) => (
         <span key={g.clave} className={g.ausente ? 'figura ausente' : 'figura'} style={{ left: `${sitios[i]}%`, height: `${74 * talla(g.edad)}%` }}><Foto aspecto={g.aspecto} sexo={g.sexo} edad={g.edad} elegido={!!g.elegido} gesto={g.gesto ?? null} />{levanta === i && <Pala numero={12 + i * 17} />}</span>
       ))}
-      <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={frente} />
+      <Dibujo vista="0 0 800 300" corte="xMidYMax slice" s={frente} bulto={BULTO.lugar} />
       {children}
     </div>
   );

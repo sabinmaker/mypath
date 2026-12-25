@@ -18,6 +18,7 @@ import { Opciones } from '../../Opciones';
 import { Preguntas } from '../Preguntas';
 import { Datos, Fila, palabraEstado, propio, type PropsPatrimonio } from './piezas';
 import { Dibujo } from '../../escenas/Escenario';
+import { BULTO } from '../../escenas/realce';
 import { escaparate } from '../../escenas/escaparates';
 import { DibujoVehiculo } from '../../escenas/Vehiculo';
 import { Estampa } from '../../Estampa';
@@ -107,8 +108,8 @@ export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPat
       <section>
         <h2>{COMPRAR[medio]}</h2>
         <div className="concesionarios" role="group" aria-label="Dónde comprar">
-          {suyas.map((t) => <button key={t.id} aria-pressed={donde === t.id} onClick={() => setDonde(t.id)}><Dibujo vista="0 0 160 100" corte="xMidYMid slice" s={escaparate(t.id, luce(t.modelos))} /><strong>{t.nombre}</strong><small>{t.que}</small></button>)}
-          <button aria-pressed={donde === 'usados'} onClick={() => setDonde('usados')}><Dibujo vista="0 0 160 100" corte="xMidYMid slice" s={escaparate('usados', usados[0]?.modelo)} /><strong>Segunda mano</strong><small>{usados.length ? `${usados.length} anuncios este año` : 'Sin anuncios todavía'}</small></button>
+          {suyas.map((t) => <button key={t.id} aria-pressed={donde === t.id} onClick={() => setDonde(t.id)}><Dibujo vista="0 0 160 100" corte="xMidYMid slice" s={escaparate(t.id, luce(t.modelos))} bulto={BULTO.vehiculo} /><strong>{t.nombre}</strong><small>{t.que}</small></button>)}
+          <button aria-pressed={donde === 'usados'} onClick={() => setDonde('usados')}><Dibujo vista="0 0 160 100" corte="xMidYMid slice" s={escaparate('usados', usados[0]?.modelo)} bulto={BULTO.vehiculo} /><strong>Segunda mano</strong><small>{usados.length ? `${usados.length} anuncios este año` : 'Sin anuncios todavía'}</small></button>
         </div>
         {tienda && clases.length > 1 && <div className="fichas antes" role="group" aria-label="Qué buscas">{clases.map((c) => <button key={c} aria-pressed={vista === c} onClick={() => setClase(c)}>{c}</button>)}</div>}
         <ul className="listado antes">

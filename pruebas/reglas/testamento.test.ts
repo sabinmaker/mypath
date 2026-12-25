@@ -20,7 +20,7 @@ function familia(n: number): Mundo {
     if (!m) continue;
     const y = m as Mundo;
     y.datos.sucesos.pendiente = null; y.datos.sucesos.cola = []; y.datos.herencias.testamento = null; y.datos.dinero.efectivo = 900_000; y.datos.dinero.prestamos = [];
-    recibirCasa(y, { tipo: 'piso', metros: 80, zona: 'barrio', estado: 70, ciudadId: protagonista(y).ciudadId, encanto: 1 }, null);
+    recibirCasa(y, { tipo: 'piso', metros: 80, zona: 'barrio', estado: 70, ciudadId: protagonista(y).ciudadId, encanto: 1, construida: 1990 }, null);
     if (!familias.some((f) => f.semilla === y.semilla)) familias.push(y);
   }
   return structuredClone(familias[n]!);

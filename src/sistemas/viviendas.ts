@@ -15,7 +15,7 @@ import { elOtro, parejaActual } from './parentesco';
 /** Sigue siendo tu pareja, aunque ahora viváis en ciudades distintas. */
 const conPareja = (mundo: Mundo, id: string) => { const p = parejaActual(mundo, mundo.protagonistaId); return !!p && p.tipo !== 'noviazgo' && elOtro(p, mundo.protagonistaId) === id; };
 
-export interface Edificio { tipo: TipoCasa; metros: number; zona: Zona; estado: number; ciudadId: string; /** Lo que no se ve en el anuncio: luz, vecinos, ruido. */ encanto: number }
+export interface Edificio { tipo: TipoCasa; metros: number; zona: Zona; estado: number; ciudadId: string; /** Lo que no se ve en el anuncio: luz, vecinos, ruido. */ encanto: number; /** El año en que se construyó. */ construida: number }
 export interface Hipoteca { pendiente: number; cuota: number; interes: number }
 export type Uso = 'hogar' | 'alquilada' | 'vacia';
 export interface Vivienda extends Edificio {
@@ -59,6 +59,16 @@ export const tuParte = (v: Vivienda) => (v.con ? 0.5 : 1);
 export const valorViviendas = (mundo: Mundo) => mundo.datos.viviendas.tuyas.reduce((n, v) => n + valorCasa(mundo, v) * tuParte(v), 0);
 export const deudaHipotecas = (mundo: Mundo) => Math.round(mundo.datos.viviendas.tuyas.reduce((n, v) => n + (v.hipoteca?.pendiente ?? 0) * tuParte(v), 0));
 export const hogar = (mundo: Mundo): Vivienda | null => mundo.datos.viviendas.tuyas.find((v) => v.uso === 'hogar') ?? null;
+/** Año en que se construyó una casa que se ve por primera vez en `anio`. Sale de la propia casa, sin gastar azar: cuanto peor está, más vieja suele ser. */
+export function anioConstruccion(e: Omit<Edificio, 'construida'>, anio: number): number {
+  const [min, max] = CASAS[e.tipo].anios, u = Math.abs(Math.sin(e.metros * 12.9898 + e.encanto * 7823.3 + e.estado * 3.77) * 43758.5453) % 1;
+  return anio - Math.round(min + (max - min) * u ** (0.45 + e.estado / 60));
+}
+/** «Se construyó hace 34 años». */
+export function antiguedad(mundo: Mundo, e: Edificio): string {
+  const n = Math.max(0, mundo.anio - e.construida);
+  return n === 0 ? 'Se acaba de construir' : `Se construyó hace ${n} ${n === 1 ? 'año' : 'años'}`;
+}
 export const describirCasa = (e: Edificio) => `${CASAS[e.tipo].nombre} de ${e.metros} m² ${ZONAS[e.zona].nombre}`;
 
 /** Comunidad, seguro y arreglos del año. */
@@ -194,8 +204,8 @@ export function habitar(mundo: Mundo, v: Vivienda) {
 /** Añade una casa que ya es tuya: heredada, por ejemplo. */
 export function recibirCasa(mundo: Mundo, e: Edificio, hipoteca: Hipoteca | null, datos: Partial<Vivienda> = {}): Vivienda {
   const d = mundo.datos.viviendas;
-  const { tipo, metros, zona, estado, ciudadId, encanto } = e;
-  const v: Vivienda = { tipo, metros, zona, estado, ciudadId, encanto, id: d.siguiente++, compra: valorCasa(mundo, e), reformas: 0, desde: mundo.anio, con: null, hipoteca, uso: 'vacia', vivida: 0, ...datos };
+  const { tipo, metros, zona, estado, ciudadId, encanto, construida } = e;
+  const v: Vivienda = { tipo, metros, zona, estado, ciudadId, encanto, construida, id: d.siguiente++, compra: valorCasa(mundo, e), reformas: 0, desde: mundo.anio, con: null, hipoteca, uso: 'vacia', vivida: 0, ...datos };
   d.tuyas.push(v);
   return v;
 }
@@ -242,10 +252,10 @@ function anunciar(ctx: Contexto) {
   d.ofertas = Array.from({ length: 12 }, (_, i) => {
     // Siempre hay algo pequeño y algo por reformar.
     const tipo = i === 0 ? 'estudio' as const : i < 4 ? 'piso' as const : i === 4 ? azar.elegir(['chalet', 'mansion'] as const) : azar.elegirPorPeso(tipos).tipo, [min, max] = CASAS[tipo].metros;
-    const e: Edificio = {
+    const base = {
       tipo, metros: i === 1 ? azar.entero(45, 65) : azar.entero(min, max), zona: i === 1 ? 'afueras' : azar.elegir(CASAS[tipo].zonas), ciudadId,
       estado: i === 1 ? azar.entero(20, 45) : azar.entero(30, 92), encanto: Math.round((0.86 + azar.decimal() * 0.28) * 100) / 100,
-    };
+    }, e: Edificio = { ...base, construida: anioConstruccion(base, mundo.anio) };
     return { ...e, id: d.siguiente++, precio: Math.round((valorCasa(mundo, e) * (0.97 + azar.decimal() * 0.1)) / 1000) * 1000 };
   }).sort((a, b) => a.precio - b.precio);
 }

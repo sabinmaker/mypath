@@ -1,0 +1,23 @@
+import {rolldown} from 'file:///RUTA bitlife/node_modules/rolldown/dist/index.mjs';
+import {createRequire} from 'module';import fs from 'fs';
+const {chromium}=createRequire('RUTA bitlife/package.json')('playwright');
+const R='RUTA bitlife/src/';
+fs.writeFileSync('per.ts',`import {dibujar as A} from '${R}interfaz/retratos/dibujo';import {dibujar as B} from './r3/dibujo';import {poseDe} from '${R}interfaz/retratos/pose';import {luz} from '${R}interfaz/luz';
+const base={raices:{},genes:{pelo:['castano','castano'],ojos:['marron','marron']},altura:170,origen:[100,0,0],piel:18,pelo:'castano',ojos:'marron',rizo:0,peinado:'corto',barba:'afeitado',ceja:0,rasgos:Array(40).fill(0),peso:0,calvicie:0,gafas:0,pecas:0,semilla:1};
+(window as any).pon=(host:HTMLElement,cual:string,x:any,w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='width:100%;display:block';(cual==='a'?A:B)(c.getContext('2d')!,poseDe({...(window as any).BASE,...x.a},x.s,x.e,true),w,h,false,null);Object.assign(host.style,{});for(const [k,v] of Object.entries(luz(x.e)))host.style.setProperty(k,v as string);host.appendChild(c)};(window as any).BASE0=base;`);
+const b=await rolldown({input:'per.ts',platform:'browser'});await b.write({file:'per.js',format:'iife',name:'z'});
+const mundo=JSON.parse(fs.readFileSync('RUTA bitlife/pruebas/partidas/con-cosas.json','utf8'));
+const busca=(o)=>{if(typeof o==='string'&&o[0]==='{'){try{o=JSON.parse(o)}catch{return null}}if(!o||typeof o!=='object')return null;if(o.aspecto&&typeof o.aspecto==='object'&&true)return o;for(const v of Object.values(o)){const r=busca(v);if(r)return r}return null};
+const datos=busca(mundo),todos=Object.values(datos.aspecto);const BASE=todos[0];
+const PEL=process.argv[2]?[]:null;
+const PA=process.argv[2]??'melenita',PB=process.argv[3]??'texturizado';const G=[
+ {n:'Mujer, 26 años',s:'mujer',e:26,a:{...todos[3],piel:16,origen:[100,0,0],pelo:'castano',ojos:'verde',peinado:PA,rizo:1,pecas:25,gafas:0,peso:-5,looks:undefined}},
+ {n:'Hombre, 34 años',s:'hombre',e:34,a:{...todos[5],piel:26,origen:[100,0,0],pelo:'negro',ojos:'marron',peinado:PB,rizo:0,barba:'sombra',gafas:0,peso:5,calvicie:0,looks:undefined}},
+ {n:'Mujer, 41 años',s:'mujer',e:41,a:{...todos[7],piel:80,origen:[5,95,0],pelo:'negro',ojos:'marron',peinado:'afroCorto',rizo:3,gafas:0,looks:undefined}},
+ {n:'Niña, 9 años',s:'mujer',e:9,a:{...todos[2],piel:34,origen:[70,0,30],pelo:'castano',ojos:'marron',peinado:'cola',rizo:0,gafas:0,looks:undefined}},
+ {n:'Hombre, 70 años',s:'hombre',e:70,a:{...todos[9],piel:20,origen:[60,0,40],pelo:'castano',ojos:'marron',peinado:'corto',rizo:0,barba:'afeitado',gafas:2,calvicie:.4,looks:undefined}}];
+const n=await chromium.launch({channel:'chrome'}),p=await n.newPage({viewport:{width:1640,height:900},deviceScaleFactor:1.25});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.setContent('<body style="margin:0;padding:28px 32px;font-family:Segoe UI;background:#f8fbfc;color:#14252f"><h1 style="margin:0 0 4px;font-size:30px">Personajes, segunda versión</h1><p style="margin:0 0 20px;font-size:18px;color:#4a5b66">Las mismas cinco personas. Arriba, como son ahora; abajo, la nueva versión.</p><div id="g" style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px 18px"></div>');
+await p.addScriptTag({path:'per.js'});
+await p.evaluate(([G,B])=>{window.BASE=B;const g=document.getElementById('g');for(const cual of ['a','b'])for(const x of G){const f=document.createElement('div'),d=document.createElement('div');d.style.cssText='border-radius:20px;overflow:hidden;background:'+(cual==='a'?'var(--fondo)':'radial-gradient(circle at 40% 30%, color-mix(in oklab, var(--fondo), white 45%), var(--fondo) 75%)');f.append(d);const t=document.createElement('p');t.style.cssText='margin:6px 2px 0;font-size:16px';t.innerHTML='<b>'+(cual==='a'?'Ahora':'Nueva')+'.</b> '+x.n;f.append(t);g.append(f);window.pon(d,cual,x,680,780)}},[G,BASE]);
+await p.waitForTimeout(500);await p.screenshot({path:'personajes3.png',fullPage:true});await n.close();
