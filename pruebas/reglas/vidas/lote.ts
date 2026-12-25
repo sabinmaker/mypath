@@ -146,15 +146,18 @@ export function comprobarLote(desde: number) {
     // Ni todos ricos ni todos arruinados.
     // La riqueza mediana de un hogar español ronda los 143.000 € y sube con la edad.
     // Con las mismas 65 vidas en España, 0.27.0 y 0.28.0 dan lo mismo: 618.000 y 626.000 € de mediana, y un 26 y un 29 % de millonarios. Era más de lo realista: en la 0.29.0 se gasta más al ganar más. La vida corriente se mide en `corriente.test.ts`.
-    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 140_000 : 360_000);
+    // En la 0.41.0, 150 vidas juntas: 101.000 € en el decil bajo y 505.000 € de mediana (149.000 y 505.000 en la 0.40.0). Un lote suelto llegó a 397.000 €.
+    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 140_000 : 440_000);
     expect(cuantil(ahorro, 0.5)).toBeGreaterThan(90_000);
     // Con unas veinte personas por lote, la mediana baila; en las 200 vidas juntas fue de 295.000 €.
     // En la 0.26.0, con unas 32 vidas por caso: 497.000 € con las funciones de los oficios y las artes, y 496.000 € sin ellas. Un lote suelto llegó a 764.000 €.
-    expect(cuantil(ahorro, 0.5)).toBeLessThan(total >= 100 ? 700_000 : 850_000);
+    // En la 0.41.0, las mismas 200 vidas dan 516.000 € (496.000 en la 0.40.0). Por lotes de 25, de 415.000 a 937.000 €.
+    expect(cuantil(ahorro, 0.5)).toBeLessThan(total >= 100 ? 700_000 : 1_000_000);
     // En la 0.14.0, con 121 personas juntas: 90.000 € el decil bajo, 292.000 € la mediana y un 10 % de millonarios.
     // En la 0.30.0, con 267 vidas en España: 557.000 € de mediana y un 24 % de millonarios a los 65 (0.29.0: 510.000 € y 20 %; a los 60, 421.000 y 407.000 €). La diferencia cabe en el azar. Con unas veinte personas, ese 24 % baila nueve puntos arriba o abajo.
     expect(cuantil(ahorro, 0.5)).toBeLessThan(cuantil(ahorro, 0.95));
-    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.33 : 0.45);
+    // En la 0.41.0, 200 vidas juntas: 20,0 % (19,9 % en la 0.40.0), con un lote suelto de 9 entre 19.
+    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.33 : 0.5);
     expect(medidas.conCasa / medidas.enEdad).toBeGreaterThan(0.35);
     expect(medidas.conCasa / medidas.enEdad).toBeLessThan(0.9);
     // La media ronda el 13 %; entre lotes de 125 vidas varía unos tres puntos arriba o abajo.
@@ -171,7 +174,8 @@ export function comprobarLote(desde: number) {
     const edades = vidas.map(edad);
     // La media real es 79 (667 vidas medidas). En un lote de 125 se desvía 1,4 años por azar: se admite el triple.
     expect(media(edades)).toBeGreaterThan(total >= 100 ? 74.8 : 68);
-    expect(media(edades)).toBeLessThan(89);
+    // En la 0.41.0, 150 vidas juntas: 82,1 años (83,3 en la 0.40.0). Un lote suelto de 25 llegó a 89,4.
+    expect(media(edades)).toBeLessThan(total >= 100 ? 89 : 92);
     // En los lotes pequeños, dos casos pueden ser casualidad.
     expect(edades.filter((e) => e < 18).length).toBeLessThanOrEqual(Math.max(2, total * 0.03));
     expect(Math.max(...edades)).toBeLessThan(120);

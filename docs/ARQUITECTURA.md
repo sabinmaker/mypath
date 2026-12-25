@@ -499,3 +499,14 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `sistemas/seleccion.ts` actúa al cerrar la temporada (`deportes.cerrado`): convoca, juega y reparte el resto de torneos. Lo tuyo está en `atleta.seleccion` y los campeones en `deportes.selecciones`. Un torneo a medias queda en `enJuego` hasta que se responde.
 - `sistemas/dopaje.ts`: los números están juntos en `DOPAJE`. `dosis` guarda lo que sube cada habilidad para poder quitarlo. `sancionado`, en `atleta.ts`, cierra todas las formas de competir.
 - Todos estos datos son opcionales, así que el guardado sigue en la versión 32.
+
+### Familia, empresas y trabajos por dentro (0.41.0)
+- `celebraciones.ts`, `hijos.ts` y `consulta.ts`: celebraciones, adopción e independencia, y compra de casa con la pareja. Todo son decisiones con `espera`; siempre queda una opción sin `no`.
+- `rivales.ts`, `anfitrion.ts` y `podcast.ts`, con sus textos en `datos/`.
+- `plantilla.ts` y `datos/propio.ts`: catálogo, ideas, encargos y personal de cada negocio. Los platos están en `datos/cocina.ts` y sus dibujos en `estampas/platos.ts`.
+- `casos.ts` con `datos/casos.ts` y `datos/juicios.ts`: un caso al año por oficio.
+- `destinos.ts`: teletrabajo (ventaja `remoto`) y traslados. `conserva` guarda la antigüedad mientras dura la mudanza.
+- `misiones.ts`: astronauta y espía, con los pasos como decisiones encadenadas.
+- `partidas.ts`, `datos/ajedrez.ts`, `datos/poker.ts` y `datos/practico.ts`: las reglas de cada juego, separadas de su pantalla.
+- `aparte.ts`: azar propio para lo que ocurre sin el jugador, para no alterar el resto de la vida.
+- Todos los datos nuevos son opcionales, así que el guardado sigue en la versión 32.

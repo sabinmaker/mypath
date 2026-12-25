@@ -13,7 +13,9 @@ import { efectoMundo } from './noticias';
 import { porLey } from './legislacion';
 import { caracterDe, porRasgos, soltura } from './caracter';
 import { autogestion, asuntoDelAnio, responderAsunto } from './consejo';
+import type { Cocina } from '../datos/cocina';
 import type { Linea } from './dinero';
+import { efectoEquipo, efectoOferta, type LoPropio } from './plantilla';
 import { tusTitulos } from './estudios';
 import { paisDe, redondo } from './lugar';
 import { demandaGeneral, vacasFlacas } from './mercado';
@@ -26,7 +28,7 @@ import { amistades, esFamilia, esMiPareja } from './vinculos';
 /** Quien tiene una parte. `id` está si es alguien que conoces. */
 export interface Socio { id: string | null; nombre: string; /** De 0 a 1. */ parte: number }
 export interface Director { nombre: string; sexo: Sexo; nacido: number; gestion: number; experiencia: number; fiabilidad: number; sueldo: number; desde: number }
-export interface Empresa {
+export interface Empresa extends LoPropio {
   id: number;
   tipo: string;
   nombre: string;
@@ -78,7 +80,9 @@ declare module '../motor/tipos' {
   }
   interface Eventos {
     /** `director`: a cuál de los candidatos del año pones al frente. `extra`: lo que pones además de lo mínimo. */
-    'empresa.abrir': { tipo: string; nombre: string; socios: { id: string; parte: number }[]; director?: number | null; ciudadId?: string; extra?: number };
+    /** Volver a levantar una que quebró o cerraste. */
+    'empresa.refundar': { nombre: string };
+    'empresa.abrir': { tipo: string; nombre: string; socios: { id: string; parte: number }[]; director?: number | null; ciudadId?: string; extra?: number; cocina?: Cocina };
     'empresa.ajustar': { id: number; empleados?: number; precios?: Precios; publicidad?: boolean; reparto?: Reparto; delega?: boolean };
     'empresa.aportar': { id: number; importe: number };
     'empresa.ampliar': { id: number; ciudadId?: string };
@@ -140,13 +144,14 @@ const plazas = (mundo: Mundo, e: Empresa) => {
 export interface CuentasEmpresa { ventas: number; genero: number; sueldos: number; direccion: number; fijos: number; publicidad: number; intereses: number; beneficio: number; faltanManos: boolean; demanda: number }
 /** Cuentas de un año. `suerte` es 1 si va como se espera. */
 export function cuentasEmpresa(mundo: Mundo, e: Empresa, suerte = 1): CuentasEmpresa {
+  const vende = efectoOferta(mundo, e), gente = efectoEquipo(e);
   const f = fichaDe(mundo, e), p = PRECIOS[e.precios], mando = direccion(mundo, e), edad = mundo.anio - e.desde;
   const arranque = edad <= 1 ? 0.68 : edad === 2 ? 0.88 : 1;
-  const demanda = EXIGENCIA * f.mercado * plazas(mundo, e) * e.tiron * (0.45 + e.fama * 0.011) * (1.12 - e.rivales * 0.003) * p.clientes * (e.publicidad ? 1.1 : 1) * (0.72 + mando * 0.28) * arranque * demandaGeneral(mundo) * (1 + efectoMundo(mundo, 'demanda')) * suerte + (e.contrato ? f.mercado * e.contrato.extra : 0);
-  const capacidad = f.porPersona * (e.empleados + (e.director ? manos(e) : mando));
+  const demanda = EXIGENCIA * f.mercado * plazas(mundo, e) * e.tiron * vende.clientes * (0.45 + e.fama * 0.011) * (1.12 - e.rivales * 0.003) * p.clientes * (e.publicidad ? 1.1 : 1) * (0.72 + mando * 0.28) * arranque * demandaGeneral(mundo) * (1 + efectoMundo(mundo, 'demanda')) * suerte + (e.contrato ? f.mercado * e.contrato.extra : 0);
+  const capacidad = f.porPersona * (e.empleados * gente.rinde + (e.director ? manos(e) : mando));
   const ventas = Math.round(Math.min(demanda, capacidad));
   const enGrupo = e.grupo !== null && mundo.datos.empresas.tuyas.filter((x) => x.grupo === e.grupo).length > 1;
-  const genero = Math.round(ventas * (1 - limitar(f.margen + p.margen, 0.1, 0.97))), sueldos = e.empleados * costeEmpleado(mundo, e), dirige = e.director?.sueldo ?? 0;
+  const genero = Math.round(ventas * (1 - limitar(f.margen + p.margen + vende.margen, 0.1, 0.97))), sueldos = Math.round((e.empleados + gente.sueldos) * costeEmpleado(mundo, e)), dirige = e.director?.sueldo ?? 0;
   // En un grupo se comparten oficinas, seguros y proveedores.
   const fijos = Math.round(f.fijos * e.locales * (enGrupo ? 0.95 : 1)), publicidad = e.publicidad ? Math.round(f.mercado * e.locales * 0.035) : 0, intereses = Math.round((e.deuda?.pendiente ?? 0) * (e.deuda?.interes ?? 0));
   return { ventas, genero, sueldos, direccion: dirige, fijos, publicidad, intereses, beneficio: ventas - genero - sueldos - dirige - fijos - publicidad - intereses, faltanManos: demanda > capacidad * 1.05, demanda };
@@ -237,7 +242,7 @@ const general = (mundo: Mundo): string | null =>
   protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, protagonista(mundo)) < 18 ? 'Podrás llevar un negocio a los 18 años'
     : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null;
 const falta = (mundo: Mundo, importe: number) => (mundo.datos.dinero.efectivo < importe ? `Necesitas ${enMoneda(mundo, importe)}` : null);
-const mandar = (mundo: Mundo, e: Empresa) => general(mundo) ?? (mandas(e) ? null : 'Con menos de la mitad no decides tú');
+export const mandar = (mundo: Mundo, e: Empresa) => general(mundo) ?? (mandas(e) ? null : 'Con menos de la mitad no decides tú');
 
 /** `suya`: la parte del capital que ponen los socios. */
 export function motivoNoAbrir(mundo: Mundo, tipo: string, suya: boolean | number, { director = false, ciudadId, extra = 0 }: { director?: boolean; ciudadId?: string; extra?: number } = {}): string | null {
@@ -250,6 +255,27 @@ export function motivoNoAbrir(mundo: Mundo, tipo: string, suya: boolean | number
     if (f.pide && !TITULOS.some((x) => titulos.includes(x.id) && x.campo === f.pide!.campo && RANGO[x.nivel] >= RANGO[f.pide!.nivel])) return 'Te faltan los estudios que exige. Con un director no hacen falta';
   }
   return falta(mundo, Math.round(f.inversion * (1 - (suya === true ? 0.5 : Number(suya)))) + extra);
+}
+const ANIOS_REFUNDAR = 8;
+/** Con lo aprendido y material de segunda mano, volver cuesta la mitad. */
+export const costeRefundar = (mundo: Mundo, tipo: string) => Math.round((negocioEn(mundo, tipo).inversion * 0.5) / 100) * 100;
+export function motivoNoRefundar(mundo: Mundo, nombre: string): string | null {
+  const p = mundo.datos.empresas.pasadas.findLast((x) => x.nombre === nombre && x.fin !== 'venta');
+  return !p ? 'No tienes nada que recuperar' : mundo.anio - p.hasta > ANIOS_REFUNDAR ? 'Ha pasado demasiado tiempo' : motivoNoAbrir(mundo, p.tipo, 0.5);
+}
+function refundar(ctx: Contexto, nombre: string) {
+  const { mundo } = ctx, d = mundo.datos.empresas, no = motivoNoRefundar(mundo, nombre), p = d.pasadas.findLast((x) => x.nombre === nombre && x.fin !== 'venta');
+  exigir(no);
+  const coste = costeRefundar(mundo, p!.tipo), yo = protagonista(mundo);
+  d.pasadas = d.pasadas.filter((x) => x !== p);
+  d.tuyas.push({
+    id: d.siguiente++, tipo: p!.tipo, nombre, desde: mundo.anio, capital: coste, ciudadId: yo.ciudadId, socios: [], director: null, delega: false, empleados: 0, locales: 1, otras: [], rivales: 0, fama: 34,
+    tiron: 1, contrato: null, caja: Math.round(coste * 0.4), deuda: null, precios: 'normales', publicidad: false, reparto: 'todo', puesto: coste, cobrado: 0, grupo: null, historial: [],
+  });
+  ctx.emitir('dinero.mueve', { concepto: 'Dinero para tus empresas', importe: -coste });
+  ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 9 });
+  ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { disciplina: 1 } });
+  ctx.emitir('diario.anotar', { texto: `Has vuelto a abrir ${nombre} desde cero. Mismo letrero, local más pequeño y ninguna deuda.`, importante: true, tipo: 'dinero' });
 }
 /** Quién aceptaría entrar: gente cercana, adulta y con ahorros. */
 export const posiblesSocios = (mundo: Mundo, tipo: string, parte = 0.5): string[] => {
@@ -300,6 +326,14 @@ const suya = (mundo: Mundo, id: number) => {
 };
 const exigir = (motivo: string | null) => { if (motivo) throw new Error(motivo); };
 
+/** Consecuencia de algo que ha hecho la empresa. */
+export function cambioEnEmpresa(e: Empresa, { fama = 0, clientes = 1, caja = 0 }: { fama?: number; clientes?: number; caja?: number }) {
+  e.caja += Math.round(caja);
+  e.fama = Math.round(limitar(e.fama + fama));
+  e.tiron = Math.round(limitar(e.tiron * clientes, 0.25, 3) * 1000) / 1000;
+}
+export const tuEmpresa = suya;
+
 // ---------- Lo que le pasa a una empresa ----------
 
 const COMISION_VENTA = 0.03;
@@ -319,7 +353,17 @@ export function terminar(ctx: Contexto, e: Empresa, fin: 'venta' | 'cierre' | 'q
   ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: fin === 'venta' ? (tuyo > e.puesto ? 8 : 0) : fin === 'cierre' ? -5 : parte >= 0.5 ? -12 : -5 });
   if (fin === 'quiebra') {
     for (const s of e.socios) if (s.id) ctx.emitir('vinculo.cambia', { personaId: s.id, cercania: -16 });
-    if (parte >= 0.5) { ctx.emitir('reputacion.cambia', { puntos: -5 }); ctx.emitir('dinero.historial', { puntos: -10 }); }
+    if (parte >= 0.5) {
+      ctx.emitir('reputacion.cambia', { puntos: -5 }); ctx.emitir('dinero.historial', { puntos: -10 }); ctx.emitir('estres.cambia', { puntos: 8 });
+      const coste = costeRefundar(mundo, e.tipo), impide = motivoNoAbrir({ ...mundo, datos: { ...mundo.datos, dinero: { ...mundo.datos.dinero, efectivo: mundo.datos.dinero.efectivo + tuyo }, sucesos: { ...mundo.datos.sucesos, pendiente: null } } }, e.tipo, 0.5);
+      if (!impide || /^Necesitas/.test(impide)) ctx.emitir('decision.plantear', {
+        origen: 'empresas', sucesoId: `refundar:${e.nombre}`, espera: true, texto: `${e.nombre} ha quebrado. Has entregado las llaves y sobre la mesa quedan el letrero y una libreta con todo lo que has aprendido.`,
+        opciones: [
+          { id: 'si', texto: 'Empezar de cero con el mismo nombre', detalle: `Un local pequeño y sin personal: ${enMoneda(mundo, coste)}`, ...(impide && { no: impide }) },
+          { id: 'luego', texto: 'Ahora no', detalle: `Podrás volver a levantarla durante ${ANIOS_REFUNDAR} años` },
+        ],
+      });
+    }
   }
   ctx.emitir('diario.anotar', {
     texto: fin === 'venta' ? `Has vendido ${parte < 1 ? 'tu parte de ' : ''}${e.nombre} ${tiempo}. Te llevas ${enMoneda(mundo, tuyo)}.` : fin === 'cierre' ? `Has cerrado ${e.nombre} ${tiempo}. Has bajado la persiana despacio.`
@@ -367,7 +411,7 @@ function pasarAnio(ctx: Contexto, e: Empresa): number {
   // Donde se gana dinero acaba llegando competencia.
   e.rivales = Math.round(limitar(e.rivales + (40 - e.rivales) * 0.12 + (c.beneficio > c.ventas * 0.15 ? 2 : -1) + azar.normal(6), 5, 95));
   const quien = d ? 32 + d.gestion * 0.34 + d.experiencia * 0.1 : 34 + atributos[f.atributo] * 0.3 + (f.habilidad ? (habilidades[f.habilidad] ?? 0) * 0.12 : 0) + (soltura(c0, 'negocios') - 20) * 0.22 + porRasgos(mundo, yo, 'negocio') + atencion(mundo) * 10;
-  const meta = quien + (c.faltanManos ? -9 : 0) + PRECIOS[e.precios].fama * 3 - Math.min(14, (e.locales - 1) * (d ? 0.8 : 1.5));
+  const meta = quien + efectoEquipo(e).fama + (c.faltanManos ? -9 : 0) + PRECIOS[e.precios].fama * 3 - Math.min(14, (e.locales - 1) * (d ? 0.8 : 1.5));
   e.fama = Math.round(limitar(e.fama + (meta - e.fama) * 0.3 + azar.normal(4) + (e.publicidad ? 1.5 : 0)));
   const saca = Math.round(repartible(mundo, e)), parte = parteEmpresa(e);
   e.caja -= saca;
@@ -470,6 +514,12 @@ export const empresas: Sistema = {
     },
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       if (origen !== 'empresas') return;
+      if (sucesoId.startsWith('refundar:')) {
+        if (opcionId !== 'si') return;
+        // Entre la quiebra y la respuesta puede haber cambiado algo.
+        const no = motivoNoRefundar(ctx.mundo, sucesoId.slice(9));
+        return no ? ctx.emitir('diario.anotar', { texto: `Querías volver a levantar ${sucesoId.slice(9)}, pero ahora mismo no puedes. ${no}.`, menor: true }) : refundar(ctx, sucesoId.slice(9));
+      }
       const { mundo, azar } = ctx, [que, id] = sucesoId.split(':'), e = mundo.datos.empresas.tuyas.find((x) => x.id === Number(id));
       if (!e) return;
       if (que === 'rescate') {
@@ -494,7 +544,8 @@ export const empresas: Sistema = {
       ctx.emitir('diario.anotar', { texto: r.texto, decision: DILEMAS.find((x) => x.id === que)!.texto.replaceAll('{negocio}', e.nombre), tipo: 'dinero' });
     },
 
-    'empresa.abrir'(ctx, { tipo, nombre, socios, director = null, ciudadId, extra = 0 }) {
+    'empresa.refundar': (ctx, { nombre }) => refundar(ctx, nombre),
+    'empresa.abrir'(ctx, { tipo, nombre, socios, director = null, ciudadId, extra = 0, cocina }) {
       const { mundo, azar } = ctx, d = mundo.datos.empresas, yo = protagonista(mundo), sede = ciudadId ?? yo.ciudadId, f = negocioEn(mundo, tipo, sede), suyo = partes(socios.reduce((n, s) => n + s.parte, 0)), dirige = director === null ? null : d.candidatos[director];
       exigir(dirige === undefined ? 'Esa persona ya ha encontrado otro trabajo' : !(suyo >= 0 && suyo < 1) || !(extra >= 0) || new Set(socios.map((s) => s.id)).size < socios.length ? 'Ese reparto no es posible' : motivoNoAbrir(mundo, tipo, suyo, { director: !!dirige, ciudadId: sede, extra }));
       for (const s of socios) if (!(s.parte > 0) || !posiblesSocios(mundo, tipo, s.parte).includes(s.id)) throw new Error('Esa persona no puede entrar en el negocio');
@@ -504,7 +555,7 @@ export const empresas: Sistema = {
         id: d.siguiente++, tipo, nombre: limpioNombre, desde: mundo.anio, capital: f.inversion + Math.round(extra), ciudadId: sede, socios: socios.map((s) => ({ id: s.id, nombre: persona(mundo, s.id).nombre, parte: partes(s.parte) })), director: null, delega: false, empleados: manos, locales: 1, otras: [], fama: 45, rivales: azar.entero(25, 60),
         // Casi todos son corrientes. Alguno, muy de vez en cuando, es extraordinario.
         tiron: Math.round(limitar(Math.exp(azar.normal(VARIEDAD) - 0.03), 0.35, 2.8) * 1000) / 1000, contrato: null,
-        caja: Math.round(f.inversion * 0.25) + Math.round(extra), deuda: null, precios: 'normales', publicidad: false, reparto: 'todo', puesto: pones, cobrado: 0, grupo: null, historial: [],
+        caja: Math.round(f.inversion * 0.25) + Math.round(extra), deuda: null, precios: 'normales', publicidad: false, reparto: 'todo', puesto: pones, cobrado: 0, grupo: null, historial: [], ...(cocina && tipo === 'restaurante' && { cocina }),
       };
       if (dirige) { nombrarDirector(ctx, e, dirige); d.candidatos = d.candidatos.filter((x) => x !== dirige); }
       d.tuyas.push(e);

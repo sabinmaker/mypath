@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { PLAZOS_PRESTAMO } from '../../../datos/precios';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
-import { amortizarPrestamo, cancelarPrestamo, moverDinero, pedirPrestamo } from '../../../sistemas';
-import { cuotaDe, deudaTotal, importesPrestamo, interesPrestamo, motivoNoPrestamo, puedePedir } from '../../../sistemas/dinero';
+import { amortizarPrestamo, cancelarPrestamo, declararseEnQuiebra, moverDinero, pedirPrestamo } from '../../../sistemas';
+import { cuotaDe, deudaTotal, importesPrestamo, interesPrestamo, motivoNoPrestamo, motivoNoQuiebra, puedePedir } from '../../../sistemas/dinero';
 import { motivoNoDinero, paraDinero } from '../../../sistemas/propuestas';
 import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta } from '../../../sistemas/vinculos';
 import { describirCasa } from '../../../sistemas/viviendas';
+import { Dialogo } from '../../Dialogo';
 import { Medidor, palabra } from '../../Medidor';
 import { Opciones } from '../../Opciones';
 import { CampoDinero, Datos, porcentaje, type PropsPatrimonio } from './piezas';
@@ -56,6 +57,23 @@ function EntreConocidos({ mundo, alCambiar }: PropsPatrimonio) {
   );
 }
 
+/** Que un juez cancele lo que no puedes pagar. */
+function Quiebra({ mundo, alCambiar }: PropsPatrimonio) {
+  const [abierto, setAbierto] = useState(false), no = motivoNoQuiebra(mundo);
+  return (
+    <section>
+      <h2>Declararte en quiebra</h2>
+      <p className="tranquilo">Se vende lo que tengas, un juez cancela el resto y empiezas de cero.</p>
+      {no && <p className="impide">{no}.</p>}
+      <div className="acciones"><button className="boton delicado" disabled={!!no} onClick={() => setAbierto(true)}>Declararte en quiebra</button></div>
+      {abierto && <Dialogo titulo="¿Declararte en quiebra?" alCerrar={() => setAbierto(false)}>
+        <p>Perderás tus ahorros, tus inversiones, tus vehículos y, si no alcanza, tu casa. Los bancos no te prestarán en años. A cambio, dejarás de deber dinero.</p>
+        <div className="acciones"><button className="boton principal" onClick={() => { setAbierto(false); alCambiar(declararseEnQuiebra(mundo)); }}>Empezar de cero</button><button className="boton suave" onClick={() => setAbierto(false)}>Cancelar</button></div>
+      </Dialogo>}
+    </section>
+  );
+}
+
 export function Deudas(props: PropsPatrimonio) {
   const { mundo, alCambiar } = props, yo = protagonista(mundo), { prestamos, efectivo, credito } = mundo.datos.dinero, viva = !yo.fallecimiento, casas = mundo.datos.viviendas.tuyas.filter((v) => v.hipoteca), total = deudaTotal(mundo);
   if (edadDe(mundo, yo) < 18) return <section><h2>Préstamos</h2><p className="tranquilo">Podrás pedir y prestar dinero a los 18 años.</p></section>;
@@ -84,6 +102,7 @@ export function Deudas(props: PropsPatrimonio) {
       </section>
       {viva && <Pedir {...props} />}
       {viva && <EntreConocidos {...props} />}
+      {viva && total > 0 && <Quiebra {...props} />}
     </>
   );
 }

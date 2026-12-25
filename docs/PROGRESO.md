@@ -4,6 +4,18 @@
 
 ## Estado actual
 
+**Versión 0.41.0 (guardado 32): familia, empresas y trabajos por dentro.** Terminada, a falta de que el usuario la revise. Decisiones: D-169 a D-181.
+- Familia: despedida, luna de miel, bienvenida con padrinos, dar en adopción, casa consultada con la pareja e hijos que se independizan.
+- Vida social: rivales de por vida, fiestas en casa y pódcast.
+- Empresas: funciones propias de los 30 negocios, carta del restaurante, personal con rendimiento y empezar de cero tras una quiebra.
+- Trabajo: un caso al año en cada oficio, juicios, teletrabajo, traslados, astronauta y espía.
+- Minijuegos: póker, dardos, ajedrez y práctico de conducir.
+- Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
+
+**Siguiente:** lo que pida el usuario. Quedan aplazados el entrenador personal (P-08), los personajes nuevos (P-06) y los secretos e inquilinos (P-10).
+
+### Versión 0.40.0
+
 **Versión 0.40.0 (guardado 32): selección nacional y dopaje.** Terminada, a falta de que el usuario la revise. Decisiones: D-166 a D-168.
 - Tu país te llama si tienes nivel, con los torneos en su año y los Juegos Olímpicos.
 - Decisiones antes del torneo, en el primer cruce y en la final.

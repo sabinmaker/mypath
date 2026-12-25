@@ -10,6 +10,8 @@ import { acompanantes, conQuien, costePlan, motivoNoPlan, reqPlan } from '../../
 import { esHabitual, sitiosCerrados, tusSitios } from '../../../sistemas/sitios';
 import { etiqueta, vinculoCon } from '../../../sistemas/vinculos';
 import { Hitos } from '../Pasado';
+import { FiestaEnCasa } from './FiestaEnCasa';
+import { Partidas } from './Partidas';
 import { Fila, Gasto, gratis } from './piezas';
 import { Estampa } from '../../Estampa';
 import { DE_CATEGORIA_PLAN, DE_PLAN, DE_SITIO } from '../../estampas/tablas';
@@ -70,6 +72,8 @@ export function Planes(props: Props) {
           <ul className="listado">{posibles.filter((p) => p.categoria === categoria).map(fila)}</ul>
         </section>
       )}
+      <Partidas mundo={mundo} alCambiar={alCambiar} />
+      <FiestaEnCasa mundo={mundo} alCambiar={alCambiar} />
       <Sitios {...props} />
     </>
   );

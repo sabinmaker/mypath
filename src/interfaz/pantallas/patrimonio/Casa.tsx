@@ -3,8 +3,9 @@ import { ciudadPorId } from '../../../datos/paises';
 import { NOMBRE_VIVIENDA, type TipoVivienda } from '../../../datos/precios';
 import { ENTRADAS, GASTOS_VENTA, PLAZOS, REFORMAS, type Reforma } from '../../../datos/viviendas';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
-import { alquilarCasa, cancelarHipoteca, comprarCasa, mudarse, reformarCasa, usarCasa, venderCasa } from '../../../sistemas';
+import { alquilarCasa, cancelarHipoteca, comprarCasa, comprarSinPreguntar, consultarCasa, mudarse, reformarCasa, usarCasa, venderCasa } from '../../../sistemas';
 import { conviviente, costeMudanza, costeVivienda, motivoNoMudar, padresVivos } from '../../../sistemas/dinero';
+import { conQuienConsultar } from '../../../sistemas/consulta';
 import { aqui as enLugar } from '../../../sistemas/lugar';
 import { enMoneda } from '../../../sistemas/textos';
 import {
@@ -28,7 +29,8 @@ function Anuncio({ mundo, alCambiar, oferta, trato: primero, alCerrar }: PropsPa
   const pareja = conviviente(mundo), aMedias = quien === 'medias', e = Number(entrada), renta = alquilerCasa(mundo, oferta), seAlquila = oferta.estado >= ESTADO_ALQUILABLE;
   const compra = { ofertaId: oferta.id, entrada: e, plazo: Number(plazo), uso, aMedias }, comprando = trato === 'compra';
   const p = presupuesto(mundo, oferta.precio, e, Number(plazo), aMedias), motivo = comprando ? motivoNoComprar(mundo, compra) : motivoNoAlquilar(mundo, oferta.id);
-  const tuya = aMedias ? 'Tu parte de la ' : '';
+  const tuya = aMedias ? 'Tu parte de la ' : '', casados = comprando ? conQuienConsultar(mundo) : null;
+  const cierra = (m: typeof mundo) => { alCambiar(m); alCerrar(); };
   return (
     <Dialogo titulo={describirCasa(oferta)} alCerrar={alCerrar}>
       <Fachada de={oferta} />
@@ -62,8 +64,14 @@ function Anuncio({ mundo, alCambiar, oferta, trato: primero, alCerrar }: PropsPa
         </>
       )}
       {motivo && <p className="impide">{motivo}.</p>}
+      {casados && <p className="tranquilo">Comprar una casa es cosa de dos. {aMedias ? `A medias solo se puede si ${persona(mundo, casados).nombre} está de acuerdo.` : `Si no se lo preguntas a ${persona(mundo, casados).nombre}, puede haber bronca, sobre todo si os deja sin dinero o la casa está mal.`}</p>}
       <div className="acciones">
-        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(comprando ? comprarCasa(mundo, compra) : alquilarCasa(mundo, oferta.id)); alCerrar(); }}>{comprando ? 'Comprar' : 'Alquilar y mudarme'}</button>
+        {casados ? (
+          <>
+            <button className="boton principal" disabled={!!motivo} onClick={() => cierra(consultarCasa(mundo, compra))}>Preguntar a {persona(mundo, casados).nombre}</button>
+            {!aMedias && <button className="boton" disabled={!!motivo} onClick={() => cierra(comprarSinPreguntar(mundo, compra))}>Comprar sin preguntar</button>}
+          </>
+        ) : <button className="boton principal" disabled={!!motivo} onClick={() => cierra(comprando ? comprarCasa(mundo, compra) : alquilarCasa(mundo, oferta.id))}>{comprando ? 'Comprar' : 'Alquilar y mudarme'}</button>}
         <button className="boton suave" onClick={alCerrar}>Volver</button>
       </div>
     </Dialogo>

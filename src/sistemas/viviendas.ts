@@ -33,7 +33,11 @@ export interface Vivienda extends Edificio {
   heredada?: true;
 }
 export interface OfertaCasa extends Edificio { id: number; precio: number }
-export interface Compra { ofertaId: number; entrada: number; plazo: number; uso: 'hogar' | 'inversion'; aMedias: boolean }
+export interface Compra {
+  /** Has comprado sin preguntar a tu pareja, o sabiendo que no quería: lo que le parecía y por qué. */
+  consulta?: { como: 'sin' | 'aPesar'; gusta: number; pegas: string[] };
+  ofertaId: number; entrada: number; plazo: number; uso: 'hogar' | 'inversion'; aMedias: boolean;
+}
 
 declare module '../motor/tipos' {
   interface DatosSistemas {

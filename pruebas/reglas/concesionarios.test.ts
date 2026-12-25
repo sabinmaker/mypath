@@ -114,7 +114,7 @@ it('joyas, relojes, instrumentos y colecciones se desgastan, y cuidarlos les dev
   const [guardado, usado] = m.datos.bienes.objetos;
   expect(usado!.estado).toBeLessThan(80); expect(guardado!.estado).toBeGreaterThan(usado!.estado);
   expect(valorObjeto(usado!)).toBeLessThan(usado!.valor); expect(alVenderObjeto(usado!)).toBeLessThan(valorObjeto(usado!));
-  m = structuredClone(libre(m)); m.datos.dinero.efectivo = 1e6;
+  m = structuredClone(libre(m)); m.datos.dinero.efectivo = 1e6; m.datos.justicia.condena = null;
   expect(() => cuidarObjeto(m, guardado!.id, 'disfrutar')).toThrow();
   const lucido = cuidarObjeto(m, usado!.id, 'disfrutar'), limpio = cuidarObjeto(lucido, usado!.id, 'limpiar');
   expect(limpio.datos.bienes.objetos[1]!.estado).toBe(usado!.estado + 6);

@@ -67,7 +67,7 @@ export interface Oficio {
   /** Edad a la que el cuerpo dice basta. */
   hasta?: number;
   /** No se busca en las ofertas: se entra desde su propio apartado. */
-  aparte?: 'ejercito' | 'politica' | 'deporte';
+  aparte?: 'ejercito' | 'politica' | 'deporte' | 'mision';
 }
 
 type Extra = Partial<Pick<Oficio, 'habilidad' | 'peso' | 'oposicion' | 'parcial' | 'turno' | 'horas' | 'viaja' | 'gusto' | 'exige' | 'experiencia' | 'hasta' | 'aparte'>>;
@@ -279,6 +279,8 @@ export const OFICIOS: Oficio[] = [
   oficio('hacienda', 'publico', 'grado', 'Técnic[o|a] de cuentas públicas 38000 > Interventor[|a] del Estado 62000', 'i', 1, { habilidad: 'intelecto', oposicion: 76, peso: 0.4 }),
   oficio('juez', 'publico', 'grado:derecho', 'Juez[|a] 56000 > Magistrad[o|a] 76000', 'i', 3, { habilidad: 'intelecto', oposicion: 86, peso: 0.6 }),
   // Con su propio camino de entrada y de ascenso
+  oficio('astronauta', 'ciencia', 'grado', 'Astronauta en formación 42000 > Astronauta 62000 > Comandante de misión 84000', 'i', 3, { habilidad: 'intelecto', viaja: true, gusto: 3, aparte: 'mision', peso: 0 }),
+  oficio('espia', 'seguridad', 'bach', 'Agente en prácticas 33000 > Agente de inteligencia 46000 > Jef[e|a] de operaciones 68000', 'i', 3, { habilidad: 'social', viaja: true, gusto: 2, aparte: 'mision', peso: 0 }),
   oficio('militar', 'ejercito', 'eso', 'Soldado 20500 > Cabo 23000 > Cabo primero 25500 > Sargento 31000 > Brigada 35500 > Suboficial mayor 41000', 'f', 2, { habilidad: 'deporte', hasta: 58, viaja: true, aparte: 'ejercito', peso: 0.4 }),
   oficio('oficialMilitar', 'ejercito', 'grado', 'Teniente 36000 > Capit[án|ana] 43000 > Comandante 50000 > Teniente coronel 57000 > Coronel 66000 > General 84000', 'd', 2, { habilidad: 'liderazgo', hasta: 62, viaja: true, aparte: 'ejercito', peso: 0.12 }),
   oficio('politico', 'politica', 'bach', 'Concejal[|a] 19000 > Alcalde[|sa] 47000 > Parlamentari[o|a] 60000 > Ministr[o|a] 79000 > President[e|a] del Gobierno 95000 > Jef[e|a] de Estado 110000', 'c', 3, { habilidad: 'liderazgo', horas: 48, turno: 'fines', viaja: true, aparte: 'politica', peso: 0.05 }),

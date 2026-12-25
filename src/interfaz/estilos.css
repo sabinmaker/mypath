@@ -1345,3 +1345,78 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
 /* Lotería e inversiones, dentro de Actividades */
 .actividades .situacion + .campo, .actividades .situacion + .fichas, .actividades .situacion + .novedades { margin-top: 14px; }
 .actividades .campo + .fichas { margin-top: 10px; }
+
+/* Lista de invitados y pódcast */
+.invitados ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; max-height: 320px; overflow: auto; }
+.invitados .casilla { width: 100%; margin: 0; padding: 6px 0; }
+
+/* Lo propio de cada empresa */
+.negocio .plegables { margin: 22px 0; }
+.carta { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 14px; }
+.carta label { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 72px; padding: 8px 10px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; }
+.carta .dentro label { background: color-mix(in oklab, var(--vivo) 9%, transparent); border-color: color-mix(in oklab, var(--vivo) 34%, transparent); }
+.carta input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--hondo); }
+.carta .estampa { width: 56px; height: 56px; }
+.carta li:not(.dentro) .estampa { filter: saturate(.55); }
+.carta strong, .carta small { display: block; line-height: 1.35; }
+.carta small { color: var(--texto-2); }
+.carta small.bien { color: oklch(.44 .11 155); }
+.carta small.mal { color: oklch(.48 .13 40); }
+.personal { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px 18px; }
+.personal button { width: 100%; display: grid; gap: 8px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); background: none; color: inherit; font: inherit; cursor: pointer; }
+.personal button:hover { background: color-mix(in oklab, var(--vivo) 8%, transparent); }
+.personal strong, .personal small { display: block; }
+.personal small { color: var(--texto-2); }
+.rinde { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .92rem; }
+.rinde b { text-align: right; font-weight: 650; }
+.rinde > div { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+.rinde i { display: block; height: 100%; border-radius: 4px; transform-origin: left; transition: transform 500ms var(--salir); background: oklch(.62 .15 152); }
+.rinde.ambar i { background: oklch(.78 .15 85); }
+.rinde.rojo i { background: oklch(.6 .18 30); }
+@media (prefers-reduced-motion: reduce) { .rinde i { transition: none; } }
+
+/* Casos, juicios y minijuegos */
+.pruebas { display: grid; gap: 8px; margin: 8px 0 4px; }
+.pruebas li { padding: 10px 14px; border-radius: 12px; background: var(--hueso); line-height: 1.4; }
+.veredicto { margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: var(--hueso); }
+.veredicto strong { display: block; margin-bottom: 4px; font-size: 1.1rem; }
+.veredicto[data-vale='2'] { background: color-mix(in oklab, var(--hueso) 74%, oklch(.6 .15 150)); }
+.veredicto[data-vale='0'] { background: color-mix(in oklab, var(--hueso) 78%, oklch(.6 .17 30)); }
+.practico { display: grid; justify-items: center; margin-top: 10px; }
+.practico svg { width: min(100%, 300px, 44dvh); height: auto; border-radius: 14px; }
+.aviso-practico { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 12px 0; }
+.mandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.mandos.pasos { grid-template-columns: 1fr 1fr; }
+.mandos.pasos .boton:last-child { order: -1; }
+.mandos.pasos .boton:first-child { order: -2; }
+.mandos .boton { min-height: 56px; padding-inline: 8px; touch-action: manipulation; }
+.tablero { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 460px, 62dvh); margin: 12px auto 0; border-radius: 10px; overflow: hidden; }
+.tablero button { position: relative; aspect-ratio: 1; padding: 0; border-radius: 0; background: #eedfc2; touch-action: manipulation; }
+.tablero button.oscura { background: #b78a5e; }
+.tablero button.ultima { background: #dcc65c; }
+.tablero button[aria-pressed=true] { background: #7fb38a; }
+.tablero button.va::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: #1f5d3acc; }
+.tablero button:focus-visible { outline: 3px solid #1d3f8f; outline-offset: -3px; z-index: 1; }
+.tablero svg { display: block; width: 100%; height: 100%; }
+.diana { width: min(100%, 380px, 52dvh); margin: 10px auto 0; cursor: crosshair; touch-action: manipulation; user-select: none; }
+.diana svg { display: block; width: 100%; height: auto; }
+.marcador { display: flex; justify-content: center; gap: 28px; text-align: center; }
+.marcador dd { margin: 0; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cartas-poker { display: flex; justify-content: center; gap: 6px; }
+.cartas-poker button { padding: 0; background: none; border-radius: 9px; transition: transform .16s ease-out; }
+.cartas-poker button[aria-pressed=true] { transform: translateY(-12px); outline: 3px solid oklch(.86 .13 88); outline-offset: 2px; }
+.cartas-poker .mano ul, .cartas-poker ul { padding: 0; min-height: 0; }
+.cartas-poker li, .cartas-poker li:first-child { margin: 0; }
+.mano:has(.cartas-poker) { padding-top: 4px; }
+@media (max-width: 560px) {
+  .poker .mano li { width: 54px; height: 84px; padding: 3px 5px; margin-left: -8px; }
+  .poker .mano ul { padding-left: 8px; min-height: 84px; }
+  .poker .cartas-poker { gap: 4px; }
+  .poker .cartas-poker li { margin: 0; }
+  .poker .mano li span { font-size: 1.6rem; }
+}
+dialog .pruebas + h3 { margin: 18px 0 8px; }
+.veredicto p { margin-bottom: 0; }
+.mano h3 small:empty { display: none; }
+.mano:has(.cartas-poker) h3 { margin-bottom: 20px; }
+.situacion + h3 { margin-top: 20px; }

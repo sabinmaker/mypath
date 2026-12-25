@@ -1,3 +1,4 @@
+import { comparar, descartes, leerMano } from '../datos/poker';
 import { ENERGIA_JUGADA, FICHAS_CASINO, natural, RULETA, SONADO, sumar, type ApuestaRuleta } from '../datos/casino';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -7,12 +8,15 @@ import { aqui } from './lugar';
 import { planVetado } from './normas';
 import { enMoneda } from './textos';
 
+export type FinPoker = 'ganas' | 'pierdes' | 'empate' | 'teRetiras' | 'seRetira';
+export interface ManoDePoker { apuesta: number; /** Lo que has puesto tú. */ pones: number; tuyas: number[]; rival: number[]; /** Cartas que ha cambiado la otra persona. */ cambia: number; paso: 'cambio' | 'apuesta' | 'fin'; fin?: FinPoker; cobras?: number }
 export type FinMano = 'natural' | 'ganas' | 'empate' | 'pierdes' | 'pasas';
 declare module '../motor/tipos' {
   interface DatosSistemas {
     casino: {
       /** La mano que está sobre la mesa. `fin` cuando ya se ha resuelto. */
       mano: { apuesta: number; tuyas: number[]; banca: number[]; fin?: FinMano; cobras?: number } | null;
+      poker?: ManoDePoker | null;
       tirada: { numero: number; apuesta: number; a: ApuestaRuleta; cobras: number; ultimos: number[] } | null;
       /** Lo que llevas ganado y perdido en toda tu vida, y las jugadas de este año. */
       saldo: number;
@@ -22,6 +26,9 @@ declare module '../motor/tipos' {
   interface Eventos {
     'casino.repartir': { apuesta: number };
     'casino.jugar': { que: 'pedir' | 'plantarse' | 'doblar' };
+    'casino.poker': { apuesta: number };
+    'casino.pokerCambia': { cartas: number[] };
+    'casino.pokerApuesta': { que: 'ver' | 'subir' | 'retirarte' };
     'casino.ruleta': { apuesta: number; a: ApuestaRuleta; numero: number };
   }
 }
@@ -61,6 +68,13 @@ function cobrar(ctx: Contexto, cobras: number, apuesta: number, juego: string) {
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: neto > 0 ? 6 : -7 });
   ctx.emitir('diario.anotar', { texto: neto > 0 ? `${azar.elegir(['Se han girado tres mesas para mirarte', 'El de al lado te ha pedido que le tocaras las fichas'])}: has ganado ${enMoneda(mundo, neto)} ${juego}.` : `Has perdido ${enMoneda(mundo, -neto)} ${juego}. ${azar.elegir(['Fuera ya era de día.', 'Has contado las monedas del bolsillo, por si acaso.'])}`, tipo: 'dinero' });
 }
+export const motivoNoPoker = (mundo: Mundo, apuesta: number) => (mundo.datos.casino.poker && mundo.datos.casino.poker.paso !== 'fin' ? 'Termina primero esta mano' : motivoNoCasino(mundo, apuesta));
+function acabarPoker(ctx: Contexto, m: ManoDePoker, fin: FinPoker) {
+  m.paso = 'fin'; m.fin = fin;
+  // La casa se queda una pequeña parte de lo que se gana.
+  m.cobras = Math.round(fin === 'empate' ? m.pones : fin === 'ganas' || fin === 'seRetira' ? m.pones * 1.95 : 0);
+  cobrar(ctx, m.cobras, m.pones, 'al póker');
+}
 function resolver(ctx: Contexto) {
   const m = ctx.mundo.datos.casino.mano!, tu = sumar(m.tuyas).total;
   if (tu <= 21 && !natural(m.tuyas)) while (sumar(m.banca).total < 17) m.banca.push(robar(ctx, [...m.tuyas, ...m.banca]));
@@ -80,6 +94,8 @@ export const casino: Sistema = {
     const d = ctx.mundo.datos.casino;
     // Una mano sin terminar no se la queda la banca.
     if (d.mano && !d.mano.fin) { d.saldo += d.mano.apuesta; ctx.emitir('dinero.mueve', { concepto: 'Casino', importe: d.mano.apuesta }); }
+    if (d.poker && d.poker.paso !== 'fin') { d.saldo += d.poker.pones; ctx.emitir('dinero.mueve', { concepto: 'Casino', importe: d.poker.pones }); }
+    delete d.poker;
     d.mano = null; d.tirada = null; d.jugadas = 0;
   },
 
@@ -102,6 +118,41 @@ export const casino: Sistema = {
       if (que === 'doblar') { ctx.emitir('dinero.mueve', { concepto: 'Casino', importe: -m.apuesta }); mundo.datos.casino.saldo -= m.apuesta; m.apuesta *= 2; }
       m.tuyas.push(robar(ctx, [...m.tuyas, ...m.banca]));
       if (que === 'doblar' || sumar(m.tuyas).total >= 21) resolver(ctx);
+    },
+
+    'casino.poker'(ctx, { apuesta }) {
+      const { mundo } = ctx, motivo = fichas(mundo).includes(apuesta) ? motivoNoPoker(mundo, apuesta) : 'Elige una de las fichas';
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, JUGADA);
+      apostar(ctx, apuesta);
+      const c: number[] = [];
+      for (let i = 0; i < 10; i++) c.push(robar(ctx, c));
+      mundo.datos.casino.poker = { apuesta, pones: apuesta, tuyas: c.slice(0, 5), rival: c.slice(5), cambia: 0, paso: 'cambio' };
+    },
+    'casino.pokerCambia'(ctx, { cartas }) {
+      const m = ctx.mundo.datos.casino.poker;
+      if (!m || m.paso !== 'cambio' || new Set(cartas).size !== cartas.length || cartas.some((c) => !m.tuyas.includes(c))) throw new Error('Ahora no se cambian cartas');
+      const fuera = [...m.tuyas, ...m.rival], otra = () => { const c = robar(ctx, fuera); fuera.push(c); return c; }, suyas = descartes(m.rival);
+      m.tuyas = m.tuyas.map((c) => (cartas.includes(c) ? otra() : c));
+      m.rival = m.rival.map((c) => (suyas.includes(c) ? otra() : c));
+      m.cambia = suyas.length;
+      m.paso = 'apuesta';
+    },
+    'casino.pokerApuesta'(ctx, { que }) {
+      const { mundo, azar } = ctx, m = mundo.datos.casino.poker;
+      if (!m || m.paso !== 'apuesta') throw new Error('Ahora no se apuesta');
+      if (que === 'retirarte') return acabarPoker(ctx, m, 'teRetiras');
+      const suya = leerMano(m.rival);
+      if (que === 'subir') {
+        if (m.apuesta > mundo.datos.dinero.efectivo) throw new Error('No tienes tanto dinero');
+        // Con poca mano se lo piensa: a veces tu farol cuela.
+        if (azar.ocurre([0.62, 0.24, 0.07][suya.tipo] ?? 0)) return acabarPoker(ctx, m, 'seRetira');
+        ctx.emitir('dinero.mueve', { concepto: 'Casino', importe: -m.apuesta });
+        mundo.datos.casino.saldo -= m.apuesta;
+        m.pones += m.apuesta;
+      }
+      const n = comparar(leerMano(m.tuyas), suya);
+      acabarPoker(ctx, m, n > 0 ? 'ganas' : n < 0 ? 'pierdes' : 'empate');
     },
 
     'casino.ruleta'(ctx, { apuesta, a, numero }) {

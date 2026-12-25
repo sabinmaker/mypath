@@ -34,7 +34,7 @@ export function responsabilidadDe(o: Oficio, puesto: number): number {
   return Math.min(100, Math.round(base + o.estres * 6 + (puesto / Math.max(2, o.puestos.length - 1)) * 42));
 }
 
-export type Ventaja = 'seguro' | 'transporte' | 'comida' | 'casa' | 'cursos' | 'guarderia' | 'objetivos';
+export type Ventaja = 'seguro' | 'transporte' | 'comida' | 'casa' | 'cursos' | 'guarderia' | 'objetivos' | 'remoto';
 /** Además del sueldo. `dinero` es lo que ahorra o añade al año, en euros de España. */
 export const VENTAJAS: Record<Ventaja, { nombre: string; detalle: string; dinero: number; peso: number }> = {
   seguro: { nombre: 'Seguro médico', detalle: 'Pagas menos por la sanidad privada', dinero: 0, peso: 2 },
@@ -44,6 +44,7 @@ export const VENTAJAS: Record<Ventaja, { nombre: string; detalle: string; dinero
   cursos: { nombre: 'Cursos pagados', detalle: 'Aprendes más deprisa', dinero: 0, peso: 2 },
   guarderia: { nombre: 'Ayuda para la guardería', detalle: 'Solo cuenta si tienes hijos pequeños', dinero: 900, peso: 1 },
   objetivos: { nombre: 'Prima por objetivos', detalle: 'Cobras más si rindes bien', dinero: 0, peso: 2 },
+  remoto: { nombre: 'Siempre desde casa', detalle: 'Puedes vivir donde quieras', dinero: 0, peso: 3 },
 };
 /** Donde se puede trabajar desde casa. */
 export const DESDE_CASA = new Set<Sector>(['oficina', 'finanzas', 'tecnologia', 'comunicacion', 'derecho', 'ingenieria']);

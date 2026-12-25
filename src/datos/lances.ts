@@ -1,7 +1,7 @@
 import type { Atributo } from './caracter';
 
 /** Lo que cambia al decidir. `persona` es la cercanía con quien sale en la escena; el resto lo aplica el sistema que la plantea. */
-export type Efectos = Partial<Record<'felicidad' | 'salud' | 'dinero' | 'reputacion' | 'persona' | 'conducta' | 'respeto' | 'pena' | 'puntos' | 'lealtad' | 'amenaza' | 'riesgo' | 'demanda' | 'enemista' | 'popular', number>>;
+export type Efectos = Partial<Record<'felicidad' | 'salud' | 'dinero' | 'reputacion' | 'persona' | 'conducta' | 'respeto' | 'pena' | 'puntos' | 'lealtad' | 'amenaza' | 'riesgo' | 'demanda' | 'enemista' | 'popular' | 'secreto', number>>;
 export type Fin = [texto: string, efectos: Efectos];
 export interface OpcionLance {
   texto: string;

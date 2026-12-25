@@ -118,7 +118,7 @@ declare module '../motor/tipos' {
     /** Oficio que se aprende por cuenta propia. */
     'trabajo.practica': { oficio: string; anios: number };
     /** Lo que marca un contrato deportivo. */
-    'trabajo.ficha': { puesto?: number; sueldo?: number };
+    'trabajo.ficha': Partial<Pick<MiEmpleo, 'puesto' | 'sueldo' | 'desde' | 'fijo' | 'rendimiento' | 'solidez' | 'ventajas'>>;
     'trabajo.relevo': Record<string, never>;
     /** Has empezado algo tuyo: se acaba la prestación. */
     'trabajo.sinParo': Record<string, never>;
@@ -330,6 +330,7 @@ function entrar(ctx: Contexto, oferta: Entrada, fijo: boolean, rendimiento = 50)
   const compite = COMPITEN.has(oficio), deEquipo = () => ({ papel: 'trabajo' as const, edad: compite ? azar.entero(19, 33) : Math.round(limitar(edad + azar.entero(-8, 14), 18, 64)) });
   renovarEntorno(ctx, 'trabajo', [{ papel: 'jefe', edad: azar.entero(32, 62) }, ...(jornada === 'completa' && azar.ocurre(0.5) ? [{ papel: 'directivo' as const, edad: azar.entero(40, 64) }] : []), ...(jornada === 'completa' && CON_CLIENTES.has(ficha.sector) && azar.ocurre(0.6) ? [{ papel: 'cliente' as const, edad: azar.entero(25, 70) }] : []), deEquipo(), ...Array.from({ length: azar.entero(EQUIPO[jornada][0], EQUIPO[jornada][1]) - 1 }, deEquipo)]);
   emplear(ctx, datos.empleo);
+  ctx.emitir('trabajo.empieza', { empresa });
 }
 
 const COMPITEN = new Set(['futbolista', 'deportista']);
@@ -538,7 +539,7 @@ export function motivoNoPedir(mundo: Mundo, tipo: 'aumento' | 'ascenso'): string
   if (mundo.datos.sucesos.pendiente) return 'Antes tienes que tomar la decisión pendiente';
   if (e.jornada !== 'completa') return 'Solo con jornada completa';
   const o = oficioPorId(e.oficio);
-  if (o.aparte) return tipo === 'aumento' ? 'Tu sueldo lo fijan las normas' : o.aparte === 'ejercito' ? 'Los ascensos se piden en el apartado del ejército' : o.aparte === 'deporte' ? 'En el deporte se asciende con resultados' : 'En política se asciende con votos';
+  if (o.aparte) return tipo === 'aumento' ? 'Tu sueldo lo fijan las normas' : o.aparte === 'ejercito' ? 'Los ascensos se piden en el apartado del ejército' : o.aparte === 'deporte' ? 'En el deporte se asciende con resultados' : o.aparte === 'mision' ? 'Se asciende cumpliendo misiones' : 'En política se asciende con votos';
   if (gestion === mundo.anio) return 'Este año ya has hecho una petición';
   if (tipo === 'aumento') return o.oposicion ? 'Los sueldos públicos no se negocian' : mundo.anio - e.desde < 1 ? 'Acabas de llegar: espera un año' : e.sueldo >= sueldoAqui(mundo, o.puestos[e.puesto]!.sueldo) * 1.25 ? 'Ya cobras lo máximo para tu puesto' : null;
   return e.puesto >= o.puestos.length - 1 ? 'Estás en lo más alto de este oficio' : mundo.anio - e.puestoDesde < 2 ? 'Necesitas dos años en tu puesto actual' : experienciaEn(mundo, o) < (e.puesto + 1) * 2 ? 'Te falta experiencia en el oficio' : null;
@@ -674,6 +675,8 @@ export const trabajo: Sistema = {
     /** Al cambiar de ciudad se deja el empleo. Si había una oferta allí, se empieza. */
     'residencia.cambia'(ctx, { antes, oferta }) {
       const { mundo } = ctx, d = mundo.datos.trabajo;
+      // Quien trabaja siempre desde casa se lleva el empleo en la maleta.
+      if (d.empleo?.ventajas.includes('remoto') && !oferta) return nuevasOfertas(ctx);
       if (d.empleo) salir(ctx);
       // El paro no se cobra en otro país.
       if (paisDe(mundo).id !== antes.paisId) d.paro = null;

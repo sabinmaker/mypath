@@ -147,6 +147,16 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Hay tres concursos de televisión: preguntas, cocina y convivencia.
 - Los acontecimientos cambian de una vida a otra, y lo que se decide en ellos tiene consecuencias.
 
+### Familia, empresas y trabajos por dentro
+- Las bodas tienen despedida y luna de miel, y los bebés, bienvenida con padrinos.
+- Un hijo se puede dar en adopción, con lo que diga tu pareja. Los hijos adultos se van de casa cada uno a su edad.
+- Casados, comprar casa se puede consultar o no con la pareja, con sus consecuencias.
+- Las enemistades fuertes duran y pueden seguirte al trabajo. En casa se dan fiestas con lista de invitados.
+- Cada negocio tiene catálogo, personal con rendimiento e ideas propias. Si quiebra, se puede empezar de cero.
+- Cada oficio trae un caso al año que resolver; el juez, juicios con pruebas.
+- Se puede trabajar desde casa, trasladarse con la empresa, ser astronauta o espía y tener un pódcast.
+- Hay póker, dardos, ajedrez y un examen práctico de conducir que se juegan.
+
 ## 10. Interfaz
 
 - Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.

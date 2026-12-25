@@ -289,7 +289,8 @@ function resolverDistancia(ctx: Contexto, opcionId: string) {
   if (!id || !p) return;
   if (opcionId === 'romper') return terminarPareja(ctx, p, 'ruptura');
   if (opcionId === 'seguir') { ctx.emitir('vinculo.cambia', { personaId: id, cercania: -3 }); return ctx.emitir('diario.anotar', { texto: 'Habéis decidido seguir a distancia. {persona} ha puesto un calendario compartido con los fines de semana en verde.', personas: [id], tipo: 'amor' }); }
-  const menores = hijosDe(mundo, id).filter((h) => !h.fallecimiento && edadDe(mundo, h) < 18 && h.ciudadId === persona(mundo, id).ciudadId && mundo.datos.descendencia.custodia[h.id] !== 'otro').map((h) => h.id);
+  // Los menores que viven con esa persona se vienen también, aunque la custodia conste como suya.
+  const menores = hijosDe(mundo, id).filter((h) => !h.fallecimiento && edadDe(mundo, h) < 18 && h.ciudadId === persona(mundo, id).ciudadId && !mundo.datos.hijos?.dados[h.id]).map((h) => h.id);
   trasladar(mundo, [id, ...menores], yo.ciudadId);
   if (p.tipo === 'noviazgo') avanzarPareja(ctx, p, 'convivencia');
   reubicar(ctx, id, false);

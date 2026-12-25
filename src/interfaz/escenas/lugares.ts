@@ -14,6 +14,10 @@ const POR_MOMENTO: Record<Momento, NombreDecorado> = {
 type Regla = [RegExp, NombreDecorado];
 /** Quien plantea la decisión ya dice casi siempre dónde estás. */
 const POR_ORIGEN: Regla[] = [
+  [/^misiones sospecha/, 'cocina'], [/^misiones espia:gala/, 'fiesta'], [/^misiones espia:topo/, 'oficina'], [/^misiones espia/, 'ciudad'], [/^misiones/, 'nave'], [/^destinos/, 'oficina'], [/^empresas refundar/, 'despacho'],
+  [/^celebraciones (despedida|lance:(beso|tatuaje|anillo|dudas|video|apuesta))/, 'fiesta'], [/^celebraciones secreto/, 'cocina'], [/^celebraciones (bienvenida|padrino)/, 'bebe'], [/^celebraciones lance:maletas/, 'aeropuerto'], [/^celebraciones lance:cuenta/, 'restaurante'], [/^celebraciones lance:aventura/, 'campo'], [/^celebraciones/, 'hotel'],
+  [/^rivales lance:(merito|ascenso|queja|proyecto|cafe)/, 'oficina'], [/^rivales lance:boda-ajena/, 'boda'], [/^rivales lance:(rumor|triunfo)/, 'movil'], [/^rivales/, 'calle'], [/^anfitrion lance:comida/, 'cocina'], [/^anfitrion lance:vecino/, 'portal'], [/^anfitrion/, 'fiesta'], [/^podcast lance:gira/, 'escenario'], [/^podcast/, 'movil'],
+  [/^hijos adopcion/, 'despacho'], [/^hijos/, 'salon'], [/^consulta/, 'cocina'],
   [/^\S* ?med-/, 'hospital'], [/^\S* ?n-(escenario)/, 'escenario'], [/^\S* ?n-(conductor|amanecer)/, 'calle'],
   [/^\S* ?del-(agentes|venganza|testigo)/, 'portal'], [/^\S* ?del-(amigos|arreglo|cartel)/, 'calle'], [/^\S* ?del-(insomnio)/, 'dormitorio'], [/^\S* ?del-familia-suya/, 'tienda'], [/^\S* ?del-sillita/, 'coche'], [/^\S* ?del-(imagen|estafados)/, 'movil'], [/^\S* ?del-ingreso/, 'despacho'], [/^\S* ?del-(orgullo|propuesta|chantaje)/, 'bar'],
   [/^prision |^\S+ preso-/, 'celda'], [/^(ejercito|servicio) /, 'cuartel'], [/^politica /, 'atril'], [/^realeza /, 'palacio'],

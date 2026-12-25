@@ -6,6 +6,7 @@ import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { enFilas, enPrision } from '../../sistemas/ausencia';
 import { esReal } from '../../sistemas/corona';
+import { adultosEnCasa } from '../../sistemas/hijos';
 import { custodiaDe } from '../../sistemas/descendencia';
 import { conviviente } from '../../sistemas/dinero';
 import { hermanosDe, hijosDe, parejaActual } from '../../sistemas/parentesco';
@@ -51,6 +52,7 @@ export function convivientes(mundo: Mundo): { mayores: string[]; pequenos: strin
     if (padres.length) pequenos.push(...hermanosDe(mundo, yo.id).filter((h) => aqui(h) && edadDe(mundo, h) < 20).map((h) => h.id));
   }
   pequenos.push(...hijosDe(mundo, yo.id).filter((h) => aqui(h) && edadDe(mundo, h) < 18 && custodiaDe(mundo, h.id) !== 'otro').map((h) => h.id));
+  if (mundo.datos.dinero.vivienda !== 'familia') mayores.push(...adultosEnCasa(mundo).map((h) => h.id));
   return { mayores, pequenos };
 }
 

@@ -25,7 +25,7 @@ export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcio
   // Si surge haciendo algo más abajo en la página, hay que llevar hasta aquí la vista y el teclado.
   useEffect(() => { if (pendiente?.momento) { titulo.current?.scrollIntoView({ block: 'center' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
   // Lo que va paso a paso se ve siempre entero, con su dibujo, y el teclado no se pierde.
-  useEffect(() => { if (pendiente && /^(noches|vista|estudios)$/.test(pendiente.origen ?? '')) { titulo.current?.closest('.decision')?.scrollIntoView({ block: 'start' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
+  useEffect(() => { if (pendiente && /^(noches|vista|estudios|misiones)$/.test(pendiente.origen ?? '')) { titulo.current?.closest('.decision')?.scrollIntoView({ block: 'start' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
   if (!pendiente) return null;
   const letra = pendiente.origen === 'vista' ? /^letra:(\d):(.)$/.exec(pendiente.sucesoId) : null;
   const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente);

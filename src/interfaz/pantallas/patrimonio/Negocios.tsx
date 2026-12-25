@@ -11,7 +11,9 @@ import {
 import {
   alCerrar as quedaAlCerrar, atencion, aTuCargo, ciudadesDe, costeAmpliar, costeDespido, costeEmpleado, cuentasEmpresa, cuentasGrupo, interesEmpresa, mandas, motivoNoAbrir, motivoNoAmpliar, motivoNoAportar, motivoNoCeder, motivoNoComprarEmpresa, motivoNoDirigir, motivoNoPrestarle, motivoNoRecomprar, motivoNoReducir,
   negocioEn, ofertaEmpresa, parteEmpresa, posiblesSocios, precioParte, sueldoDirector, topeEmpresa, valorEmpresas, valorTuParte, type Director, type Empresa, type EnVenta,
+  costeRefundar, motivoNoRefundar,
 } from '../../../sistemas/empresas';
+import { refundarNegocio } from '../../../sistemas';
 import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
@@ -21,6 +23,8 @@ import { Opciones } from '../../Opciones';
 import { CampoDinero, Datos, Fila, partePorCiento, porcentaje, propio, type PropsPatrimonio } from './piezas';
 import { Estampa } from '../../Estampa';
 import { DE_NEGOCIO } from '../../estampas/tablas';
+import { COCINAS, type Cocina } from '../../../datos/cocina';
+import { Encargos, Equipo, Jugadas, Oferta } from './Empresa';
 
 const capaz = (n: number) => palabra(n, ['Muy alta', 'Alta', 'Normal', 'Baja']).toLowerCase();
 const comoEs = (d: Director) => `Gestión ${capaz(d.gestion)}, experiencia ${capaz(d.experiencia)}, fiabilidad ${capaz(d.fiabilidad)}`;
@@ -42,7 +46,7 @@ function Lugar({ valor, alElegir }: { valor: string; alElegir: (ciudadId: string
 
 function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: string; alCerrar: () => void }) {
   const yo = protagonista(mundo), { tuyas, pasadas, candidatos } = mundo.datos.empresas;
-  const [ciudadId, setCiudad] = useState(yo.ciudadId), [director, setDirector] = useState(''), [partes, setPartes] = useState<Record<string, number>>({}), [extra, setExtra] = useState(0);
+  const [ciudadId, setCiudad] = useState(yo.ciudadId), [director, setDirector] = useState(''), [partes, setPartes] = useState<Record<string, number>>({}), [extra, setExtra] = useState(0), [cocina, setCocina] = useState<Cocina>('mediterranea');
   const f = negocioEn(mundo, tipo, ciudadId), [nombre, setNombre] = useState(() => f.nombres.find((n) => ![...tuyas, ...pasadas].some((x) => x.nombre === n)) ?? f.nombres[0]!);
   const gente = posiblesSocios(mundo, tipo, 0.1).slice(0, 6), socios = Object.entries(partes).filter(([, p]) => p).map(([id, parte]) => ({ id, parte })), suya = socios.reduce((n, s) => n + s.parte, 0);
   const motivo = suya > 0.9 ? 'Tienes que quedarte al menos con el 10 %' : motivoNoAbrir(mundo, tipo, suya, { director: director !== '', ciudadId, extra });
@@ -51,6 +55,7 @@ function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: s
       <p>{f.detalle} Nadie sabe si habrá clientes hasta que abres: más de la mitad cierra antes de cinco años.{director === '' && atencion(mundo, aTuCargo(mundo).length + 1) < 0.8 ? ' Con lo que ya haces, solo podrás atenderlo a ratos.' : ''}</p>
       <div className="formulario">
         <label className="campo"><span>Nombre</span><input value={nombre} maxLength={30} onChange={(e) => setNombre(e.target.value)} /></label>
+        {tipo === 'restaurante' && <label className="campo"><span>Tipo de cocina</span><select value={cocina} onChange={(e) => setCocina(e.target.value as Cocina)}>{(Object.keys(COCINAS) as Cocina[]).map((c) => <option key={c} value={c}>{COCINAS[c].nombre}</option>)}</select><small>{COCINAS[cocina].detalle}. Luego eliges los platos de la carta.</small></label>}
         <Lugar valor={ciudadId} alElegir={setCiudad} />
         <label className="campo"><span>Quién lo lleva</span>
           <select value={director} onChange={(e) => setDirector(e.target.value)}><option value="">Tú</option>{candidatos.map((d, i) => <option key={i} value={i}>{d.nombre}, {enMoneda(mundo, sueldoDirector(mundo, d, { tipo, ciudadId, locales: 1 }))} al año</option>)}</select>
@@ -66,7 +71,7 @@ function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: s
       <Datos datos={[['Pones', enMoneda(mundo, f.inversion * (1 - suya) + extra)], ...(suya ? [['Será tuyo', partePorCiento(1 - suya)] as [string, string]] : []), ['Gastos fijos', `${enMoneda(mundo, f.fijos)} al año`], ...(director === '' ? [['Se nota tu', NOMBRE_ATRIBUTO[f.atributo].toLowerCase()] as [string, string]] : [])]} />
       {motivo && <p className="impide">{motivo}.</p>}
       <div className="acciones">
-        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(abrirNegocio(mundo, tipo, nombre, socios, { director: director === '' ? null : Number(director), ciudadId, extra })); alCerrar(); }}>Abrir el negocio</button>
+        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(abrirNegocio(mundo, tipo, nombre, socios, { director: director === '' ? null : Number(director), ciudadId, extra, ...(tipo === 'restaurante' && { cocina }) })); alCerrar(); }}>Abrir el negocio</button>
         <button className="boton suave" onClick={alCerrar}>Volver</button>
       </div>
     </Dialogo>
@@ -137,6 +142,14 @@ function Negocio({ mundo, alCambiar, e }: PropsPatrimonio & { e: Empresa }) {
       {e.historial.length > 2 && <GraficoAnual puntos={e.historial.map((h) => ({ anio: h.anio, valor: h.beneficio }))} nombre={`Resultados de ${e.nombre}`} cuenta={(p) => ({ antes: p.valor >= 0 ? `En ${p.anio} ganó` : `En ${p.anio} perdió`, valor: enMoneda(mundo, Math.abs(p.valor)) })} />}
       {viva && e.socios.length > 0 && (
         <><h3 className="antes">Socios</h3><ul className="listado">{e.socios.map((s, i) => <Fila key={i} titulo={s.nombre} detalle={s.id && mundo.personas[s.id] ? `Tu ${etiqueta(mundo, s.id)}` : 'Inversor'} precio={partePorCiento(s.parte)} boton={`Comprárselo por ${enMoneda(mundo, precioParte(mundo, e, s.parte, 1.12))}`} motivo={motivoNoRecomprar(mundo, e, i)} alPulsar={() => alCambiar(comprarParteSocio(mundo, e.id, i))} />)}</ul></>
+      )}
+      {viva && manda && (
+        <div className="plegables">
+          <Oferta mundo={mundo} alCambiar={alCambiar} e={e} />
+          <Equipo mundo={mundo} alCambiar={alCambiar} e={e} />
+          <Jugadas mundo={mundo} alCambiar={alCambiar} e={e} />
+          <Encargos mundo={mundo} alCambiar={alCambiar} e={e} />
+        </div>
       )}
       {viva && (
         <div className="formulario">
@@ -258,7 +271,9 @@ export function Negocios({ mundo, alCambiar }: PropsPatrimonio) {
           <ul className="listado">{venta.map((o) => <Fila key={o.id} dibujo={<Estampa de={DE_NEGOCIO[o.e.tipo]!} />} titulo={o.e.nombre} detalle={`${negocioPorId(o.e.tipo).nombre} en ${ciudadPorId(o.e.ciudadId).nombre}. ${o.parte < 1 ? `Se vende el ${partePorCiento(o.parte)}` : 'Se vende entera'}. ${resultado(mundo, o.e.historial.at(-1)!.beneficio)} al año.`} precio={enMoneda(mundo, o.precio)} boton="Ver" etiqueta={`Ver la oferta de ${o.e.nombre}`} alPulsar={() => setCompra(o.id)} />)}</ul>
         </section>
       )}
-      {pasadas.length > 0 && <section><h2>Los que tuviste</h2><ul className="huellas">{pasadas.map((p, i) => <li key={i}>{p.nombre}, {p.desde}–{p.hasta}, {FINALES[p.fin]}</li>)}</ul></section>}
+      {pasadas.length > 0 && <section><h2>Los que tuviste</h2><ul className="listado">{pasadas.toReversed().map((p, i) => { const no = motivoNoRefundar(mundo, p.nombre), vuelve = viva && p.fin !== 'venta' && !/demasiado tiempo|recuperar/.test(no ?? ''); return (
+        <li key={i} className="con-dibujo"><Estampa de={DE_NEGOCIO[p.tipo]!} /><span><strong>{p.nombre}</strong><small>{p.desde}–{p.hasta}, {FINALES[p.fin]}</small>{vuelve && no && <small className="falta">{no}</small>}</span><span className="cifra">{vuelve && <b>{enMoneda(mundo, costeRefundar(mundo, p.tipo))}</b>}</span>{vuelve && <button className="boton" disabled={!!no} onClick={() => alCambiar(refundarNegocio(mundo, p.nombre))} aria-label={`Empezar de cero: ${p.nombre}`}>Empezar de cero</button>}</li>
+      ); })}</ul></section>}
       {tipo && <Abrir mundo={mundo} alCambiar={alCambiar} tipo={tipo} alCerrar={() => setTipo(null)} />}
       {oferta && <Comprar mundo={mundo} alCambiar={alCambiar} oferta={oferta} alCerrar={() => setCompra(null)} />}
     </>

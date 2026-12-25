@@ -117,6 +117,7 @@ export function recuperacion(mundo: Mundo): { valor: number; motivos: [string, n
     suma(empleo.horas > 40 ? 'Trabajas muchas horas' : 'Tu jornada es corta', -(empleo.horas - 40) * 0.8);
     suma(`Horario: ${TURNOS[empleo.turno].nombre.toLowerCase()}`, TURNOS[empleo.turno].energia);
     if (empleo.ventajas.includes('casa')) suma('Trabajas días desde casa', 3);
+    if (empleo.ventajas.includes('remoto')) suma('Trabajas siempre desde casa', 5);
     if (oficioPorId(empleo.oficio).viaja) suma('Viajas por trabajo', -3);
   }
   if (porCuenta) suma('Trabajas por tu cuenta', DEDICACION[soloRatos(mundo) ? 'ratos' : porCuenta.dedicacion].energia);

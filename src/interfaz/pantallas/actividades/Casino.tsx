@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { FIGURAS, natural, PALOS, ROJOS, RULETA, SIGNOS, sumar, type ApuestaRuleta } from '../../../datos/casino';
 import type { Mundo } from '../../../motor/tipos';
-import { girarRuleta, jugarMano, repartirCartas } from '../../../sistemas';
-import { fichas, motivoNoCasino, motivoNoMano, motivoNoRepartir, type FinMano } from '../../../sistemas/casino';
+import { apostarPoker, cambiarPoker, girarRuleta, jugarMano, repartirCartas, repartirPoker } from '../../../sistemas';
+import { leerMano, MANOS } from '../../../datos/poker';
+import { fichas, motivoNoCasino, motivoNoMano, motivoNoPoker, motivoNoRepartir, type FinMano, type FinPoker } from '../../../sistemas/casino';
 import { enMoneda } from '../../../sistemas/textos';
 import { Dibujo } from '../../escenas/Escenario';
 import { l, o, p, r, serie } from '../../escenas/formas';
@@ -86,6 +87,37 @@ function Blackjack({ mundo, alCambiar, apuesta, cual }: Props & { apuesta: numbe
   );
 }
 
+const FIN_POKER: Record<FinPoker, string> = { ganas: 'Ganas la mano', pierdes: 'Gana la otra persona', empate: 'Empate', teRetiras: 'Te has retirado', seRetira: 'Se ha retirado: el bote es tuyo' };
+/** Póker de cinco cartas contra alguien de la mesa: se cambian cartas una vez y se apuesta. */
+function Poker({ mundo, alCambiar, apuesta, cual }: Props & { apuesta: number; cual: number }) {
+  const m = mundo.datos.casino.poker, no = motivoNoPoker(mundo, apuesta), [fuera, setFuera] = useState<number[]>([]), jugada = mundo.datos.casino.jugadas, falta = !!m && m.apuesta > mundo.datos.dinero.efectivo;
+  const cambiar = (c: number) => setFuera(fuera.includes(c) ? fuera.filter((x) => x !== c) : [...fuera, c]), seguir = (nuevo: Mundo) => { setFuera([]); alCambiar(nuevo); };
+  return (
+    <>
+      <p className="tranquilo">Cinco cartas. Cambias las que no te gusten una vez y decides si sigues, subes o te retiras. Subir puede asustar a la otra persona.</p>
+      <div className="tapete blackjack poker" aria-live="polite" data-fin={m?.fin === 'seRetira' ? 'ganas' : m?.fin === 'teRetiras' ? 'pierdes' : m?.fin}>
+        {m ? <>
+          <div className="mano"><h3>La otra persona<small>{m.fin && m.fin !== 'teRetiras' && m.fin !== 'seRetira' ? MANOS[leerMano(m.rival).tipo] : m.paso === 'cambio' ? '' : m.cambia ? `Ha cambiado ${m.cambia}` : 'No ha cambiado ninguna'}</small></h3>
+            <ul>{m.fin === 'ganas' || m.fin === 'pierdes' || m.fin === 'empate' ? m.rival.map((c, i) => <Carta key={`${jugada}-${c}`} carta={c} turno={i} vuelta />) : m.rival.map((_, i) => <li key={`${jugada}-t${i}`} className="tapada" style={{ '--turno': i } as CSSProperties} aria-label="Carta tapada" />)}</ul></div>
+          <p className="fin">{m.fin ? <>{FIN_POKER[m.fin]}. {m.cobras! > m.pones ? `Te llevas ${enMoneda(mundo, m.cobras! - m.pones)}` : m.cobras ? 'Recuperas lo tuyo' : `Pierdes ${enMoneda(mundo, m.pones)}`}.</> : <span>{m.paso === 'cambio' ? 'Toca las cartas que quieras cambiar' : '¿Sigues, subes o te retiras?'}</span>}</p>
+          <div className="mano"><h3>Tú<small>{MANOS[leerMano(m.tuyas).tipo]}</small></h3>
+            {m.paso === 'cambio' ? <div className="cartas-poker" role="group" aria-label="Tus cartas">{m.tuyas.map((c, i) => <button key={`${jugada}-${c}`} aria-pressed={fuera.includes(c)} onClick={() => cambiar(c)} aria-label={`${FIGURAS[c % 13]} de ${PALOS[Math.floor(c / 13)]!.toLowerCase()}${fuera.includes(c) ? ', se cambia' : ''}`}><ul><Carta carta={c} turno={i} /></ul></button>)}</div>
+              : <ul>{m.tuyas.map((c, i) => <Carta key={`${jugada}-${c}`} carta={c} turno={i} />)}</ul>}</div>
+          <p className="apostado"><Ficha cual={cual} />{enMoneda(mundo, m.pones)}</p>
+        </> : <p className="fin">Queda una silla libre. Elige cuánto apuestas y pide cartas.</p>}
+      </div>
+      <div className="acciones">
+        {m?.paso === 'cambio' ? <button className="boton principal" onClick={() => seguir(cambiarPoker(mundo, fuera))}>{fuera.length ? `Cambiar ${fuera.length} ${fuera.length === 1 ? 'carta' : 'cartas'}` : 'Quedarte como estás'}</button>
+          : m?.paso === 'apuesta' ? <>
+            <button className="boton principal" onClick={() => seguir(apostarPoker(mundo, 'ver'))}>Enseñar las cartas</button>
+            <button className="boton" disabled={falta} title={falta ? 'No tienes tanto dinero' : undefined} onClick={() => seguir(apostarPoker(mundo, 'subir'))}>Subir {enMoneda(mundo, m.apuesta)}</button>
+            <button className="boton" onClick={() => seguir(apostarPoker(mundo, 'retirarte'))}>Retirarte</button>
+          </> : <button className="boton principal" disabled={!!no} onClick={() => seguir(repartirPoker(mundo, apuesta))}>{m ? 'Otra mano' : 'Repartir'}: {enMoneda(mundo, apuesta)}</button>}
+      </div>
+    </>
+  );
+}
+
 /** El orden de los números en una rueda europea de verdad. */
 const RUEDA = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26], PASO = 360 / RUEDA.length;
 const punto = (g: number, R: number) => `${(Math.sin((g * Math.PI) / 180) * R).toFixed(2)} ${(-Math.cos((g * Math.PI) / 180) * R).toFixed(2)}`;
@@ -140,17 +172,17 @@ function Ruleta({ mundo, alCambiar, apuesta, cual }: Props & { apuesta: number; 
 }
 
 export function Casino({ mundo, alCambiar }: Props) {
-  const lista = fichas(mundo), [juego, setJuego] = useState<'blackjack' | 'ruleta'>('blackjack'), [elegida, setElegida] = useState(0);
-  const cual = Math.min(elegida, lista.length - 1), apuesta = lista[cual]!, { saldo, mano } = mundo.datos.casino, no = motivoNoCasino(mundo), abierta = !!mano && !mano.fin;
+  const lista = fichas(mundo), [juego, setJuego] = useState<'blackjack' | 'poker' | 'ruleta'>('blackjack'), [elegida, setElegida] = useState(0);
+  const cual = Math.min(elegida, lista.length - 1), apuesta = lista[cual]!, { saldo, mano } = mundo.datos.casino, no = motivoNoCasino(mundo), abierta = !!mano && !mano.fin, poker = mundo.datos.casino.poker, sentado = !!poker && poker.paso !== 'fin';
   return (
     <section>
       <h2>Casino</h2>
-      {no && !abierta ? <p className="tranquilo">{no}.</p> : null}
-      {!no || abierta || mano ? (
+      {no && !abierta && !sentado ? <p className="tranquilo">{no}.</p> : null}
+      {!no || abierta || mano || poker ? (
         <>
-          <Opciones nombre="Juego" valor={juego} opciones={[['blackjack', 'Blackjack'], ['ruleta', 'Ruleta']]} alElegir={setJuego} />
-          {juego === 'blackjack' ? <Blackjack mundo={mundo} alCambiar={alCambiar} apuesta={apuesta} cual={cual} /> : <Ruleta mundo={mundo} alCambiar={alCambiar} apuesta={apuesta} cual={cual} />}
-          <div className="monton" role="group" aria-label="Cuánto apuestas">{lista.map((n, i) => <button key={n} aria-pressed={cual === i} disabled={n > mundo.datos.dinero.efectivo || (abierta && juego === 'blackjack')} onClick={() => setElegida(i)}><Ficha cual={i} />{enMoneda(mundo, n)}</button>)}</div>
+          <Opciones nombre="Juego" valor={juego} opciones={[['blackjack', 'Blackjack'], ['poker', 'Póker'], ['ruleta', 'Ruleta']]} alElegir={setJuego} />
+          {juego === 'blackjack' ? <Blackjack mundo={mundo} alCambiar={alCambiar} apuesta={apuesta} cual={cual} /> : juego === 'poker' ? <Poker mundo={mundo} alCambiar={alCambiar} apuesta={apuesta} cual={cual} /> : <Ruleta mundo={mundo} alCambiar={alCambiar} apuesta={apuesta} cual={cual} />}
+          <div className="monton" role="group" aria-label="Cuánto apuestas">{lista.map((n, i) => <button key={n} aria-pressed={cual === i} disabled={n > mundo.datos.dinero.efectivo || (abierta && juego === 'blackjack') || (sentado && juego === 'poker')} onClick={() => setElegida(i)}><Ficha cual={i} />{enMoneda(mundo, n)}</button>)}</div>
         </>
       ) : null}
       <p className="tranquilo antes">Cada jugada gasta 1 de energía. {saldo ? `En toda tu vida ${saldo > 0 ? 'has ganado' : 'has perdido'} ${enMoneda(mundo, Math.abs(saldo))}. ` : ''}A la larga siempre gana la casa, y jugar mucho engancha.</p>

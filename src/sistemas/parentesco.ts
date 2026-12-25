@@ -92,6 +92,11 @@ export function afinidad(mundo: Mundo, yo: string, otro: string): string | null 
     const nombres = POLITICOS[grado(mundo, yo, elOtro(x, otro))?.join() ?? ''];
     if (nombres) return nombres[sexo]!;
   }
+  // Quien creció en otra familia sigue siendo de tu sangre, aunque la ley diga otra cosa.
+  if (persona(mundo, otro).sangre?.includes(yo)) return ['hijo biológico', 'hija biológica'][sexo]!;
+  if (persona(mundo, yo).sangre?.includes(otro)) return ['padre biológico', 'madre biológica'][sexo]!;
+  const deSangre = (id: string) => persona(mundo, id).sangre ?? persona(mundo, id).progenitores;
+  if ((persona(mundo, otro).sangre || persona(mundo, yo).sangre) && deSangre(otro).some((x) => deSangre(yo).includes(x))) return ['hermano de sangre', 'hermana de sangre'][sexo]!;
   const { progenitores: suyos } = persona(mundo, otro), { progenitores: mios } = persona(mundo, yo);
   let antes: string | null = null;
   for (const x of mundo.datos.parejas) {

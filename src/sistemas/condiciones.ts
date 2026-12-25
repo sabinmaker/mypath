@@ -22,7 +22,7 @@ export const horasDe = (p: Pais, o: Oficio) => Math.round((o.horas ?? 40) * (lab
 /** Las mismas tareas no se ofrecen igual en todas las empresas. */
 export function sortearCondiciones(azar: Azar, p: Pais, o: Oficio, puesto: number): Condiciones {
   const suyo = turnoDe(o), turno = o.oposicion || o.aparte || azar.ocurre(0.8) ? suyo : azar.elegir<Turno>(suyo === 'dia' ? ['partida', 'turnos', 'flexible'] : ['dia', 'partida']);
-  const posibles = (Object.keys(VENTAJAS) as Ventaja[]).filter((v) => (v !== 'casa' || DESDE_CASA.has(o.sector)) && (v !== 'comida' || !['tecnologia', 'arte'].includes(o.sector)));
+  const posibles = (Object.keys(VENTAJAS) as Ventaja[]).filter((v) => v !== 'remoto' && (v !== 'casa' || DESDE_CASA.has(o.sector)) && (v !== 'comida' || !['tecnologia', 'arte'].includes(o.sector)));
   const cuantas = o.aparte ? 0 : [0, 0, 1, 1, 2][azar.entero(0, 4)]! + (puesto >= 1 && azar.ocurre(0.5) ? 1 : 0) + (RANGO[o.nivel] >= 4 && azar.ocurre(0.4) ? 1 : 0);
   const ventajas: Ventaja[] = [];
   for (let i = 0; i < cuantas; i++) { const v = azar.elegir(posibles); if (!ventajas.includes(v)) ventajas.push(v); }
@@ -67,7 +67,7 @@ const pequenos = (mundo: Mundo) => hijosDe(mundo, mundo.protagonistaId).filter((
 export function encajaConHijos(mundo: Mundo): number | null {
   const e = mundo.datos.trabajo.empleo;
   if (!e || !pequenos(mundo).length) return null;
-  return TURNOS[e.turno].familia + (e.jornada === 'completa' ? (e.horas > 42 ? -1 : 0) : 2) + (e.ventajas.includes('casa') ? 1 : 0) - (oficioPorId(e.oficio).viaja ? 1 : 0);
+  return TURNOS[e.turno].familia + (e.jornada === 'completa' ? (e.horas > 42 ? -1 : 0) : 2) + (e.ventajas.includes('remoto') ? 2 : e.ventajas.includes('casa') ? 1 : 0) - (oficioPorId(e.oficio).viaja ? 1 : 0);
 }
 
 /** Lo que te gusta y lo que no de tu trabajo. Su suma, desde 50, es tu satisfacción. */

@@ -743,7 +743,49 @@ Pedido y aprobado por el usuario (antes P-09). Desde los 18 años y compitiendo.
 ### D-168. Cuatro respuestas al control, con varios desenlaces cada una
 Pedido por el usuario. Pasar el control, negarse, confesar o falsificar la prueba. Falsificarla puede colar, acabar en chantaje, obligar a repetirla o traer una sanción mayor.
 
+### D-169. Celebraciones de la familia
+Pedido por el usuario. Despedida antes de la boda, luna de miel después y bienvenida de cada bebé con padrinos. Todas tienen una opción gratis, para que la falta de dinero no bloquee la partida.
+
+### D-170. Dar en adopción a un hijo
+Pedido por el usuario. Si hay pareja, se puede hablar con ella o hacerlo a escondidas, y puede acabar en discusión, en ruptura o en que se lleve al niño. El hijo puede buscarte de mayor.
+
+### D-171. Comprar casa estando casados
+Pedido por el usuario, y solo para casas y pisos. Se puede preguntar a la pareja o comprar sin preguntar. Pesa cuánto dinero queda, el estado de la casa y la relación.
+
+### D-172. Los hijos se independizan
+Pedido por el usuario. Desde los 18, cada uno a una edad distinta según trabajo, dinero, pareja y carácter. Pueden volver.
+
+### D-173. Rivales de por vida
+Pedido por el usuario. Una enemistad fuerte puede durar décadas y reaparecer en tu trabajo.
+
+### D-174. Fiestas en casa
+Pedido por el usuario. Se elige a cada invitado, y quién se junta con quién cambia la noche.
+
+### D-175. Cada empresa, con sus funciones
+Pedido por el usuario. Los 30 negocios tienen catálogo, ideas y encargos propios. En los restaurantes hay ocho cocinas con 15 platos dibujados y se ve lo que vende y deja cada uno. El personal tiene nombre, sueldo y una línea de rendimiento, con acciones de jefe y no de amistad. Subir el sueldo suele mejorar el rendimiento.
+
+### D-176. Quebrar y empezar de cero
+Pedido por el usuario. Un negocio quebrado se puede refundar durante 8 años por la mitad de lo que costó. También se puede pedir la quiebra personal cuando no se pueden pagar las deudas.
+
+### D-177. Trabajos con decisiones
+Pedido por el usuario. Cada oficio tiene un caso al año con datos y varias respuestas. El juez tiene juicios con pruebas y elige a quién condenar y con qué pena.
+
+### D-178. Teletrabajo y traslados
+Pedido por el usuario. Se pide trabajar desde casa unos días o siempre, y la empresa puede ofrecerte otra ciudad o país. Si te vas y tu pareja se queda con los niños, vienen con ella cuando se reúne contigo.
+
+### D-179. Astronauta y espía
+Pedido por el usuario. Con requisitos, pruebas de acceso y misiones por pasos. El espionaje no tiene violencia.
+
+### D-180. Pódcast
+Pedido por el usuario. Tema, invitados y episodios, con público y patrocinadores.
+
+### D-181. Minijuegos
+Pedido por el usuario. Póker en el casino, dardos y ajedrez con conocidos y práctico de conducir. El ajedrez cumple todas las reglas. El dibujo del práctico se puede recorrer paso a paso, sin prisa.
+
 ## Pendientes
+
+### P-10. Secretos e inquilinos
+**Estado:** explicados al usuario, sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.
 
 ### P-08. Entrenador personal
 **Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.

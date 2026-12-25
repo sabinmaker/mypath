@@ -63,6 +63,8 @@ declare module '../motor/tipos' {
   interface Eventos {
     /** Entra (o sale, si es negativo) dinero de tu bolsillo. */
     'dinero.mueve': { concepto: string; importe: number };
+    /** Ponerte en manos de un juez antes de que lo hagan otros. */
+    'dinero.quiebra': Record<string, never>;
     'dinero.prestamo': { importe: number; plazo?: number; vehiculo?: number };
     'dinero.amortizar': { id: number; importe?: number };
     'dinero.historial': { puntos: number };
@@ -284,6 +286,32 @@ function impagar(ctx: Contexto) {
   ctx.emitir('reputacion.cambia', { puntos: -4 });
 }
 
+/** Se vende lo que hay, un juez perdona el resto y se empieza de cero. */
+function declararQuiebra(ctx: Contexto, deuda: number) {
+  const { mundo } = ctx, d = mundo.datos.dinero, yo = mundo.protagonistaId;
+  const anotar = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, importante: true }); ctx.emitir('persona.efecto', { personaId: yo, felicidad }); };
+  // Antes de perdonar nada se vende lo que quede.
+  const { ingresos, embargo } = malvender(mundo, deuda), queda = Math.max(0, ingresos - deuda);
+  if (ingresos) mover(ctx, 'Ventas para pagar deudas', ingresos);
+  if (embargo) anotar('El juzgado ha vendido tu casa para pagar parte de lo que debías.', -14);
+  const resta = Math.max(0, deuda - ingresos);
+  d.prestamos = [];
+  d.credito = 5;
+  d.insolvencia = mundo.anio;
+  ctx.emitir('reputacion.cambia', { puntos: -12 });
+  mover(ctx, resta ? 'Deudas perdonadas por un juez' : 'Deudas pagadas de golpe', queda - d.efectivo);
+  anotar(`No podías devolver lo que debías y ${paisDe(mundo).id === 'es' ? 'te has acogido a la ley de segunda oportunidad' : 'te has declarado en quiebra'}. ${ingresos ? `Se ha vendido lo que tenías${resta ? ' y un juez ha perdonado el resto' : ''}` : `Un juez ha cancelado ${enMoneda(mundo, deuda)} de deuda`}. Ningún banco te prestará en años, pero empiezas de cero.`, -12);
+}
+/** Lo que perdona un juez: las hipotecas van con su casa. */
+const loPersonal = (mundo: Mundo) => mundo.datos.dinero.prestamos.reduce((n, p) => n + p.pendiente, 0) - Math.min(0, mundo.datos.dinero.efectivo);
+export function motivoNoQuiebra(mundo: Mundo): string | null {
+  const d = mundo.datos.dinero, deuda = loPersonal(mundo);
+  if (mundo.datos.sucesos.pendiente) return 'Antes tienes que tomar la decisión pendiente';
+  if (d.insolvencia !== null && mundo.anio - d.insolvencia < 10) return 'Un juez ya te perdonó deudas hace menos de diez años';
+  if (deuda < renta(mundo, 6000)) return 'Debes demasiado poco para que un juez lo acepte';
+  return Math.max(0, d.efectivo) + Object.values(loQueTienes(mundo)).reduce((a, b) => a + b, 0) > deuda * 1.1 ? 'Con lo que tienes puedes pagar lo que debes' : null;
+}
+
 /** Medidas que se toman solas cuando no salen las cuentas. */
 function apuros(ctx: Contexto) {
   const { mundo } = ctx;
@@ -309,18 +337,7 @@ function apuros(ctx: Contexto) {
     }
   }
   if (debe(12_000) || (debe(4000) && deuda > renta(mundo, 30_000))) {
-    // Antes de perdonar nada se vende lo que quede.
-    const { ingresos, embargo } = malvender(mundo, deuda), queda = Math.max(0, ingresos - deuda);
-    if (ingresos) mover(ctx, 'Ventas para pagar deudas', ingresos);
-    if (embargo) anotar('El juzgado ha vendido tu casa para pagar parte de lo que debías.', -14);
-    const resta = Math.max(0, deuda - ingresos);
-    d.prestamos = [];
-    d.credito = 5;
-    d.insolvencia = mundo.anio;
-    ctx.emitir('reputacion.cambia', { puntos: -12 });
-    mover(ctx, resta ? 'Deudas perdonadas por un juez' : 'Deudas pagadas de golpe', queda - d.efectivo);
-    anotar(`No podías devolver lo que debías y ${paisDe(mundo).id === 'es' ? 'te has acogido a la ley de segunda oportunidad' : 'te has declarado en quiebra'}. ${ingresos ? `Se ha vendido lo que tenías${resta ? ' y un juez ha perdonado el resto' : ''}` : `Un juez ha cancelado ${enMoneda(mundo, deuda)} de deuda`}. Ningún banco te prestará en años, pero empiezas de cero.`, -12);
-    return;
+    return declararQuiebra(ctx, deuda);
   }
   if (debe(1000) && d.nivel !== 'ajustado') {
     d.nivel = 'ajustado';
@@ -413,6 +430,7 @@ export const dinero: Sistema = {
       });
     },
 
+    'dinero.quiebra'(ctx) { const no = motivoNoQuiebra(ctx.mundo); if (no) throw new Error(no); const d = ctx.mundo.datos.dinero, deuda = Math.max(0, loPersonal(ctx.mundo) - Math.max(0, d.efectivo)); declararQuiebra(ctx, deuda); },
     'dinero.prestamo'(ctx, { importe, plazo = 5, vehiculo }) {
       const { mundo } = ctx, interes = interesPrestamo(mundo, vehiculo !== undefined);
       const motivo = motivoNoPrestamo(mundo, importe, plazo, vehiculo !== undefined);

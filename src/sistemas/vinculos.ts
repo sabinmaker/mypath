@@ -6,7 +6,9 @@ import type { Sexo, Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { ACCIONES_CON_LOS_TUYOS, ACCIONES_POR_PERSONA, COSTE, REPETIDO } from '../datos/energia';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { porReputacion, reputacionDe } from './reputacion';
+import { secretoCon } from './celebraciones';
 import { pasosHijo } from './descendencia';
+import { pasosCasa } from './hijos';
 import { porFama } from './popularidad';
 import { aqui } from './lugar';
 import { encaje } from './preferencias';
@@ -138,7 +140,7 @@ export function grupoDe(mundo: Mundo, id: string): Grupo {
   if (esMiPareja(mundo, id)) return 'pareja';
   return esFamilia(mundo, id) || POLITICA.has(afinidad(mundo, mundo.protagonistaId, id) ?? '') ? 'familia' : 'amistad';
 }
-const POLITICA = new Set(['padrastro', 'madrastra', 'cuñado', 'cuñada', 'suegro', 'suegra', 'hijastro', 'hijastra', 'hermanastro', 'hermanastra', 'yerno', 'nuera', 'tío político', 'tía política']);
+const POLITICA = new Set(['padrastro', 'madrastra', 'cuñado', 'cuñada', 'suegro', 'suegra', 'hijastro', 'hijastra', 'hermanastro', 'hermanastra', 'yerno', 'nuera', 'tío político', 'tía política', 'hijo biológico', 'hija biológica', 'padre biológico', 'madre biológica', 'hermano de sangre', 'hermana de sangre']);
 
 const BASES: Record<string, number> = {
   '1,0': 62, '0,1': 66, '1,1': 50, '2,0': 52, '0,2': 58, '2,1': 34, '1,2': 38, '2,2': 32,
@@ -406,7 +408,8 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
     if (Math.min(edad, suya) >= 4 && sinAmistad(mundo, id) && !v.enemistad && v.cercania >= PEDIR_AMISTAD) pasos.push('amistad');
     if (edad >= 8 && !v.distante && !v.papel) pasos.push('alejarse');
   }
-  if (hijo) pasos.push(...pasosHijo(mundo, id));
+  if (hijo) pasos.push(...pasosHijo(mundo, id), ...pasosCasa(mundo, id));
+  if (secretoCon(mundo, id)) pasos.push('contarsecreto');
   const hechas = hechasCon(mundo, id);
   return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p))).map((p) => ({ id: p, nombre: PASOS[p]!, clase: 'paso' as const, coste: 0 }))]
     .filter((a) => !hechas.includes(a.id) && (!lleno || a.id === 'amistad') && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))

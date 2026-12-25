@@ -1,3 +1,5 @@
+import { calle, FALTAS_MAX } from '../datos/practico';
+import { azarDe } from './aparte';
 import { PARA_APROBAR, PREGUNTAS_EXAMEN, sortear, TEORICO, TEORICO_AGUA, TEORICO_AIRE } from '../datos/examenes';
 import { tiendas } from '../datos/concesionarios';
 import { CUIDADOS_OBJETO, GASTO_OBJETO, GUARDADO_GASTA, TRATO_VEHICULO, tratoDe, type CuidadoObjeto, type CuidadoVehiculo } from '../datos/cuidados';
@@ -35,7 +37,7 @@ declare module '../motor/tipos' {
     /** Salir con él, a solas o con alguien. */
     'vehiculo.pasear': { id: number; con: string | null };
     /** `respuestas`: lo contestado en el teórico, en el orden de `examenTeorico`. Sin ellas, solo cuenta el práctico. */
-    'carnet.examen': { carnet: Carnet; respuestas?: number[] };
+    'carnet.examen': { carnet: Carnet; respuestas?: number[]; /** Faltas al volante. Sin ellas, el práctico se decide solo. */ faltas?: number };
     'objeto.comprar': { ficha: string };
     'objeto.vender': { id: number };
     'objeto.cuidar': { id: number; que: CuidadoObjeto };
@@ -107,6 +109,8 @@ export const examenTeorico = (mundo: Mundo, carnet: Carnet) => sortear(carnet ==
   const opciones = sortear(p.opciones, p.opciones.length, `${p.texto}${mundo.anio}`);
   return { texto: p.texto, opciones, buena: opciones.indexOf(p.opciones[0]) };
 });
+export const apruebaTeorico = (mundo: Mundo, carnet: Carnet, respuestas: number[]) => corregir(mundo, carnet, respuestas) >= PARA_APROBAR;
+export const callePractico = (mundo: Mundo, carnet: Carnet) => calle(azarDe(mundo, `practico:${carnet}`));
 const corregir = (mundo: Mundo, carnet: Carnet, respuestas: number[]) => examenTeorico(mundo, carnet).filter((p, i) => respuestas[i] === p.buena).length;
 export const probabilidadExamen = (mundo: Mundo) => {
   const { atributos } = caracterDe(mundo, mundo.protagonistaId);
@@ -270,7 +274,7 @@ export const bienes: Sistema = {
   },
 
   escucha: {
-    'carnet.examen'(ctx, { carnet, respuestas }) {
+    'carnet.examen'(ctx, { carnet, respuestas, faltas }) {
       const { mundo, azar } = ctx, d = mundo.datos.bienes, c = CARNETS[carnet];
       const motivo = motivoNoExamen(mundo, carnet);
       if (motivo) throw new Error(motivo);
@@ -283,7 +287,7 @@ export const bienes: Sistema = {
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -4 });
         return ctx.emitir('diario.anotar', { texto: `Has suspendido el teórico (${c.nombre.toLowerCase()}): ${aciertos} aciertos de ${PREGUNTAS_EXAMEN}. Hacían falta ${PARA_APROBAR}.`, menor: true });
       }
-      const bien = azar.ocurre(probabilidadExamen(mundo) + (repite ? 0.15 : 0) + (aciertos === undefined ? 0 : aciertos === PREGUNTAS_EXAMEN ? 0.16 : 0.08));
+      const bien = faltas !== undefined ? faltas <= FALTAS_MAX : azar.ocurre(probabilidadExamen(mundo) + (repite ? 0.15 : 0) + (aciertos === undefined ? 0 : aciertos === PREGUNTAS_EXAMEN ? 0.16 : 0.08));
       if (bien) d.carnets.push(carnet);
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: bien ? 8 : -4 });
       ctx.emitir('diario.anotar', { texto: bien ? `Has aprobado el examen práctico. Ya tienes ${elCarnet(carnet)}.` : azar.elegir(carnet === 'barco' ? ['Has suspendido el práctico: has atracado, sí, pero contra el muelle.', 'Has suspendido. El instructor ha bajado del barco antes de que parara.'] : carnet === 'avion' || carnet === 'helicoptero' ? ['Has suspendido el práctico. Has aterrizado tres veces en el mismo intento.', 'Has suspendido. El instructor ha besado el suelo al bajar.'] : ['Has suspendido el práctico por no ver un stop. El stop, desde luego, estaba.', 'Has suspendido. El examinador ha dicho «gracias» con un tono que lo decía todo.', 'Se te ha calado tres veces y el examen ha terminado antes de salir de la calle.']), importante: bien, menor: !bien });

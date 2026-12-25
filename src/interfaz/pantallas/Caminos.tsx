@@ -5,7 +5,7 @@ import { gobiernoDe, tieneEjercito } from '../../datos/lugares/laboral';
 import { CARGOS, IDEOLOGIAS } from '../../datos/politica';
 import { protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { aceptarEncargo, afiliarse, ajustarTuCuenta, alistarse, buscarClientes, cerrarTuCuenta, dejarEjercito, dejarPartido, dimitirCargo, empezarPorTuCuenta, enElEjercito, hacerPolitica, pedirDestino, pedirRango, presentarse, retirarCandidatura } from '../../sistemas';
+import { aceptarEncargo, afiliarse, ajustarTuCuenta, alistarse, buscarClientes, cerrarTuCuenta, dejarEjercito, dejarMisiones, dejarPartido, dimitirCargo, empezarPorTuCuenta, enElEjercito, hacerPolitica, pedirDestino, pedirRango, presentarse, retirarCandidatura } from '../../sistemas';
 import { clientelaPrevista, costeEmpezar, cuentasAutonomo, faltaPara, motivoNoClientes, motivoNoEmpezar, motivoNoEncargo, nombreProfesion, PROFESIONES, soloRatos, tuProfesion } from '../../sistemas/autonomo';
 import { cuerposDe, motivoNoAccionMilitar, motivoNoAlistarse, motivoNoAscenso, motivoNoDestino, probabilidadAlistarse, probabilidadRango, servicioDe } from '../../sistemas/ejercito';
 import { costeEnergia } from '../../sistemas/energia';
@@ -19,6 +19,9 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
 import { Faenas } from './Faenas';
+import { Casos } from './Casos';
+import { Especiales } from './Especiales';
+import { tuCarrera } from '../../sistemas/misiones';
 import { Estampa } from '../Estampa';
 import { DE_ACCION_MILITAR, DE_CUERPO, DE_ESCALA, DE_POLITICA, DE_PROFESION } from '../estampas/tablas';
 
@@ -79,6 +82,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
           <p className="tranquilo">{TARIFAS[tuya.tarifa].detalle}</p>
         </div>
         {!ratos && <div className="ajuste"><h3>Tu dedicación</h3><Opciones<Dedicacion> nombre="Tu dedicación" valor={dedica} opciones={[['ratos', DEDICACION.ratos.nombre], ['completa', DEDICACION.completa.nombre]]} alElegir={(dedicacion) => alCambiar(ajustarTuCuenta(mundo, { dedicacion }))} /></div>}
+        <Casos mundo={mundo} propio alCambiar={alCambiar} />
         <Faenas mundo={mundo} propio alCambiar={alCambiar} />
         <div className="ajuste"><div className="elecciones">{acciones.map(([n, d, no, hacer]) => <button key={n} disabled={!!no} onClick={hacer}><Estampa de={n === 'Buscar clientes' ? 'charla' : 'documento'} /><strong>{n}</strong><small>{no ?? d}</small></button>)}</div></div>
         <div className="ajuste"><Dejar texto="Dejarlo" titulo="¿Dejar de trabajar por tu cuenta?" detalle="Perderás tus clientes. Lo que has aprendido se queda contigo." alDejar={() => alCambiar(cerrarTuCuenta(mundo))} /></div>
@@ -226,15 +230,15 @@ function Politica({ mundo, alCambiar }: Props) {
   );
 }
 
-type Camino = 'cuenta' | 'ejercito' | 'politica';
+type Camino = 'cuenta' | 'ejercito' | 'politica' | 'mision';
 export function Caminos(props: Props) {
-  const { mundo } = props, [camino, setCamino] = useState<Camino>(() => (servicioDe(mundo) ? 'ejercito' : mundo.datos.politica.partidoId ? 'politica' : 'cuenta'));
+  const { mundo } = props, [camino, setCamino] = useState<Camino>(() => (tuCarrera(mundo) ? 'mision' : servicioDe(mundo) ? 'ejercito' : mundo.datos.politica.partidoId ? 'politica' : 'cuenta'));
   return (
     <>
       <div className="fichas" role="group" aria-label="Otros caminos">
-        {([['cuenta', 'Por tu cuenta'], ['ejercito', 'Ejército'], ['politica', 'Política']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}><Estampa de={id === 'cuenta' ? 'maletin' : id === 'ejercito' ? 'boina' : 'urna'} mini />{t}</button>)}
+        {([['cuenta', 'Por tu cuenta'], ['ejercito', 'Ejército'], ['politica', 'Política'], ['mision', 'Astronauta y espía']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}><Estampa de={id === 'cuenta' ? 'maletin' : id === 'ejercito' ? 'boina' : id === 'mision' ? 'telescopio' : 'urna'} mini />{t}</button>)}
       </div>
-      {camino === 'cuenta' ? <PorTuCuenta {...props} /> : camino === 'ejercito' ? <Ejercito {...props} /> : <Politica {...props} />}
+      {camino === 'cuenta' ? <PorTuCuenta {...props} /> : camino === 'ejercito' ? <Ejercito {...props} /> : camino === 'mision' ? <Especiales {...props} dejar={(texto) => <Dejar texto={texto} titulo="¿Dejar este trabajo?" detalle="Volver a entrar es casi imposible. Tus misiones se quedan en tu historia." alDejar={() => props.alCambiar(dejarMisiones(mundo))} />} /> : <Politica {...props} />}
     </>
   );
 }

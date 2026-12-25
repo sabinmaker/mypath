@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { TEORICO } from '../../src/datos/examenes';
+import { aTexto, deTexto } from '../../src/guardado/formato';
+import type { Mundo } from '../../src/motor/tipos';
+import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
@@ -872,6 +876,11 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
   await foto('50-boda');
   await dialogo.getByRole('button', { name: 'Casarse' }).click();
   await expect(page.getByText(/^Os casasteis en \d+\. Régimen mixto/)).toBeVisible();
+  // Lo primero, la luna de miel.
+  await expect(decision(page)).toContainText('luna de miel');
+  await decision(page).scrollIntoViewIfNeeded();
+  await foto('50-luna');
+  await libre(page);
   await page.getByRole('button', { name: 'Te encargas tú' }).click();
   await expect(page.getByRole('button', { name: 'Te encargas tú' })).toHaveAttribute('aria-pressed', 'true');
   // Las decisiones serias se confirman.
@@ -1873,4 +1882,135 @@ test('el fondo oscuro se puede cambiar por el claro, y se recuerda', async ({ pa
   await page.getByRole('button', { name: 'Jugar con fondo oscuro' }).click();
   await expect(raiz).toHaveAttribute('data-fondo', 'oscuro');
   await sinDesbordes(page);
+});
+
+/** Una partida de ejemplo con lo que haga falta cambiado. */
+const abrirCon = async (page: Page, nombre: string, cambia: (m: Mundo) => void) => {
+  const m = deTexto(fs.readFileSync(`pruebas/partidas/${nombre}.json`, 'utf8')).mundo;
+  m.datos.sucesos.pendiente = null;
+  m.datos.energia.valor = 100; m.datos.energia.veces = {}; m.datos.dinero.efectivo = 90_000;
+  cambia(m);
+  await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), aTexto(m));
+  await page.reload();
+  await continuar(page);
+};
+const deOficio = (oficio: string, puesto = 0) => (m: Mundo) => {
+  m.datos.trabajo.empleo = { oficio, puesto, empresa: 'La Prueba', jornada: 'completa', sueldo: 36_000, desde: m.anio - 4, fijo: true, rendimiento: 78, solidez: 80, ventajas: [], turno: 'dia', horas: 38, avisos: 0 } as never;
+  m.personas[m.protagonistaId]!.nacimiento.anio = m.anio - 34;
+};
+
+test('casos de cada oficio, juicios, teletrabajo y misiones', async ({ page }, info) => {
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-oficio-${n}.png` }), dialogo = page.getByRole('dialog');
+  await abrirCon(page, 'con-cosas', deOficio('programador'));
+  await ir(page, 'Trabajo');
+  await foto('1-trabajo');
+  await page.locator('.ajuste', { hasText: 'Un caso para ti' }).locator('.elecciones button').first().click();
+  await expect(dialogo.getByRole('heading', { name: 'Lo que sabes' })).toBeVisible();
+  await foto('2-caso');
+  await dialogo.locator('.elecciones button').first().click();
+  await expect(dialogo.locator('.veredicto')).toBeVisible();
+  await foto('3-resuelto');
+  await dialogo.getByRole('button', { name: 'Seguir' }).click();
+  await libre(page);
+  await expect(page.getByText('Has resuelto el de este año')).toBeVisible();
+  await desplegar(page, 'Condiciones y ambiente');
+  await page.getByRole('button', { name: 'Pedir días desde casa' }).scrollIntoViewIfNeeded();
+  await foto('4-donde');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Pedir un traslado' }).click();
+
+  await abrirCon(page, 'con-cosas', deOficio('juez'));
+  await ir(page, 'Trabajo');
+  await page.locator('.ajuste', { hasText: 'Tus juicios' }).locator('.elecciones button').first().click();
+  await expect(dialogo.getByRole('heading', { name: 'A quién condenas' })).toBeVisible();
+  await expect(dialogo.getByRole('button', { name: 'Dictar sentencia' })).toBeDisabled();
+  await dialogo.locator('.elecciones button').first().click();
+  await foto('5-juicio');
+  await dialogo.getByRole('button', { name: 'Dictar sentencia' }).click();
+  await expect(dialogo.locator('.veredicto')).toBeVisible();
+  await foto('6-sentencia');
+  await dialogo.getByRole('button', { name: 'Seguir' }).click();
+
+  for (const de of ['astronauta', 'espia'] as const) {
+    await abrirCon(page, 'con-cosas', (m) => { deOficio(de, 1)(m); m.datos.salud[m.protagonistaId]!.valor = 95; m.datos.misiones = { carrera: { de, desde: m.anio - 4, hechas: [], actual: null }, intento: null, antes: [] }; });
+    await ir(page, 'Trabajo');
+    await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Otros caminos' }).click();
+    await foto(`7-${de}`);
+    await page.getByRole('button', { name: /^Aceptar la misión/ }).and(page.locator(':enabled')).first().click();
+    await expect(decision(page)).toBeVisible();
+    await foto(`8-${de}-paso`);
+    await sinDesbordes(page);
+    for (let i = 0; i < 3; i++) await decision(page).locator('button:enabled').first().click();
+  }
+});
+
+test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info) => {
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-juegos-${n}.png` }), dialogo = page.getByRole('dialog');
+  await abrirCon(page, 'pareja', (m) => { deOficio('programador')(m); m.datos.bienes.carnets = []; m.datos.bienes.examen = {}; });
+  await ir(page, 'Actividades');
+  await page.getByRole('button', { name: 'Casino', exact: true }).click();
+  await page.getByRole('button', { name: 'Póker' }).click();
+  await page.getByRole('button', { name: /^Repartir/ }).click();
+  await page.locator('.cartas-poker button').nth(1).click();
+  await page.locator('.tapete').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  await foto('1-poker');
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Cambiar 1 carta' }).click();
+  await page.getByRole('button', { name: 'Enseñar las cartas' }).click();
+  await expect(page.locator('.tapete .fin')).toContainText(/Te llevas|Recuperas|Pierdes/);
+  await page.waitForTimeout(1200);
+  await foto('2-poker-fin');
+
+  await page.getByRole('button', { name: 'Planes', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Jugar: dardos' }).click();
+  for (let i = 0; i < 4; i++) { await dialogo.getByRole('button', { name: 'Fijar el ancho' }).click(); await page.waitForTimeout(150); await dialogo.getByRole('button', { name: 'Lanzar' }).click(); }
+  await foto('3-dardos');
+  for (let i = 0; i < 5; i++) { await dialogo.getByRole('button', { name: 'Fijar el ancho' }).click(); await dialogo.getByRole('button', { name: 'Lanzar' }).click(); }
+  await dialogo.getByRole('button', { name: 'Recoger los dardos' }).click();
+  await expect(dialogo).toHaveCount(0);
+  await libre(page);
+
+  await page.getByRole('button', { name: 'Jugar: ajedrez' }).click();
+  await dialogo.getByRole('button', { name: /^e2/ }).click();
+  await dialogo.getByRole('button', { name: /^e4/ }).click();
+  await expect(dialogo.getByText('Te toca')).toBeVisible({ timeout: 5000 });
+  await dialogo.getByRole('button', { name: /^g1/ }).click();
+  await foto('4-ajedrez');
+  await dialogo.getByRole('button', { name: 'Rendirte' }).click();
+  await libre(page);
+
+  await page.getByRole('button', { name: 'Compras', exact: true }).click();
+  await page.getByRole('button', { name: 'Coches y motos' }).click();
+  await page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled')).last().click();
+  for (let i = 1; i <= 5; i++) {
+    const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
+    await dialogo.locator('.elecciones button').filter({ has: page.getByText(buena.opciones[0]!, { exact: true }) }).click();
+  }
+  await expect(dialogo.getByText('Teórico aprobado')).toBeVisible();
+  await dialogo.getByText('Ir paso a paso').click();
+  await dialogo.getByRole('button', { name: 'Arrancar' }).click();
+  for (let i = 0; i < 4; i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
+  await foto('5-practico');
+  for (let i = 0; i < 40 && (await dialogo.getByRole('button', { name: 'Avanzar' }).count()); i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
+  await foto('6-nota');
+  await dialogo.getByRole('button', { name: 'Ver la nota' }).click();
+  await expect(dialogo).toHaveCount(0);
+});
+
+test('la carta del restaurante, su personal y volver a empezar', async ({ page }, info) => {
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-${n}.png`, fullPage: true });
+  await abrirCon(page, 'pareja', (m) => { m.datos.dinero.efectivo = 900_000; m.datos.empresas.pasadas = [{ tipo: 'cafeteria', nombre: 'La Vuelta', desde: m.anio - 6, hasta: m.anio - 1, fin: 'quiebra' } as never]; const x = abrirNegocio(m, 'restaurante', 'Casa Prueba', [], { director: 0, extra: 100_000, cocina: 'mediterranea' }), id = x.datos.empresas.tuyas.at(-1)!.id; Object.assign(m, envejecerMundo(ajustarNegocio(x, id, { empleados: 5 }))); m.datos.sucesos.pendiente = null; });
+  await ir(page, 'Patrimonio');
+  await page.getByRole('button', { name: /Negocios|Empresas/ }).first().click();
+  await foto('1');
+  await sinDesbordes(page);
+  await desplegar(page, "La carta"); await desplegar(page, "Tu personal");
+  await expect(page.locator('.carta')).toBeVisible();
+  await page.locator('.carta').screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-2-carta.png` });
+  await page.locator('.personal').screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-3-personal.png` });
+  await page.getByRole('button', { name: 'Empezar de cero: La Vuelta' }).scrollIntoViewIfNeeded();
+  await foto('4-volver');
+  await page.getByRole('button', { name: 'Empezar de cero: La Vuelta' }).click();
+  await expect(page.getByText('La Vuelta').first()).toBeVisible();
 });

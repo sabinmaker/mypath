@@ -4,6 +4,7 @@ const plato = o(32, 47, 25, 6.5, '#fff') + o(32, 46, 18, 4, '#e3eaf0');
 
 /** Planes: fiestas, cultura, restaurantes y aire libre. */
 export const OCIO = {
+  dardos: [CREMA, o(30, 33, 24, 24, T) + o(30, 33, 20, 20, '#f3e6c8') + aro(30, 33, 16, ROJO, 3) + aro(30, 33, 10, VERDE, 3) + o(30, 33, 4, 4, ROJO) + l('M30 33L50 15', '#8b98a8', 3) + p('M46 12L58 5L55 12L60 14L50 20Z', AZUL)],
   fiesta: [NOCHE, p('M32 30L6 64H22ZM32 30L42 64H58Z', '#ffffff22') + l('M32 0V12', '#9fb0d8', 2) + o(32, 27, 16, 16, '#c9b6f2') + p('M32 11A16 16 0 0 1 32 43Z', '#a98be6') + l('M17 21H47M16 28H48M18 35H46M32 11Q18 27 32 43M32 11Q46 27 32 43M32 11V43', '#fff8', 1.4) + estrella(12, 14, .5, '#ffe07a') + estrella(53, 20, .4, '#ff9fc0') + estrella(51, 44, .5, '#8ee0d4')],
   bar: [CREMA, sombra() + `<path d="M43 25H50Q55 25 55 30V38Q55 43 50 43H43" fill="none" stroke="#c98a1f" stroke-width="4"/>` + r(16, 20, 28, 35, '#f3b431', 4) + r(21, 27, 4, 22, '#ffd878', 2) + r(29, 27, 4, 22, '#ffd878', 2) + r(37, 27, 3, 22, '#d9951c', 1.5) + o(20, 19, 7, 6, '#fff') + o(30, 15, 9, 8, '#fff') + o(40, 19, 7, 6, '#fff') + r(15, 17, 30, 8, '#fff', 4)],
   encasa: [LILA, sombra() + l('M4 8Q20 18 32 10T60 8', '#7a6cc0', 1.5) + serie(5, (i) => p(`M${8 + i * 11} ${11 + (i % 2) * 2}h7l-3.500 8Z`, [ROJO, ORO, VERDE, AZUL, '#e070a8'][i]!)) + p('M10 37L32 20L54 37V55H10Z', '#fff') + p('M6 38L32 17L58 38L54 42L32 24L10 42Z', '#d0563f') + r(26, 41, 12, 14, '#7a4f33', 2) + r(14, 41, 9, 8, '#ffd84d', 1) + r(41, 41, 9, 8, '#ffd84d', 1)],

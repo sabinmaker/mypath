@@ -30,6 +30,8 @@ import { esProfesional } from '../../sistemas/atleta';
 import { Caminos } from './Caminos';
 import { Realeza } from './Realeza';
 import { Faenas } from './Faenas';
+import { Casos } from './Casos';
+import { DondeTrabajas } from './DondeTrabajas';
 import { TuArte } from './Obra';
 import { tusArtes } from '../../sistemas/obras';
 import { hayRealeza } from '../../sistemas/realeza';
@@ -124,6 +126,7 @@ function Trabajo({ mundo, ...a }: Props) {
             <Opciones nombre="Esfuerzo en el trabajo" valor={esfuerzo} opciones={ESFUERZOS} alElegir={(v) => a.alEsforzarse('trabajo', v)} />
             <p className="tranquilo">{{ poco: 'Vives más tranquilo, pero tu rendimiento bajará.', normal: 'Cumples sin llevarte el trabajo a casa.', mucho: 'Rendirás más a cambio de ánimo.' }[esfuerzo]}</p>
           </div>
+          <Casos mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Faenas mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <EnElTrabajo mundo={mundo} alCambiar={a.alCambiar} />
           <div className="peticiones">
@@ -142,7 +145,7 @@ function Trabajo({ mundo, ...a }: Props) {
             })}
           </div>
           </Plegable>
-          <Plegable titulo="Condiciones y ambiente"><Condiciones mundo={mundo} e={e} /></Plegable>
+          <Plegable titulo="Condiciones y ambiente"><Condiciones mundo={mundo} e={e} />{!aparte && !oficio.oposicion && e.jornada !== 'verano' && <DondeTrabajas mundo={mundo} alCambiar={a.alCambiar} />}</Plegable>
           {oficio.puestos.length > 1 && (
             <Plegable titulo="Tu carrera" nota={`${e.puesto + 1} de ${oficio.puestos.length}`}>
               <ol className="escalera">
@@ -153,7 +156,7 @@ function Trabajo({ mundo, ...a }: Props) {
             </Plegable>
           )}
         </div>
-          {aparte && <p className="tranquilo">{aparte === 'ejercito' ? 'Ascensos, destinos y misiones están en «Otros caminos», en el apartado del ejército.' : aparte === 'deporte' ? (esProfesional(mundo) ? 'Tu contrato, tus ofertas y la retirada están en «Deporte». Aquí se asciende con resultados.' : 'En el deporte se asciende con resultados, no pidiéndolo.') : 'Elecciones, campañas y dimisión están en «Otros caminos», en el apartado de política.'}</p>}
+          {aparte && <p className="tranquilo">{aparte === 'mision' ? 'Tus misiones están en «Otros caminos», en «Astronauta y espía».' : aparte === 'ejercito' ? 'Ascensos, destinos y misiones están en «Otros caminos», en el apartado del ejército.' : aparte === 'deporte' ? (esProfesional(mundo) ? 'Tu contrato, tus ofertas y la retirada están en «Deporte». Aquí se asciende con resultados.' : 'En el deporte se asciende con resultados, no pidiéndolo.') : 'Elecciones, campañas y dimisión están en «Otros caminos», en el apartado de política.'}</p>}
           <div className="opciones">
             {media && <button className="boton" onClick={() => a.alGestionar(e.jornada === 'parcial' ? 'jornadaCompleta' : 'mediaJornada')}>{e.jornada === 'parcial' ? 'Volver a jornada completa' : 'Pasar a media jornada'}</button>}
             {activa && <button className="boton" onClick={() => setConfirmar('jubilarseActiva')}>Jubilarte y seguir unas horas</button>}

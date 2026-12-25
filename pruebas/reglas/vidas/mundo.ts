@@ -23,7 +23,8 @@ export function revisarLugar(m: Mundo, quien: string) {
   }
   for (const x of m.datos.parejas) if (x.hasta === null && (x.tipo === 'convivencia' || (x.tipo === 'matrimonio' && ![x.a, x.b].includes(yo.id))) && persona(m, x.a).ciudadId !== persona(m, x.b).ciudadId) falla('una pareja que convive vive separada');
   for (const p of Object.values(m.personas)) {
-    if (p.fallecimiento || p.id === yo.id || edadDe(m, p) >= 18 || !p.progenitores.length) continue;
+    // Quien se dio en adopción vive con su nueva familia.
+    if (p.fallecimiento || p.id === yo.id || edadDe(m, p) >= 18 || !p.progenitores.length || d.hijos?.dados[p.id]) continue;
     const padres = p.progenitores.map((id) => persona(m, id)).filter((x) => !x.fallecimiento);
     if (padres.length && !padres.some((x) => x.ciudadId === p.ciudadId)) falla('un menor vive lejos de sus padres');
   }

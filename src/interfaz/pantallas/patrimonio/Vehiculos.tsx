@@ -4,7 +4,7 @@ import { CARNETS, CARNETS_DE, elCarnet, medioDe, vehiculoPorId, type Carnet, typ
 import { persona, protagonista } from '../../../motor/consultas';
 import { asegurarVehiculo, comprarVehiculo, cuidarVehiculo, examinarse, pasearVehiculo, revisarVehiculo, venderVehiculo } from '../../../sistemas';
 import {
-  alVenderVehiculo, conQuienPasear, costeCarnet, costeCuidadoVehiculo, costePaseo, costeRevision, costeSeguro, costeVehiculo, examenTeorico, motivoNoCuidarVehiculo, motivoNoExamen, motivoNoPaseo, motivoNoRevisar, motivoNoVehiculo, probabilidadExamen,
+  alVenderVehiculo, apruebaTeorico, callePractico, conQuienPasear, costeCarnet, costeCuidadoVehiculo, costePaseo, costeRevision, costeSeguro, costeVehiculo, examenTeorico, motivoNoCuidarVehiculo, motivoNoExamen, motivoNoPaseo, motivoNoRevisar, motivoNoVehiculo, probabilidadExamen,
   sabeLlevarlo, tiendasDe, vehiculoEn, type Usado, type Vehiculo,
 } from '../../../sistemas/bienes';
 import { PLAZOS_VEHICULO } from '../../../datos/precios';
@@ -16,6 +16,7 @@ import { Dialogo } from '../../Dialogo';
 import { Medidor } from '../../Medidor';
 import { Opciones } from '../../Opciones';
 import { Preguntas } from '../Preguntas';
+import { Practico } from './Practico';
 import { Datos, Fila, palabraEstado, propio, type PropsPatrimonio } from './piezas';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
@@ -23,6 +24,9 @@ import { escaparate } from '../../escenas/escaparates';
 import { DibujoVehiculo } from '../../escenas/Vehiculo';
 import { Estampa } from '../../Estampa';
 import { DE_CARNET } from '../../estampas/tablas';
+
+/** Los que se examinan en la calle; barcos y aviones tienen su propio práctico. */
+const POR_CALLE = new Set<Carnet>(['AM', 'A', 'B']);
 
 export const anios = (n: number) => (n === 0 ? 'Recién estrenado' : n === 1 ? '1 año' : `${n} años`);
 interface Eleccion { modelo: string; usado: Usado | null }
@@ -97,7 +101,7 @@ const COMPRAR: Record<Medio, string> = { tierra: 'Comprar un vehículo', agua: '
 /** Los concesionarios de este año, los anuncios de segunda mano y los carnés. Sale en Compras y en Dinero. */
 export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPatrimonio & { medio?: Medio }) {
   const suyas = tiendasDe(mundo).filter((t) => t.medio === medio);
-  const [donde, setDonde] = useState<IdTienda | 'usados'>(suyas[0]!.id), [clase, setClase] = useState(''), [examen, setExamen] = useState<Carnet | null>(null), [eleccion, setEleccion] = useState<Eleccion | null>(null);
+  const [donde, setDonde] = useState<IdTienda | 'usados'>(suyas[0]!.id), [clase, setClase] = useState(''), [examen, setExamen] = useState<Carnet | null>(null), [practico, setPractico] = useState<{ carnet: Carnet; respuestas: number[] } | null>(null), [eleccion, setEleccion] = useState<Eleccion | null>(null);
   const viva = !protagonista(mundo).fallecimiento, { carnets } = mundo.datos.bienes, usados = mundo.datos.bienes.usados.filter((u) => medioDe(u.modelo) === medio), facil = probabilidadExamen(mundo);
   const tienda = suyas.find((t) => t.id === donde), modelos = (tienda?.modelos ?? []).map((id) => vehiculoEn(mundo, id)), clases = [...new Set(modelos.map((v) => v.clase as string))], vista = clases.includes(clase) ? clase : clases[0];
   const falta = (modelo: string) => { const f = vehiculoPorId(modelo); return sabeLlevarlo(mundo, f) ? null : `Necesitas ${elCarnet(f.carnet!)}`; };
@@ -129,7 +133,8 @@ export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPat
         </ul>
       </section>
       {eleccion && <ComprarVehiculo mundo={mundo} alCambiar={alCambiar} eleccion={eleccion} alCerrar={() => setEleccion(null)} />}
-      {examen && <Preguntas titulo={`Examen teórico: ${CARNETS[examen].nombre.toLowerCase()}`} preguntas={examenTeorico(mundo, examen)} alCerrar={() => setExamen(null)} alTerminar={(r) => { setExamen(null); alCambiar(examinarse(mundo, examen, r)); }} />}
+      {examen && <Preguntas titulo={`Examen teórico: ${CARNETS[examen].nombre.toLowerCase()}`} preguntas={examenTeorico(mundo, examen)} alCerrar={() => setExamen(null)} alTerminar={(r) => { setExamen(null); if (POR_CALLE.has(examen) && apruebaTeorico(mundo, examen, r)) setPractico({ carnet: examen, respuestas: r }); else alCambiar(examinarse(mundo, examen, r)); }} />}
+      {practico && <Practico calle={callePractico(mundo, practico.carnet)} alCerrar={() => setPractico(null)} alTerminar={(n) => { setPractico(null); alCambiar(examinarse(mundo, practico.carnet, practico.respuestas, n)); }} />}
     </>
   );
 }

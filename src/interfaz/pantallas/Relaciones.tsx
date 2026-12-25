@@ -1,3 +1,6 @@
+import { ahijadosDe, padrinosDe } from '../../sistemas/celebraciones';
+import { describirRivalidad, rivalDe } from '../../sistemas/rivales';
+import { dondeVive } from '../../sistemas/hijos';
 import { objetoPorId } from '../../datos/objetos';
 import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
@@ -100,6 +103,12 @@ function situacion(mundo: Mundo, id: string): string[] {
   const canal = mundo.datos.redes.creadores[id], fama = popularidadDe(mundo, id);
   if (canal) frases.push(`Publica en ${FICHAS_RED[canal.red].nombre} sobre ${TEMAS[canal.tema].nombre.toLowerCase()}: ${canal.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} ${FICHAS_RED[canal.red].publico}${canal.verificada ? ', con cuenta verificada' : ''}`);
   if (fama >= 18) frases.push(`Popularidad: ${fama} de 100, ${describirPopularidad(fama).toLowerCase()}`);
+  const casa = dondeVive(mundo, id), ahijados = ahijadosDe(mundo, id), suyos = padrinosDe(mundo, id).filter((x) => mundo.personas[x] && !mundo.personas[x]!.fallecimiento), nombres = (l: string[]) => l.map((x) => (x === mundo.protagonistaId ? 'ti' : persona(mundo, x).nombre)).join(' y ');
+  if (casa) frases.push(casa);
+  const rival = rivalDe(mundo, id);
+  if (rival) frases.unshift(`Tu rival desde ${rival.desde}. ${describirRivalidad(rival.odio)}${rival.trabajo ? ', y encima trabajáis juntos' : ''}`);
+  if (ahijados.length) frases.push(`${p.sexo === 'mujer' ? 'Madrina' : 'Padrino'} de ${nombres(ahijados)}`.replace('de ti', 'tuyo').replace('Madrina tuyo', 'Tu madrina').replace('Padrino tuyo', 'Tu padrino'));
+  if (suyos.length) frases.push(`Le apadrina${suyos.length > 1 ? 'n' : ''} ${nombres(suyos)}`);
   frases.push(...frasesFamilia(mundo, p));
   if (lejosDeTi(mundo, id)) {
     const fuera = mundo.datos.emigracion.fuera[id];

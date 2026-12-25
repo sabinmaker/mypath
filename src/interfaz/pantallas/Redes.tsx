@@ -1,3 +1,4 @@
+import { Podcast } from './Podcast';
 import { BadgeCheck, BookText, Camera, Cat, ChefHat, Dog, Flower2, Gamepad2, Ghost, Mountain, Music, Rocket, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
@@ -243,6 +244,7 @@ export function Redes(props: Props) {
           <Datos mundo={mundo} red={red} boton="Crear cuenta" impide={motivoNoAbrir(mundo, red)} alEnviar={(usuario, nombre, foto) => alCambiar(abrirCuenta(mundo, red, usuario, nombre, foto))} />
         </section>
       )}
+      <Podcast mundo={mundo} alCambiar={alCambiar} />
     </div>
   );
 }

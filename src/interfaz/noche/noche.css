@@ -55,3 +55,5 @@
 [data-fondo=oscuro] .plataformas button small { color: oklch(.42 .03 250); }
 /* Lo que se queda fijo al crear una vida ocupa todo el ancho, sin esquinas a la vista. */
 [data-fondo=oscuro] :is(.pestanas, .crear footer) { box-shadow: 0 0 0 100vmax var(--hoja); clip-path: inset(0 -100vmax); }
+[data-fondo=oscuro] .carta small.bien { color: oklch(.83 .12 150); }
+[data-fondo=oscuro] .carta small.mal { color: oklch(.8 .11 40); }
