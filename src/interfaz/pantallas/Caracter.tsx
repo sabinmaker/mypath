@@ -2,7 +2,7 @@ import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, NOMBRE_ATR
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { aparienciaDe } from '../../sistemas/apariencia';
-import { caracterDe, descubierto, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
+import { atleticoEn, atleticoParaEdad, atleticoPosible, caracterDe, descubierto, describirAtletico, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
 import { describirPopularidad, motivosFama, popularidadDe } from '../../sistemas/popularidad';
 import { Medidor, palabra } from '../Medidor';
@@ -15,10 +15,22 @@ const ritmo = (v: number) => (v >= 1.25 ? 'Muy rápido' : v >= 1.08 ? 'Rápido' 
 export function Caracter({ mundo }: { mundo: Mundo }) {
   const yo = protagonista(mundo), c = caracterDe(mundo, yo.id), edad = edadDe(mundo, yo);
   const { cambios } = mundo.datos.madurez, apariencia = aparienciaDe(mundo, yo.id);
-  const probadas = HABILIDADES.filter((h) => descubierto(c, h) || (c.habilidades[h] ?? 0) >= 1).sort((a, b) => (c.habilidades[b] ?? 0) - (c.habilidades[a] ?? 0));
+  const nivelDe = (h: Habilidad) => (h === 'deporte' ? atleticoEn(c) : c.habilidades[h] ?? 0);
+  // Lo atlético se ve siempre: lo que no se sabe es qué deporte se te da bien hasta que lo pruebas.
+  const probadas = HABILIDADES.filter((h) => h === 'deporte' || descubierto(c, h) || (c.habilidades[h] ?? 0) >= 1).sort((a, b) => nivelDe(b) - nivelDe(a));
   const porProbar = HABILIDADES.filter((h) => !probadas.includes(h));
   const dato = (nombre: string, valor: number, texto: string, detalle: string) => <div key={nombre}><Medidor nombre={nombre} valor={valor} texto={texto} /><p>{detalle}</p></div>;
+  const atletico = () => {
+    const n = atleticoEn(c);
+    return (
+      <div key="deporte">
+        <Medidor nombre={NOMBRE_HABILIDAD.deporte} valor={n} tope={descubierto(c, 'deporte') && !yo.fallecimiento ? atleticoPosible(c) : undefined} texto={describirAtletico(yo.fallecimiento ? n : atleticoParaEdad(c, edad))} />
+        <p>La palabra te compara con la gente de tu edad. Sube practicando un deporte o moviéndote: correr, nadar, ir al gimnasio, pasear. Cuanto más alto, más fácil es que te acepten en un deporte, y empiezas con más nivel y mejoras antes. Cuál se te da bien solo lo sabrás probando.</p>
+      </div>
+    );
+  };
   const capacidad = (h: Habilidad) => {
+    if (h === 'deporte') return atletico();
     const sabe = descubierto(c, h), nivel = Math.round(c.habilidades[h] ?? 0), tope = potencialEn(c, h);
     return (
       <div key={h}>

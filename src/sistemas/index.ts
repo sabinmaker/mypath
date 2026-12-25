@@ -227,7 +227,7 @@ export const cerrarTuCuenta = (mundo: Mundo): Mundo => motor.enviar(mundo, 'auto
 export const elegirDeporte = (mundo: Mundo, deporte: DeporteId, posicion?: number, peso?: string): Mundo => motor.enviar(mundo, 'atleta.elegir', { deporte, posicion, peso });
 export const entrenar = (mundo: Mundo, tipo: 'fisico' | 'tecnico', foco: string): Mundo => motor.enviar(mundo, 'atleta.entrenar', { tipo, foco });
 /** Presentarte al equipo del centro en el que estudias. */
-export const entrarEquipoEscolar = (mundo: Mundo, deporte: DeporteId): Mundo => motor.enviar(mundo, 'atleta.escolar', { deporte });
+export const entrarEquipoEscolar = (mundo: Mundo, deporte: DeporteId, posicion?: number): Mundo => motor.enviar(mundo, 'atleta.escolar', { deporte, ...(posicion !== undefined && { posicion }) });
 export const competir = (mundo: Mundo): Mundo => motor.enviar(mundo, 'atleta.unirse', {});
 export const hacerPruebaClub = (mundo: Mundo, clubId: string): Mundo => motor.enviar(mundo, 'atleta.probar', { clubId });
 export const responderClub = (mundo: Mundo, id: string, que: 'aceptar' | 'negociar' | 'rechazar'): Mundo => motor.enviar(mundo, 'atleta.oferta', { id, que });

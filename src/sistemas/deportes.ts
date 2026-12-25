@@ -6,10 +6,11 @@
 import { CLUBES, type FichaClub, type LigaReal } from '../datos/deportes/clubes';
 import { CHAMPIONS, CHAMPIONS_2026, COPAS, GRAND_SLAMS, INVITADOS, LIGAS, PAIS_INVITADO, PESOS_UFC, PLAZAS_CHAMPIONS, PUNTOS_TENIS } from '../datos/deportes/competiciones';
 import { BOXEO_ORGANIZACIONES, DEPORTES, deportePorId, NIVEL_PAIS, NOMBRES_CLUB, PESOS_BOXEO, type DeporteId, type FichaDeporte } from '../datos/deportes/deportes';
+import { nombrePremio, type PremioId } from '../datos/deportes/premios';
 import { nombresDe } from '../datos/lugares/culturas';
 import { paisPorId, PAISES } from '../datos/paises';
 import { Azar } from '../motor/azar';
-import { protagonista } from '../motor/consultas';
+import { nombreCompleto, protagonista } from '../motor/consultas';
 import { copiar } from '../motor/motor';
 import type { Mundo, Sexo, Sistema } from '../motor/tipos';
 import { culturaPrincipal, sortearApellidos, sortearNombre } from './nombres';
@@ -40,7 +41,7 @@ export interface Copa { nombre: string; anio: number; campeon: string | null; fi
 export interface Rival { id: string; n: string; pais: string; a: number; v: number; pts: number; tit: number; s?: [number, number, number]; g?: number; d?: number; e?: number }
 export interface Circuito { deporte: DeporteId; lista: Rival[]; torneos: { nombre: string; campeon: string; final?: string; superficie?: string }[] }
 export interface Division { id: string; deporte: 'boxeo' | 'mma'; peso: string; kilos: number; lista: Rival[]; campeones: Record<string, string> }
-export interface Premio { anio: number; deporte: DeporteId; nombre: string; quien: string; club?: string; tu?: true }
+export interface Premio { anio: number; deporte: DeporteId; /** El de su criterio; sin él, uno de una partida antigua. */ id?: PremioId; nombre: string; quien: string; club?: string; tu?: true }
 
 /** Un encuentro tuyo que se queda sin jugar hasta que decides cómo lo afrontas. */
 export interface Encuentro {
@@ -315,7 +316,7 @@ function repartirCifras(mundo: Mundo, az: Azar, l: Liga) {
     const todos: Lider[] = [];
     for (const { fila, club, yo, juegan, nivel } of equipos) {
       if (!juegan.length) continue;
-      const peso = juegan.map((j) => (cifra.peso[j.p] ?? 0) * Math.exp((j.v - nivel) / 14) * (j === yo ? mundo.datos.atleta.temporada?.minutos ?? 0.5 : 0.88)), suma = peso.reduce((a, b) => a + b, 0) || 1;
+      const peso = juegan.map((j) => (cifra.peso[j.p] ?? 0) * Math.exp((j.v - nivel) / (cifra.total && f.media ? 28 : 14)) * (j === yo ? mundo.datos.atleta.temporada?.minutos ?? 0.5 : 0.88)), suma = peso.reduce((a, b) => a + b, 0) || 1;
       const total = cifra.total ? cifra.total * fila.j : fila.gf;
       juegan.forEach((j, i) => { const bruto = (total * peso[i]! * 0.92) / suma * Math.max(0.3, 1 + az.normal(0.16)); todos.push({ n: j.n, club: club.id, valor: f.media ? dec(bruto / Math.max(1, fila.j)) : Math.round(bruto), ...(j === yo && { tu: true as const }) }); });
     }
@@ -660,33 +661,129 @@ function jugarDivision(mundo: Mundo, az: Azar, id: string) {
 function sinVacantes(d: Division) { for (const [org, id] of Object.entries(d.campeones)) if (!d.lista.some((x) => x.id === id)) d.campeones[org] = rankingDe(d).find((x) => x.id !== TU)!.id; }
 
 // ───────── Premios ─────────
+type Candidato = { n: string; club?: string; tu: boolean; puntos: number };
+/** Cada premio se da como en la realidad: unos por números, otros por votación, y varios con requisitos. Los criterios están en `datos/deportes/premios`. */
 function repartirPremios(mundo: Mundo, az: Azar) {
-  const d = datos(mundo), nuevos: Premio[] = [], dar = (deporte: DeporteId, nombre: string, quien: string, club?: string, tu?: boolean) => nuevos.push({ anio: d.anio, deporte, nombre, quien, ...(club && { club: d.clubes[club]?.nombre }), ...(tu && { tu: true as const }) });
-  const grandes = Object.keys(PLAZAS_CHAMPIONS).map((x) => d.ligas[x]!);
-  type Candidato = { j: Jugador; club: string; n: number };
-  const candidatos: Candidato[] = grandes.flatMap((l) => l.tabla.slice(0, 8).flatMap((fila, i) => {
-    const club = d.clubes[fila.id]!, copa = d.copas.champions?.campeon === club.id;
-    return alineacion(club).map((j) => { const cifra = (k: number) => l.lideres[k]?.find((x) => x.n === j.n && x.club === club.id)?.valor ?? 0; return { j, club: club.id, n: j.v + cifra(0) * 0.28 + cifra(1) * 0.22 + (i === 0 ? 4 : i < 3 ? 1.5 : 0) + (copa ? 6 : 0) + az.normal(1.4) }; });
-  }));
-  const mejor = (lista: Candidato[]) => lista.reduce((a, b) => (b.n > a.n ? b : a));
-  const oro = mejor(candidatos.filter((x) => x.j.p > 0)), portero = mejor(candidatos.filter((x) => x.j.p === 0));
-  dar('futbol', 'Balón de Oro', oro.j.n, oro.club, oro.j.id === TU);
-  dar('futbol', d.sexo === 'hombre' ? 'Mejor portero del año' : 'Mejor portera del año', portero.j.n, portero.club, portero.j.id === TU);
-  const goles = grandes.flatMap((l) => l.lideres[0] ?? []).sort((a, b) => b.valor - a.valor)[0]!;
-  dar('futbol', `Bota de Oro (${goles.valor} goles)`, goles.n, goles.club, goles.tu);
-  const dt = grandes.flatMap((l) => l.tabla.slice(0, 5).map((x, i) => ({ c: d.clubes[x.id]!, n: 10 - i * 2 - d.clubes[x.id]!.rep * 0.22 + (d.copas.champions?.campeon === x.id ? 6 : 0) + az.normal(1) }))).sort((a, b) => b.n - a.n)[0]!.c;
-  dar('futbol', 'Mejor entrenador del año', dt.dt.n, dt.id);
-  const nba = d.ligas.nba!, estrellas = nba.tabla.slice(0, 10).flatMap((fila, i) => alineacion(d.clubes[fila.id]!).map((j) => ({ j, club: fila.id, n: j.v + (nba.lideres[0]?.find((x) => x.n === j.n)?.valor ?? 0) * 0.35 - i * 0.7 + az.normal(1.2) })));
-  const mvp = mejor(estrellas);
-  dar('baloncesto', 'Mejor jugador de la NBA', mvp.j.n, mvp.club, mvp.j.id === TU);
-  const punt = nba.lideres[0]?.[0];
-  if (punt) dar('baloncesto', `Máximo anotador de la NBA (${String(punt.valor).replace('.', ',')} por partido)`, punt.n, punt.club, punt.tu);
-  if (nba.campeon) { const final = mejor(alineacion(d.clubes[nba.campeon]!).map((j) => ({ j, club: nba.campeon!, n: j.v + az.normal(3) }))); dar('baloncesto', 'Mejor jugador de las finales', final.j.n, final.club, final.j.id === TU); }
-  dar('baloncesto', 'Mejor entrenador de la NBA', d.clubes[nba.tabla[0]!.id]!.dt.n, nba.tabla[0]!.id);
-  for (const c of Object.values(d.circuitos)) { const uno = rankingDe(c)[0]!; dar(c.deporte, c.deporte === 'tenis' ? 'Número uno del mundo' : `Ganador de la temporada de ${deportePorId(c.deporte).nombre.toLowerCase()}`, uno.n, undefined, uno.id === TU); }
-  for (const x of ['boxeo', 'mma'] as const) { const todos = Object.values(d.divisiones).filter((y) => y.deporte === x).flatMap((y) => { const r = rankingDe(y)[0]!; return [{ r, n: r.v + Object.values(y.campeones).filter((c) => c === r.id).length * 2 + az.normal(1.5) }]; }).sort((a, b) => b.n - a.n)[0]!; dar(x, x === 'boxeo' ? 'Boxeador del año' : 'Luchador del año', todos.r.n, undefined, todos.r.id === TU); }
-  if (d.sexo === 'mujer') for (const p of nuevos) p.nombre = p.nombre.replace('Mejor jugador ', 'Mejor jugadora ').replace('Máximo anotador', 'Máxima anotadora').replace('Boxeador', 'Boxeadora').replace('Luchador', 'Luchadora').replace('Ganador', 'Ganadora').replace('Número uno', 'Número uno');
-  d.premios = [...d.premios.filter((p) => p.anio > d.anio - 4), ...nuevos];
+  const d = datos(mundo), at = mundo.datos.atleta, nuevos: Premio[] = [];
+  const dar = (id: PremioId, quien: Candidato | undefined, liga?: string, nota = '') => { if (quien) nuevos.push({ anio: d.anio, deporte: at.deporte ?? 'futbol', id, nombre: nombrePremio(id, d.sexo, liga) + nota, quien: quien.n, ...(quien.club && { club: d.clubes[quien.club]?.nombre }), ...(quien.tu && { tu: true as const }) }); };
+  const mejor = (lista: Candidato[]) => (lista.length ? lista.reduce((a, b) => (b.puntos > a.puntos ? b : a)) : undefined);
+  const de = (deporte: DeporteId, hacer: () => void) => { const desde = nuevos.length; hacer(); for (const p of nuevos.slice(desde)) p.deporte = deporte; };
+  const minutos = at.temporada?.minutos ?? 0;
+  /** Lo que haces mejor o peor que el resto de tu juego. */
+  const destaca = (deporte: DeporteId, claves: string[]) => { const t = at.tecnica[deporte] ?? {}, todas = Object.values(t); return todas.length ? (media(claves.map((k) => t[k] ?? 0)) - media(todas)) * 0.6 : 0; };
+  const antes = (deporte: DeporteId) => at.historia.filter((h) => h.deporte === deporte && h.anio < d.anio);
+  /** Lo que has crecido desde el año pasado. */
+  const crecido = (deporte: DeporteId) => { const h = antes(deporte).at(-1); return h ? at.nivel - h.nivel : 0; };
+
+  // ── Deportes de equipo
+  type EnLiga = { j: Jugador; club: string; l: Liga; puesto: number; gc: number; cifra: (k: number) => number; titular: boolean; tu: boolean };
+  const gente = (l: Liga, hasta = 99): EnLiga[] => l.tabla.slice(0, hasta).flatMap((fila, k) => {
+    const club = d.clubes[fila.id];
+    if (!club) return [];
+    const once = new Set(alineacion(club));
+    return club.plantilla.map((j) => ({ j, club: club.id, l, puesto: k + 1, gc: fila.gc / Math.max(1, fila.j), titular: j.id === TU ? minutos >= 0.75 : once.has(j), tu: j.id === TU, cifra: (n: number) => l.lideres[n]?.find((y) => y.club === club.id && (j.id === TU ? y.tu : y.n === j.n))?.valor ?? 0 }));
+  });
+  const vota = (lista: EnLiga[], puntos: (y: EnLiga) => number, azarosa = 1.4) => mejor(lista.map((y) => ({ n: y.j.n, club: y.club, tu: y.tu, puntos: puntos(y) + az.normal(azarosa) })));
+  const lider = (l: Liga | undefined, k: number): Candidato | undefined => { const y = l?.lideres[k]?.[0]; return y && { n: y.n, club: y.club, tu: !!y.tu, puntos: y.valor }; };
+  const edadDe = (j: Jugador) => d.anio - j.a;
+  const novato = (y: EnLiga) => (y.tu ? !at.historia.some((h) => h.liga === y.l.nombre && h.anio < d.anio) : edadDe(y.j) <= 20);
+  const puesto = (y: EnLiga) => (y.puesto === 1 ? 4 : y.puesto <= 3 ? 1.5 : 0);
+  const valla = (l: Liga) => vota(gente(l).filter((y) => y.j.p === 0 && y.titular), (y) => -y.gc * 30 + y.j.v * 0.05, 0.1);
+
+  const grandes = Object.keys(PLAZAS_CHAMPIONS).map((k) => d.ligas[k]!), europa = grandes.flatMap((l) => gente(l, 8)), jugadores = europa.filter((y) => y.titular);
+  const oro = (y: EnLiga) => y.j.v + y.cifra(0) * 0.28 + y.cifra(1) * 0.22 + puesto(y) + (d.copas.champions?.campeon === y.club ? 6 : 0);
+  de('futbol', () => {
+    dar('balonoro', vota(jugadores.filter((y) => y.j.p > 0), oro));
+    dar('yashin', vota(jugadores.filter((y) => y.j.p === 0), (y) => y.j.v - y.gc * 3 + puesto(y) + (d.copas.champions?.campeon === y.club ? 4 : 0)));
+    dar('kopa', vota(europa.filter((y) => edadDe(y.j) < 21 && (!y.tu || minutos >= 0.4)), oro));
+    const goles = grandes.map((l) => lider(l, 0)!).sort((a, b) => b.puntos - a.puntos)[0]!;
+    dar('bota', goles, undefined, ` (${goles.puntos} goles)`);
+    dar('muller', mejor(grandes.flatMap((l) => (l.lideres[0] ?? []).slice(0, 3).map((y) => ({ n: y.n, club: y.club, tu: !!y.tu, puntos: y.valor + (d.copas.champions?.fases[y.club] || d.copas.champions?.campeon === y.club ? 4 : 0) + Math.abs(az.normal(2)) })))));
+    const dt = grandes.flatMap((l) => l.tabla.slice(0, 5).map((y, k) => ({ c: d.clubes[y.id]!, n: 10 - k * 2 - d.clubes[y.id]!.rep * 0.22 + (d.copas.champions?.campeon === y.id ? 6 : 0) + az.normal(1) }))).sort((a, b) => b.n - a.n)[0]!.c;
+    dar('dtfutbol', { n: dt.dt.n, club: dt.id, tu: false, puntos: 0 });
+  });
+  const nba = d.ligas.nba!, enNba = gente(nba), nivelNba = (y: EnLiga) => y.j.v + y.cifra(0) * 0.35 - (y.puesto - 1) * 0.35;
+  de('baloncesto', () => {
+    // Para los cuatro premios grandes hay que llegar a 65 partidos.
+    const llegan = enNba.filter((y) => y.titular);
+    dar('mvpnba', vota(llegan, nivelNba, 1.2));
+    dar('defensor', vota(llegan, (y) => y.j.v * 0.8 + y.cifra(1) * 0.7 + (y.tu ? destaca('baloncesto', ['defensa', 'bloqueos', 'rebotes']) : az.normal(4)) - y.puesto * 0.1));
+    dar('novatonba', vota(enNba.filter((y) => novato(y) && (!y.tu || minutos >= 0.4)), (y) => y.j.v + y.cifra(0) * 0.3));
+    dar('sexto', vota(enNba.filter((y) => !y.titular && (!y.tu || minutos >= 0.3)), (y) => y.j.v + y.cifra(0) * 0.2 - y.puesto * 0.1));
+    dar('mejorado', vota(llegan.filter((y) => (y.tu ? crecido('baloncesto') >= 3 : edadDe(y.j) >= 21 && edadDe(y.j) <= 26)), (y) => y.j.v * 0.4 + (y.tu ? crecido('baloncesto') : az.entero(1, 7)) * 2));
+    if (nba.campeon) dar('mvpfinales', vota(enNba.filter((y) => y.club === nba.campeon && y.titular), (y) => y.j.v, 3));
+    for (const [id, k] of [['anotador', 0], ['reboteador', 1], ['asistente', 2]] as const) { const y = lider(nba, k); dar(id, y, undefined, y ? ` (${String(y.puntos).replace('.', ',')} por partido)` : ''); }
+    dar('dtnba', { n: d.clubes[nba.tabla[0]!.id]!.dt.n, club: nba.tabla[0]!.id, tu: false, puntos: 0 });
+  });
+  // Y los de la liga de tu país y la tuya.
+  const tuya = ligaDeClub(mundo, tuClub(mundo)), pais = protagonista(mundo).paisId;
+  for (const l of Object.values(d.ligas)) {
+    if (l.id === 'nba' || l.nivel === 3 || !l.tabla.length || (l !== tuya && !(l.nivel === 1 && l.paisId === pais))) continue;
+    const todos = gente(l);
+    if (!todos.length) continue;
+    const dentro = todos.filter((y) => y.titular), n = l.nombre, puestoDe = (p: number, claves: string[]) => vota(dentro.filter((y) => y.j.p === p), (y) => y.j.v + (y.tu ? destaca(l.deporte, claves) : 0) - y.puesto * 0.15);
+    de(l.deporte, () => {
+      dar('mvpliga', vota(dentro, (y) => y.j.v + y.cifra(0) * (l.deporte === 'futbol' ? 0.28 : 0.2) + puesto(y)), n);
+      dar('novatoliga', vota(todos.filter((y) => novato(y) && (!y.tu || minutos >= 0.4)), (y) => y.j.v + y.cifra(0) * 0.2), n);
+      if (l.deporte === 'futbol') {
+        dar(({ laliga: 'pichichi', premier: 'botapremier', seriea: 'capocannoniere', bundesliga: 'canon' } as Record<string, PremioId>)[l.id] ?? 'goleador', lider(l, 0), n);
+        dar(l.id === 'laliga' ? 'zamora' : 'porteroliga', valla(l), n);
+      } else if (l.deporte === 'rugby') {
+        dar('ensayos', lider(l, 0), n);
+        // Votan entre todas las selecciones: fuera de tu liga también hay gente muy buena.
+        const fuera = (nivel: number): Candidato => ({ n: nombreDe(az, az.elegir(['nz', 'za', 'ie', 'fr', 'gb'].filter((y) => y !== l.paisId)), d.sexo, d.anio - 26), tu: false, puntos: nivel + az.normal(2.5) }), dentroDe = (lista: EnLiga[]) => lista.filter((y) => y.j.v >= 74).map((y) => ({ n: y.j.n, club: y.club, tu: y.tu, puntos: y.j.v + az.normal(1.5) }));
+        dar('worldrugby', mejor([fuera(87), ...dentroDe(dentro)]));
+        dar('revelacionrugby', mejor([fuera(79), ...dentroDe(todos.filter((y) => novato(y) || edadDe(y.j) <= 21))]));
+      } else if (l.deporte === 'voleibol') {
+        dar('puntosvoley', lider(l, 0), n); dar('colocador', puestoDe(0, ['colocacion']), n); dar('rematador', puestoDe(1, ['remate']), n); dar('central', puestoDe(2, ['bloqueo']), n);
+      } else if (l.deporte === 'beisbol') {
+        const mlb = l.paisId === 'us';
+        dar(mlb ? 'cyyoung' : 'lanzador', puestoDe(0, ['lanzamiento']), n);
+        if (mlb) { dar('guante', puestoDe(1, ['recogida'])); dar('bate', puestoDe(1, ['bateo'])); }
+      }
+    });
+  }
+
+  // ── Circuitos
+  for (const c of Object.values(d.circuitos)) {
+    const orden = rankingDe(c), quien = (r: Rival | undefined, puntos = 0): Candidato | undefined => r && { n: r.n, tu: r.id === TU, puntos }, joven = (r: Rival, hasta: number) => d.anio - r.a < hasta;
+    const elige = (lista: Rival[], puntos: (r: Rival) => number) => mejor(lista.map((r) => quien(r, puntos(r))!));
+    const enPuntos = (r: Rival) => r.pts, primera = orden.filter((r) => (r.id === TU ? !antes(c.deporte).some((h) => h.club === 'Circuito profesional') : joven(r, 21)));
+    /** Una parte del deporte: a ti te cuenta lo que sabes hacer; al resto, su nivel y su año. */
+    const especial = (...claves: string[]) => elige(c.lista, (r) => r.v + (r.id === TU ? destaca(c.deporte, claves) : az.normal(4)) + az.normal(1.5));
+    const gana = (prueba: string) => { const t = c.torneos.find((y) => y.nombre.startsWith(prueba)); return t && orden.find((r) => (r.id === TU ? t.campeon === TU || t.campeon === r.n : r.n === t.campeon)); };
+    /** Las votaciones miran los puntos, las victorias y la cita más grande. */
+    const votada = (grande: string, vale: number) => { const g = gana(grande), tope = Math.max(1, orden[0]!.pts); return elige(orden.slice(0, 12), (r) => (r.pts / tope) * 10 + c.torneos.filter((t) => t.campeon === r.n || (r.id === TU && t.campeon === TU)).length * 1.2 + (g === r ? vale : 0) + az.normal(0.8)); };
+    const dePuntos: Partial<Record<DeporteId, PremioId>> = { tenis: 'uno', atletismo: 'diamante', natacion: 'copanatacion', ciclismo: 'uci', golf: 'fedex', automovilismo: 'f1', motociclismo: 'motogp', invierno: 'globo' };
+    de(c.deporte, () => {
+      dar(dePuntos[c.deporte]!, quien(orden[0]));
+      if (c.deporte === 'tenis') {
+        const slams = (r: Rival) => c.torneos.filter((t) => GRAND_SLAMS.some((g) => g.nombre === t.nombre) && (t.campeon === r.n || (r.id === TU && t.campeon === TU))).length;
+        dar('itf', elige(orden.slice(0, 20), (r) => r.pts + slams(r) * 1500));
+        dar('novatotenis', elige(primera.filter((r) => orden.indexOf(r) < 100), enPuntos));
+        dar('mejoratenis', elige(orden.slice(0, 60).filter((r) => (r.id === TU ? crecido('tenis') >= 3 : joven(r, 27))), (r) => (r.id === TU ? crecido('tenis') : az.entero(1, 7)) + r.v * 0.05));
+      } else if (c.deporte === 'atletismo') { dar('atleta', votada('Mundial', 4)); dar('emergente', elige(orden.filter((r) => joven(r, 20)), enPuntos)); }
+      else if (c.deporte === 'natacion') { dar('nadador', votada('Mundial', 4)); dar('nadadormundial', quien(gana('Mundial'))); }
+      else if (c.deporte === 'ciclismo') { dar('velo', votada('Tour de Francia', 4)); dar('montana', especial('montana')); dar('verde', especial('esprint')); dar('blanco', elige(orden.filter((r) => joven(r, 26)), (r) => r.v + az.normal(3))); }
+      else if (c.deporte === 'golf') { dar('golfista', votada('Masters', 2)); dar('novatogolf', elige(primera, enPuntos)); dar('nelson', elige(c.lista, (r) => r.v + az.normal(1.5))); }
+      else if (c.deporte === 'automovilismo') { dar('novatof1', elige(primera, enPuntos)); dar('pole', especial('frenada', 'trazada')); dar('vuelta', especial('ruedas', 'trazada')); }
+      else if (c.deporte === 'motociclismo') { dar('novatomoto', elige(primera, enPuntos)); dar('clasificador', especial('frenada', 'curva')); }
+      else if (c.deporte === 'invierno') { dar('descenso', especial('velocidad')); dar('eslalon', especial('giro')); }
+    });
+  }
+
+  // ── Combate
+  const ganados = at.combates.filter((y) => y.gana), nocauts = ganados.filter((y) => y.via === 'antes').length, perdidos = at.combates.filter((y) => y.gana === false).length;
+  for (const deporte of ['boxeo', 'mma'] as const) de(deporte, () => {
+    const suyos = Object.values(d.divisiones).filter((y) => y.deporte === deporte).flatMap((y) => rankingDe(y).slice(0, 12).map((r) => ({ r, cinturones: Object.values(y.campeones).filter((k) => k === r.id).length })));
+    dar(deporte === 'boxeo' ? 'boxeador' : 'luchador', mejor(suyos.filter(({ r }) => r.id !== TU || ganados.length).map(({ r, cinturones }) => ({ n: r.n, tu: r.id === TU, puntos: r.v + cinturones * 2 + (r.id === TU ? ganados.length - perdidos * 4 + ganados.filter((y) => y.titulo).length * 1.5 - 1.5 : 0) + az.normal(1.5) }))));
+    const tuyo = at.deporte === deporte && !!at.individual && at.individual.circuito !== 'aficionado', yo = protagonista(mundo), mio = (puntos: number): Candidato[] => [{ n: nombreCompleto(yo), tu: true, puntos }];
+    const mayor = tuyo && at.individual!.circuito === 'mayor';
+    dar(deporte === 'boxeo' ? 'nocaut' : 'finalizacion', mejor([...suyos.filter(({ r }) => r.id !== TU).map(({ r }) => ({ n: r.n, tu: false, puntos: r.v * 0.3 + az.normal(4) })), ...(mayor && nocauts ? mio(at.nivel * 0.3 + nocauts * 2.5 + az.normal(4)) : [])]));
+    const edad = d.anio - yo.nacimiento.anio, promete = deporte === 'boxeo' ? tuyo && edad <= 25 && !at.record.d && !perdidos && ganados.length >= 2 : mayor && !!ganados.length && !perdidos && d.anio - at.individual!.desde <= 2;
+    dar(deporte === 'boxeo' ? 'promesa' : 'revelacionmma', mejor([...Object.values(d.divisiones).filter((y) => y.deporte === deporte).flatMap((y) => y.lista).filter((r) => r.id !== TU && d.anio - r.a <= 25).map((r) => ({ n: r.n, tu: false, puntos: r.v * 0.5 + az.normal(4) })), ...(promete ? mio(at.nivel * 0.5 + 6 + az.normal(4)) : [])]));
+  });
+  d.premios = [...d.premios.filter((p) => p.anio > d.anio - 3), ...nuevos];
 }
 
 /** El año deportivo se cierra: si te quedaba algo sin decidir, se juega solo. */

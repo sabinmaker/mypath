@@ -4,6 +4,17 @@
 
 ## Estado actual
 
+**Versión 0.39.0 (guardado 32): el deporte, a fondo.** Terminada, a falta de que el usuario la revise. Decisiones: D-161 a D-165.
+- Entrenar es gratis y cada habilidad se trabaja una vez al año.
+- Cada habilidad tiene su nivel, y las del puesto son las más altas.
+- Para empezar un deporte hay una prueba: no te aceptan, te ponen en otro puesto o entras donde querías.
+- «Atlético» sustituye a «Deporte» en tus capacidades y sube con la actividad física.
+- Premios individuales reales en los quince deportes.
+
+**Siguiente:** las mejoras de realismo que apruebe el usuario.
+
+### Versión 0.38.0
+
 **Versión 0.38.0 (guardado 32): amistades y parejas que se cuidan o se pierden.** Terminada, a falta de que el usuario la revise. Decisiones: D-159 y D-160.
 - Pedir ser amigos sube la relación, y se puede pedir aunque se hayan agotado las demás interacciones.
 - Acontecimientos nuevos: una amistad descuidada se acaba, y una pareja descuidada rompe contigo.

@@ -1016,8 +1016,11 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   await expect(page.getByRole('heading', { name: 'Tu vestuario' })).toBeVisible();
   await sinDesbordes(page);
   await foto('70-deporte');
-  const entrenar = page.getByRole('button', { name: 'Entrenar la técnica' });
-  if (await entrenar.isEnabled()) { await entrenar.click(); await libre(page); }
+  // Cada habilidad se entrena por separado, gratis y una vez al año.
+  const entrenar = page.getByRole('button', { name: /^Entrenar / }), una = entrenar.first();
+  if (await una.isEnabled()) { await una.click(); await libre(page); await expect(una).toBeDisabled(); await expect(una).toHaveText('Hecho'); }
+  await page.getByText(/^Ver cómo se dan en/).click();
+  await sinDesbordes(page);
   await page.getByRole('button', { name: 'Competiciones' }).click();
   for (const que of ['NBA', 'Copas y Europa', 'Tenis', 'Boxeo', 'Premios', 'Premier League']) { await page.getByRole('button', { name: que, exact: true }).click(); await sinDesbordes(page); }
   await page.locator('.tabla button.club').first().click();
@@ -1557,6 +1560,9 @@ test('algunos centros tienen equipos deportivos, y te puedes presentar', async (
   await boton.first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-1-centro.png` });
   await page.locator('button[aria-label^="Presentarte al equipo de "]:enabled').first().click();
+  // Donde hay posiciones, antes se dice cuál se quiere.
+  const prueba = page.getByRole('button', { name: 'Hacer la prueba', exact: true });
+  if (await prueba.count()) { await page.getByRole('group', { name: 'La posición que quieres' }).getByRole('button').last().click(); await sinDesbordes(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-1b-posicion.png` }); await prueba.click(); }
   // Te cogen, y sale el cuadro, o te quedas fuera, y lo cuenta el diario.
   const cuadro = page.locator('dialog.cuadro');
   if (await cuadro.count()) { await expect(cuadro.locator('.equipacion')).toBeVisible(); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-2-dentro.png` }); await cerrarCuadros(page); }

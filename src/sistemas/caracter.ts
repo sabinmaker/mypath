@@ -1,5 +1,5 @@
 import {
-  ATRIBUTO_DE, ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, NOMBRE_HABILIDAD, RAREZAS, RASGOS, type Atributo, type Habilidad, type Influencia, type Rareza,
+  ATRIBUTO_DE, ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, habilidadEnFrase, RAREZAS, RASGOS, type Atributo, type Habilidad, type Influencia, type Rareza,
 } from '../datos/caracter';
 import { ALCANCE, DE_EJERCICIO, deActividad, DESUSO, RITMO, TECHO } from '../datos/crecimiento';
 import type { Azar } from '../motor/azar';
@@ -79,7 +79,7 @@ export function compatibilidad(mundo: Mundo, a: string, b: string): number {
 // ---------- Talento, potencial y aprendizaje ----------
 
 /** Número fijo entre −1 y 1 para una persona y una actividad. */
-function propio(huella: number, clave: string): number {
+export function propio(huella: number, clave: string): number {
   let h = huella ^ 0x9e3779b9;
   for (let i = 0; i < clave.length; i++) h = Math.imul(h ^ clave.charCodeAt(i), 0x01000193);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 12;
@@ -90,6 +90,13 @@ type Suyo = Pick<Caracter, 'talentos' | 'huella'>;
 export const potencialEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round(limitar(28 + c.talentos[h] * 0.67 + propio(c.huella, actividad) * 8, 20, 100));
 /** Lo deprisa que aprende: 1 es lo corriente. */
 export const velocidadEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round((0.55 + c.talentos[h] * 0.009 + propio(c.huella, `v:${actividad}`) * 0.12) * 100) / 100;
+/** Lo atlética que es una persona, de 0 a 100: algo se trae, y mucho se gana moviéndose. */
+export const atleticoEn = (c: Caracter, fisico = c.atributos.fisico) => Math.round(limitar(c.talentos.deporte * 0.3 + fisico * 0.35 + (c.habilidades.deporte ?? 0) * 0.35, 1, 100));
+/** Lo mismo, comparado con la gente de su edad: a un niño no se le pide el cuerpo de un adulto. */
+export const atleticoParaEdad = (c: Caracter, edad: number) => atleticoEn(c, Math.min(100, c.atributos.fisico / forma(edad)));
+/** Hasta dónde podría llegar entrenando. */
+export const atleticoPosible = (c: Caracter) => Math.max(atleticoEn(c), Math.round(limitar(c.talentos.deporte * 0.3 + topeAtributo(c, 'fisico') * 0.35 + potencialEn(c, 'deporte') * 0.35, 1, 100)));
+export const describirAtletico = (n: number) => (n >= 75 ? 'Mucho' : n >= 55 ? 'Bastante' : n >= 35 ? 'Lo normal' : n >= 22 ? 'Poco' : 'Muy poco');
 /** Experiencia acumulada en algo, de 0 a 100. */
 export const experienciaEn = (c: Pick<Caracter, 'experiencia'>, actividad: string) => Math.round(100 * (1 - Math.exp(-(c.experiencia[actividad] ?? 0) / 14)));
 
@@ -130,7 +137,7 @@ function pista(ctx: Contexto, h: Habilidad, cuanto: number) {
   c.practicas[h] = redondear((c.practicas[h] ?? 0) + cuanto);
   if (descubierto(c, h) || c.practicas[h]! < practicasPara(c, h) - 0.05) return;
   c.descubiertos.push(h);
-  const valor = c.talentos[h], rareza = rarezaDe(valor), que = NOMBRE_HABILIDAD[h].toLowerCase();
+  const valor = c.talentos[h], rareza = rarezaDe(valor), que = habilidadEnFrase(h);
   ctx.emitir('diario.anotar', {
     texto: rareza === 'excepcional' ? `Ha bastado con probar. Tienes un talento excepcional para esto: ${que}. Hay muy poca gente así.`
       : rareza === 'notable' ? `Has descubierto algo de ti: tienes un gran talento para ${que}.`

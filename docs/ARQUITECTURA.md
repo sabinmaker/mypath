@@ -487,3 +487,9 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `vinculos.anual` resta a la cercanía a la que tiende cada amigo o pareja según los años sin hacer nada juntos (`DESCUIDO`). `seAcaba` plantea el fin de una amistad por debajo de `FIN_AMISTAD`; el año queda en `Vinculo.fin`, opcional, y se borra al volver a ser amigos.
 - `romance.anual` empieza por `teDeja`: la pareja ya no rompe en silencio, siempre es una decisión.
 - `accionesCon` deja pasar solo «Pedirle ser amigos» cuando `agotadas` dice que el año está completo.
+
+### Empezar, entrenar y ganar en el deporte (0.39.0)
+- `caracter.ts`: `atleticoEn` junta talento, forma física y práctica (`habilidades.deporte`); no se guarda, se calcula.
+- `atleta.ts`: `perfilDe` da a cada habilidad su ventaja según la huella de la persona, el deporte y el puesto; `mano` es lo que se le da ese deporte. De ahí salen el nivel inicial, el tope (`techoTecnica`) y el ritmo. `posibilidadEmpezar` y `puestoQueTeDan` deciden la prueba; el resultado queda en `atleta.acceso` (opcional) y el cuadro lo saca `momentos.ts`. `separarHabilidades` arregla una vez las partidas antiguas.
+- Entrenar usa la clave `atleta:<tipo>:<habilidad>`, con una vez al año y sin coste.
+- `datos/deportes/premios.ts`: nombre y criterio de cada premio. `repartirPremios` los da al cerrar el año; `Premio.id` es opcional por las partidas antiguas.

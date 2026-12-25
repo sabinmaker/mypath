@@ -3,7 +3,7 @@ import { CLUBES } from '../../src/datos/deportes/clubes';
 import { DEPORTES } from '../../src/datos/deportes/deportes';
 import { protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
-import { motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoUnirse, pruebasPosibles } from '../../src/sistemas/atleta';
+import { motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoUnirse, pruebasPosibles } from '../../src/sistemas/atleta';
 import { fuerzaDe, jugarEncuentro, ligaDeClub, tuPuesto, type Encuentro, vuelta } from '../../src/sistemas/deportes';
 import * as juego from '../../src/sistemas';
 import { FISICO, deportePorId, type DeporteId } from '../../src/datos/deportes/deportes';
@@ -17,9 +17,9 @@ function carrera(semilla: number, deporte: DeporteId, talento: number, hasta: nu
     m = decidir(juego.envejecer(m));
     if (protagonista(m).fallecimiento) break;
     if (edad >= 7) {
-      if (m.datos.atleta.deporte !== deporte && !m.datos.atleta.retirado) m = juego.elegirDeporte(m, deporte, 3);
+      if (m.datos.atleta.deporte !== deporte && !m.datos.atleta.retirado && !motivoNoElegir(m, deporte)) m = juego.elegirDeporte(m, deporte, 3);
       if (!motivoNoUnirse(m) && !m.datos.atleta.retirado) m = juego.competir(m);
-      for (const tipo of ['tecnico', 'fisico', 'tecnico'] as const) if (!motivoNoEntrenar(m, tipo)) m = decidir(juego.entrenar(m, tipo, tipo === 'fisico' ? FISICO[edad % 5]![0] : deportePorId(deporte).tecnica[edad % 4]![0]));
+      for (const [tipo, foco] of [...deportePorId(deporte).tecnica.map(([h]) => ['tecnico', h] as const), ...FISICO.map(([x]) => ['fisico', x] as const)]) if (m.datos.energia.valor > 25 && !motivoNoEntrenar(m, tipo, foco)) m = decidir(juego.entrenar(m, tipo, foco));
       if (!motivoNoProfesional(m)) m = decidir(juego.hacerseProfesional(m));
       const prueba = pruebasPosibles(m).sort((a, b) => b.posibilidad - a.posibilidad)[0];
       if (prueba && !motivoNoProbar(m)) m = decidir(juego.hacerPruebaClub(m, prueba.club.id));

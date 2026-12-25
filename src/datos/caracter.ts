@@ -74,16 +74,18 @@ export const chocan = (a: string, b: string) => !!RASGOS[a]?.opuestos?.includes(
 export const HABILIDADES = ['musica', 'deporte', 'dibujo', 'cocina', 'escritura', 'manualidades', 'teatro', 'intelecto', 'social', 'negocios', 'liderazgo', 'ingenio'] as const;
 export type Habilidad = (typeof HABILIDADES)[number];
 export const NOMBRE_HABILIDAD: Record<Habilidad, string> = {
-  musica: 'Música', deporte: 'Deporte', dibujo: 'Arte', cocina: 'Cocina', escritura: 'Escritura', manualidades: 'Trabajo manual',
+  musica: 'Música', deporte: 'Atlético', dibujo: 'Arte', cocina: 'Cocina', escritura: 'Escritura', manualidades: 'Trabajo manual',
   teatro: 'Actuación', intelecto: 'Intelecto', social: 'Don de gentes', negocios: 'Negocios', liderazgo: 'Liderazgo', ingenio: 'Ingenio',
 };
+/** Cómo se dice dentro de una frase. */
+export const habilidadEnFrase = (h: Habilidad) => (h === 'deporte' ? 'el deporte' : NOMBRE_HABILIDAD[h].toLowerCase());
 /** El atributo que se pone en marcha con cada una. */
 export const ATRIBUTO_DE: Record<Habilidad, Atributo> = {
   musica: 'creatividad', deporte: 'fisico', dibujo: 'creatividad', cocina: 'creatividad', escritura: 'creatividad', manualidades: 'disciplina',
   teatro: 'carisma', intelecto: 'inteligencia', social: 'social', negocios: 'carisma', liderazgo: 'social', ingenio: 'creatividad',
 };
 export const DETALLE_HABILIDAD: Record<Habilidad, string> = {
-  musica: 'Instrumentos, canto y baile', deporte: 'Cualquier deporte', dibujo: 'Dibujo, pintura, fotografía y diseño', cocina: 'Cocina y repostería',
+  musica: 'Instrumentos, canto y baile', deporte: 'Fuerza, aguante y coordinación para cualquier deporte', dibujo: 'Dibujo, pintura, fotografía y diseño', cocina: 'Cocina y repostería',
   escritura: 'Relatos, periodismo y guiones', manualidades: 'Oficios, reparaciones y huerto', teatro: 'Teatro, cine y magia', intelecto: 'Estudios, ciencia y ajedrez',
   social: 'Tratar con personas y convencer', negocios: 'Vender, invertir y emprender', liderazgo: 'Dirigir equipos y organizar', ingenio: 'Inventar y resolver de otra manera',
 };

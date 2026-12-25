@@ -14,6 +14,7 @@ import type { Mundo } from '../motor/tipos';
 import type { VistaClub } from './Equipacion';
 import { clubPorId } from '../sistemas/deportes';
 import { becaDeportiva, coloresDe, equipoEscolar } from '../sistemas/escolares';
+import { puestoEnTexto } from '../sistemas/atleta';
 import { TORNEO } from '../datos/deportes/escolares';
 import { idCurso, nombreEstudio } from '../sistemas/estudios';
 import { escuelaDe } from '../sistemas/lugar';
@@ -64,14 +65,27 @@ const estudios: Mira = (a, m) => {
 
 /** Un centro de estudios, con sus colores, como si fuera un club. */
 const camisetaDe = (m: Mundo, centro: string) => ({ id: `centro-${centro}`, nombre: centro, colores: coloresDe(m.semilla, centro), deporte: m.datos.atleta.deporte ?? undefined });
+/** Lo que te dicen al empezar un deporte: que no, que sí pero en otro puesto, o que sí. */
+const acceso: Mira = (a, m) => {
+  const x = m.datos.atleta.acceso, antes = a.datos.atleta.acceso;
+  if (!x || (antes && antes.anio === x.anio && antes.deporte === x.deporte && antes.sale === x.sale)) return null;
+  const f = deportePorId(x.deporte), nombre = f.nombre.toLowerCase(), puesto = (p: number) => puestoEnTexto(m, x.deporte, p).replace(/^./, (l) => l.toUpperCase()), e = m.datos.atleta.equipo, club = e?.clubId ? clubPorId(m, e.clubId) : undefined;
+  const datos: [string, string][] = [['Deporte', f.nombre], ...(x.pedida === undefined ? [] : [['Pediste', puesto(x.pedida)] as [string, string]])];
+  if (x.sale === 'no') return { tema: 'Deporte', titulo: 'No te han aceptado', frase: `Has hecho la prueba de ${nombre} y no te han cogido. Puedes volver el año que viene, probar otro deporte o ponerte más en forma.`, lugar: 'estadio', gente: [yo(m)], datos };
+  return {
+    tema: 'Deporte', titulo: x.sale === 'otra' ? 'Te aceptan, pero en otro puesto' : 'Te han aceptado', lugar: 'estadio', gente: [yo(m)], ...(club && { club }),
+    frase: x.sale === 'otra' ? 'Han visto la prueba y creen que rindes más en otro sitio.' : x.pedida === undefined ? `Empiezas con ${nombre}. Ahora toca entrenar.` : 'Empiezas justo donde querías. Ahora toca entrenar.',
+    datos: [...datos, ...(x.pedida === undefined ? [] : [['Juegas de', puesto(m.datos.atleta.posicion)] as [string, string]]), ...(club ? [['Equipo', club.nombre] as [string, string]] : [])],
+  };
+};
 const equipo: Mira = (a, m) => {
   const escolar = equipoEscolar(m);
-  if (escolar && equipoEscolar(a)?.centro !== escolar.centro) return { tema: 'Deporte', titulo: escolar.centro, frase: 'Ya eres del equipo de tu centro.', lugar: 'estadio', gente: [yo(m)], club: camisetaDe(m, escolar.centro), datos: [['Deporte', deportePorId(m.datos.atleta.deporte!).nombre], ['Compites en', TORNEO[escolar.etapa].replace(/^./, (l) => l.toUpperCase())], ['Matrícula', becaDeportiva(m) ? 'Pagada por jugar' : 'Aparte']].filter(([x]) => x !== 'Matrícula' || escolar.etapa === 'universidad') as [string, string][] };
+  if (escolar && equipoEscolar(a)?.centro !== escolar.centro) return { tema: 'Deporte', titulo: escolar.centro, frase: 'Ya eres del equipo de tu centro.', lugar: 'estadio', gente: [yo(m)], club: camisetaDe(m, escolar.centro), datos: [['Deporte', deportePorId(m.datos.atleta.deporte!).nombre], ...(deportePorId(m.datos.atleta.deporte!).posiciones ? [['Posición', puestoEnTexto(m, m.datos.atleta.deporte!, m.datos.atleta.posicion).replace(/^./, (l) => l.toUpperCase())]] : []), ['Compites en', TORNEO[escolar.etapa].replace(/^./, (l) => l.toUpperCase())], ['Matrícula', becaDeportiva(m) ? 'Pagada por jugar' : 'Aparte']].filter(([x]) => x !== 'Matrícula' || escolar.etapa === 'universidad') as [string, string][] };
   const e = m.datos.atleta.equipo, antes = a.datos.atleta.equipo;
   if (!e?.clubId || (antes?.clubId === e.clubId && antes.tipo === e.tipo && antes.hasta === e.hasta)) return null;
   const club = clubPorId(m, e.clubId), mismo = antes?.clubId === e.clubId, deporte = deportePorId(m.datos.atleta.deporte!).nombre;
   const sitio: [string, string][] = [['Deporte', deporte], ['Ciudad', `${club.ciudad}, ${paisPorId(club.paisId).nombre}`]];
-  if (e.tipo !== 'pro') return mismo ? null : { tema: 'Deporte', titulo: club.nombre, frase: e.tipo === 'cantera' ? 'Entras en la cantera. Ya tienes camiseta con tu nombre.' : 'Este es tu nuevo equipo.', lugar: 'estadio', gente: [yo(m)], club, datos: [...sitio, ['Contrato', 'Sin sueldo todavía']] };
+  if (e.tipo !== 'pro') return mismo || acceso(a, m) ? null : { tema: 'Deporte', titulo: club.nombre, frase: e.tipo === 'cantera' ? 'Entras en la cantera. Ya tienes camiseta con tu nombre.' : 'Este es tu nuevo equipo.', lugar: 'estadio', gente: [yo(m)], club, datos: [...sitio, ['Contrato', 'Sin sueldo todavía']] };
   // El año en que se firma cuenta entero, y el último también.
   const dura = Math.max(1, (e.hasta ?? m.anio) - m.anio + (mismo ? 0 : 1)), vuelves = antes?.vuelve?.clubId === e.clubId;
   return {
@@ -156,7 +170,7 @@ const condena: Mira = (a, m) => {
   return { tema: 'Justicia', titulo: c.centro === 'menores' ? 'Un centro de menores' : 'Entras en prisión', frase: 'La sentencia es firme.', lugar: 'celda', gente: [yo(m)], datos: [['Motivo', DELITOS.find((x) => x.id === c.delito)?.nombre ?? 'Un delito'], ['Condena', anios(c.hasta - c.desde)], ['Sales en', String(c.hasta)]] };
 };
 
-const MIRADAS: Mira[] = [condena, hijos, boda, equipo, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
+const MIRADAS: Mira[] = [condena, hijos, boda, acceso, equipo, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

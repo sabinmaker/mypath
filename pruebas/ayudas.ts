@@ -5,7 +5,7 @@ import { motivoNoAudicion, motivoNoObra, tituloPropuesto, tusArtes } from '../sr
 import { motivoNoBorrar, motivoNoContar, motivoNoNombre, motivoNoOperar as motivoNoEstetica, motivoNoTatuar } from '../src/sistemas/identidad';
 import { DELITOS } from '../src/datos/justicia';
 import { motivoNoDelito, victimasPosibles } from '../src/sistemas/justicia';
-import { DEPORTES } from '../src/datos/deportes/deportes';
+import { DEPORTES, FISICO } from '../src/datos/deportes/deportes';
 import { motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoTrato, motivoNoUnirse, pruebasPosibles, TRATOS } from '../src/sistemas/atleta';
 import { FICHAS_RED, REDES } from '../src/datos/redes';
 import { creadoresConocidos, cuentaDe, motivoNoAbrir as motivoNoAbrirCuenta, motivoNoColaborar, motivoNoPublicar, motivoNoVerificar, usuariosPropuestos } from '../src/sistemas/redes';
@@ -320,7 +320,7 @@ function competir(m: Mundo, semilla: number, turno: number): Mundo {
   if (semilla % 4 !== 1) return m;
   const at = m.datos.atleta, f = DEPORTES[(semilla >> 2) % DEPORTES.length]!;
   if (!at.deporte && !motivoNoElegir(m, f.id)) m = resolver(juego.elegirDeporte(m, f.id, turno % 4));
-  for (const tipo of ['tecnico', 'fisico'] as const) if (!motivoNoEntrenar(m, tipo)) m = resolver(juego.entrenar(m, tipo, ''));
+  for (const [tipo, foco] of [...f.tecnica.map(([h]) => ['tecnico', h] as const), ...FISICO.map(([x]) => ['fisico', x] as const)]) if (m.datos.atleta.deporte === f.id && !motivoNoEntrenar(m, tipo, foco)) m = resolver(juego.entrenar(m, tipo, foco));
   if (!motivoNoUnirse(m)) m = resolver(juego.competir(m));
   if (!motivoNoProfesional(m)) m = resolver(juego.hacerseProfesional(m));
   const prueba = pruebasPosibles(m)[turno % 5];

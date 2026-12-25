@@ -1,6 +1,6 @@
 import { CAMPOS_CREATIVOS, DON_DEL_CAMPO, TOPE_REFUERZO } from '../datos/formacion';
 import { HOLGURAS } from '../datos/cuna';
-import { NOMBRE_HABILIDAD } from '../datos/caracter';
+import { habilidadEnFrase } from '../datos/caracter';
 import { tituloPorId } from '../datos/titulos';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
@@ -27,7 +27,7 @@ export function causasNota(mundo: Mundo): { base: number; causas: [texto: string
   suma('Disciplina', (atributos.disciplina / madurez - 55) * 0.03);
   if (t) {
     const don = DON_DEL_CAMPO[t.campo];
-    suma(don === 'intelecto' ? 'Tu talento para el estudio' : `Tu talento: ${NOMBRE_HABILIDAD[don].toLowerCase()}`, (talentos.intelecto - 50) * (don === 'intelecto' ? 0.01 : 0.005) + (don === 'intelecto' ? 0 : (talentos[don] - 50) * 0.006));
+    suma(don === 'intelecto' ? 'Tu talento para el estudio' : `Tu talento: ${habilidadEnFrase(don)}`, (talentos.intelecto - 50) * (don === 'intelecto' ? 0.01 : 0.005) + (don === 'intelecto' ? 0 : (talentos[don] - 50) * 0.006));
     if (CAMPOS_CREATIVOS.includes(t.campo)) suma('Creatividad', (atributos.creatividad - 50) * 0.01);
   } else suma('Tu talento para el estudio', (talentos.intelecto - 50) * 0.01);
   suma('Tu forma de ser', porRasgos(mundo, yo.id, 'estudio'));

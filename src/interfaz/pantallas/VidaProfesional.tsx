@@ -5,7 +5,7 @@ import { Preguntas } from './Preguntas';
 import { irALaUniversidad, volverAClase } from '../../sistemas';
 import { motivoNoVolver } from '../../sistemas/apuros';
 import { useState } from 'react';
-import { NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD } from '../../datos/caracter';
+import { NOMBRE_ATRIBUTO, habilidadEnFrase } from '../../datos/caracter';
 import { OFICIOS, oficioPorId, SECTORES, type Oficio, type Sector } from '../../datos/oficios';
 import { nombreNivel } from '../../datos/lugares/escuelas';
 import { tituloPorId } from '../../datos/titulos';
@@ -350,7 +350,7 @@ function Explorar({ mundo }: { mundo: Mundo }) {
             <div>
               <strong>{o.puestos.map((_, i) => nombrePuesto(o.id, i, yo)).join(', luego ')}</strong>
               <DetalleOficio mundo={mundo} o={o} />
-              <small>{requisito(mundo, o)}. Ayuda: {[NOMBRE_ATRIBUTO[o.atributo], ...(o.habilidad ? [NOMBRE_HABILIDAD[o.habilidad]] : [])].join(' y ').toLowerCase()}</small>
+              <small>{requisito(mundo, o)}. Ayuda: {[NOMBRE_ATRIBUTO[o.atributo], ...(o.habilidad ? [habilidadEnFrase(o.habilidad)] : [])].join(' y ').toLowerCase()}</small>
               <small className={cumpleRequisitos(o, nivel, titulos, paisDe(mundo)) ? 'cumple' : 'falta'}>{cumpleRequisitos(o, nivel, titulos, paisDe(mundo)) ? 'Tienes los estudios que piden' : 'Te faltan estudios'}</small>
             </div>
             <div className="cifra"><b>{enMoneda(mundo, redondo(sueldoAqui(mundo, o.puestos[0]!.sueldo)))}</b><small>{o.puestos.length > 1 ? `hasta ${enMoneda(mundo, redondo(sueldoAqui(mundo, o.puestos.at(-1)!.sueldo)))}` : 'al año'}</small></div>

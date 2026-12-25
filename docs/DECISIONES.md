@@ -718,6 +718,21 @@ Pedido por el usuario. Si la otra persona acepta, la relación sube siempre, a u
 ### D-160. Lo que se descuida se acaba
 Pedido por el usuario. Los años sin hacer nada juntos enfrían cada vez más la relación con amigos y pareja. Cuando baja mucho sale como acontecimiento: el amigo dice que ya no lo sois, o la pareja rompe contigo. Se puede aceptar, pedir otra oportunidad (sale pocas veces) o reprochárselo. Una despedida de amigos al año como mucho. No afecta a la familia.
 
+### D-161. Entrenar es gratis y cada habilidad, una vez al año
+Pedido por el usuario, para todos los deportes. Cada habilidad técnica y física tiene su propio botón. Lo único que gasta es energía.
+
+### D-162. Cada persona sirve para unas cosas y no para otras
+Pedido por el usuario: todas las habilidades de un deporte salían al mismo nivel, y pasaba en los quince. Ahora cada una empieza, crece y termina distinta según la persona, el deporte y el puesto; las del puesto son las más altas. Si un deporte se le da bien no se sabe hasta probarlo. En las partidas de antes las habilidades se separan sin que cambie el nivel conjunto.
+
+### D-163. Para empezar un deporte hay que pasar una prueba
+Pedido por el usuario. Hay tres finales en los deportes con posiciones (no te aceptan, te aceptan en otra o en la que pediste) y dos en los demás. Cuenta sobre todo lo atlético que se es, más la mano para ese deporte y lo practicado como afición. Si no te aceptan, se puede volver al año siguiente. Quien ya lo practicó no repite la prueba.
+
+### D-164. «Atlético» en vez de «Deporte»
+Pedido por el usuario. En «Tus capacidades» se ve siempre. Junta lo que se trae de nacimiento, la forma física y la práctica, así que sube con cualquier deporte o actividad física.
+
+### D-165. Premios individuales reales, con sus criterios
+Pedido por el usuario. Los quince deportes tienen los suyos en `datos/deportes/premios.ts`, con el criterio de cada uno: unos salen de los números y otros de una votación con requisitos (65 partidos en la NBA, menos de 21 años en el Kopa, primera temporada en los de novato). Donde la liga del país no tiene un premio con nombre propio conocido, se llama «Mejor jugador de…» o «Máximo goleador de…».
+
 ## Pendientes
 
 ### P-06. Personajes menos infantiles

@@ -450,6 +450,11 @@ h2 .escudo { width: 30px; height: 36px; }
 .ficha-club { display: flex; gap: 20px; align-items: center; }
 .ofertas-club li .opciones { margin-top: 0; }
 .entrenos > div { align-content: start; }
+.por-entrenar { display: grid; gap: 14px; margin-top: 4px; }
+.por-entrenar li { display: grid; grid-template-columns: minmax(0, 1fr) 7.2rem; gap: 14px; align-items: center; }
+.por-entrenar .boton { justify-self: stretch; justify-content: center; padding-inline: 8px; }
+.pide-puesto { grid-column: 1 / -1; display: grid; gap: 12px; justify-items: start; }
+.premios-de { margin-top: 22px; }
 
 @media (max-width: 560px) { .vuestro { grid-template-columns: minmax(0, 1fr); } }
 .vuestro + .nota { margin-top: 14px; }
