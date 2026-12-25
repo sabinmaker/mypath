@@ -1290,7 +1290,7 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
 
 .tapete.ruleta { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: center; gap: 20px 26px; }
 .tapete.ruleta { scroll-margin-top: 12px; }
-.rueda { position: relative; aspect-ratio: 1; width: 100%; filter: drop-shadow(0 6px 10px #0006); }
+.rueda { position: relative; overflow: hidden; aspect-ratio: 1; width: 100%; filter: drop-shadow(0 6px 10px #0006); }
 .rueda svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gira, .orbita { position: absolute; inset: 0; }
 .girando .gira { transition: transform 4s cubic-bezier(.13, .62, .12, 1); }

@@ -13,7 +13,7 @@ function busca(cumple: (m: Mundo) => boolean, desde = 1): Mundo {
   for (let s = desde; s < desde + 40; s++) for (let m = nuevaVida(s, 2026, { paisId: 'es', hermanos: 2 }); !protagonista(m).fallecimiento; m = paso(m)) if (cumple(m)) return m;
   throw new Error('No ha ocurrido en 40 vidas');
 }
-const consulta = busca((m) => m.datos.sucesos.pendiente?.origen === 'emigracion' && edadDe(m, protagonista(m)) >= 20);
+const consulta = busca((m) => m.datos.sucesos.pendiente?.origen === 'emigracion' && !!m.datos.emigracion.idea && vinculoCon(m, m.datos.emigracion.idea.id)!.cercania >= 45 && edadDe(m, protagonista(m)) >= 20);
 
 describe('los demás también emigran', () => {
   it('se van solos, se les ve lejos y conservan su origen', () => {

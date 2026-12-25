@@ -94,7 +94,7 @@ it('la vista se mira letra a letra y quien suspende sale con gafas', () => {
 });
 
 it('ir al gimnasio es lo que cuenta como ejercicio', () => {
-  let m = structuredClone(adulta); m.datos.habitos.grado.ejercicio = 1; m.datos.energia.veces = {};
+  let m = structuredClone(adulta); m.datos.habitos.grado.ejercicio = 1; m.datos.energia.veces = {}; m.datos.atencion.lesiones = [];
   expect(motivoNoAficion(m, 'gimnasio')).toBeNull();
   m = practicar(m, 'gimnasio');
   expect(m.datos.habitos.grado.ejercicio).toBe(2);

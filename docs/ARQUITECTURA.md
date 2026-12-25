@@ -478,3 +478,7 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 | Nacer hoy obliga a simular décadas futuras | Futuro ficticio y moderado |
 | Ligas que aún no existían en algunas épocas | Fechas de creación y alternativas de época |
 | Pérdida de partidas en iPhone | Se resolverá al elegir la vía de instalación, ahora aplazada |
+
+### Trato y fondo (0.37.0)
+- `src/sistemas/sintonia.ts`: cómo se caen dos personas (`sintonia`), qué le gusta a cada una (`gustoPor`), lo deprisa que coge confianza (`abre`) y lo que le duele un mal rato (`sentida`). Sale de la semilla y de los ids: ni gasta azar ni se guarda. Los gustos por carácter están en `src/datos/gustosTrato.ts`.
+- `src/interfaz/fondo.ts` pone `data-fondo` en `<html>` y lo recuerda en `localStorage`. `src/interfaz/noche/noche.css` cambia solo colores bajo `[data-fondo=oscuro]`; el cielo y el horizonte son dos SVG estáticos.

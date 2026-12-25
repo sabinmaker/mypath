@@ -101,7 +101,7 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await page.getByLabel('Nombre', { exact: true }).fill('Vera');
   await page.getByLabel('Primer apellido').fill('De la Cruz');
   await parteDe(page, 'Familia');
-  await page.getByRole('button', { name: 'Familia trabajadora' }).click();
+  await page.getByRole('button', { name: 'Familia acomodada' }).click();
   await page.getByLabel('Hermanos mayores').selectOption('1');
   await parteDe(page, 'Carácter');
   await page.getByRole('button', { name: 'Tímida' }).click();
@@ -1812,4 +1812,20 @@ test('los dibujos acaban con su volumen, y en Viajes no hay mapa', async ({ page
   await expect(page.getByRole('heading', { name: 'Organizar un viaje' })).toBeVisible();
   await expect(page.getByText('Has vivido en')).toHaveCount(0);
   await expect(page.getByText('Tu mundo')).toHaveCount(0);
+});
+
+test('el fondo oscuro se puede cambiar por el claro, y se recuerda', async ({ page }) => {
+  const raiz = page.locator('html'), claridad = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hoja'));
+  await expect(raiz).toHaveAttribute('data-fondo', 'oscuro');
+  await abrirPartida(page, 'con-cosas');
+  const noche = await claridad();
+  await page.getByRole('button', { name: 'Fondo claro' }).click();
+  await expect(raiz).toHaveAttribute('data-fondo', 'claro');
+  expect(await claridad()).not.toBe(noche);
+  await page.reload();
+  await expect(raiz).toHaveAttribute('data-fondo', 'claro');
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await page.getByRole('button', { name: 'Jugar con fondo oscuro' }).click();
+  await expect(raiz).toHaveAttribute('data-fondo', 'oscuro');
+  await sinDesbordes(page);
 });

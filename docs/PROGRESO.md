@@ -4,11 +4,19 @@
 
 ## Estado actual
 
+**Versión 0.37.0 (guardado 32): cada persona es distinta, y fondo oscuro.** Terminada, a falta de que el usuario la revise. Decisiones: D-156 a D-158.
+- Las relaciones empiezan a niveles muy distintos: abuelos, hermanos, compañeros, jefes, vecinos.
+- La misma interacción acerca a unos y puede restar con otros.
+- Fondo oscuro con un cielo de constelaciones y casas en el horizonte. Se puede volver al claro.
+- Corregido: la ruleta podía ensanchar la pantalla del móvil según el número que saliera.
+
+**Siguiente:** lo que pida el usuario. Los acontecimientos propuestos siguen sin añadirse.
+
+### Versión 0.36.1
+
 **Versión 0.36.1 (guardado 32): más rápido.** Terminada, a falta de que el usuario la revise. Decisión: D-155.
 - Fuera el mapa de los sitios donde has vivido o viajado. Quedan las postales.
 - Los dibujos con volumen se preparan una vez, en segundo plano.
-
-**Siguiente:** lo que pida el usuario. Los acontecimientos propuestos siguen sin añadirse.
 
 ### Versión 0.36.0
 

@@ -42,7 +42,8 @@ it('pasar tiempo con todos mejora de una vez la relación con toda la familia', 
     const m = hasta(nuevaVida(semilla, 2026, { paisId: 'es' }), 9);
     if (motivoNoQuedar(m, 'familia')) continue;
     const gente = cuadrilla(m, 'familia'), n = quedar(m, 'familia');
-    for (const id of gente) expect(vinculoCon(n, id)!.cercania).toBeGreaterThanOrEqual(vinculoCon(m, id)!.cercania);
+    // A alguno puede no sentarle bien, pero nunca es una catástrofe.
+    for (const id of gente) expect(vinculoCon(n, id)!.cercania).toBeGreaterThanOrEqual(vinculoCon(m, id)!.cercania - 4);
     expect(gente.filter((id) => vinculoCon(n, id)!.cercania > vinculoCon(m, id)!.cercania).length).toBeGreaterThan(gente.length / 2);
     expect(momentosDe(m, n)[0]).toMatchObject({ titulo: 'Un día en familia' });
     hechos++;

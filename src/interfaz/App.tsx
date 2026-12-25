@@ -1,4 +1,4 @@
-import { ArrowLeft, BriefcaseBusiness, Compass, Gem, DoorOpen, Save, Sun, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, Compass, Gem, DoorOpen, Moon, Save, Sun, SunMedium, UserRound, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cargar, guardar, type Espacio } from '../guardado/almacen';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -16,6 +16,7 @@ import { CuadroMomento } from './Momento';
 import { momentosDe, type Momento } from './momentos';
 import { cambiosEntre, type Cambios } from './cambios';
 import { Escena } from './Escena';
+import { useFondo } from './fondo';
 import { luz } from './luz';
 import { almacen, pc } from './plataforma';
 import { Actividades, type ParteActividades } from './pantallas/Actividades';
@@ -72,6 +73,7 @@ export function App() {
   /** Cómo ha acabado la última decisión, si se tomó fuera de «Este año». */
   const [desenlace, setDesenlace] = useState<{ texto: string; entradas: number } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [fondo, cambiarFondo] = useFondo(), otroFondo = fondo === 'oscuro' ? 'Fondo claro' : 'Fondo oscuro';
   const contenido = useRef<HTMLDivElement>(null);
 
   useEffect(() => { pc?.hayCambios(sinGuardar); }, [sinGuardar]);
@@ -205,7 +207,8 @@ export function App() {
           <Save aria-hidden size={20} /><span>Guardar</span>
           {sinGuardar && <i className="punto" title="Hay cambios sin guardar" />}
         </button>
-                {pc && (
+        <button className="enlace cambia-fondo" title={otroFondo} aria-label={otroFondo} onClick={cambiarFondo}>{fondo === 'oscuro' ? <SunMedium aria-hidden size={20} /> : <Moon aria-hidden size={20} />}</button>
+        {pc && (
           <button className="enlace solo-pc" title="Salir" aria-label="Salir" onClick={() => pedir('cerrar')}><DoorOpen aria-hidden size={20} /><span>Salir</span></button>
         )}
       </div>

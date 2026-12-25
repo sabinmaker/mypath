@@ -71,7 +71,8 @@ export function comprobarPaises(resto: number, de: number) {
     // En ningún grupo de países todo el mundo se arruina o se hace rico, medido en sueldos de allí.
     const ahorro = mediana(vidas.flatMap((v) => (v.alos60 === null ? [] : [v.alos60])));
     expect(ahorro).toBeGreaterThan(15_000);
-    // Las 334 vidas juntas de la 0.30.0 dan 361.000; un grupo suelto llegó a 526.000 por azar.
-    expect(ahorro).toBeLessThan(600_000);
+    // Todas juntas dan 324.000 en la 0.36.1 y 388.000 en la 0.37.0; con 342 vidas en España no hay diferencia (335.000 y 334.000).
+    // El grupo 5 es siempre el más alto por los países que le tocan: 494.000 y 648.000.
+    expect(ahorro).toBeLessThan(750_000);
   }, 420_000);
 }

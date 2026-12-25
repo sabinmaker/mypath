@@ -8,6 +8,7 @@ import { lugarAlAzar } from '../../sistemas/creacion';
 import { sortearCultura } from '../../sistemas/nombres';
 import { TITULOS_VIDA } from '../../sistemas/titulosVida';
 import { Dialogo } from '../Dialogo';
+import { useFondo } from '../fondo';
 import { DatosPartida, useEspacios } from '../espacios';
 import { almacen, pc } from '../plataforma';
 import { Foto, Retrato } from '../Retrato';
@@ -98,6 +99,7 @@ function Ranura({ espacio, estado, vacia, alPulsar, alRecuperar, alQuitar }: { e
 export function Inicio({ paso, alIr, alEmpezar, alCargar, alImportar }: { paso: Paso; alIr: (p: Paso) => void; alImportar: (m: Mundo) => void; alEmpezar: (e: Espacio) => void; alCargar: (e: Espacio, copia: boolean) => Promise<void> }) {
   const [vuelta, setVuelta] = useState(0), espacios = useEspacios(vuelta), [quitar, setQuitar] = useState<Espacio | null>(null), [ocupada, setOcupada] = useState<Espacio | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fondo, cambiarFondo] = useFondo();
   const ir = (p: Paso) => { setError(null); alIr(p); };
   const abrir = (e: Espacio, copia = false) =>
     alCargar(e, copia).catch((x: unknown) => setError(x instanceof Error ? x.message : 'No se ha podido cargar la partida.'));
@@ -130,6 +132,7 @@ export function Inicio({ paso, alIr, alEmpezar, alCargar, alImportar }: { paso: 
             <button autoFocus={!hayPartidas} className={`boton grande ${hayPartidas ? 'segundo' : ''}`} onClick={() => ir('nueva')}>Nueva partida</button>
             <button className="boton suave" onClick={() => elegir.current!.click()}>Abrir una copia desde un archivo</button>
             <input ref={elegir} type="file" accept=".json,application/json,text/plain" hidden aria-label="Archivo de la copia" onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = ''; }} />
+            <button className="boton suave" onClick={cambiarFondo}>{fondo === 'oscuro' ? 'Jugar con fondo claro' : 'Jugar con fondo oscuro'}</button>
             {salir}
           </div>
         )}

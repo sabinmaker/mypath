@@ -703,6 +703,15 @@ Aprobado por el usuario tras ver las láminas de `docs/propuesta-dibujos/` («me
 ### D-155. Sin mapa de tu mundo
 Pedido por el usuario, porque el juego iba más lento (25-12-2026). Se quitan el mapa y las listas de países donde se ha vivido o viajado. Al medirlo se vio que lo que más pesaba eran los dibujos con volumen de D-154: ahora cada uno se prepara una sola vez, sin cambiar su aspecto.
 
+### D-156. Relaciones que no empiezan todas igual
+Pedido por el usuario: con abuelos, hermanos, compañeros y demás, el nivel inicial era casi siempre el mismo. Ahora cada persona cae mejor o peor de entrada, y cada parentesco tiene su margen: los padres casi siempre están cerca; con abuelos y hermanos puede haber mucha cercanía o muy poca. Es siempre igual dentro de una partida y distinto en cada vida.
+
+### D-157. Cada persona reacciona a su manera
+Pedido por el usuario: la misma interacción sumaba lo mismo a todos. Ahora depende del carácter y las manías de la otra persona, de lo deprisa que coge confianza, del carácter propio y de la suerte. Puede sumar mucho, poco o restar. También en los planes en grupo, donde alguno puede irse a disgusto.
+
+### D-158. Fondo oscuro con diseño
+Pedido por el usuario: oscuro, «pero que no sea oscuro sin más». Es un cielo nocturno con cosas de una vida en constelaciones (casa, corazón, barco, birrete, avión, llave, árbol) y un horizonte de casas con alguna luz. El juego se abre así; el fondo claro sigue disponible en el menú de inicio y con un botón dentro de la partida. La elección se recuerda en el aparato, no en la partida.
+
 ## Pendientes
 
 ### P-06. Personajes menos infantiles

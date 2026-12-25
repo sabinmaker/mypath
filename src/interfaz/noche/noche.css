@@ -1,0 +1,57 @@
+/* El juego de noche: un cielo con las cosas de una vida en constelaciones, y las casas del horizonte con alguna luz. */
+[data-fondo=oscuro], [data-fondo=oscuro] :is(.juego, .crear, .modo) {
+  color-scheme: dark;
+  --hoja: oklch(.205 .035 268);
+  --hueso: oklch(.285 .042 268);
+  --linea: oklch(.38 .045 268);
+  --texto: oklch(.955 .01 var(--h));
+  --texto-2: oklch(.79 .03 var(--h));
+  --hondo: oklch(.49 .115 var(--h));
+  --hondo-2: oklch(.42 .09 var(--h));
+  --vivo: oklch(.8 .11 var(--h));
+  --noche: #14173a;
+}
+/* La luz de cada edad sigue, pero baja: es la misma hora, de noche. */
+[data-fondo=oscuro] :is(.juego, .crear, .modo) { --fondo: oklch(.44 .085 var(--h)) !important; --numero: oklch(.52 .095 var(--h)) !important; --tinta: oklch(.975 .01 var(--h)) !important; }
+[data-fondo=oscuro] :is(.escena, .retrato, .foto-perfil) { --fondo: oklch(.5 .09 var(--h)) !important; --numero: oklch(.58 .1 var(--h)) !important; }
+[data-fondo=oscuro] body::before, [data-fondo=oscuro] body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; }
+[data-fondo=oscuro] body::before {
+  inset: 0;
+  background: url('./cielo.svg') center top / 1180px 980px, radial-gradient(58% 46% at 88% 6%, oklch(.4 .11 300 / .5), transparent), radial-gradient(52% 44% at 30% 62%, oklch(.38 .09 215 / .42), transparent), linear-gradient(oklch(.19 .045 275), oklch(.235 .05 262));
+}
+[data-fondo=oscuro] body::after { inset: auto 0 88px; height: 230px; opacity: .6; background: url('./horizonte.svg') center bottom / 1440px 230px repeat-x; }
+[data-fondo=oscuro] :is(.juego, .crear, .modos) { background: none; }
+[data-fondo=oscuro] :focus-visible { outline-color: oklch(.82 .11 var(--h)); }
+
+/* Los colores que avisan, más claros para leerse sobre la noche */
+[data-fondo=oscuro] :is(.listado .falta, .impide, .probador .impide, .organizar .falta, dialog .falta, .datos-red .falta) { color: oklch(.82 .1 40); }
+[data-fondo=oscuro] .listado .cumple { color: oklch(.83 .12 150); }
+[data-fondo=oscuro] :is(.rojo:not(.bola, button), .error) { color: oklch(.8 .12 25); }
+[data-fondo=oscuro] :is([aria-pressed=true], .boton.principal, .envejecer button) small { color: oklch(.95 .02 var(--h)); }
+[data-fondo=oscuro] .postales small { color: oklch(.42 .03 250); }
+[data-fondo=oscuro] .pasado .baja { fill: oklch(.72 .14 30); }
+[data-fondo=oscuro] .dolencias .medidor > div { color: oklch(.72 .14 30); }
+[data-fondo=oscuro] .molestias { background: oklch(.33 .05 55); color: oklch(.94 .03 70); }
+[data-fondo=oscuro] .delicado:not(.con-icono) { background: oklch(.36 .09 22); color: oklch(.94 .03 22); }
+[data-fondo=oscuro] .con-icono.delicado { color: oklch(.82 .1 25); }
+[data-fondo=oscuro] .espacio.danado { background: oklch(.33 .06 20); }
+[data-fondo=oscuro] .fuerza i:not(.si) { background: var(--linea); }
+[data-fondo=oscuro] input:not([type=range]), [data-fondo=oscuro] select { border-color: oklch(.6 .04 var(--h)); }
+[data-fondo=oscuro] .ausente.retrato { background: oklch(.42 .012 var(--h)); }
+[data-fondo=oscuro] .placa { background: oklch(.265 .055 var(--h)); }
+[data-fondo=oscuro] dialog { box-shadow: 0 0 0 1px var(--linea); }
+[data-fondo=oscuro] dialog::backdrop { background: oklch(.12 .03 270 / .74); }
+@media (hover: hover) { [data-fondo=oscuro] .delicado:not(.con-icono):hover:enabled { background: oklch(.42 .11 22); } }
+
+@media (max-width: 900px) {
+  .recogido .utiles .cambia-fondo { display: none; }
+  [data-fondo=oscuro] body::before { background-size: 885px 735px, auto, auto, auto; }
+  [data-fondo=oscuro] body::after { bottom: 130px; height: 170px; background-size: 1064px 170px; }
+  [data-fondo=oscuro] .recogido > .escena { background: oklch(.265 .055 var(--h)); }
+}
+@media print { [data-fondo=oscuro] body::before, [data-fondo=oscuro] body::after { content: none; } }
+
+/* Lo que es blanco también de noche conserva su letra oscura. */
+[data-fondo=oscuro] .plataformas button small { color: oklch(.42 .03 250); }
+/* Lo que se queda fijo al crear una vida ocupa todo el ancho, sin esquinas a la vista. */
+[data-fondo=oscuro] :is(.pestanas, .crear footer) { box-shadow: 0 0 0 100vmax var(--hoja); clip-path: inset(0 -100vmax); }
