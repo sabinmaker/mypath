@@ -165,6 +165,7 @@ export const romance: Sistema = {
 
   anual(ctx) {
     const { mundo, azar } = ctx, r = mundo.datos.romance, yo = protagonista(mundo), mia = miPareja(mundo);
+    if (!yo.fallecimiento && mia && teDeja(ctx, mia.id)) return;
     if (yo.fallecimiento || !mia || !adultos(mundo, mia.id)) return;
     const { id, p } = mia, v = vinculoCon(mundo, id), otro = persona(mundo, id);
     if (!v) return;
@@ -310,6 +311,17 @@ export const romance: Sistema = {
         ctx.emitir('diario.anotar', { texto, tipo: 'amor', personas: [id], importante });
         if (felicidad) ctx.emitir('persona.efecto', { personaId: yo, felicidad });
       };
+      if (sucesoId === 'deja') {
+        if (opcionId === 'oportunidad' && azar.ocurre(limitar(0.14 + (v.trato.confianza - 40) / 220 + encaje(mundo, yo, id) / 150 - v.trato.roce / 220, 0.04, 0.45))) {
+          tocar(v.trato, { roce: -18, confianza: 4 });
+          v.accion = mundo.anio;
+          ctx.emitir('vinculo.cambia', { personaId: id, cercania: 16 });
+          return nota('Le has pedido otra oportunidad a {persona}, y se ha quedado. Ha dicho que es la última.', 3, true);
+        }
+        if (opcionId === 'reprochar') tocar(v.trato, { roce: 30, respeto: -12 });
+        nota(opcionId === 'oportunidad' ? 'Le has pedido otra oportunidad a {persona}. Ya lo tenía decidido.' : opcionId === 'reprochar' ? 'Le has echado en cara a {persona} todo lo que te habías callado. No ha servido para nada.' : '{persona} te ha dejado. Se ha llevado sus cosas en dos viajes.', opcionId === 'aceptar' ? -6 : -8);
+        return terminarPareja(ctx, p, 'ruptura');
+      }
       if (sucesoId === 'convivir') {
         if (opcionId === 'si') { if (p.tipo === 'noviazgo') avanzarPareja(ctx, p, 'convivencia'); ctx.emitir('vinculo.cambia', { personaId: id, cercania: 9 }); return ctx.emitir('persona.efecto', { personaId: yo, felicidad: 9 }); }
         ctx.emitir('vinculo.cambia', { personaId: id, cercania: opcionId === 'pronto' ? -3 : -12 });
@@ -346,6 +358,20 @@ export const romance: Sistema = {
   },
 };
 
+/** Una relación descuidada, o con demasiadas cosas sin perdonar, acaba con tu pareja rompiendo contigo. */
+function teDeja(ctx: Contexto, id: string): boolean {
+  const { mundo, azar } = ctx, v = vinculoCon(mundo, id);
+  if (!v || !(v.cercania < 34 || v.trato.roce > 70) || !azar.ocurre(limitar(0.3 + (34 - v.cercania) / 40, 0.3, 0.8))) return false;
+  const { nombre } = persona(mundo, id), sin = mundo.anio - (v.accion ?? v.desde), p = miPareja(mundo)!.p;
+  preguntar(ctx, 'deja', id, v.trato.roce > 45
+    ? azar.elegir([`${nombre} dice que ya no puede más. Cada conversación acaba en discusión, y quiere dejarlo.`, `${nombre} te ha pedido que te sientes. Está ${persona(mundo, id).sexo === 'mujer' ? 'harta' : 'harto'} de reproches y rompe contigo.`])
+    : azar.elegir([
+      `${nombre} te ha pedido que apagues la tele. Dice que hace tiempo que sois dos desconocidos, y quiere ${p.tipo === 'matrimonio' ? 'el divorcio' : 'dejarlo'}.`,
+      `${nombre} rompe contigo. Dice que lleva mucho tiempo sintiéndose sol${persona(mundo, id).sexo === 'mujer' ? 'a' : 'o'} a tu lado.`,
+      ...(sin >= 2 ? [`Hace ${sin} años que no hacéis nada juntos. ${nombre} los ha contado, y no quiere que haya otro.`] : []),
+    ]), [['aceptar', 'Aceptarlo'], ['oportunidad', 'Pedirle otra oportunidad'], ['reprochar', 'Echárselo en cara']]);
+  return true;
+}
 function sospechar(ctx: Contexto, id: string) {
   preguntar(ctx, 'sospecha', id, `Algo no encaja con ${persona(ctx.mundo, id).nombre}: cambia de tema, sale más, contesta tarde. Puede que no sea nada.`, [['preguntar', 'Preguntárselo a la cara'], ['mirar', 'Mirar su móvil'], ['confiar', 'Confiar y no decir nada']]);
 }

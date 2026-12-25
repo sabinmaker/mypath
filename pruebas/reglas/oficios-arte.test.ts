@@ -64,7 +64,8 @@ it('las artes: obras, audiciones, fama y premios', () => {
   for (const a of ARTES_ORDEN) m.datos.trabajo.experiencia[a] = 8;
   expect(tusArtes(m)).toEqual([...ARTES_ORDEN]);
   for (const arte of ARTES_ORDEN) for (const t of arte === 'actor' ? [] : ARTES[arte].tipos) {
-    m = resolver(juego.envejecer(m));
+    // Son veinte años seguidos: si ese año tocaba morir, se vive de otra manera.
+    for (let i = 0, antes = m; i < 20; i++) { m = resolver(juego.envejecer(antes)); if (!protagonista(m).fallecimiento) break; antes = { ...antes, azar: antes.azar + 7919 }; }
     caracterDe(m, m.protagonistaId).habilidades[ARTES[arte].habilidad] = 95;
     m.datos.popularidad.de[m.protagonistaId] = 80; m.datos.dinero.efectivo = 500_000; m.datos.energia.valor = 100;
     m.datos.justicia.condena = null; m.datos.salud[m.protagonistaId]!.valor = 90; m.datos.enfermedades.baja = 0;

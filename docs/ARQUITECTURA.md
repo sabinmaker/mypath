@@ -482,3 +482,8 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 ### Trato y fondo (0.37.0)
 - `src/sistemas/sintonia.ts`: cómo se caen dos personas (`sintonia`), qué le gusta a cada una (`gustoPor`), lo deprisa que coge confianza (`abre`) y lo que le duele un mal rato (`sentida`). Sale de la semilla y de los ids: ni gasta azar ni se guarda. Los gustos por carácter están en `src/datos/gustosTrato.ts`.
 - `src/interfaz/fondo.ts` pone `data-fondo` en `<html>` y lo recuerda en `localStorage`. `src/interfaz/noche/noche.css` cambia solo colores bajo `[data-fondo=oscuro]`; el cielo y el horizonte son dos SVG estáticos.
+
+### Lo que se descuida (0.38.0)
+- `vinculos.anual` resta a la cercanía a la que tiende cada amigo o pareja según los años sin hacer nada juntos (`DESCUIDO`). `seAcaba` plantea el fin de una amistad por debajo de `FIN_AMISTAD`; el año queda en `Vinculo.fin`, opcional, y se borra al volver a ser amigos.
+- `romance.anual` empieza por `teDeja`: la pareja ya no rompe en silencio, siempre es una decisión.
+- `accionesCon` deja pasar solo «Pedirle ser amigos» cuando `agotadas` dice que el año está completo.

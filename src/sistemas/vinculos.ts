@@ -53,6 +53,8 @@ export interface Vinculo {
   accion?: number;
   enemistad?: true;
   distante?: true;
+  /** El año en que dejasteis de ser amigos. */
+  fin?: number;
   /** De qué la conoces mientras coincidís a diario. */
   papel?: Papel;
   /** Vida resumida de quien no es familia. */
@@ -90,6 +92,10 @@ const CASI_AMIGO = AMIGO - 1;
 /** Cercanía mínima para pedirle a alguien que seáis amigos. */
 export const PEDIR_AMISTAD = 25;
 export const EDAD_BUSCAR = 5;
+/** Por debajo de esto, una amistad descuidada o rota se acaba. */
+export const FIN_AMISTAD = 32;
+/** Años sin hacer nada juntos a partir de los que se nota, y lo que pesa cada uno de más. */
+const DESCUIDO = { desde: 3, amistad: 5, pareja: 3, tope: 28 };
 const redondear = (n: number) => Math.round(n * 10) / 10;
 
 export const vinculoCon = (mundo: Mundo, id: string): Vinculo | undefined => mundo.datos.vinculos.con[id];
@@ -199,7 +205,8 @@ function cambiar(mundo: Mundo, id: string, puntos: number, tope = 100) {
   v.maxima = Math.max(v.maxima, v.cercania);
   const familia = grupoDe(mundo, id) !== 'amistad';
   if (puntos < 0 && v.cercania < 15 && !familia) v.enemistad = true;
-  if (v.cercania >= 25) { delete v.enemistad; delete v.distante; }
+  if (v.cercania >= AMIGO) delete v.fin;
+  if (v.cercania >= 25 && (puntos > 0 || !v.fin)) { delete v.enemistad; delete v.distante; }
 }
 
 export type Llegada = { papel: Papel; edad: number; sexo?: Sexo };
@@ -369,7 +376,10 @@ export const topeCon = (mundo: Mundo, id: string) => (esMiPareja(mundo, id) || p
 /** Todo lo que puedes hacer con alguien este año. */
 export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   const yo = protagonista(mundo), otro = persona(mundo, id), v = vinculoCon(mundo, id);
-  if (!v || yo.fallecimiento || otro.fallecimiento || hechasCon(mundo, id).length >= topeCon(mundo, id) || mundo.datos.sucesos.pendiente) return [];
+  if (!v || yo.fallecimiento || otro.fallecimiento || mundo.datos.sucesos.pendiente) return [];
+  // Pedir amistad no es un plan más: se puede aunque este año ya no quepa nada.
+  const lleno = agotadas(mundo, id);
+  if (lleno && !sinAmistad(mundo, id)) return [];
   const edad = edadDe(mundo, yo), suya = edadDe(mundo, otro);
   if (bloqueado(mundo, id)) return [{ id: 'desbloquear', nombre: PASOS.desbloquear!, clase: 'paso', coste: 0, falta: false }];
   const grupo = grupoDe(mundo, id), hijo = otro.progenitores.includes(yo.id), animo = mundo.datos.animo[id]?.valor ?? 60, pareja = parejaActual(mundo, yo.id);
@@ -399,7 +409,7 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   if (hijo) pasos.push(...pasosHijo(mundo, id));
   const hechas = hechasCon(mundo, id);
   return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p))).map((p) => ({ id: p, nombre: PASOS[p]!, clase: 'paso' as const, coste: 0 }))]
-    .filter((a) => !hechas.includes(a.id) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
+    .filter((a) => !hechas.includes(a.id) && (!lleno || a.id === 'amistad') && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
     .map((a) => ({ ...a, falta: a.coste > 0 && mundo.datos.dinero.efectivo < a.coste }));
 }
 /** Lo que ya has hecho este año con esa persona. */
@@ -407,6 +417,9 @@ export const hechasCon = (mundo: Mundo, id: string): string[] => {
   const inicio = `con:${id}:`;
   return Object.keys(mundo.datos.energia.veces).filter((c) => c.startsWith(inicio)).map((c) => c.slice(inicio.length));
 };
+
+/** Este año ya habéis compartido todo lo que cabe. */
+export const agotadas = (mundo: Mundo, id: string): boolean => hechasCon(mundo, id).filter((x) => x !== 'amistad').length >= topeCon(mundo, id);
 
 export function probabilidad(mundo: Mundo, id: string, base: number, f: Pick<FichaAccion, 'atributo' | 'ayuda' | 'molesta'>): number {
   const yo = mundo.protagonistaId;
@@ -456,9 +469,12 @@ function darPaso(ctx: Contexto, paso: string, otro: Persona, objeto?: number) {
         return contar(azar.elegir(['Le has pedido a {persona} que seáis amigos. Ha dicho que apenas os conocéis.', 'Le has pedido a {persona} que seáis amigos y ha cambiado de tema. Quizá más adelante.']), -3, false);
       }
       delete v.distante;
-      v.cercania = AMIGO + 4;
+      delete v.fin;
+      // Dar el paso acerca: a unos más que a otros, pero a todos.
+      v.cercania = redondear(limitar(Math.max(AMIGO, v.cercania + 4) + (4 + azar.decimal() * 6) * abre(mundo, otro.id)));
       v.maxima = Math.max(v.maxima, v.cercania);
-      return contar(`Le has pedido a {persona} que seáis ${juntos(mundo, otro.id)} y te ha dicho que sí.`, 5);
+      notar(v.trato, 10);
+      return contar(`Le has pedido a {persona} que seáis ${juntos(mundo, otro.id)} y te ha dicho que sí. Os habéis acercado bastante.`, 5);
     }
     case 'volver':
     case 'salir': {
@@ -519,6 +535,55 @@ function darPaso(ctx: Contexto, paso: string, otro: Persona, objeto?: number) {
 }
 
 
+const fueAmigo = (v: Vinculo) => v.maxima >= AMIGO;
+/** La amistad que ya no se sostiene, si la hay. */
+export const amistadRota = (mundo: Mundo): string | undefined => amistades(mundo)
+  .filter((id) => { const v = vinculoCon(mundo, id)!; return fueAmigo(v) && v.cercania < FIN_AMISTAD && v.fin === undefined && !bloqueado(mundo, id) && afinidad(mundo, mundo.protagonistaId, id) === null; })
+  .sort((a, b) => vinculoCon(mundo, a)!.cercania - vinculoCon(mundo, b)!.cercania)[0];
+
+/** Una amistad que se ha dejado morir se termina hablando. Una al año como mucho, para que no se acumulen. */
+function seAcaba(ctx: Contexto) {
+  const { mundo, azar } = ctx, id = amistadRota(mundo);
+  if (!id || edadDe(mundo, protagonista(mundo)) < 6) return;
+  const v = vinculoCon(mundo, id)!, { nombre } = persona(mundo, id), sin = mundo.anio - (v.accion ?? v.desde), amigos = juntos(mundo, id);
+  const texto = v.enemistad || v.trato.roce > 40
+    ? azar.elegir([`${nombre} te ha dicho que hasta aquí. Demasiadas cosas feas entre vosotros como para seguir llamándoos ${amigos}.`, `Después de lo que ha pasado entre vosotros, ${nombre} no quiere seguir siendo tu amig${persona(mundo, id).sexo === 'mujer' ? 'a' : 'o'}.`])
+    : azar.elegir([
+      `${nombre} te ha escrito un mensaje largo. Dice que hace mucho que solo os felicitáis los cumpleaños, y que eso ya no es ser ${amigos}.`,
+      `Te has cruzado con ${nombre} y os habéis quedado sin tema en un minuto. «Ya no somos ${amigos}, ¿verdad?», te ha dicho.`,
+      ...(sin >= 2 ? [`Hace ${sin} años que no hacéis nada juntos. ${nombre} se ha cansado de ser siempre quien llama.`] : []),
+    ]);
+  ctx.emitir('decision.plantear', {
+    origen: 'vinculos', sucesoId: `fin:${id}`, personaId: id, espera: true, texto,
+    opciones: [{ id: 'aceptar', texto: 'Aceptar que se ha acabado' }, { id: 'arreglar', texto: 'Pedirle perdón e intentar arreglarlo' }, { id: 'reprochar', texto: 'Decirle que la culpa es suya' }],
+  });
+}
+
+function despedirAmistad(ctx: Contexto, id: string, que: string) {
+  const { mundo, azar } = ctx, v = vinculoCon(mundo, id);
+  if (!v) return;
+  const nota = (texto: string, felicidad: number) => {
+    ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'amistad', personas: [id] });
+    ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad });
+  };
+  if (que === 'arreglar' && azar.ocurre(conSuerte(mundo, limitar(0.12 + sintonia(mundo, id) * 0.12 + (v.trato.confianza - 40) / 250 - v.trato.roce / 200 - (v.enemistad ? 0.1 : 0), 0.04, 0.4)))) {
+    delete v.enemistad;
+    v.accion = mundo.anio;
+    tocar(v.trato, { roce: -20, confianza: 4 });
+    cambiar(mundo, id, 16);
+    return nota('Le has pedido perdón a {persona} y te ha dado otra oportunidad. Habéis quedado el jueves, y esta vez no vale cancelar.', 4);
+  }
+  v.fin = mundo.anio;
+  v.cercania = Math.min(v.cercania, que === 'reprochar' ? 8 : 20);
+  if (que === 'reprochar') { v.enemistad = true; tocar(v.trato, { roce: 35, respeto: -10 }); }
+  // A quien ves a diario lo vas a seguir viendo.
+  if (!v.papel) v.distante = true;
+  const amigos = juntos(mundo, id);
+  nota(que === 'reprochar' ? `Le has dicho a {persona} que la culpa es suya. Ya no sois ${amigos}, y encima estáis a malas.`
+    : que === 'arreglar' ? `Le has pedido perdón a {persona}, pero llegas tarde. Ya no sois ${amigos}.`
+      : `{persona} y tú habéis dejado de ser ${amigos}. Os habéis deseado suerte.`, que === 'aceptar' ? -4 : -6);
+}
+
 export const vinculos: Sistema = {
   id: 'vinculos',
 
@@ -544,20 +609,20 @@ export const vinculos: Sistema = {
       const v = datos.con[id]!;
       const olvida = tieneRasgo(mundo, id, 'rencoroso') ? 0.9 : tieneRasgo(mundo, id, 'tranquilo') || tieneRasgo(mundo, id, 'leal') ? 0.58 : 0.72;
       pasarAnioTrato(v.trato, v.cercania, Math.min(100, hechasCon(mundo, id).length * 34), olvida, reputacionDe(mundo));
-      const meta = Math.max(5, base(mundo, id) - v.trato.roce * 0.25 + v.trato.contacto * 0.06);
+      const grupo = grupoDe(mundo, id);
+      // Con la pareja y los amigos, los años sin hacer nada juntos pesan cada vez más.
+      const olvido = grupo === 'familia' || (grupo === 'amistad' && v.papel) ? 0 : Math.min(DESCUIDO.tope, Math.max(0, mundo.anio - (v.accion ?? v.desde) - DESCUIDO.desde) * DESCUIDO[grupo === 'pareja' ? 'pareja' : 'amistad']);
+      const meta = Math.max(5, base(mundo, id) - olvido - v.trato.roce * 0.25 + v.trato.contacto * 0.06);
       // Lo que no se cuida se enfría; tras un año de atención, apenas se nota.
       const cuidado = v.accion === mundo.anio - 1;
       // Con quien ves a diario, la amistad se mantiene casi sola.
       const ritmo = v.cercania > meta ? (cuidado ? 0.02 : v.papel ? 0.05 : 0.1) : v.papel ? 0.2 : 0.12;
-      const grupo = grupoDe(mundo, id);
       // El tiempo solo no hace amigos.
       const tope = grupo === 'amistad' && v.cercania < AMIGO ? CASI_AMIGO : 100;
       v.cercania = redondear(limitar(v.cercania + (meta - v.cercania) * ritmo + azar.normal(1.5), 0, tope));
       v.maxima = Math.max(v.maxima, v.cercania);
 
-      if (grupo === 'pareja') {
-        if ((v.cercania < 34 || v.trato.roce > 70) && azar.ocurre(0.3)) terminarPareja(ctx, parejaActual(mundo, yo.id)!, 'ruptura');
-      } else if (grupo === 'amistad') {
+      if (grupo === 'amistad') {
         const suya = edadDe(mundo, persona(mundo, id));
         // La de quien tiene pareja o hijos con nombre la llevan otros sistemas.
         if (suya >= 20 && !parejaActual(mundo, id) && (v.vida || (v.cercania < AMIGO && !hijosDe(mundo, id).some((h) => !h.progenitores.includes(yo.id))))) {
@@ -569,11 +634,14 @@ export const vinculos: Sistema = {
         }
         const ex = afinidad(mundo, yo.id, id) !== null;
         if (bloqueado(mundo, id)) v.distante = true;
-        if (v.cercania < 18 && !v.enemistad && !v.distante && !v.papel) {
+        // Quien fue amigo tuyo no desaparece sin más: antes hay una conversación.
+        if (v.cercania < 18 && !v.enemistad && !v.distante && !v.papel && (ex || v.fin !== undefined || !fueAmigo(v))) {
           if (v.maxima >= 55 || ex || !archivar(ctx, id)) v.distante = true;
         }
       }
     }
+
+    seAcaba(ctx);
 
     const edad = edadDe(mundo, yo);
     const ocasion = edad < 4 ? 0 : edad < 13 ? 0.45 : edad < 26 ? 0.5 : edad < 60 ? 0.22 : 0.14;
@@ -595,6 +663,10 @@ export const vinculos: Sistema = {
       // Con quien nunca has hecho nada, un suceso acerca, pero no basta para ser amigos.
       if (suceso && sinAmistad(ctx.mundo, personaId) && vinculoCon(ctx.mundo, personaId)!.accion === undefined) return cambiar(ctx.mundo, personaId, cercania, CASI_AMIGO);
       tratar(ctx, personaId, cercania);
+    },
+
+    'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
+      if (origen === 'vinculos' && sucesoId.startsWith('fin:')) despedirAmistad(ctx, sucesoId.slice(4), opcionId);
     },
 
     'familia.nace'(ctx, { personaId }) {

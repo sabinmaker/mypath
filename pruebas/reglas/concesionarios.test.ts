@@ -12,11 +12,13 @@ import { comprarObjeto, comprarVehiculo, cuidarObjeto, cuidarVehiculo, decidir, 
 import { alVenderObjeto, alVenderVehiculo, conQuienPasear, examenTeorico, motivoNoExamen, motivoNoPaseo, motivoNoVehiculo, tiendasDe, valorObjeto } from '../../src/sistemas/bienes';
 
 const libre = (m: Mundo): Mundo => { while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
-function adulto(semilla: number, edad: number, efectivo = 60_000_000): Mundo {
+function adulto(semilla: number, edad: number, efectivo = 200_000_000): Mundo {
   let m = nuevaVida(semilla, 2026);
   while (edadDe(m, protagonista(m)) < edad) m = envejecer(libre(m));
   m = structuredClone(libre(m));
   m.datos.dinero.efectivo = efectivo; m.datos.dinero.prestamos = [];
+  // Aquí se prueban las compras: que esa vida haya acabado en prisión no viene al caso.
+  m.datos.justicia.condena = null;
   Object.assign(m.datos.bienes, { carnets: Object.keys(CARNETS) as Carnet[], vehiculos: [], objetos: [] });
   return m;
 }

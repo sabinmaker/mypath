@@ -16,7 +16,7 @@ import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, proced
 import { bloqueado as loTienesBloqueado } from '../../sistemas/romance';
 import { enMoneda } from '../../sistemas/textos';
 import {
-  accionesCon, hechasCon, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, topeCon, type AccionPosible, type Cuadrilla,
+  accionesCon, agotadas, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, type AccionPosible, type Cuadrilla,
   esAutoridad,
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
@@ -166,7 +166,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const lazos = lazosDe(mundo, id).filter((l) => mundo.personas[l.con] && !persona(mundo, l.con).fallecimiento);
   const motivo = p.fallecimiento || protagonista(mundo).fallecimiento ? null
     : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente.'
-    : hechasCon(mundo, id).length >= topeCon(mundo, id) ? `Este año ya habéis compartido bastante. Podrás volver a hacer planes con ${p.nombre} el año que viene.`
+    : agotadas(mundo, id) ? `Este año ya habéis compartido bastante. Podrás volver a hacer planes con ${p.nombre} el año que viene.`
     : acciones.length && acciones.every((a) => a.falta) ? 'No tienes dinero para hacer nada de esto.'
     : loTienesBloqueado(mundo, id) ? `Has bloqueado a ${p.nombre}. No puede escribirte.`
     : acciones.length === 0 ? 'Todavía no podéis hacer nada juntos: sois demasiado pequeños.' : null;
@@ -185,7 +185,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       </ul>
       <ComoEs mundo={mundo} id={id} />
       {sinAmistad(mundo, id) && !esEx(mundo, id) && !v.enemistad && !protagonista(mundo).fallecimiento && (
-        <p className="nota">Todavía no sois amigos. Lo seréis cuando vuestra afinidad llegue a {AMIGO} (ahora es {Math.min(AMIGO - 1, cercania)}) o si se lo pides y acepta{v.cercania < PEDIR_AMISTAD ? `, que podrás hacer a partir de ${PEDIR_AMISTAD}` : ''}.</p>
+        <p className="nota">{v.fin === undefined ? 'Todavía no sois amigos.' : 'Ya no sois amigos.'} Lo seréis cuando vuestra afinidad llegue a {AMIGO} (ahora es {Math.min(AMIGO - 1, cercania)}) o si se lo pides y acepta{v.cercania < PEDIR_AMISTAD ? `, que podrás hacer a partir de ${PEDIR_AMISTAD}` : ''}.</p>
       )}
       {acciones.length > 0 && (
         <section>

@@ -712,6 +712,12 @@ Pedido por el usuario: la misma interacción sumaba lo mismo a todos. Ahora depe
 ### D-158. Fondo oscuro con diseño
 Pedido por el usuario: oscuro, «pero que no sea oscuro sin más». Es un cielo nocturno con cosas de una vida en constelaciones (casa, corazón, barco, birrete, avión, llave, árbol) y un horizonte de casas con alguna luz. El juego se abre así; el fondo claro sigue disponible en el menú de inicio y con un botón dentro de la partida. La elección se recuerda en el aparato, no en la partida.
 
+### D-159. Pedir ser amigos acerca, y siempre se puede pedir
+Pedido por el usuario. Si la otra persona acepta, la relación sube siempre, a unos más que a otros. La opción sigue saliendo aunque ya se hayan agotado las demás interacciones del año con esa persona. Se pregunta una vez al año.
+
+### D-160. Lo que se descuida se acaba
+Pedido por el usuario. Los años sin hacer nada juntos enfrían cada vez más la relación con amigos y pareja. Cuando baja mucho sale como acontecimiento: el amigo dice que ya no lo sois, o la pareja rompe contigo. Se puede aceptar, pedir otra oportunidad (sale pocas veces) o reprochárselo. Una despedida de amigos al año como mucho. No afecta a la familia.
+
 ## Pendientes
 
 ### P-06. Personajes menos infantiles
