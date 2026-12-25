@@ -20,7 +20,7 @@ import { bienes } from './bienes';
 import { empresas } from './empresas';
 import { plantilla } from './plantilla';
 import type { Cocina } from '../datos/cocina';
-import type { ConPersonal } from '../datos/propio';
+import type { ConPersonal, Motivo, MotivoEquipo } from '../datos/propio';
 import { energia } from './energia';
 import { noticias } from './noticias';
 import { reputacion } from './reputacion';
@@ -355,7 +355,8 @@ export const abrirNegocio = (mundo: Mundo, tipo: string, nombre: string, socios:
 export const cambiarOferta = (mundo: Mundo, id: number, cambio: { oferta?: string[]; cocina?: Cocina }): Mundo => motor.enviar(mundo, 'empresa.oferta', { id, ...cambio });
 export const hacerJugada = (mundo: Mundo, id: number, jugada: string): Mundo => motor.enviar(mundo, 'empresa.jugada', { id, jugada });
 export const aceptarEncargoEmpresa = (mundo: Mundo, id: number, cual: number): Mundo => motor.enviar(mundo, 'empresa.encargo', { id, cual });
-export const conPersonal = (mundo: Mundo, id: number, quien: number, que: ConPersonal): Mundo => motor.enviar(mundo, 'empresa.personal', { id, quien, que });
+export const conPersonal = (mundo: Mundo, id: number, quien: number, que: ConPersonal, como?: Motivo): Mundo => motor.enviar(mundo, 'empresa.personal', { id, quien, que, como });
+export const motivarEquipo = (mundo: Mundo, id: number, como: MotivoEquipo): Mundo => motor.enviar(mundo, 'empresa.motivar', { id, como });
 export const ficharTrabajador = (mundo: Mundo, id: number, candidato: number): Mundo => motor.enviar(mundo, 'empresa.fichar', { id, candidato });
 export const ajustarNegocio = (mundo: Mundo, id: number, cambios: { empleados?: number; precios?: Precios; publicidad?: boolean; reparto?: Reparto; delega?: boolean }): Mundo => motor.enviar(mundo, 'empresa.ajustar', { id, ...cambios });
 export const aportarNegocio = (mundo: Mundo, id: number, importe: number): Mundo => motor.enviar(mundo, 'empresa.aportar', { id, importe });

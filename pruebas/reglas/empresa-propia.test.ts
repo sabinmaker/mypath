@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { PLATOS } from '../../src/datos/cocina';
 import { NEGOCIOS } from '../../src/datos/negocios';
-import { articulosDe, PROPIO, puestosDe } from '../../src/datos/propio';
+import { articulosDe, MOTIVOS, PROPIO, puestosDe, type Motivo } from '../../src/datos/propio';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import { estampaPlato } from '../../src/interfaz/estampas/platos';
 import * as juego from '../../src/sistemas';
 import { cuentasEmpresa } from '../../src/sistemas/empresas';
-import { candidatosDe, equipoDe, motivoNoEncargo, motivoNoJugada, ofertaDe, ventasDe } from '../../src/sistemas/plantilla';
+import { candidatosDe, equipoDe, leMueve, motivoNoEncargo, motivoNoJugada, ofertaDe, ventasDe } from '../../src/sistemas/plantilla';
 import { decidirTodo } from '../decidir';
 
 const abrir = () => { const m = structuredClone(decidirTodo(deTexto(readFileSync('pruebas/partidas/pareja.json', 'utf8')).mundo)); m.datos.dinero.efectivo = 3_000_000; m.datos.empresas.tuyas = []; return m; };
@@ -45,6 +45,30 @@ it('en un restaurante eliges cocina y carta, y al año ves qué se vende', () =>
   expect(deTexto(aTexto(m)).mundo).toEqual(m);
   const otra = juego.cambiarOferta(decidirTodo(m), id, { cocina: 'italiana' });
   expect(la(otra, id).cocina).toBe('italiana'); expect(la(otra, id).caja).toBeLessThan(la(m, id).caja);
+});
+
+it('motivar funciona si aciertas con lo que mueve a cada persona, una vez al año', () => {
+  const { m, id } = con('restaurante'), antes = equipoDe(m, la(m, id));
+  la(m, id).caja = 50_000;
+  antes.forEach((t, i) => {
+    const bien = leMueve(t), mal = (Object.keys(MOTIVOS) as Motivo[]).find((x) => x !== bien)!;
+    const a = la(juego.conPersonal(m, id, i, 'motivar', bien), id).equipo![i]!, b = la(juego.conPersonal(m, id, i, 'motivar', mal), id).equipo![i]!;
+    expect(a.rinde).toBeGreaterThanOrEqual(Math.min(99, t.rinde + 5)); expect(b.rinde).toBeLessThanOrEqual(t.rinde + 2);
+    expect(a.sabes).toBe(true); expect(b.sabes).toBeUndefined();
+  });
+  expect(() => juego.conPersonal(m, id, 0, 'motivar')).toThrow('Elige');
+  const n = juego.conPersonal(m, id, 0, 'motivar', 'prima');
+  expect(la(n, id).caja).toBeLessThan(50_000);
+  expect(() => juego.conPersonal(n, id, 0, 'motivar', 'reto')).toThrow('este año');
+  // Y a todos a la vez.
+  for (const como of ['charla', 'comida', 'objetivo'] as const) {
+    const g = juego.motivarEquipo(m, id, como), media = (l: typeof antes) => l.reduce((s, t) => s + t.animo, 0) / l.length;
+    if (como !== 'charla') { expect(media(la(g, id).equipo!)).toBeGreaterThan(media(antes)); expect(la(g, id).caja).toBeLessThan(50_000); }
+    expect(() => juego.motivarEquipo(g, id, 'charla')).toThrow('este año');
+    expect(g.datos.diario.at(-1)!.texto).not.toMatch(/[{}[\]|]/);
+  }
+  const pobre = structuredClone(m); la(pobre, id).caja = 0;
+  expect(() => juego.motivarEquipo(pobre, id, 'objetivo')).toThrow('en caja');
 });
 
 it('subir el sueldo casi siempre mejora el rendimiento, y despedir quita a alguien', () => {

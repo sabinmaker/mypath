@@ -782,10 +782,19 @@ Pedido por el usuario. Tema, invitados y episodios, con público y patrocinadore
 ### D-181. Minijuegos
 Pedido por el usuario. Póker en el casino, dardos y ajedrez con conocidos y práctico de conducir. El ajedrez cumple todas las reglas. El dibujo del práctico se puede recorrer paso a paso, sin prisa.
 
+### D-182. Motivar al personal
+Pedido por el usuario. A cada persona se la motiva con un reto, un horario más cómodo o una prima; a cada una le mueve una cosa, que se descubre preguntándole o acertando. Al equipo entero, con una charla, una comida o una prima por objetivos. Una vez al año cada cosa.
+
+### D-183. Sin insomnio tras un delito
+Pedido por el usuario. Se retira ese acontecimiento. Tras un homicidio sin resolver puede venir la familia de la víctima a vengarse, o un chantaje.
+
+### D-184. Teórico de tres preguntas
+Pedido por el usuario. Antes eran cinco. Se aprueba con dos aciertos, y vale para todos los carnés y licencias.
+
 ## Pendientes
 
 ### P-10. Secretos e inquilinos
-**Estado:** explicados al usuario, sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.
+**Estado:** los secretos, aplazados por el usuario a una versión más lejana. Los inquilinos, explicados y sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.
 
 ### P-08. Entrenador personal
 **Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.

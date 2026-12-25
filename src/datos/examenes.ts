@@ -54,8 +54,8 @@ export const TEORICO_AIRE: Pregunta[] = [
   { texto: '¿Cuándo se lleva el cinturón en la cabina?', opciones: ['Al despegar, al aterrizar y siempre que estés en tu asiento', 'Solo si hay turbulencias', 'Solo al aterrizar'] },
   { texto: 'Alguien se acerca a un helicóptero con las palas girando.', opciones: ['Debe esperar tu señal y acercarse por delante', 'Puede ir por detrás, que es más corto', 'Puede acercarse si va deprisa'] },
 ];
-export const PREGUNTAS_EXAMEN = 5;
-export const PARA_APROBAR = 4;
+export const PREGUNTAS_EXAMEN = 3;
+export const PARA_APROBAR = 2;
 
 /** Lo que preguntan en una entrevista. `vale`: lo que suma o resta cada respuesta. */
 export interface PreguntaEntrevista { texto: string; opciones: { texto: string; vale: -1 | 0 | 1 }[] }

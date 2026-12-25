@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { COCINAS, type Cocina } from '../../../datos/cocina';
-import { articulosDe, CON_EL_PERSONAL, PROPIO, type ConPersonal } from '../../../datos/propio';
-import { aceptarEncargoEmpresa, cambiarOferta, conPersonal, ficharTrabajador, hacerJugada } from '../../../sistemas';
+import { articulosDe, CON_EL_PERSONAL, MOTIVOS, MOTIVOS_EQUIPO, PROPIO, type ConPersonal, type Motivo, type MotivoEquipo } from '../../../datos/propio';
+import { aceptarEncargoEmpresa, cambiarOferta, conPersonal, ficharTrabajador, hacerJugada, motivarEquipo } from '../../../sistemas';
 import type { Empresa } from '../../../sistemas/empresas';
 import {
-  candidatosDe, cobra, CON_NOMBRE, costeCocina, costeCurso, costeDespedir, costeJugada, dineroEncargo, encargosDe, equipoDe, motivoNoEncargo, motivoNoJugada, motivoNoPersonal, ofertaDe, palabraRinde, precioDe, probabilidadEncargo, probabilidadJugada, topeOferta, ventasDe, type Trabajador,
+  candidatosDe, cobra, CON_NOMBRE, costeCocina, costeCurso, costeDespedir, costeJugada, costeMotivarEquipo, costeMotivo, dineroEncargo, encargosDe, equipoDe, leMueve, motivoNoEncargo, motivoNoEquipo, motivoNoMotivo, motivoNoJugada, motivoNoPersonal, ofertaDe, palabraRinde, precioDe, probabilidadEncargo, probabilidadJugada, topeOferta, ventasDe, type Trabajador,
 } from '../../../sistemas/plantilla';
 import { conSimbolo, enMoneda, segunGenero } from '../../../sistemas/textos';
 import { paisDe } from '../../../sistemas/lugar';
@@ -70,13 +70,13 @@ const tono = (n: number) => (n >= 60 ? 'verde' : n >= 40 ? 'ambar' : 'rojo');
 export const Rinde = ({ t }: { t: Pick<Trabajador, 'nombre' | 'rinde'> }) => (
   <div className={`rinde ${tono(t.rinde)}`}><span>Rendimiento</span><b>{palabraRinde(t.rinde)}, {t.rinde}</b><div role="meter" aria-label={`Rendimiento de ${t.nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.rinde} aria-valuetext={`${t.rinde} de 100, ${palabraRinde(t.rinde)}`}><i style={{ transform: `scaleX(${t.rinde / 100})` }} /></div></div>
 );
-const ORDEN: ConPersonal[] = ['subir', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'bajar', 'despedir'];
+const ORDEN: ConPersonal[] = ['subir', 'motivar', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'bajar', 'despedir'];
 
 /** La gente de la empresa. Se la trata como a gente del trabajo, no como a amigos. */
 export function Equipo({ mundo, alCambiar, e }: Props) {
-  const [quien, setQuien] = useState<number | null>(null), [seguro, setSeguro] = useState(false), [busca, setBusca] = useState(false), quieto = !!mundo.datos.sucesos.pendiente;
+  const [quien, setQuien] = useState<number | null>(null), [seguro, setSeguro] = useState(false), [busca, setBusca] = useState(false), [motiva, setMotiva] = useState(false), [todos, setTodos] = useState(false), quieto = !!mundo.datos.sucesos.pendiente;
   const equipo = equipoDe(mundo, e), t = quien === null ? undefined : equipo[quien], media = equipo.length ? Math.round(equipo.reduce((n, x) => n + x.rinde, 0) / equipo.length) : 0;
-  const cerrar = () => { setQuien(null); setSeguro(false); };
+  const cerrar = () => { setQuien(null); setSeguro(false); setMotiva(false); };
   return (
     <Plegable nivel="h3" titulo="Tu personal" nota={equipo.length ? `${e.empleados}, rinde ${palabraRinde(media).toLowerCase()}` : 'Nadie todavía'}>
       <p className="tranquilo">{equipo.length ? `${e.empleados > CON_NOMBRE ? `Conoces por su nombre a ${equipo.length} de las ${e.empleados} personas. ` : ''}Cuanto más rinden, más clientes se atienden y mejor fama tiene la empresa.` : 'No tienes a nadie contratado.'}</p>
@@ -87,7 +87,8 @@ export function Equipo({ mundo, alCambiar, e }: Props) {
           </li>
         ))}
       </ul>
-      <div className="acciones"><button className="boton" disabled={quieto} onClick={() => setBusca(true)}>Buscar a alguien nuevo</button></div>
+      <div className="acciones"><button className="boton" disabled={quieto} onClick={() => setBusca(true)}>Buscar a alguien nuevo</button>{equipo.length > 0 && <button className="boton" disabled={quieto || !!motivoNoEquipo(mundo, e)} onClick={() => setTodos(true)}>Motivar a todo el equipo</button>}</div>
+      {equipo.length > 0 && propio(motivoNoEquipo(mundo, e)) && <p className="tranquilo">Motivar a todo el equipo: {propio(motivoNoEquipo(mundo, e))!.toLowerCase()}.</p>}
       {t && (
         <Dialogo titulo={t.nombre} alCerrar={cerrar}>
           <p>{t.puesto}{t.jefe ? ', al frente del equipo' : ''}. {mundo.anio - t.nacido} años, en la empresa desde {t.desde}. Cobra {enMoneda(mundo, cobra(mundo, e, t))} al año{t.sueldo > 1.02 ? ', por encima de lo normal' : t.sueldo < 0.98 ? ', por debajo de lo normal' : ''}. Está {segunGenero(palabra(t.animo, ['muy a gusto', 'a gusto', 'algo quemad[o|a]', 'a punto de irse']), t.sexo)}.</p>
@@ -95,11 +96,24 @@ export function Equipo({ mundo, alCambiar, e }: Props) {
           <ul className="listado tratar">
             {ORDEN.map((que) => {
               const m = motivoNoPersonal(mundo, e, t, que), detalle = que === 'formar' ? `Cuesta ${enMoneda(mundo, costeCurso(mundo, e))}. ${CON_EL_PERSONAL.formar.detalle}` : que === 'despedir' ? `Cuesta ${enMoneda(mundo, costeDespedir(mundo, e, t))} de la caja` : CON_EL_PERSONAL[que].detalle;
-              return <Fila key={que} titulo={CON_EL_PERSONAL[que].nombre} detalle={detalle} motivo={m} boton={que === 'despedir' ? (seguro ? 'Sí, despedir' : 'Despedir') : 'Hacerlo'} etiqueta={`${CON_EL_PERSONAL[que].nombre}: ${t.nombre}`} alPulsar={() => { if (que === 'despedir' && !seguro) return setSeguro(true); const nuevo = conPersonal(mundo, e.id, quien!, que); if (que === 'despedir') cerrar(); alCambiar(nuevo); }} />;
+              if (que === 'motivar' && motiva && !m) return (Object.keys(MOTIVOS) as Motivo[]).map((x) => {
+                const f = MOTIVOS[x], n = costeMotivo(mundo, e, x);
+                return <Fila key={x} titulo={f.nombre} detalle={`${n ? `Cuesta ${enMoneda(mundo, n)}. ` : ''}${t.sabes && leMueve(t) === x ? 'Es lo que más le mueve' : f.detalle}`} motivo={motivoNoMotivo(mundo, e, x)} boton="Hacerlo" etiqueta={`${f.nombre}: ${t.nombre}`} alPulsar={() => { setMotiva(false); alCambiar(conPersonal(mundo, e.id, quien!, 'motivar', x)); }} />;
+              });
+              return <Fila key={que} titulo={CON_EL_PERSONAL[que].nombre} detalle={detalle} motivo={m} boton={que === 'despedir' ? (seguro ? 'Sí, despedir' : 'Despedir') : que === 'motivar' ? 'Elegir cómo' : 'Hacerlo'} etiqueta={`${CON_EL_PERSONAL[que].nombre}: ${t.nombre}`} alPulsar={() => { if (que === 'motivar') return setMotiva(true); if (que === 'despedir' && !seguro) return setSeguro(true); const nuevo = conPersonal(mundo, e.id, quien!, que); if (que === 'despedir') cerrar(); alCambiar(nuevo); }} />;
             })}
           </ul>
           {propio(motivoNoPersonal(mundo, e, t, 'despedir')) === null && quieto && <p className="impide">Antes tienes que tomar la decisión pendiente.</p>}
           <div className="acciones"><button className="boton suave" onClick={cerrar}>Volver</button></div>
+        </Dialogo>
+      )}
+      {todos && (
+        <Dialogo titulo="Motivar a todo el equipo" alCerrar={() => setTodos(false)}>
+          <p>Una vez al año. Quien está a gusto rinde más y se queda.</p>
+          <ul className="listado tratar">
+            {(Object.keys(MOTIVOS_EQUIPO) as MotivoEquipo[]).map((x) => { const f = MOTIVOS_EQUIPO[x], n = costeMotivarEquipo(mundo, e, x); return <Fila key={x} titulo={f.nombre} detalle={`${n ? `Cuesta ${enMoneda(mundo, n)}` : 'Gratis'}. ${f.detalle}`} motivo={motivoNoEquipo(mundo, e, x)} boton="Hacerlo" etiqueta={f.nombre} alPulsar={() => { setTodos(false); alCambiar(motivarEquipo(mundo, e.id, x)); }} />; })}
+          </ul>
+          <div className="acciones"><button className="boton suave" onClick={() => setTodos(false)}>Volver</button></div>
         </Dialogo>
       )}
       {busca && (

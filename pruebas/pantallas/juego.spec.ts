@@ -1308,7 +1308,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   if (await examen.count()) {
     await examen.first().click();
     await foto('9-examen');
-    for (let i = 1; i <= 5; i++) { await expect(page.getByText(`Pregunta ${i} de 5`)).toBeVisible(); await page.getByRole('dialog').locator('.elecciones button').first().click(); }
+    for (let i = 1; i <= 3; i++) { await expect(page.getByText(`Pregunta ${i} de 3`)).toBeVisible(); await page.getByRole('dialog').locator('.elecciones button').first().click(); }
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
 });
@@ -1983,7 +1983,7 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await page.getByRole('button', { name: 'Compras', exact: true }).click();
   await page.getByRole('button', { name: 'Coches y motos' }).click();
   await page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled')).last().click();
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 3; i++) {
     const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
     await dialogo.locator('.elecciones button').filter({ has: page.getByText(buena.opciones[0]!, { exact: true }) }).click();
   }
@@ -2008,6 +2008,18 @@ test('la carta del restaurante, su personal y volver a empezar', async ({ page }
   await desplegar(page, "La carta"); await desplegar(page, "Tu personal");
   await expect(page.locator('.carta')).toBeVisible();
   await page.locator('.carta').screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-2-carta.png` });
+  // Motivar: a una persona y a todo el equipo.
+  await page.locator('.personal button').first().click();
+  await page.getByRole('button', { name: /^Motivar: / }).click();
+  await page.getByRole('button', { name: /^Darle un reto: / }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-5-motivar.png` });
+  await page.getByRole('button', { name: /^Darle un reto: / }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Volver' }).click();
+  await page.getByRole('button', { name: 'Motivar a todo el equipo' }).click();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-6-equipo.png` });
+  await sinDesbordes(page);
+  await page.getByRole('button', { name: 'Hacer una charla de ánimo' }).click();
+  await expect(page.getByRole('button', { name: 'Motivar a todo el equipo' })).toBeDisabled();
   await page.locator('.personal').screenshot({ path: `pruebas/resultados/${info.project.name}-negocio-3-personal.png` });
   await page.getByRole('button', { name: 'Empezar de cero: La Vuelta' }).scrollIntoViewIfNeeded();
   await foto('4-volver');

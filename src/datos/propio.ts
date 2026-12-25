@@ -202,6 +202,7 @@ export { COCINAS };
 export const CON_EL_PERSONAL = {
   subir: { nombre: 'Subirle el sueldo', detalle: 'Casi siempre se nota en cómo trabaja' },
   felicitar: { nombre: 'Reconocer su trabajo', detalle: 'No cuesta nada y anima' },
+  motivar: { nombre: 'Motivar', detalle: 'A cada persona le mueve una cosa distinta' },
   formar: { nombre: 'Pagarle un curso', detalle: 'Aprende y rinde más para siempre' },
   hablar: { nombre: 'Preguntar qué le pasa', detalle: 'Para entender por qué rinde así' },
   exigir: { nombre: 'Llamarle la atención', detalle: 'Puede espabilar o quemarse' },
@@ -210,6 +211,19 @@ export const CON_EL_PERSONAL = {
   despedir: { nombre: 'Despedir', detalle: 'Se paga de la caja de la empresa' },
 } as const;
 export type ConPersonal = keyof typeof CON_EL_PERSONAL;
+/** Lo que puede mover a alguien. `coste` es por persona. */
+export const MOTIVOS = {
+  reto: { nombre: 'Darle un reto', detalle: 'Un encargo suyo, de principio a fin', coste: 0, pista: 'Lo que le gustaría es llevar algo por su cuenta.', bien: '{t} se ha hecho [dueño|dueña] del encargo. Lo cuenta hasta a los clientes.', mal: '{t} ha cumplido con el encargo. Habría preferido otra cosa.' },
+  horario: { nombre: 'Darle un horario más cómodo', detalle: 'Para que le cuadre la vida', coste: 0, pista: 'Lo que le vendría bien es otro horario.', bien: 'Con el horario nuevo, {t} llega con otra cara y se le va el día volando.', mal: '{t} agradece el horario nuevo, aunque el de antes tampoco le molestaba.' },
+  prima: { nombre: 'Prometerle una prima', detalle: 'Si cumple un objetivo', coste: 600, pista: 'Lo que le animaría es ver un extra a final de mes.', bien: '{t} ha llegado al objetivo dos meses antes. La prima, bien ganada.', mal: '{t} ha cobrado la prima y te ha dado las gracias. Poco más.' },
+} as const;
+export type Motivo = keyof typeof MOTIVOS;
+export const MOTIVOS_EQUIPO = {
+  charla: { nombre: 'Hacer una charla de ánimo', detalle: 'Depende de cómo hables', coste: 0 },
+  comida: { nombre: 'Llevarles a comer', detalle: 'El equipo se conoce mejor', coste: 45 },
+  objetivo: { nombre: 'Prima para todos por objetivos', detalle: 'Lo que más se nota, y lo más caro', coste: 420 },
+} as const;
+export type MotivoEquipo = keyof typeof MOTIVOS_EQUIPO;
 /** El puesto de cada quien según el negocio: hombre, mujer. */
 const PUESTOS: Record<string, string> = {
   restaurante: 'Cocinero|Cocinera;Camarero|Camarera;Ayudante de cocina|Ayudante de cocina;Jefe de sala|Jefa de sala', bar: 'Camarero|Camarera;Cocinero|Cocinera', cafeteria: 'Barista|Barista;Pastelero|Pastelera', panaderia: 'Panadero|Panadera;Dependiente|Dependienta', fruteria: 'Dependiente|Dependienta;Repartidor|Repartidora',

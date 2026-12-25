@@ -275,6 +275,7 @@ del-desahogo: No sospecha de ti
 del-carta: Una carta sin rencor
 del-familia-suya: A gritos en la cola
 del-chantaje: El precio del silencio
+del-familia-venganza: Han venido a buscarte
 del-cartel: Se ofrece recompensa
 del-orgullo: Una felicitación rara
 del-agentes: Dos agentes en la puerta

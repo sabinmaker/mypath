@@ -2,7 +2,7 @@
 import { type Cocina } from '../datos/cocina';
 import { nombresDe } from '../datos/lugares/culturas';
 import { negocioPorId } from '../datos/negocios';
-import { articulosDe, COCINAS, PROPIO, puestosDe, type ConPersonal, type Encargo, type Jugada } from '../datos/propio';
+import { articulosDe, COCINAS, MOTIVOS, MOTIVOS_EQUIPO, PROPIO, puestosDe, type ConPersonal, type Encargo, type Jugada, type Motivo, type MotivoEquipo } from '../datos/propio';
 import { ciudadPorId } from '../datos/paises';
 import { protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sexo, Sistema } from '../motor/tipos';
@@ -14,7 +14,7 @@ import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda, segunGenero } from './textos';
 
-export interface Trabajador { nombre: string; sexo: Sexo; nacido: number; puesto: string; desde: number; /** De 0 a 100. */ rinde: number; animo: number; /** 1 es lo corriente en su puesto. */ sueldo: number; jefe?: true; /** Lo que ya has hecho con esta persona este año. */ hecho?: { anio: number; que: ConPersonal[] } }
+export interface Trabajador { nombre: string; sexo: Sexo; nacido: number; puesto: string; desde: number; /** De 0 a 100. */ rinde: number; animo: number; /** 1 es lo corriente en su puesto. */ sueldo: number; jefe?: true; /** Lo que ya has hecho con esta persona este año. */ hecho?: { anio: number; que: ConPersonal[] }; /** Ya sabes lo que le mueve. */ sabes?: true }
 export interface LoPropio { cocina?: Cocina; oferta?: string[]; /** Lo que se vendió de cada cosa el último año, en dinero. */ vendido?: Record<string, number>; equipo?: Trabajador[]; jugadas?: Record<string, number> }
 
 declare module '../motor/tipos' {
@@ -22,7 +22,8 @@ declare module '../motor/tipos' {
     'empresa.oferta': { id: number; oferta?: string[]; cocina?: Cocina };
     'empresa.jugada': { id: number; jugada: string };
     'empresa.encargo': { id: number; cual: number };
-    'empresa.personal': { id: number; quien: number; que: ConPersonal };
+    'empresa.personal': { id: number; quien: number; que: ConPersonal; como?: Motivo };
+    'empresa.motivar': { id: number; como: MotivoEquipo };
     'empresa.fichar': { id: number; candidato: number };
   }
 }
@@ -82,6 +83,14 @@ export function efectoEquipo(e: Empresa): { rinde: number; sueldos: number; fama
 export const palabraRinde = (n: number) => (n >= 78 ? 'Excelente' : n >= 60 ? 'Bien' : n >= 40 ? 'Justo' : 'Flojo');
 export const costeCurso = (mundo: Mundo, e: Empresa) => redondo(rentaEn(mundo, e.ciudadId, 900));
 export const costeDespedir = (mundo: Mundo, e: Empresa, t: Trabajador) => Math.round(costeDespido(mundo, e) * (1 + Math.min(20, mundo.anio - t.desde) * 0.25));
+/** Lo que mueve a cada persona. Se descubre preguntándole o acertando. */
+export const leMueve = (t: Trabajador): Motivo => (Object.keys(MOTIVOS) as Motivo[])[Math.floor(hash(`mueve:${t.nombre}:${t.nacido}`) * 3)]!;
+export const costeMotivo = (mundo: Mundo, e: Empresa, como: Motivo) => (MOTIVOS[como].coste ? redondo(rentaEn(mundo, e.ciudadId, MOTIVOS[como].coste)) : 0);
+export const costeMotivarEquipo = (mundo: Mundo, e: Empresa, como: MotivoEquipo) => (MOTIVOS_EQUIPO[como].coste ? redondo(rentaEn(mundo, e.ciudadId, MOTIVOS_EQUIPO[como].coste * e.empleados)) : 0);
+const noLlega = (mundo: Mundo, e: Empresa, coste: number) => (e.caja < coste ? `La empresa necesita ${enMoneda(mundo, coste)} en caja` : null);
+export const motivoNoMotivo = (mundo: Mundo, e: Empresa, como: Motivo) => { const n = costeMotivo(mundo, e, como); return n ? noLlega(mundo, e, n) : null; };
+/** Sin decir cómo, solo si se puede motivar al equipo este año. */
+export const motivoNoEquipo = (mundo: Mundo, e: Empresa, como?: MotivoEquipo): string | null => { const n = como ? costeMotivarEquipo(mundo, e, como) : 0; return mandar(mundo, e) ?? (!e.empleados ? 'No tienes a nadie contratado' : e.jugadas?.equipo === mundo.anio ? 'Ya lo has hecho este año' : n ? noLlega(mundo, e, n) : null); };
 const yaHecho = (mundo: Mundo, t: Trabajador, que: ConPersonal) => t.hecho?.anio === mundo.anio && t.hecho.que.includes(que);
 export function motivoNoPersonal(mundo: Mundo, e: Empresa, t: Trabajador, que: ConPersonal): string | null {
   return mandar(mundo, e) ?? (que !== 'despedir' && yaHecho(mundo, t, que) ? 'Ya lo has hecho este año' : que === 'subir' && t.sueldo >= 1.8 ? 'Ya cobra mucho más que nadie en su puesto' : que === 'bajar' && t.sueldo <= 0.85 ? 'No se le puede pagar menos' : que === 'ascender' && t.jefe ? 'Ya lleva al equipo'
@@ -185,10 +194,21 @@ export const plantilla: Sistema = {
       ctx.emitir('diario.anotar', { texto: `${bien ? x.bien : x.mal} ${bien ? `Deja ${enMoneda(mundo, importe)} en la caja.` : `Se ha perdido ${enMoneda(mundo, -importe)}.`}`, decision: `${x.nombre}, un encargo para ${e.nombre}`, tipo: 'dinero', importante: x.pide >= 70 && bien });
     },
 
-    'empresa.personal'(ctx, { id, quien, que }) {
+    'empresa.motivar'(ctx, { id, como }) {
+      const { mundo, azar } = ctx, e = tuEmpresa(mundo, id), motivo = motivoNoEquipo(mundo, e, como);
+      if (motivo) throw new Error(motivo);
+      e.caja -= costeMotivarEquipo(mundo, e, como);
+      e.jugadas = { ...e.jugadas, equipo: mundo.anio };
+      const bien = como !== 'charla' || azar.ocurre(conSuerte(mundo, limitar(0.5 + (mundo.datos.caracter[mundo.protagonistaId]!.atributos.carisma - 40) / 90, 0.15, 0.95)));
+      const [rinde, animo] = !bien ? [0, -3] : como === 'objetivo' ? [4, 12] : como === 'comida' ? [2, 10] : [2, 7];
+      e.equipo = equipoDe(mundo, e).map((t) => ({ ...t, rinde: Math.round(limitar(t.rinde + (rinde ? azar.entero(rinde - 1, rinde + 1) : 0), 5, 99)), animo: Math.round(limitar(t.animo + animo + azar.entero(-2, 2))) }));
+      ctx.emitir('diario.anotar', { texto: !bien ? 'Has reunido al equipo para animarlo. Alguien ha mirado el reloj, y luego todos.' : como === 'charla' ? 'Has reunido al equipo y les has dicho lo que hacen bien, uno por uno. Han salido más rectos de lo que entraron.' : como === 'comida' ? 'Has llevado al equipo a comer. Dos personas que no se hablaban han acabado compartiendo el postre.' : 'Has puesto un objetivo con prima para todos. En la pared hay un termómetro pintado a mano, y sube.', decision: `Motivar al equipo de ${e.nombre}`, menor: true, tipo: 'dinero' });
+    },
+
+    'empresa.personal'(ctx, { id, quien, que, como }) {
       const { mundo, azar } = ctx, e = tuEmpresa(mundo, id), equipo = equipoDe(mundo, e).map((t) => ({ ...t })), t = equipo[quien];
       if (!t) throw new Error('Esa persona ya no trabaja aquí');
-      const motivo = motivoNoPersonal(mundo, e, t, que);
+      const motivo = motivoNoPersonal(mundo, e, t, que) ?? (que === 'motivar' ? (como && MOTIVOS[como] ? motivoNoMotivo(mundo, e, como) : 'Elige cómo motivarle') : null);
       if (motivo) throw new Error(motivo);
       const di = (texto: string) => ctx.emitir('diario.anotar', { texto: segunGenero(texto, t.sexo).replaceAll('{t}', t.nombre), menor: que !== 'despedir' && que !== 'ascender', tipo: 'dinero' });
       const pon = (rinde: number, animo: number) => { t.rinde = Math.round(limitar(t.rinde + rinde, 5, 99)); t.animo = Math.round(limitar(t.animo + animo)); };
@@ -205,11 +225,18 @@ export const plantilla: Sistema = {
       } else if (que === 'bajar') {
         t.sueldo = Math.round((t.sueldo - 0.08) * 100) / 100; pon(-azar.entero(5, 12), -azar.entero(18, 28)); di('Has bajado el sueldo a {t}. Ha dicho «vale» de una forma que no era «vale».');
       } else if (que === 'felicitar') { const cansa = t.animo > 85; pon(azar.entero(1, 4), cansa ? 2 : azar.entero(7, 13)); di('Le has dicho a {t} delante de todos que su trabajo se nota. Se ha puesto [rojo|roja] como un tomate.'); }
-      else if (que === 'formar') { e.caja -= costeCurso(mundo, e); pon(azar.entero(5, 11), 6); di(`{t} ha vuelto del curso con apuntes y ganas de cambiarlo todo. Su rendimiento sube a ${t.rinde}.`); }
+      else if (que === 'motivar') {
+        const m = MOTIVOS[como!], acierta = leMueve(t) === como;
+        e.caja -= costeMotivo(mundo, e, como!);
+        pon(acierta ? azar.entero(5, 9) : azar.entero(0, 2), acierta ? azar.entero(14, 20) : 4);
+        if (acierta) t.sabes = true;
+        di(`${acierta ? m.bien : m.mal}${acierta ? ` Su rendimiento sube a ${t.rinde}.` : ''}`);
+      } else if (que === 'formar') { e.caja -= costeCurso(mundo, e); pon(azar.entero(5, 11), 6); di(`{t} ha vuelto del curso con apuntes y ganas de cambiarlo todo. Su rendimiento sube a ${t.rinde}.`); }
       else if (que === 'hablar') {
         const mal = t.animo < 50 || t.rinde < 45;
         pon(mal ? azar.entero(2, 7) : 1, mal ? azar.entero(8, 16) : 4);
-        di(mal ? `Has preguntado a {t} qué le pasa. ${t.sueldo < 1 ? CAUSAS[0] : azar.elegir(CAUSAS)} Que lo sepas ya le ayuda.` : '{t} dice que todo va bien. Y parece verdad.');
+        t.sabes = true;
+        di(mal ? `Has preguntado a {t} qué le pasa. ${t.sueldo < 1 ? CAUSAS[0] : azar.elegir(CAUSAS)} Que lo sepas ya le ayuda. ${MOTIVOS[leMueve(t)].pista}` : `{t} dice que todo va bien. Y parece verdad. ${MOTIVOS[leMueve(t)].pista}`);
       } else if (que === 'exigir') { const bien = azar.ocurre(t.animo > 55 ? 0.68 : 0.32); pon(bien ? azar.entero(5, 10) : -azar.entero(3, 9), bien ? -6 : -20); di(bien ? 'Has tenido una charla seria con {t}. Ha espabilado.' : 'Has tenido una charla seria con {t}. Desde entonces hace lo justo, y mirando el reloj.'); }
       else if (que === 'ascender') { for (const o of equipo) delete o.jefe; t.jefe = true; t.sueldo = Math.max(t.sueldo, Math.round((t.sueldo + 0.15) * 100) / 100); pon(4, 18); di(`{t} es [el nuevo encargado|la nueva encargada] de ${e.nombre}. ${t.rinde >= 60 ? 'Nadie se ha sorprendido.' : 'Ha habido miradas en el equipo.'}`); if (t.rinde < 55) for (const o of equipo) if (o !== t) o.animo = Math.max(0, o.animo - 6); }
       else {

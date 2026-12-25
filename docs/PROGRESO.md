@@ -12,6 +12,8 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
+
 **Siguiente:** lo que pida el usuario. Quedan aplazados el entrenador personal (P-08), los personajes nuevos (P-06) y los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0

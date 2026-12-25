@@ -125,7 +125,7 @@ export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPat
       </section>
       <section>
         <h2>{medio === 'tierra' ? 'Carnés' : 'Carnés y licencias'}</h2>
-        <p className="tranquilo">Prepararse y examinarse gasta 12 de energía. Primero hay cinco preguntas: con cuatro aciertos pasas al práctico, y con cinco vas con ventaja. {facil >= 0.7 ? 'Se te dará bien.' : facil >= 0.5 ? 'Tienes buenas posibilidades de aprobar.' : 'Es probable que necesites más de un intento.'}</p>
+        <p className="tranquilo">Prepararse y examinarse gasta 12 de energía. Primero hay tres preguntas, y con dos aciertos pasas al práctico. {facil >= 0.7 ? 'Se te dará bien.' : facil >= 0.5 ? 'Tienes buenas posibilidades de aprobar.' : 'Es probable que necesites más de un intento.'}</p>
         <ul className="listado">
           {CARNETS_DE[medio].map((c) => carnets.includes(c)
             ? <Fila key={c} dibujo={<Estampa de={DE_CARNET[c]!} />} titulo={CARNETS[c].nombre} detalle="Lo tienes" />

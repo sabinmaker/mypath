@@ -56,6 +56,12 @@ it('de vez en cuando trae cola, pero no siempre ni dos veces seguidas', () => {
   expect(vistos.size).toBeGreaterThan(6);
 });
 
+it('tras un homicidio sin resolver puede venir su familia o un chantaje, y nunca el insomnio', () => {
+  const d = delitoPorId('homicidio'), caso = { id: 901, delito: d.id, anio: base.anio, culpable: true, pruebas: 50, ganado: 0 }, ids = secuelasPosibles(base, caso, d).map((x) => x.s.id);
+  expect(ids).toContain('del-familia-venganza'); expect(ids).toContain('del-chantaje'); expect(ids).not.toContain('del-insomnio');
+  expect(secuelasPosibles(base, { ...caso, delito: 'casa' }, delitoPorId('casa')).map((x) => x.s.id)).not.toContain('del-familia-venganza');
+});
+
 it('cada acontecimiento encaja con algún delito y todas sus salidas funcionan', () => {
   const vistos = new Set<string>();
   for (const d of DELITOS.filter((x) => !x.oculto)) for (const sabe of [true, false]) {

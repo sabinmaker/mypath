@@ -64,7 +64,7 @@ it('cada cosa pide su carné y tiene su sitio', () => {
   const conCarnet = (medio: Medio) => tiendasDe(m).find((t) => t.medio === medio)!.modelos.find((id) => vehiculoPorId(id).carnet)!;
   expect(motivoNoVehiculo(m, conCarnet('agua'), 1)).toMatch(/Te falta el carné de barco/i);
   expect(motivoNoVehiculo(m, conCarnet('aire'), 1)).toMatch(/Te falta la licencia/i);
-  for (const c of ['barco', 'avion', 'helicoptero'] as Carnet[]) { expect(examenTeorico(m, c)).toHaveLength(5); expect(motivoNoExamen(m, c)).toBeNull(); }
+  for (const c of ['barco', 'avion', 'helicoptero'] as Carnet[]) { expect(examenTeorico(m, c)).toHaveLength(3); expect(motivoNoExamen(m, c)).toBeNull(); }
   expect(examenTeorico(m, 'barco')[0]!.texto).not.toBe(examenTeorico(m, 'avion')[0]!.texto);
   // Los sitios se cuentan por separado: el puerto lleno no quita plaza en el garaje.
   let x = base;

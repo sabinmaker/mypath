@@ -37,6 +37,13 @@ export const SUCESOS_DELITO: FichaSuceso[] = [
     ['Decir que se equivoca de persona', [1, 'No ha colado, y ahora lo ha oído todo el pasillo.', { reputacion: -5, felicidad: -4, rastro: 8 }], [1, 'Ha dudado lo justo para que pudieras marcharte.', { felicidad: -2 }]],
   ], d(CON)),
 
+  // La familia de quien ya no está
+  elige('del-familia-venganza', 18, 85, 'Alguien de la familia de quien mataste te ha encontrado. No ha ido a la policía: ha venido a verte a ti.', [
+    [{ texto: 'Mirarle a la cara y escuchar', prueba: { de: 'carisma', dificultad: 58 } }, [1, 'Ha dicho todo lo que llevaba dentro y se ha marchado sin tocarte. No sabes si volverá.', { felicidad: -8, rastro: 8 }], [1, 'No había venido a hablar. Has acabado en el hospital.', { salud: -16, felicidad: -10 }]],
+    ['Salir de allí cuanto antes', [2, 'Has escapado. Desde ese día miras dos veces antes de abrir la puerta.', { felicidad: -7, energia: -8 }], [1, 'Te esperaba también en la otra salida. Has pasado semanas en el hospital.', { salud: -18, felicidad: -9 }]],
+    ['Negarlo todo', [1, 'Se ha quedado con la duda, y la duda no le deja en paz. Ha empezado a preguntar por ahí.', { felicidad: -4, rastro: 16 }], [1, 'No te ha creído. Esa noche ha ardido tu coche, o lo que había delante de tu casa.', { felicidad: -8, dinero: ['Arreglar los destrozos', -1600] }]],
+  ], d()),
+
   // Alguien cercano se entera
   elige('del-chantaje', 18, 85, '{persona} sabe algo de lo que hiciste y te pide dinero por no contarlo.', [
     ['Pagar', [2, 'Ha cogido el sobre sin contarlo. No has vuelto a saber del tema.', { dinero: ['Comprar un silencio', -1800], felicidad: -4, rastro: -8 }], [1, 'Al mes siguiente ha vuelto a pedir. Esta vez le has dicho que no y ha hablado.', { dinero: ['Comprar un silencio', -1800], felicidad: -7, cercania: -20, rastro: 25 }]],
@@ -82,11 +89,6 @@ export const SUCESOS_DELITO: FichaSuceso[] = [
   ], d()),
 
   // Lo que se queda contigo
-  elige('del-insomnio', 16, 90, 'Te despiertas a las cuatro, otra vez, repasando lo que hiciste.', [
-    ['Hablarlo con alguien profesional', [1, 'No ha hecho muecas. Solo ha preguntado, y has contestado.', { felicidad: 6, dinero: ['Consultas', -300] }]],
-    ['Escribirlo y romperlo', [1, 'Has llenado seis hojas y las has roto muy despacio.', { felicidad: 2 }]],
-    ['Esperar a que se pase', [1, 'Se pasa. Y luego vuelve, siempre a la misma hora.', { felicidad: -5, salud: -2 }]],
-  ], d()),
   elige('del-fotos', 14, 90, 'Entre lo que te llevaste hay un sobre con fotos de familia. En una, un niño sopla cinco velas.', [
     ['Enviarlas a su dueño', [3, 'Las has echado al buzón sin remite. Es lo mejor que has hecho en todo el mes.', { felicidad: 5, caracter: ['generoso', 1.5] }], [1, 'Las has enviado. Con el sobre han sabido desde qué barrio.', { felicidad: 2, rastro: 12 }]],
     ['Guardarlas', [1, 'No sabes por qué las guardas. Las has metido detrás de los manteles.', { felicidad: -4, rastro: 5 }]],
@@ -122,4 +124,13 @@ export const SUCESOS_DELITO: FichaSuceso[] = [
     ['Verlo en casa', [1, 'El actor que hace de ti cojea. Tú no cojeas. Te has enfadado más por eso que por lo demás.', { felicidad: -1 }]],
     ['Cambiar de conversación cada vez que sale', [1, 'Durante un mes todo el mundo ha hablado de lo mismo, y tú del tiempo.', { felicidad: -4 }]],
   ], d({ repetirTras: 30 })),
+];
+
+/** Ya no salen. Se guardan para las partidas que se quedaron a medias con uno en pantalla. */
+export const DELITO_RETIRADOS: FichaSuceso[] = [
+  elige('del-insomnio', 16, 90, 'Te despiertas a las cuatro, otra vez, repasando lo que hiciste.', [
+    ['Hablarlo con alguien profesional', [1, 'No ha hecho muecas. Solo ha preguntado, y has contestado.', { felicidad: 6, dinero: ['Consultas', -300] }]],
+    ['Escribirlo y romperlo', [1, 'Has llenado seis hojas y las has roto muy despacio.', { felicidad: 2 }]],
+    ['Esperar a que se pase', [1, 'Se pasa. Y luego vuelve, siempre a la misma hora.', { felicidad: -5, salud: -2 }]],
+  ], d()),
 ];
