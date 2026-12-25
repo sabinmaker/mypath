@@ -1,3 +1,5 @@
+import { motivoNoDoparse } from '../src/sistemas/dopaje';
+import { motivoNoSeleccion } from '../src/sistemas/seleccion';
 import { ARTES } from '../src/datos/obras';
 import { CIRUGIAS } from '../src/datos/identidad';
 import { motivoNoFaena, oficiosDeFaena } from '../src/sistemas/faenas';
@@ -322,6 +324,8 @@ function competir(m: Mundo, semilla: number, turno: number): Mundo {
   if (!at.deporte && !motivoNoElegir(m, f.id)) m = resolver(juego.elegirDeporte(m, f.id, turno % 4));
   for (const [tipo, foco] of [...f.tecnica.map(([h]) => ['tecnico', h] as const), ...FISICO.map(([x]) => ['fisico', x] as const)]) if (m.datos.atleta.deporte === f.id && !motivoNoEntrenar(m, tipo, foco)) m = resolver(juego.entrenar(m, tipo, foco));
   if (!motivoNoUnirse(m)) m = resolver(juego.competir(m));
+  if (semilla % 8 === 5 && turno % 3 && !motivoNoDoparse(m)) m = resolver(juego.doparse(m));
+  if (turno % 11 === 0 && m.datos.atleta.seleccion?.pais && !motivoNoSeleccion(m)) m = resolver(juego.conLaSeleccion(m, m.datos.atleta.seleccion.fuera ? 'vuelve' : 'renuncia'));
   if (!motivoNoProfesional(m)) m = resolver(juego.hacerseProfesional(m));
   const prueba = pruebasPosibles(m)[turno % 5];
   if (prueba && !motivoNoProbar(m)) m = resolver(juego.hacerPruebaClub(m, prueba.club.id));

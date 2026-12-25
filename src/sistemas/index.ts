@@ -92,6 +92,8 @@ import { autonomo } from './autonomo';
 import { ejercito } from './ejercito';
 import { atleta, type TratoDeporte } from './atleta';
 import { deportes } from './deportes';
+import { dopaje } from './dopaje';
+import { seleccion } from './seleccion';
 import type { DeporteId } from '../datos/deportes/deportes';
 import { partidos } from './partidos';
 import { politica } from './politica';
@@ -113,7 +115,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, atleta, deportes, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, romance, descendencia, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -234,6 +236,8 @@ export const responderClub = (mundo: Mundo, id: string, que: 'aceptar' | 'negoci
 export const hacerseProfesional = (mundo: Mundo): Mundo => motor.enviar(mundo, 'atleta.profesional', {});
 export const enElEquipo = (mundo: Mundo, id: TratoDeporte): Mundo => motor.enviar(mundo, 'atleta.trato', { id });
 export const dejarDeporte = (mundo: Mundo, que: 'equipo' | 'retirada' | 'deporte'): Mundo => motor.enviar(mundo, 'atleta.dejar', { que });
+export const doparse = (mundo: Mundo): Mundo => motor.enviar(mundo, 'dopaje.doparse', {});
+export const conLaSeleccion = (mundo: Mundo, que: 'renuncia' | 'vuelve'): Mundo => motor.enviar(mundo, 'seleccion.estado', { que });
 export const trasLaCarrera = (mundo: Mundo, que: 'entrenador' | 'comentarista'): Mundo => motor.enviar(mundo, 'atleta.despues', { que });
 export const alistarse = (mundo: Mundo, cuerpo: Cuerpo, escala: Escala): Mundo => motor.enviar(mundo, 'ejercito.alistar', { cuerpo, escala });
 export const enElEjercito = (mundo: Mundo, id: AccionMilitar): Mundo => motor.enviar(mundo, 'ejercito.accion', { id });

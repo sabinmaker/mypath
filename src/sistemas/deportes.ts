@@ -12,6 +12,7 @@ import { paisPorId, PAISES } from '../datos/paises';
 import { Azar } from '../motor/azar';
 import { nombreCompleto, protagonista } from '../motor/consultas';
 import { copiar } from '../motor/motor';
+import type { Ganador } from './seleccion';
 import type { Mundo, Sexo, Sistema } from '../motor/tipos';
 import { culturaPrincipal, sortearApellidos, sortearNombre } from './nombres';
 import { limitar } from './salud';
@@ -60,6 +61,8 @@ declare module '../motor/tipos' {
       /** Quiénes juegan la próxima edición de cada torneo europeo. */
       europa: { champions: string[]; europa: string[] };
       premios: Premio[];
+      /** Quién ha ganado los últimos torneos de selecciones. */
+      selecciones?: Ganador[];
       /** Los traspasos más sonados del último verano. */
       fichajes?: { n: string; de: string; a: string; v: number }[];
       /** Lo que has jugado este año y lo que te queda por decidir. */

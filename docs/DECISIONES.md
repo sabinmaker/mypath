@@ -733,13 +733,17 @@ Pedido por el usuario. En «Tus capacidades» se ve siempre. Junta lo que se tra
 ### D-165. Premios individuales reales, con sus criterios
 Pedido por el usuario. Los quince deportes tienen los suyos en `datos/deportes/premios.ts`, con el criterio de cada uno: unos salen de los números y otros de una votación con requisitos (65 partidos en la NBA, menos de 21 años en el Kopa, primera temporada en los de novato). Donde la liga del país no tiene un premio con nombre propio conocido, se llama «Mejor jugador de…» o «Máximo goleador de…».
 
+### D-166. Selección nacional
+Pedido por el usuario (antes P-07). Te llaman si tu nivel está a la altura de tu país, así que cuesta más en los países fuertes. Con varias nacionalidades se elige, y al debutar con los mayores ya no se cambia. Cada torneo sale en su año: Mundiales, Eurocopa, Copa América, los demás continentales, Seis Naciones, Copa Davis, Juegos Olímpicos de verano e invierno y otros. En los grandes decides cómo afrontarlos y qué haces en los momentos clave. En fútbol masculino, los Juegos son hasta los 23 años. También se ve quién gana los que se juegan sin ti.
+**Límites conocidos:** la fuerza de cada selección es una estimación fija, y los calendarios posteriores a 2028 repiten la cadencia actual. Artes marciales, automovilismo y motociclismo no tienen selección.
+
+### D-167. Dopaje
+Pedido y aprobado por el usuario (antes P-09). Desde los 18 años y compitiendo. Sube todas las habilidades una temporada y luego se pierde casi todo; cuesta dinero, salud y estrés. Controles al año: 5 % si eres aficionado, 30 % si eres profesional y 60 % en la élite o tras ganar un título. Dopado, el control da positivo el 70 % de las veces, y 10 puntos más por cada año seguido. La primera sanción es de 4 años y la segunda, de 8 o para siempre. Se pierden el contrato y los títulos de esa temporada. Años después puede descubrirse. Nunca se nombra ninguna sustancia ni se dice cómo se hace.
+
+### D-168. Cuatro respuestas al control, con varios desenlaces cada una
+Pedido por el usuario. Pasar el control, negarse, confesar o falsificar la prueba. Falsificarla puede colar, acabar en chantaje, obligar a repetirla o traer una sanción mayor.
+
 ## Pendientes
-
-### P-07. Selección nacional
-**Estado:** aprobada por el usuario, sin empezar. Que te convoquen si eres de los mejores de tu país, con Mundiales, Eurocopa, Copa América, Juegos Olímpicos de distintas modalidades y otros torneos.
-
-### P-09. Dopaje
-**Estado:** pedido por el usuario. Falta que apruebe cómo funcionaría antes de hacerlo.
 
 ### P-08. Entrenador personal
 **Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.

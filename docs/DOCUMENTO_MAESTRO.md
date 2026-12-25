@@ -121,7 +121,8 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - El tenis también tiene valoraciones de nivel y fuerza.
 - Carrera completa en fútbol, baloncesto, tenis, boxeo y artes marciales mixtas, y simplificada en otros diez deportes. Boxeo y artes marciales, sin violencia gráfica.
 - No todo el mundo llega a profesional. Cuentan talento, entrenamiento, edad, lesiones y oportunidades.
-- **Fuera de la primera versión:** selecciones nacionales, reservadas para una ampliación futura.
+- Selección nacional con sus torneos y los Juegos Olímpicos (D-166).
+- Dopaje, con controles, sanciones y consecuencias, sin decir nunca qué se toma ni cómo (D-167 y D-168).
 
 ### Justicia
 

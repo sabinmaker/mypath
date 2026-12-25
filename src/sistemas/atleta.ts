@@ -23,6 +23,8 @@ import { becaDeportiva, casta, equipoEscolar, tuCentro } from './escolares';
 import { ENTRADA, NIVEL_ESCOLAR, TORNEO, type EtapaDeporte } from '../datos/deportes/escolares';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
+import type { Dopaje } from './dopaje';
+import type { TuSeleccion } from './seleccion';
 import { conPapel, presentar, vinculoCon } from './vinculos';
 
 /** El equipo del centro en el que estudias. */
@@ -61,7 +63,7 @@ declare module '../motor/tipos' {
       individual: { circuito: 'aficionado' | 'local' | 'mayor'; desde: number; escolar?: Escolar } | null;
       ofertas: OfertaClub[]; enMano: OfertaClub | null;
       temporada: { minutos: number } | null;
-      historia: Temporada[]; palmares: { anio: number; texto: string }[];
+      historia: Temporada[]; palmares: { anio: number; texto: string; /** Ganado con tu país. */ seleccion?: true }[];
       record: { g: number; d: number; e: number; antes: number };
       /** Lo que va pasando este año. */
       titulos: string[]; rondas: [string, string][]; combates: Combate[]; cuadros: Record<string, string[]>;
@@ -73,6 +75,10 @@ declare module '../motor/tipos' {
       negado?: Partial<Record<DeporteId, number>>;
       /** Las habilidades ya tienen cada una su nivel. */
       perfil?: true;
+      /** Lo que has vivido con tu selección. */
+      seleccion?: TuSeleccion;
+      /** Solo si te has dopado alguna vez. */
+      dopaje?: Dopaje;
       cerrada: number; retirado: { anio: number; deporte: DeporteId } | null;
     };
   }
@@ -122,9 +128,9 @@ const madurez = (edad: number) => limitar(0.4 + edad * 0.0262, 0.45, 1);
 const nivelSinEdad = (mundo: Mundo) => { const at = datos(mundo), t = at.tecnica[at.deporte!] ?? {}; return combinar(mundo, (h) => t[h] ?? 0, (x) => at.fisico[x] ?? 0); };
 /** El nivel al que podrías llegar si todo fuera bien. */
 export const nivelPosible = (mundo: Mundo) => Math.round(combinar(mundo, (h) => techoTecnica(mundo, datos(mundo).deporte!, h), (x) => techoFisico(mundo, x)));
-const recalcular = (mundo: Mundo) => { const at = datos(mundo); at.nivel = dec(nivelSinEdad(mundo) * madurez(anioDe(mundo))); if (at.equipo?.tipo === 'pro' || at.individual?.circuito === 'mayor') at.mejor = Math.max(at.mejor, at.nivel); };
+export const recalcular = (mundo: Mundo) => { const at = datos(mundo); at.nivel = dec(nivelSinEdad(mundo) * madurez(anioDe(mundo))); if (at.equipo?.tipo === 'pro' || at.individual?.circuito === 'mayor') at.mejor = Math.max(at.mejor, at.nivel); };
 /** Lo que ven los demás equipos cuando te miran. */
-const enCompeticion = (mundo: Mundo) => Math.round(limitar(datos(mundo).nivel - datos(mundo).merma, 4, 99));
+export const enCompeticion = (mundo: Mundo) => Math.round(limitar(datos(mundo).nivel - datos(mundo).merma, 4, 99));
 export const describirNivel = (n: number) => (n >= 88 ? 'De los mejores del mundo' : n >= 76 ? 'De primer nivel' : n >= 62 ? 'Profesional consolidado' : n >= 48 ? 'Profesional modesto' : n >= 34 ? 'Buen aficionado' : n >= 18 ? 'Aficionado' : 'Principiante');
 export const describirPosible = (n: number) => (n >= 88 ? 'Podrías llegar a lo más alto' : n >= 74 ? 'Hay madera de primera división' : n >= 58 ? 'Podrías vivir de esto' : n >= 42 ? 'Se te puede dar bien' : 'Mejor como afición');
 
@@ -167,6 +173,13 @@ function prepararTecnica(mundo: Mundo, id: DeporteId) {
 }
 
 // ───────── Qué se puede hacer ─────────
+/** No puedes competir por una sanción de dopaje. */
+export function sancionado(mundo: Mundo): string | null {
+  const s = datos(mundo).dopaje?.sancion, yo = protagonista(mundo);
+  return s ? segunGenero(`Sancionad[o|a] por dopaje ${s.hasta === null ? 'para siempre' : `hasta ${s.hasta}`}`, yo.sexo) : null;
+}
+/** Con `cola`, no importa que haya otra decisión delante. */
+export const sinCompetir = (mundo: Mundo, cola = false): string | null => (cola ? (protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : motivoAusente(mundo)) : general(mundo)) ?? sancionado(mundo);
 const general = (mundo: Mundo) => (protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : teAfecta(mundo, 'salir') ? 'Aquí las mujeres no pueden competir' : motivoAusente(mundo) ?? (mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null));
 export const esProfesional = (mundo: Mundo) => datos(mundo).equipo?.tipo === 'pro' || (!!datos(mundo).individual && datos(mundo).individual!.circuito !== 'aficionado');
 export function motivoNoElegir(mundo: Mundo, id: DeporteId): string | null {
@@ -195,7 +208,7 @@ export function motivoNoUnirse(mundo: Mundo): string | null {
   const at = datos(mundo), edad = anioDe(mundo);
   if (!at.deporte) return 'Elige antes un deporte';
   const f = deportePorId(at.deporte);
-  return general(mundo) ?? (at.equipo || at.individual ? 'Ya compites' : edad < f.compite ? `A partir de los ${f.compite} años` : edad > f.tope + 4 ? 'Tu cuerpo ya no está para competir' : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null);
+  return sinCompetir(mundo) ?? (at.equipo || at.individual ? 'Ya compites' : edad < f.compite ? `A partir de los ${f.compite} años` : edad > f.tope + 4 ? 'Tu cuerpo ya no está para competir' : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null);
 }
 const ESCOLAR: Requisitos = { clave: 'atleta:escolar', energia: 8, fisica: true, porAnio: 2 };
 export const costeEscolar = ESCOLAR;
@@ -203,7 +216,7 @@ export function motivoNoEscolar(mundo: Mundo, id: DeporteId): string | null {
   const at = datos(mundo), t = tuCentro(mundo), f = deportePorId(id), suyo = equipoEscolar(mundo);
   if (!t?.equipos.includes(id)) return 'Tu centro no tiene este equipo';
   if (suyo && at.deporte === id) return 'Ya estás en este equipo';
-  return general(mundo) ?? (esProfesional(mundo) ? 'Ya te dedicas a esto' : suyo ? `Antes tienes que dejar el equipo de ${deportePorId(at.deporte!).nombre.toLowerCase()}` : at.equipo && (at.equipo.tipo !== 'base' || at.deporte !== id) ? 'Antes tienes que dejar tu equipo' : anioDe(mundo) < f.compite ? `A partir de los ${f.compite} años` : anioDe(mundo) > f.tope ? 'Tu cuerpo ya no está para competir' : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null) ?? motivoNoHacer(mundo, ESCOLAR);
+  return sinCompetir(mundo) ?? (esProfesional(mundo) ? 'Ya te dedicas a esto' : suyo ? `Antes tienes que dejar el equipo de ${deportePorId(at.deporte!).nombre.toLowerCase()}` : at.equipo && (at.equipo.tipo !== 'base' || at.deporte !== id) ? 'Antes tienes que dejar tu equipo' : anioDe(mundo) < f.compite ? `A partir de los ${f.compite} años` : anioDe(mundo) > f.tope ? 'Tu cuerpo ya no está para competir' : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null) ?? motivoNoHacer(mundo, ESCOLAR);
 }
 /** Lo que se te ve en un deporte, lo hayas entrenado en serio o no. */
 function nivelEn(mundo: Mundo, id: DeporteId): number {
@@ -236,7 +249,7 @@ export function pruebasPosibles(mundo: Mundo): Prueba[] {
   return clubes.map((club) => { const falta = fuerzaDe(club) - pide - tu; return { club, tipo: joven ? 'cantera' as const : 'pro' as const, posibilidad: limitar(logistica(-falta / (joven ? 4 : 3)) * 0.88, 0.01, 0.88), orden: Math.abs(falta + 1) - (club.ciudadId === ciudadId ? 8 : 0) }; })
     .sort((a, b) => a.orden - b.orden).slice(0, 5).map(({ orden: _, ...x }) => x);
 }
-export const motivoNoProbar = (mundo: Mundo): string | null => (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : datos(mundo).equipo?.tipo === 'pro' ? 'Ya tienes contrato' : datos(mundo).ofertas.some((o) => o.tipo === 'fichaje') ? 'Tienes una oferta pendiente' : anioDe(mundo) >= 18 && enCompeticion(mundo) < nivelContrato(mundo) ? `Te falta nivel: tienes ${enCompeticion(mundo)} y los clubes piden ${nivelContrato(mundo)}` : null) ?? motivoNoHacer(mundo, PRUEBA);
+export const motivoNoProbar = (mundo: Mundo): string | null => sancionado(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : datos(mundo).equipo?.tipo === 'pro' ? 'Ya tienes contrato' : datos(mundo).ofertas.some((o) => o.tipo === 'fichaje') ? 'Tienes una oferta pendiente' : anioDe(mundo) >= 18 && enCompeticion(mundo) < nivelContrato(mundo) ? `Te falta nivel: tienes ${enCompeticion(mundo)} y los clubes piden ${nivelContrato(mundo)}` : null) ?? motivoNoHacer(mundo, PRUEBA);
 export const costePrueba = PRUEBA;
 
 const NIVEL_PRO: Partial<Record<DeporteId, number>> = { boxeo: 40, mma: 42 };
@@ -245,7 +258,7 @@ export function motivoNoProfesional(mundo: Mundo): string | null {
   const at = datos(mundo), edad = anioDe(mundo);
   if (!at.deporte) return 'Elige antes un deporte';
   const f = deportePorId(at.deporte), pide = nivelPara(at.deporte);
-  return general(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : edad < 18 ? 'A partir de los 18 años' : edad > f.tope - 6 ? 'Ya es tarde para empezar como profesional' : at.retirado?.deporte === at.deporte ? 'Ya te retiraste de este deporte' : !at.individual ? 'Antes tienes que competir como aficionado' : at.individual.circuito !== 'aficionado' ? 'Ya compites como profesional'
+  return sinCompetir(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : edad < 18 ? 'A partir de los 18 años' : edad > f.tope - (at.historia.length ? 2 : 6) ? 'Ya es tarde para empezar como profesional' : at.retirado?.deporte === at.deporte ? 'Ya te retiraste de este deporte' : !at.individual ? 'Antes tienes que competir como aficionado' : at.individual.circuito !== 'aficionado' ? 'Ya compites como profesional'
     : enCompeticion(mundo) < pide ? `Te falta nivel: tienes ${enCompeticion(mundo)} y piden ${pide}` : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null);
 }
 
@@ -262,7 +275,7 @@ const reqTrato = (id: TratoDeporte): Requisitos => ({ clave: `atleta:${id}`, ene
 export const motivoNoTrato = (mundo: Mundo, id: TratoDeporte): string | null => (esProfesional(mundo) ? null : 'Solo si te dedicas a esto') ?? (TRATOS.find((t) => t.id === id)!.solo && !datos(mundo).equipo ? 'Solo en deportes de equipo' : null) ?? (id === 'minutos' && (datos(mundo).temporada?.minutos ?? 0) > 0.8 ? 'Ya eres titular' : null) ?? motivoNoHacer(mundo, reqTrato(id));
 
 export function motivoNoOferta(mundo: Mundo, o: OfertaClub, que: 'aceptar' | 'negociar' | 'rechazar'): string | null {
-  return general(mundo) ?? (que === 'aceptar' && mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : que === 'negociar' && o.negociada ? 'Ya has negociado esta oferta' : que === 'negociar' && o.tipo === 'cesion' ? 'En una cesión cobras lo mismo' : que === 'aceptar' && o.tipo !== 'renovacion' && mundo.datos.empresas.tuyas.length ? 'Antes tienes que vender o cerrar tu negocio' : null);
+  return general(mundo) ?? (que === 'aceptar' ? sancionado(mundo) : null) ?? (que === 'aceptar' && mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : que === 'negociar' && o.negociada ? 'Ya has negociado esta oferta' : que === 'negociar' && o.tipo === 'cesion' ? 'En una cesión cobras lo mismo' : que === 'aceptar' && o.tipo !== 'renovacion' && mundo.datos.empresas.tuyas.length ? 'Antes tienes que vender o cerrar tu negocio' : null);
 }
 export function motivoNoDespues(mundo: Mundo, que: 'entrenador' | 'comentarista'): string | null {
   const at = datos(mundo), anios = at.historia.length;
@@ -287,7 +300,7 @@ const esTuEmpleo = (mundo: Mundo) => { const e = mundo.datos.trabajo.empleo, at 
 /** Ofertas para la próxima temporada. */
 function buscarOfertas(ctx: Contexto, cuantas: number) {
   const { mundo, azar } = ctx, at = datos(mundo), edad = anioDe(mundo), nivel = enCompeticion(mundo), f = deportePorId(at.deporte!), pais = protagonista(mundo).paisId;
-  if (edad < 18 || edad > f.tope - 1 || at.retirado?.deporte === at.deporte || (!esProfesional(mundo) && nivel < nivelContrato(mundo))) return;
+  if (sancionado(mundo) || edad < 18 || edad > f.tope - 1 || at.retirado?.deporte === at.deporte || (!esProfesional(mundo) && nivel < nivelContrato(mundo))) return;
   const posibles = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.nivel < 3).flatMap((l) => l.equipos).filter((x) => x !== at.equipo?.clubId && !at.ofertas.some((o) => o.clubId === x)).map((x) => { const club = clubPorId(mundo, x), dif = fuerzaDe(club) - nivel; return { club, peso: dif > 8 || dif < -20 ? 0 : Math.exp(-Math.abs(dif + 1) / 3.5) * (club.paisId === pais ? 2.2 : nivel > 58 ? 0.8 : 0.12) }; }).filter((x) => x.peso > 0.004);
   for (let i = 0; i < cuantas && posibles.length; i++) {
     const x = azar.elegirPorPeso(posibles);
@@ -551,7 +564,7 @@ function porDelante(ctx: Contexto, rendido: number) {
 /** Quien ya vivía del deporte sin carrera detallada (una partida antigua o quien hereda) la empieza en un club de su nivel. */
 function adoptarCarrera(ctx: Contexto) {
   const { mundo } = ctx, at = datos(mundo), e = mundo.datos.trabajo.empleo;
-  if (!e || esProfesional(mundo) || (e.oficio !== 'futbolista' && e.oficio !== 'deportista') || at.retirado) return;
+  if (!e || sancionado(mundo) || esProfesional(mundo) || (e.oficio !== 'futbolista' && e.oficio !== 'deportista') || at.retirado) return;
   const deporte: DeporteId = e.oficio === 'futbolista' ? 'futbol' : 'atletismo', nivel = [48, 58, 74, 87][e.puesto]!, f = deportePorId(deporte);
   if (at.equipo) soltar(mundo);
   Object.assign(at, { deporte, desde: e.desde, posicion: f.posiciones ? 2 : 0 });

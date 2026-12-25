@@ -9,7 +9,7 @@ import * as juego from '../../src/sistemas';
 import { FISICO, deportePorId, type DeporteId } from '../../src/datos/deportes/deportes';
 
 const nueva = (semilla: number, talento: number, sexo: 'hombre' | 'mujer' = 'hombre'): Mundo => juego.nuevaVida(semilla, 2026, { sexo, origen: 'acomodada', talentos: { deporte: talento }, atributos: { disciplina: 75, fisico: 80 } });
-const decidir = (m: Mundo, elige = 0): Mundo => { for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) { const { opciones } = m.datos.sucesos.pendiente; m = juego.decidir(m, opciones[Math.min(elige, opciones.length - 1)]!.id); } return m; };
+const decidir = (m: Mundo, elige = 0): Mundo => { for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) { const opciones = m.datos.sucesos.pendiente.opciones.filter((o) => !o.no && !(m.datos.sucesos.pendiente!.sucesoId === 'oferta' && o.id === 'si')); m = juego.decidir(m, opciones[Math.min(elige, opciones.length - 1)]!.id); } return m; };
 /** Una vida dedicada a un deporte: entrena, compite y acepta lo que llega. */
 function carrera(semilla: number, deporte: DeporteId, talento: number, hasta: number, visto?: (m: Mundo) => void): Mundo {
   let m = nueva(semilla, talento);

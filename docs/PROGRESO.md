@@ -4,6 +4,16 @@
 
 ## Estado actual
 
+**Versión 0.40.0 (guardado 32): selección nacional y dopaje.** Terminada, a falta de que el usuario la revise. Decisiones: D-166 a D-168.
+- Tu país te llama si tienes nivel, con los torneos en su año y los Juegos Olímpicos.
+- Decisiones antes del torneo, en el primer cruce y en la final.
+- Campeones de cada torneo en Competiciones.
+- Doparse, controles con cuatro respuestas, sanciones y descubrimientos años después.
+
+**Siguiente:** lo que pida el usuario. Quedan aplazados el entrenador personal (P-08) y los personajes nuevos (P-06).
+
+### Versión 0.39.0
+
 **Versión 0.39.0 (guardado 32): el deporte, a fondo.** Terminada, a falta de que el usuario la revise. Decisiones: D-161 a D-165.
 - Entrenar es gratis y cada habilidad se trabaja una vez al año.
 - Cada habilidad tiene su nivel, y las del puesto son las más altas.
@@ -12,8 +22,6 @@
 - Premios individuales reales en los quince deportes.
 
 - 0.39.1: en las partidas ya empezadas, las habilidades se separan al abrirlas, sin esperar al año siguiente.
-
-**Siguiente:** selección nacional y sus torneos (P-07), cuando el usuario diga.
 
 ### Versión 0.38.0
 

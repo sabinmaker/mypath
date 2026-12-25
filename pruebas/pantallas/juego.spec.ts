@@ -1033,6 +1033,45 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   await libre(page);
 });
 
+test('la selección y el dopaje: torneo, lo jugado con tu país, control y sanción', async ({ page }, info) => {
+  const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true }); };
+  const abrir = async (partida: string) => { await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/${partida}.json`, 'utf8')); await page.reload(); await continuar(page); };
+  const deporte = async () => { await cerrarCuadros(page); await libre(page); await cerrarCuadros(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click(); };
+  await abrir('seleccion');
+  await expect(decision(page).getByText('Vas convocado con tu país')).toBeVisible();
+  await sinDesbordes(page);
+  await foto('72-convocatoria');
+  await decision(page).getByRole('button', { name: /^Darlo todo/ }).click();
+  await deporte();
+  await expect(page.getByRole('heading', { name: /^Selección de/ })).toBeVisible();
+  await page.getByText('Próximos torneos').click();
+  await page.getByText('Cómo fue').first().click();
+  await sinDesbordes(page);
+  await page.locator('.contenido').evaluate((x) => { x.style.height = 'auto'; x.style.overflow = 'visible'; });
+  await foto('73-seleccion');
+  await page.getByRole('button', { name: 'Dejar la selección' }).click();
+  await expect(page.getByRole('button', { name: 'Volver a la selección' })).toBeVisible();
+  await page.getByRole('button', { name: /^Doparte,/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Doparte', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Ya lo has hecho este año' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Competiciones' }).click();
+  await page.getByRole('button', { name: 'Selecciones y Juegos', exact: true }).click();
+  await sinDesbordes(page);
+  await foto('74-torneos');
+
+  await abrir('control');
+  await expect(decision(page).getByRole('button')).toHaveCount(4);
+  await sinDesbordes(page);
+  await foto('75-control');
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await decision(page).getByRole('button', { name: /^Confesar/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Sanción por dopaje' })).toBeVisible();
+  await foto('76-sancion');
+  await deporte();
+  await expect(page.getByRole('heading', { name: 'Tu sanción' })).toBeVisible();
+  await sinDesbordes(page);
+});
+
 test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-redes-${nombre}.png`, fullPage: true }); }, fuera: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) fuera.push(r.url()); });

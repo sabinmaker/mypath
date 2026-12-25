@@ -493,3 +493,9 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `atleta.ts`: `perfilDe` da a cada habilidad su ventaja según la huella de la persona, el deporte y el puesto; `mano` es lo que se le da ese deporte. De ahí salen el nivel inicial, el tope (`techoTecnica`) y el ritmo. `posibilidadEmpezar` y `puestoQueTeDan` deciden la prueba; el resultado queda en `atleta.acceso` (opcional) y el cuadro lo saca `momentos.ts`. `separarHabilidades` arregla una vez las partidas antiguas.
 - Entrenar usa la clave `atleta:<tipo>:<habilidad>`, con una vez al año y sin coste.
 - `datos/deportes/premios.ts`: nombre y criterio de cada premio. `repartirPremios` los da al cerrar el año; `Premio.id` es opcional por las partidas antiguas.
+
+### Selección y dopaje (0.40.0)
+- `datos/deportes/selecciones.ts`: fuerza de cada selección, torneos con su año, sus plazas y sus sedes.
+- `sistemas/seleccion.ts` actúa al cerrar la temporada (`deportes.cerrado`): convoca, juega y reparte el resto de torneos. Lo tuyo está en `atleta.seleccion` y los campeones en `deportes.selecciones`. Un torneo a medias queda en `enJuego` hasta que se responde.
+- `sistemas/dopaje.ts`: los números están juntos en `DOPAJE`. `dosis` guarda lo que sube cada habilidad para poder quitarlo. `sancionado`, en `atleta.ts`, cierra todas las formas de competir.
+- Todos estos datos son opcionales, así que el guardado sigue en la versión 32.

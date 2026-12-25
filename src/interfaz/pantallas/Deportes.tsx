@@ -1,5 +1,6 @@
 import { tuCentro } from '../../sistemas/escolares';
 import { EquiposCentro } from './EquiposCentro';
+import { Dopaje, GanadoresSelecciones, Seleccion } from './Seleccion';
 import { useState } from 'react';
 import { deportePorId, FISICO, type DeporteId } from '../../datos/deportes/deportes';
 import { ciudadPorId, paisPorId } from '../../datos/paises';
@@ -261,6 +262,8 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
         <Equipo {...p} />
         {tras}
       </>}
+      <Seleccion {...p} />
+      <Dopaje {...p} />
       <Premios mundo={mundo} />
       <Historial mundo={mundo} />
       {!muerto && (cambiando ? <Elegir mundo={mundo} alCambiar={alCambiar} alCerrar={() => setCambiando(false)} /> : (
@@ -335,6 +338,7 @@ function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
     <>
       <div className="fichas" role="group" aria-label="Competiciones">
         {ligas.map((x) => <button key={x} aria-pressed={que === x} onClick={() => setQue(x)}>{d.ligas[x]!.nombre}</button>)}
+        {!!d.selecciones?.length && <button aria-pressed={que === 'selecciones'} onClick={() => setQue('selecciones')}>Selecciones y Juegos</button>}
         {copas.some((c) => c.campeon) && <button aria-pressed={que === 'copas'} onClick={() => setQue('copas')}>Copas y Europa</button>}
         {circuitos.map((c) => <button key={c.deporte} aria-pressed={que === c.deporte} onClick={() => setQue(c.deporte)}>{deportePorId(c.deporte).nombre}</button>)}
         <button aria-pressed={que === 'boxeo'} onClick={() => setQue('boxeo')}>Boxeo</button><button aria-pressed={que === 'mma'} onClick={() => setQue('mma')}>UFC</button>
@@ -346,6 +350,7 @@ function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
           : circuito ? <><h2>{deportePorId(circuito.deporte).nombre}</h2><Ranking key={que} mundo={mundo} lista={circuito.lista} />
             {circuito.torneos.length > 0 && <><h3>Ganadores del año</h3><ol className="lideres">{circuito.torneos.map((t, i) => <li key={i}><span>{t.nombre}{t.superficie && <small>Pista {t.superficie}</small>}</span><b>{t.campeon}</b></li>)}</ol></>}</>
           : division ? <><h2>{que === 'mma' ? 'UFC' : 'Boxeo'}, peso {division.peso.toLowerCase()}</h2><div className="fichas" role="group" aria-label="Categoría de peso">{pesos.map((x) => <button key={x.id} aria-pressed={division === x} onClick={() => setPeso(x.peso)}>{x.peso}</button>)}</div><Ranking key={division.id} mundo={mundo} lista={division.lista} campeones={division.campeones} combate tope={16} /></>
+          : que === 'selecciones' ? <GanadoresSelecciones mundo={mundo} />
           : que === 'copas' ? <><h2>Copas y Europa</h2><ol className="lideres">{copas.filter((c) => c.campeon).map((c) => <li key={c.nombre}><span>{c.nombre}<small>{c.anio}{c.final && c.final.every((x) => hayClub(mundo, x)) ? `. Final: ${c.final.map((x) => clubPorId(mundo, x).nombre).join(' y ')}` : ''}</small></span><b>{hayClub(mundo, c.campeon!) ? clubPorId(mundo, c.campeon!).nombre : ''}</b></li>)}</ol>
             {d.copas.champions?.tabla && <><h3>Fase de liga de la Champions</h3><div className="tabla"><table><thead><tr><th><span className="oculto">Puesto</span></th><th>Equipo</th><th>Pts</th><th>G</th><th>E</th><th>P</th><th>Dif.</th></tr></thead><tbody>{d.copas.champions.tabla.filter((x) => hayClub(mundo, x.id)).map((x, i) => <tr key={x.id} className={`${i < 8 ? 'europa' : i < 24 ? 'europa2' : ''} ${x.id === at.equipo?.clubId ? 'mio' : ''}`}><td>{i + 1}</td><th scope="row"><NombreClub club={clubPorId(mundo, x.id)} alVer={alVer} /></th><td><b>{x.pts}</b></td><td>{x.g}</td><td>{x.e}</td><td>{x.p}</td><td>{x.gf - x.gc}</td></tr>)}</tbody></table></div></>}</>
           : <><h2>Premios de {anio}</h2>{deportesOrdenados.filter((f) => d.premios.some((p) => p.anio === anio && p.deporte === f.id)).sort((a, b) => Number(b.id === at.deporte) - Number(a.id === at.deporte)).map((f) => <div key={f.id} className="premios-de"><h3>{f.nombre}</h3><ol className="lideres">{d.premios.filter((p) => p.anio === anio && p.deporte === f.id).map((p, i) => <li key={i} className={p.tu ? 'mio' : ''}><span>{p.nombre}{p.club && <small>{p.club}</small>}</span><b>{p.quien}</b></li>)}</ol></div>)}</>}

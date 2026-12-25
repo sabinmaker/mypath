@@ -13,6 +13,8 @@ import { edadDe, protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import type { VistaClub } from './Equipacion';
 import { clubPorId } from '../sistemas/deportes';
+import { nombreEquipo } from '../sistemas/seleccion';
+import { coloresSeleccion } from '../datos/deportes/selecciones';
 import { becaDeportiva, coloresDe, equipoEscolar } from '../sistemas/escolares';
 import { puestoEnTexto } from '../sistemas/atleta';
 import { TORNEO } from '../datos/deportes/escolares';
@@ -96,10 +98,33 @@ const equipo: Mira = (a, m) => {
 };
 
 const titulos: Mira = (a, m) => {
-  const nuevos = m.datos.atleta.palmares.slice(a.datos.atleta.palmares.length);
+  const nuevos = m.datos.atleta.palmares.slice(a.datos.atleta.palmares.length).filter((x) => !x.seleccion);
   if (!nuevos.length) return null;
   const suyo = equipoEscolar(m) ?? equipoEscolar(a), club = suyo ? camisetaDe(m, suyo.centro) : m.datos.atleta.equipo?.clubId ? clubPorId(m, m.datos.atleta.equipo.clubId) : undefined;
   return { tema: 'Deporte', titulo: nuevos[0]!.texto, frase: nuevos.length > 1 ? 'Temporada redonda: habéis levantado más de un título.' : 'Otro para la vitrina.', lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: [...nuevos.slice(1, 4).map((x) => ['También', x.texto] as [string, string]), ['Títulos en tu carrera', String(m.datos.atleta.palmares.length)]] };
+};
+
+/** Con tu país: el debut y cada torneo que juegas. */
+const seleccion: Mira = (a, m) => {
+  const s = m.datos.atleta.seleccion, antes = a.datos.atleta.seleccion, deporte = m.datos.atleta.deporte;
+  if (!s?.pais || !deporte || m.datos.atleta.dopaje?.sancion) return null;
+  const nuevos = s.torneos.filter((t) => t.anio === m.anio && !antes?.torneos.some((x) => x.anio === t.anio && x.id === t.id)), t = nuevos.find((x) => x.medalla) ?? nuevos.at(-1);
+  const pais = nombreEquipo(s.pais, deporte, t?.id), club: VistaClub = { id: `sel-${s.pais}`, nombre: pais, colores: coloresSeleccion(s.pais), deporte };
+  if (t) return {
+    tema: 'Deporte', titulo: `${t.nombre} de ${t.anio}`, lugar: 'estadio', gente: [yo(m)], club,
+    frase: t.gana ? (t.marcas.length > 1 ? 'Habéis ganado el torneo. En tu país ya hay gente en las fuentes.' : 'Has ganado el oro. Te han puesto el himno y no has parado de llorar.') : t.medalla ? 'Te vuelves a casa con una medalla.' : 'Has competido con tu país.',
+    datos: [['Con', pais], ['Resultado', t.puesto], ...(t.marcas.length ? [['Lo último', t.marcas.at(-1)!] as [string, string]] : []), ...(s.partidos ? [['Partidos con la selección', String(s.partidos)] as [string, string]] : [])],
+  };
+  if (!s.absoluta || antes?.absoluta) return null;
+  return { tema: 'Deporte', titulo: `Debutas con ${pais}`, frase: 'Te han dado la camiseta con tu nombre. La has olido y todo.', lugar: 'estadio', gente: [yo(m)], club, datos: [['Deporte', deportePorId(deporte).nombre], ['Año', String(m.anio)]] };
+};
+/** Lo que pasa después de cada decisión sobre el dopaje. */
+const dopaje: Mira = (a, m) => {
+  const s = m.datos.atleta.dopaje?.sancion, nueva = !!s && a.datos.atleta.dopaje?.sancion?.desde !== s.desde, decidido = a.datos.sucesos.pendiente?.origen === 'dopaje' && a.datos.sucesos.pendiente.sucesoId !== 'oferta' && m.datos.sucesos.pendiente?.sucesoId !== 'chantaje';
+  if (!nueva && !decidido) return null;
+  const texto = m.datos.diario.slice(a.datos.diario.length).filter((x) => x.importante && /dopa|control|prueba|pagad|confesa|contado|investigación/i.test(x.texto)).at(-1)?.texto;
+  if (!texto) return null;
+  return { tema: 'Deporte', titulo: nueva ? 'Sanción por dopaje' : 'Te has librado', frase: texto, lugar: nueva ? 'despacho' : 'hospital', gente: [yo(m)], datos: nueva ? [['Sin competir', s.hasta === null ? 'Para siempre' : `${anios(s.hasta - s.desde)}, hasta ${s.hasta}`], ['Veces que te han pillado', String(m.datos.atleta.dopaje!.positivos)]] : [] };
 };
 
 const trabajo: Mira = (a, m) => {
@@ -170,7 +195,7 @@ const condena: Mira = (a, m) => {
   return { tema: 'Justicia', titulo: c.centro === 'menores' ? 'Un centro de menores' : 'Entras en prisión', frase: 'La sentencia es firme.', lugar: 'celda', gente: [yo(m)], datos: [['Motivo', DELITOS.find((x) => x.id === c.delito)?.nombre ?? 'Un delito'], ['Condena', anios(c.hasta - c.desde)], ['Sales en', String(c.hasta)]] };
 };
 
-const MIRADAS: Mira[] = [condena, hijos, boda, acceso, equipo, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
+const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {
