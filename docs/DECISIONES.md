@@ -633,7 +633,7 @@ Propuesta 3, elegida por el usuario (24-12-2026). La cara sonríe, se entristece
 Propuesta 5, elegida por el usuario. Al hacer algo sale lo que ha sumado o restado, y en cada medidor un tramo rayado. **Al envejecer un año no se enseña**, por petición expresa: solo tras interactuar o hacer una actividad. Tampoco al cargar una partida ni al cambiar de personaje.
 
 ### D-134. Tu mundo
-Propuesta 8, elegida por el usuario. En Viajes, un mapa con los países donde se ha vivido y a los que se ha viajado, y una postal de los últimos viajes. Sale de los datos que ya se guardaban.
+Propuesta 8, elegida por el usuario. En Viajes, un mapa con los países donde se ha vivido y a los que se ha viajado, y una postal de los últimos viajes. Sale de los datos que ya se guardaban. El mapa y sus listas de países se quitaron en D-155; quedan las postales, junto a la lista de viajes.
 
 ### D-135. Comprar o vivir de alquiler
 Pedido por el usuario. Las casas anunciadas se compran o se alquilan, y se elige entre todas las propias en cuál vivir. El presupuesto acaba en el precio final: lo que se paga al firmar más todas las cuotas. Las casas en muy mal estado solo se venden. Cada casa tiene su fachada, según tipo, zona y estado.
@@ -699,6 +699,9 @@ Pedido por el usuario: junto a los metros sale cuánto hace que se construyó ca
 
 ### D-154. Todos los dibujos, con volumen
 Aprobado por el usuario tras ver las láminas de `docs/propuesta-dibujos/` («me gustan todos los dibujos»). Los edificios de «¿A dónde vas?» son nuevos; el resto son los mismos dibujos con luz, relieve y sombra. No afecta a los personajes.
+
+### D-155. Sin mapa de tu mundo
+Pedido por el usuario, porque el juego iba más lento (25-12-2026). Se quitan el mapa y las listas de países donde se ha vivido o viajado. Al medirlo se vio que lo que más pesaba eran los dibujos con volumen de D-154: ahora cada uno se prepara una sola vez, sin cambiar su aspecto.
 
 ## Pendientes
 

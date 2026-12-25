@@ -2,10 +2,12 @@ import '@fontsource-variable/mona-sans/wdth.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { prepararCiudad } from './escenas/Ciudad';
 import './estilos.css';
 import { pc } from './plataforma';
 
 createRoot(document.getElementById('raiz')!).render(<StrictMode><App /></StrictMode>);
+setTimeout(prepararCiudad, 600);
 
 // En la web, el juego se guarda en el dispositivo para jugar sin conexión, y se pide conservar las partidas.
 if (import.meta.env.PROD && !pc && window.isSecureContext) {

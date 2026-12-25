@@ -3,10 +3,11 @@ import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { expediente } from '../../sistemas/enfermedades';
 import type { ParteActividades } from '../pantallas/Actividades';
-import { Dibujo } from './Escenario';
+import { Dibujo, encuadrar } from './Escenario';
 import { EDIFICIOS, VISTA_EDIFICIO } from './edificios';
 import { arbol, nube, p, r, revuelto, vehiculo } from './formas';
 import { BULTO } from './realce';
+import { preparar } from './revelado';
 
 const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia']];
 
@@ -69,3 +70,6 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
     </section>
   );
 }
+
+/** Deja hechos los edificios mientras se está en la portada, para que la ciudad se abra al momento. */
+export const prepararCiudad = () => preparar([...Object.values(EDIFICIOS).map((s) => encuadrar(VISTA_EDIFICIO, s, 'xMidYMax meet', BULTO.edificio)), encuadrar('0 0 160 110', PARQUE, 'xMidYMax meet', BULTO.edificio)].flatMap((x) => x.encargo ?? []));

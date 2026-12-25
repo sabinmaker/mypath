@@ -6,15 +6,22 @@ import { Foto } from '../Retrato';
 import type { Gesto } from '../retratos/gestos';
 import { pala } from './formas';
 import { BULTO, imagenRealzada, type Bulto } from './realce';
+import { useFoto } from './revelado';
 import { DECORADOS, type NombreDecorado } from './decorados';
 
+/** Hasta dónde llega el dibujo y cómo se pide su foto. */
+export function encuadrar(vista: string, s: string, corte: string, bulto?: Bulto) {
+  // Lo que no se recorta puede asomar un poco por los lados.
+  const [x, y, w, h] = vista.split(' ').map(Number) as [number, number, number, number], m = corte.endsWith('meet') ? 0.12 : 0;
+  const caja = { x: x - w * m, y: y - h * m, width: w * (1 + 2 * m), height: h * (1 + 2 * m) }, entera = `${caja.x} ${caja.y} ${caja.width} ${caja.height}`;
+  return { caja, encargo: bulto && s ? { clave: `${entera}|${bulto.ancho}|${s}`, hacer: () => imagenRealzada(entera, s, bulto) } : null };
+}
+
+interface Trazos { vista: string; s: string; corte?: string; clase?: string | undefined; bulto?: Bulto }
 /** Un dibujo de `formas.ts`, con volumen si se pide. El texto es siempre nuestro, nunca del jugador. */
-export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', clase, bulto }: { vista: string; s: string; corte?: string; clase?: string | undefined; bulto?: Bulto }) {
-  if (bulto && s) {
-    // Lo que no se recorta puede asomar un poco por los lados.
-    const [x, y, w, h] = vista.split(' ').map(Number) as [number, number, number, number], m = corte.endsWith('meet') ? 0.12 : 0, caja = { x: x - w * m, y: y - h * m, width: w * (1 + 2 * m), height: h * (1 + 2 * m) };
-    return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false"><image {...caja} href={imagenRealzada(`${caja.x} ${caja.y} ${caja.width} ${caja.height}`, s, bulto)} /></svg>;
-  }
+export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', clase, bulto }: Trazos) {
+  const { caja, encargo } = encuadrar(vista, s, corte, bulto), foto = useFoto(encargo?.clave ?? null, () => encargo!.hacer());
+  if (foto) return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false"><image {...caja} href={foto} /></svg>;
   return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false" dangerouslySetInnerHTML={{ __html: s }} />;
 });
 

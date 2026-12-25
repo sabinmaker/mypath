@@ -1802,3 +1802,14 @@ test('barcos, paseos, cuidados y nombre de la mascota', async ({ page }) => {
   await cuadro.getByRole('button', { name: /^(Adoptar|Comprar)/ }).and(page.locator(':enabled')).last().click();
   await expect(page.getByText('Capitán Nube').first()).toBeVisible();
 });
+
+test('los dibujos acaban con su volumen, y en Viajes no hay mapa', async ({ page }) => {
+  await abrirPartida(page, 'con-cosas');
+  await ir(page, 'Actividades');
+  const edificios = page.locator('.manzana button svg');
+  await expect.poll(() => edificios.evaluateAll((l) => l.every((x) => x.querySelector('image')?.getAttribute('href')?.startsWith('blob:'))), { timeout: 20_000 }).toBe(true);
+  await page.locator('main').getByRole('button', { name: 'Viajes' }).click();
+  await expect(page.getByRole('heading', { name: 'Organizar un viaje' })).toBeVisible();
+  await expect(page.getByText('Has vivido en')).toHaveCount(0);
+  await expect(page.getByText('Tu mundo')).toHaveCount(0);
+});

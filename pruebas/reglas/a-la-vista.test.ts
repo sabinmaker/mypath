@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { PAISES } from '../../src/datos/paises';
 import { ESPECIES, IDS_ESPECIE } from '../../src/datos/mascotas';
 import { CLASES_ACCESORIO, enLaJoyeria, objetoPorId, OBJETOS, type ClaseObjeto } from '../../src/datos/objetos';
 import { deTexto } from '../../src/guardado/formato';
 import { cambiosEntre } from '../../src/interfaz/cambios';
-import { dondeCae } from '../../src/interfaz/escenas/mapa';
 import { dibujoMascota } from '../../src/interfaz/escenas/mascotas';
 import { dibujoObjeto } from '../../src/interfaz/escenas/objetos';
 import { protagonista } from '../../src/motor/consultas';
@@ -61,10 +59,6 @@ it('cada objeto y cada raza tienen su dibujo', () => {
     expect(new Set(dibujos).size, e).toBe(dibujos.length);
   }
   expect(ESPECIES.perro.razas.length).toBeGreaterThan(40);
-});
-
-it('todos los países caen en el mapa', () => {
-  for (const p of PAISES) { const s = dondeCae(p.id); expect(s, p.nombre).toBeDefined(); expect(s![0] > 0 && s![0] < 390 && s![1] > 0 && s![1] < 214, p.nombre).toBe(true); }
 });
 
 it('el precio final suma lo que pagas al firmar y todas las cuotas', () => {

@@ -41,7 +41,8 @@ function degradado(id: string, c: string, k: Forma): string {
 }
 
 /** El mismo dibujo con volumen. Los nombres de sus degradados son fijos, así que hay que enseñarlo siempre como imagen aparte. */
-export function realzar(s: string, { ancho, lienzo = ancho, relieve = 1, brillo = 1 }: Bulto): string {
+export function realzar(s: string, { ancho, lienzo = ancho, relieve = 1, brillo = 1 }: Bulto, vista = `0 0 ${lienzo} ${lienzo}`): string {
+  const [vx, vy, vw, vh] = vista.split(' ').map(Number) as [number, number, number, number];
   const u = ancho / 64, min = 3.2 * u, defs = new Map<string, string>(), usados = new Set<string>();
   const cuerpo = s.replace(/<(rect|path|ellipse|circle)\b[^>]*?\/>/g, (t: string, etiqueta: string) => {
     const relleno = / fill="(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})"/.exec(t), trazo = / stroke="(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})"/.test(t) ? numero(t, 'stroke-width') : 0;
@@ -54,14 +55,14 @@ export function realzar(s: string, { ancho, lienzo = ancho, relieve = 1, brillo 
     }
     const seVe = relleno ? Math.min(w, h) >= min || Math.max(w, h) >= min * 3 : trazo >= 1.7 * u, esFondo = etiqueta === 'rect' && w >= (lienzo > ancho ? lienzo : ancho * 1.6) * 0.93;
     if (!seVe || esFondo) return z;
-    // Las líneas rectas no tienen ancho propio: su relieve se mide sobre todo el lienzo.
+    // Las líneas rectas no tienen ancho propio: su relieve se calcula sobre lo que se ve, y nada más, porque es lo que más cuesta.
     const filtro = (relleno ? 'P' : 'L') + ((relleno ? Math.min(w, h) < 9 * u : trazo < 3 * u) ? 'f' : 'g');
     usados.add(filtro);
     return z.replace(/\/>$/, ` filter="url(#${filtro})"/>`);
   });
   for (const f of usados) {
     const fino = f[1] === 'f', q = fino ? 0.75 : 1, n = (x: number) => +(x * u * relieve * (fino ? 0.5 : 1)).toFixed(2), op = (x: number) => +(x * q).toFixed(3);
-    const zona = f[0] === 'L' ? `filterUnits="userSpaceOnUse" x="${-lienzo}" y="${-lienzo}" width="${lienzo * 3}" height="${lienzo * 3}"` : 'x="-40%" y="-40%" width="180%" height="190%"';
+    const zona = f[0] === 'L' ? `filterUnits="userSpaceOnUse" x="${vx}" y="${vy}" width="${vw}" height="${vh}"` : 'x="-40%" y="-40%" width="180%" height="190%"';
     const canto = (dx: number, dy: number, r: string, color: string, o: number) => `<feOffset in="b" dx="${n(dx)}" dy="${n(dy)}" result="${r}1"/><feComposite in="SourceAlpha" in2="${r}1" operator="out" result="${r}2"/><feFlood flood-color="${color}" flood-opacity="${op(o)}"/><feComposite in2="${r}2" operator="in" result="${r}"/>`;
     defs.set(f, `<filter id="${f}" ${zona}><feGaussianBlur in="SourceAlpha" stdDeviation="${n(0.75)}" result="b"/>${canto(0.9, 1.1, 'l', '#fffaf0', 0.62 * brillo)}${canto(-0.9, -1.1, 'k', '#0d1a33', 0.16 * (brillo + 1))}<feOffset in="b" dx="${n(0.5)}" dy="${n(1.1)}" result="c1"/><feFlood flood-color="#0a1530" flood-opacity="${op(0.3)}"/><feComposite in2="c1" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/><feMergeNode in="k"/><feMergeNode in="l"/></feMerge></filter>`);
   }
@@ -74,18 +75,13 @@ function fondoConLuz(c: string, a: number): string {
   return `<defs><linearGradient id="ff" x1="0" y1="0" x2="0" y2="1">${paradas([[0, claro(c, noche ? 0.12 : 0.35)], [1, oscuro(c, noche ? 0.35 : 0.2)]])}</linearGradient><radialGradient id="fl" cx=".4" cy=".34" r=".62"><stop offset="0" stop-color="#fff" stop-opacity="${noche ? 0.26 : 0.7}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="${a}" height="${a}" fill="url(#ff)"/><rect width="${a}" height="${a}" fill="url(#fl)"/>`;
 }
 
-const hechas = new Map<string, string>();
-/** Guarda lo ya dibujado para no repetirlo cada vez que se mira. */
-function recordar(clave: string, hacer: () => string): string {
-  const ya = hechas.get(clave);
-  if (ya) return ya;
-  if (hechas.size > 500) hechas.delete(hechas.keys().next().value!);
-  const x = hacer();
-  hechas.set(clave, x);
-  return x;
-}
 const imagen = (vista: string, w: number, h: number, s: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vista}" font-family="system-ui, Segoe UI, Helvetica, Arial, sans-serif">${s}</svg>`)}`;
 
 /** Un dibujo con volumen, como imagen suelta. */
-export const imagenRealzada = (vista: string, s: string, b: Bulto) => recordar(`${vista}|${b.ancho}|${s}`, () => { const [, , w, h] = vista.split(' ').map(Number) as [number, number, number, number], k = Math.max(1, 480 / w); return imagen(vista, Math.round(w * k), Math.round(h * k), realzar(s, b)); });
-export const imagenEstampa = (fondo: string, s: string) => recordar(`${fondo}|${s}`, () => imagen('0 0 64 64', 192, 192, fondoConLuz(fondo, 64) + realzar(s, BULTO.estampa)));
+export function imagenRealzada(vista: string, s: string, b: Bulto): string {
+  const [, , w, h] = vista.split(' ').map(Number) as [number, number, number, number], k = Math.max(1, 480 / w);
+  return imagen(vista, Math.round(w * k), Math.round(h * k), realzar(s, b, vista));
+}
+export const imagenEstampa = (fondo: string, s: string) => imagen('0 0 64 64', 256, 256, fondoConLuz(fondo, 64) + realzar(s, BULTO.estampa));
+/** La misma sin volumen, que se pinta al momento. */
+export const imagenLlana = (fondo: string, s: string) => imagen('0 0 64 64', 256, 256, `<rect width="64" height="64" fill="${fondo}"/>${s}`);

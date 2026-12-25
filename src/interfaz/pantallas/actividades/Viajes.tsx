@@ -8,7 +8,7 @@ import { conQuien } from '../../../sistemas/ocio';
 import { enMoneda } from '../../../sistemas/textos';
 import { EDAD_VIAJAR, energiaViaje, motivoNoClase, motivoNoTransporte, motivoNoViajar, paisesVisitados, presupuestoViaje, viajeros, type Compania, type PlanViaje } from '../../../sistemas/viajes';
 import { Bandera } from '../../Bandera';
-import { MapaMundo } from '../../MapaMundo';
+import { Postales } from '../../Postales';
 import { Gasto } from './piezas';
 import { Estampa } from '../../Estampa';
 import { DE_ALOJAMIENTO, DE_TRANSPORTE } from '../../estampas/tablas';
@@ -67,10 +67,10 @@ export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: 
           <button className="boton principal" disabled={!!motivo} onClick={() => alCambiar(viajar(mundo, plan))}>Viajar <Gasto mundo={mundo} energia={energiaViaje(mundo, plan)} /></button>
         </section>
       ))}
-      <MapaMundo mundo={mundo} postales />
       {viajes.length > 0 && (
         <section>
           <h2>{visitados.size === 1 ? 'Tus viajes' : `Tus viajes por ${visitados.size} países`}</h2>
+          <Postales mundo={mundo} />
           <ul className="listado">
             {viajes.slice(-12).reverse().map((v, i) => (
               <li key={i}><span><strong>{v.lugar}<Bandera pais={v.paisId} /></strong><small>{[v.lugar !== paisPorId(v.paisId).nombre && paisPorId(v.paisId).nombre, v.dias && `${v.dias} días`, v.alojamiento && alojamientoPorId(v.alojamiento).nombre.toLowerCase()].filter(Boolean).join(', ')}</small></span><span className="cifra"><b>{v.anio}</b>{v.nota && <small>{NOTAS[v.nota]}</small>}</span></li>

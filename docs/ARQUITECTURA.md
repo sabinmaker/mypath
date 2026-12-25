@@ -221,7 +221,7 @@ En el casino el resultado lo decide el motor antes de la animación: `useJugada`
 
 Las imágenes pequeñas están en `src/interfaz/estampas/`: un archivo por tema y `tablas.ts`, que dice cuál lleva cada plan, sector, grupo de vehículos, delito… Se pintan con `<Estampa de="…" />`. `pruebas/reglas/estampas.test.ts` avisa si algo nuevo se queda sin la suya. Los iconos de los botones de la gente están en `src/interfaz/BotonIcono.tsx`. Los de los sectores están en `estampas/sectores.ts`: ya vienen sombreados y no pasan por el realce.
 
-El volumen lo pone `escenas/realce.ts`: `realzar` da a cada pieza degradado, cantos de luz y sombra. Se pide con `<Dibujo bulto={BULTO.…} />` y el resultado se pinta como imagen aparte, guardada en memoria, porque los nombres de sus degradados se repiten entre dibujos. Los edificios de la ciudad están en `escenas/edificios.ts`.
+El volumen lo pone `escenas/realce.ts`: `realzar` da a cada pieza degradado, cantos de luz y sombra. Se pide con `<Dibujo bulto={BULTO.…} />` y el resultado se pinta como imagen aparte, porque los nombres de sus degradados se repiten entre dibujos. Pintar ese volumen es caro, así que `escenas/revelado.ts` lo hace una sola vez por dibujo, de uno en uno y después de enseñar la pantalla, y guarda la foto en memoria; mientras tanto se ve el dibujo plano. `prepararCiudad` adelanta los edificios desde la portada. Los edificios de la ciudad están en `escenas/edificios.ts`.
 
 Cada vivienda guarda `construida`, su año de construcción. `anioConstruccion` lo saca de la propia casa sin gastar azar, y `guardado/de31a32.ts` lo añade a las partidas anteriores.
 

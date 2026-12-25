@@ -1166,16 +1166,8 @@ dialog .casa-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bo
 }
 @media (prefers-reduced-motion: reduce) { .pildoras li { animation: irse 1ms forwards; } .medidor s { animation: none; } }
 
-/* El mapa de tu vida */
-.tu-mundo .mapa { display: block; width: 100%; height: auto; border-radius: 18px; }
-.tu-mundo .leyenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; margin-top: 16px; }
-.tu-mundo h3 { display: flex; align-items: center; gap: 9px; font-weight: 700; }
-.tu-mundo h3 i { width: 14px; height: 14px; border-radius: 50%; background: #e0a11b; }
-.tu-mundo h3 i.vivido { background: #e2574c; }
-.paises { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-.paises button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 20px; background: var(--hueso); font-weight: 600; }
-.paises button[aria-pressed=true] { background: var(--hondo); color: #fff; }
-.postales { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 20px; }
+/* Las postales de los viajes */
+.postales { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 14px 0 20px; }
 .postales li { padding: 7px 7px 11px; background: #fff; border-radius: 4px; box-shadow: 0 2px 10px oklch(.3 .05 250 / .16); color: oklch(.28 .04 250); }
 .postales li:nth-child(odd) { rotate: -1.4deg; }
 .postales li:nth-child(even) { rotate: 1.2deg; }

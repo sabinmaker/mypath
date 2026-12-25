@@ -4,13 +4,19 @@
 
 ## Estado actual
 
+**Versión 0.36.1 (guardado 32): más rápido.** Terminada, a falta de que el usuario la revise. Decisión: D-155.
+- Fuera el mapa de los sitios donde has vivido o viajado. Quedan las postales.
+- Los dibujos con volumen se preparan una vez, en segundo plano.
+
+**Siguiente:** lo que pida el usuario. Los acontecimientos propuestos siguen sin añadirse.
+
+### Versión 0.36.0
+
 **Versión 0.36.0 (guardado 32): dibujos con volumen.** Terminada, a falta de que el usuario la revise. Decisiones: D-152 a D-154.
 - Dibujos elegidos para los sectores.
 - Todos los demás dibujos mejorados, con edificios nuevos en «¿A dónde vas?».
 - Cada casa dice cuánto hace que se construyó.
 - Personajes: segunda versión elegida y guardada para una versión futura, sin aplicar (P-06).
-
-**Siguiente:** lo que pida el usuario. Los acontecimientos propuestos siguen sin añadirse.
 
 ### Versión 0.35.0
 
