@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.51.1: nadie acaba en prisión por algo que no ha decidido, y cada detención dice de dónde viene.
 - 0.51.0: idiomas más lentos y según su dificultad, y barra de estado en casas y vehículos, también al comprarlos; barra de dinero en cada persona.
 - 0.50.0: diez cruceros con cinco tipos de camarote; en los planes caros y los viajes, quien no puede pagarlo lo dice y puedes pagar su parte; viajes con toda la familia. También, el año a la vista en la pantalla principal, las redes en «Qué hacer» y el pódcast junto a las plataformas, con su logotipo.
 - 0.49.0: fama por deporte, liga y nivel, barra dorada y cuadro, citas con gente famosa, citas con diseño propio y perfiles, y trabajo y deporte en un solo apartado.

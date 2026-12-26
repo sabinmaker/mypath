@@ -27,7 +27,7 @@ import { enMoneda } from './textos';
 import { terminarPareja } from './familias';
 import { esFamilia, esMiPareja, vinculoCon, tuPersona } from './vinculos';
 
-export interface Caso { id: number; delito: string; anio: number; culpable: boolean; pruebas: number; ganado: number; victimaId?: string; /** La víctima sabe que fuiste tú. */ sabe?: true; /** Quien lo hizo contigo. */ complice?: string; seEntrega?: true }
+export interface Caso { id: number; delito: string; anio: number; culpable: boolean; pruebas: number; ganado: number; victimaId?: string; /** La víctima sabe que fuiste tú. */ sabe?: true; /** Quien lo hizo contigo. */ complice?: string; seEntrega?: true; /** El acontecimiento del que viene, si no fue un delito elegido. */ motivo?: string }
 /** Lo que se está haciendo ahora mismo. */
 interface Golpe { delito: string; objetivo: Objetivo; personaId?: string; modo: Modo; con?: string }
 export interface Botin { id: number; caso: number; que: string; valor: number; anio: number }
@@ -66,7 +66,7 @@ declare module '../motor/tipos' {
     'justicia.botin': { id: number; que: 'vender' | 'devolver' };
     'justicia.entregarse': { id: number };
     /** Algo que ha pasado te mete en un lío. Sin `culpable: false`, lo hiciste. */
-    'justicia.implicar': { delito: string; pruebas?: number; culpable?: boolean; yaMismo?: boolean };
+    'justicia.implicar': { delito: string; pruebas?: number; culpable?: boolean; yaMismo?: boolean; motivo?: string };
     /** Lo que surge después acerca o aleja a la policía de aquel delito. */
     'justicia.rastro': { puntos?: number; descubren?: boolean };
     'justicia.rutina': { rutina: Rutina };
@@ -229,7 +229,7 @@ function detener(ctx: Contexto, caso: Caso, enElActo = false) {
   const cuesta = (n: number) => (!n ? 'gratis' : `${enMoneda(mundo, n)}${menor(mundo) ? ', lo paga tu familia' : ''}`);
   ctx.emitir('decision.plantear', {
     origen: 'justicia', sucesoId: 'abogado', espera: true,
-    texto: `${caso.seEntrega ? 'Has entrado en la comisaría y lo has contado todo' : enElActo ? 'Te han pillado y te han detenido' : caso.culpable ? 'La policía ha llamado a tu puerta y te ha detenido' : 'Te han detenido por algo que no has hecho'}. Te acusan de ${como(f)}${juntos.length ? ` y de ${juntos.length === 1 ? 'otro caso parecido' : `otros ${juntos.length} casos parecidos`}` : ''}. ¿Quién te defiende?`,
+    texto: `${caso.seEntrega ? 'Has entrado en la comisaría y lo has contado todo' : enElActo ? 'Te han pillado y te han detenido' : caso.culpable ? 'La policía ha llamado a tu puerta y te ha detenido' : 'Te han detenido por algo que no has hecho'}. Te acusan de ${como(f)}${juntos.length ? ` y de ${juntos.length === 1 ? 'otro caso parecido' : `otros ${juntos.length} casos parecidos`}` : ''}.${porque(mundo, caso)} ¿Quién te defiende?`,
     opciones: [
       { id: 'oficio', texto: 'Abogado de oficio', detalle: `Lo pone el Estado: ${cuesta(d.enCurso.oficio)}` },
       ...d.enCurso.abogados.map((a, i) => ({ id: `abogado${i}`, texto: a.nombre, detalle: `${a.experiencia === 1 ? '1 año' : `${a.experiencia} años`} de experiencia, ${fama(a.calidad)}. Especialidad: ${CATEGORIAS_DELITO[a.especialidad].toLowerCase()}. Cuesta ${cuesta(a.coste)}`, ...(!paga(a.coste) && { no: menor(mundo) ? 'Tu familia no puede pagarlo' : 'No puedes pagarlo' }) })),
@@ -256,11 +256,16 @@ function elegirAbogado(ctx: Contexto, opcionId: string) {
 
 // Sentencia
 
+/** De dónde sale la acusación, para que nunca caiga del cielo. */
+const porque = (mundo: Mundo, c: Caso) => { const cuando = c.anio < mundo.anio ? ` de ${c.anio}` : ''; return c.motivo ? ` Es por lo${cuando || ' que acaba de pasar'}: «${c.motivo}».` : cuando && c.culpable ? ` Es por lo que hiciste en ${c.anio}.` : ''; };
+/** A quien no lo hizo, o no sabía lo que llevaba, casi siempre le creen; y si no, la condena es mucho menor. */
+const INOCENTE = { condena: 0.35, maxima: 0.12, pena: 0.25 };
 /** Que te condenen si vas a juicio. La defensa solo pesa donde hay algo que discutir. */
 export function probabilidadCondena(mundo: Mundo, e = datos(mundo).enCurso!): number {
   const { gravedad } = delitoPorId(e.caso.delito), { pruebas } = e.caso, defensa = defensaDe(mundo, e);
   const discutible = Math.max(0, 1 - Math.abs(pruebas - 50) / 50), pesa = { 1: 1, 2: 0.85, 3: 0.55 }[gravedad];
   const p = 0.08 + pruebas / 108 + Math.min(0.08, antecedentesDe(mundo).length * 0.04) - ((defensa - 35) / 65) * (0.12 + discutible * 0.42) * pesa;
+  if (!e.caso.culpable) return limitar(p * INOCENTE.condena, 0.02, INOCENTE.maxima);
   // Algo muy grave con pruebas de sobra no lo salva nadie.
   if (gravedad === 3 && pruebas >= 70) return Math.max(p, 0.97);
   return limitar(p, 0.04, 0.96);
@@ -282,12 +287,12 @@ function sentenciar(ctx: Contexto, reconoce: boolean, delata = false) {
   }
   const t = limitar(0.2 + azar.decimal() * 0.35 + Math.min(2, previos.length) * 0.18 + e.relacionados * 0.1, 0, 1);
   const rebaja = 1 - limitar((defensa - 35) / 65, 0, 1) * (g === 3 ? 0.12 : 0.35);
-  let n = Math.min(j.maxima, (f.prision[0] + (f.prision[1] - f.prision[0]) * t) * (f.categoria === 'sustancias' ? j.sustancias : j.dureza) * (reconoce ? 0.68 : 1) * (delata ? COMPLICE.delatar : 1) * (caso.seEntrega ? ENTREGARSE : 1) * rebaja);
+  let n = Math.min(j.maxima, (f.prision[0] + (f.prision[1] - f.prision[0]) * t) * (f.categoria === 'sustancias' ? j.sustancias : j.dureza) * (reconoce ? 0.68 : 1) * (delata ? COMPLICE.delatar : 1) * (caso.seEntrega ? ENTREGARSE : 1) * (caso.culpable ? 1 : INOCENTE.pena) * rebaja);
   if (joven) n = Math.min(5, n * 0.4);
   // Lo leve no lleva a prisión, salvo que se repita.
   const repite = previos.some((a) => a.categoria === f.categoria || a.gravedad > 1);
   const encierro = g === 1 ? repite && !joven && n >= 0.4 : n >= 1;
-  const suspende = encierro && !joven && g < 3 && n <= 2 && !previos.length && j.dureza < 1.5;
+  const suspende = encierro && !joven && (g < 3 || !caso.culpable) && n <= 2 && !previos.length && j.dureza < 1.5;
   const multaBruta = redondo(renta(mundo, f.multa * (0.6 + azar.decimal() * 0.7))), indemniza = caso.ganado + (f.personal ? redondo(renta(mundo, [600, 6000, 45_000][g - 1]!)) : 0);
   const puede = mundo.datos.dinero.efectivo >= multaBruta;
   const resultado: ResultadoJuicio = encierro && !suspende ? (joven ? 'menores' : 'prision') : suspende ? 'suspendida' : joven || !puede ? 'comunitarios' : 'multa';
@@ -354,6 +359,19 @@ const DIAS = {
   trabajar: ['Has pasado el año en el taller de carpintería. Nadie habla mucho y se agradece.', 'Trabajas en la lavandería. El día pasa antes con las manos ocupadas.'],
   discreto: ['Has pasado el año sin llamar la atención. Los días se parecen mucho entre sí.', 'Cuentas los paseos del patio. Vas por más de mil.'],
 };
+/** Hasta la 0.51, llevar la bolsa de un desconocido sin que te pillaran podía traer una detención años después, sin explicación. Esas condenas se revisan. */
+function revisar(ctx: Contexto): boolean {
+  const { mundo } = ctx, d = datos(mundo), c = d.condena!;
+  if (c.delito !== 'trafico' || !mundo.datos.diario.some((e) => e.anio <= c.desde && e.texto === 'Has cruzado y te ha dado las gracias. No quieres saber qué era.')) return false;
+  d.condena = null;
+  d.antecedentes = d.antecedentes.filter((a) => a.delito !== 'trafico');
+  const juicio = d.historial.findLast((x) => x.delito === 'trafico');
+  if (juicio) { if (juicio.multa) ctx.emitir('dinero.mueve', { concepto: 'Devolución de una multa', importe: juicio.multa }); Object.assign(juicio, { resultado: 'absuelto', anios: 0, multa: 0 }); }
+  ctx.emitir('reputacion.cambia', { puntos: 18 });
+  ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 20 });
+  ctx.emitir('diario.anotar', { texto: 'Han revisado tu caso: no sabías lo que había en aquella bolsa. Sales de prisión, sin antecedentes y con una disculpa.', importante: true });
+  return true;
+}
 function cumplir(ctx: Contexto) {
   const { mundo, azar } = ctx, d = datos(mundo), c = d.condena!, personaId = mundo.protagonistaId, total = c.hasta - c.desde, lleva = mundo.anio - c.desde;
   const lio = azar.ocurre(c.rutina === 'discreto' ? 0.06 : 0.14);
@@ -478,7 +496,7 @@ export const justicia: Sistema = {
   anual(ctx) {
     const { mundo } = ctx, d = datos(mundo);
     if (protagonista(mundo).fallecimiento) return;
-    if (condenaDe(mundo)) cumplir(ctx);
+    if (condenaDe(mundo) && !revisar(ctx)) cumplir(ctx);
     const vigentes = d.antecedentes.filter((a) => a.hasta > mundo.anio);
     if (vigentes.length < d.antecedentes.length && !vigentes.length) ctx.emitir('diario.anotar', { texto: 'Tus antecedentes se han cancelado. En los papeles vuelves a empezar de cero.' });
     d.antecedentes = vigentes;
@@ -530,9 +548,9 @@ export const justicia: Sistema = {
       ctx.emitir('persona.efecto', { personaId: ctx.mundo.protagonistaId, felicidad: 4 });
       detener(ctx, caso);
     },
-    'justicia.implicar'(ctx, { delito, pruebas, culpable = true, yaMismo }) {
+    'justicia.implicar'(ctx, { delito, pruebas, culpable = true, yaMismo, motivo }) {
       const { mundo, azar } = ctx, d = datos(mundo), f = delitoPorId(delito);
-      const caso: Caso = { id: d.siguiente++, delito, anio: mundo.anio, culpable, pruebas: pruebas ?? azar.entero(...f.pruebas), ganado: 0 };
+      const caso: Caso = { id: d.siguiente++, delito, anio: mundo.anio, culpable, pruebas: pruebas ?? azar.entero(...f.pruebas), ganado: 0, ...(motivo && { motivo }) };
       if (enPrision(mundo)) return;
       if (yaMismo && !d.enCurso) detener(ctx, caso);
       else if (culpable) d.casos.push(caso);

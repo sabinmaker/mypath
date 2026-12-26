@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENCARGOS } from '../../src/datos/banda';
 import { SUCESOS } from '../../src/datos/sucesos';
@@ -141,5 +142,35 @@ describe('servicio militar y escuela', () => {
     expect(m.datos.estudios.curso).toBeNull();
     m = motor.enviar(seguro(envejecer(m)), 'apuros.volver', {});
     expect(m.datos.estudios.curso).not.toBeNull();
+  });
+});
+
+describe('acusaciones sin haber hecho nada', () => {
+  const bolsa = (n: number) => { const m = con(200_000), s = SUCESOS.find((x) => x.id === 'j-paquete-aeropuerto')!; m.azar = n * 7919 + 3; m.datos.sucesos.pendiente = { sucesoId: s.id, texto: s.texto, opciones: s.opciones!.map((o) => ({ id: o.id, texto: o.texto })) }; return decidir(m, s.opciones![0]!.id); };
+  it('llevar la bolsa de un desconocido puede acabar en detención en el momento, y dice por qué; nunca años después', () => {
+    let pillado = 0;
+    for (let i = 0; i < 40; i++) {
+      const m = bolsa(i);
+      expect(m.datos.justicia.casos).toEqual([]);
+      if (!m.datos.justicia.enCurso) continue;
+      pillado++; expect(m.datos.sucesos.pendiente!.texto).toMatch(/La bolsa de un desconocido/);
+    }
+    expect(pillado).toBeGreaterThan(8); expect(pillado).toBeLessThan(38);
+  });
+  it('a quien no lo hizo casi siempre le absuelven, aun con el abogado más barato', () => {
+    let dentro = 0;
+    for (let i = 0; i < 100; i++) { const m = con(200_000); m.azar = i * 7919 + 3; const x = decidir(decidir(motor.enviar(m, 'justicia.implicar', { delito: 'trafico', culpable: false, pruebas: 45, yaMismo: true }), 'oficio'), 'juicio'); if (x.datos.justicia.condena) dentro++; }
+    expect(dentro).toBeLessThan(15);
+  });
+  it('ningún acontecimiento sin decisión lleva a una detención, y viajar tampoco', () => {
+    for (const s of SUCESOS) if (!s.opciones) expect([s.delito, s.detenido, s.acusado], s.id).toEqual([undefined, undefined, undefined]);
+    // Y siempre hay una respuesta que no trae problemas con la ley.
+    for (const s of SUCESOS) if (s.opciones?.some((o) => o.resultados.some((r) => r.detenido ?? r.delito))) expect(s.opciones.some((o) => o.resultados.every((r) => !r.detenido && !r.delito && !r.acusado)), s.id).toBe(true);
+    for (const f of ['viajes', 'ocio', 'invitar']) expect(readFileSync(`src/sistemas/${f}.ts`, 'utf8')).not.toContain('justicia.');
+  });
+  it('quien ya estaba en prisión por aquella bolsa sale al revisarse su caso; quien lo hizo a sabiendas, no', () => {
+    const preso = (texto: string) => { const m = con(1000); m.datos.sucesos.pendiente = null; m.datos.justicia.condena = { delito: 'trafico', desde: m.anio, hasta: m.anio + 7, centro: 'prision', rutina: 'discreto', conducta: 50, estudiado: 0 }; m.datos.diario.push({ ...m.datos.diario.at(-1)!, anio: m.anio, texto }); return envejecer(m); };
+    expect(preso('Has cruzado y te ha dado las gracias. No quieres saber qué era.').datos.justicia.condena).toBeNull();
+    expect(preso('Has hecho un trabajo para una red de tráfico.').datos.justicia.condena).not.toBeNull();
   });
 });

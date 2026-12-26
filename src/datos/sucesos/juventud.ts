@@ -51,7 +51,7 @@ export const JUVENTUD: FichaSuceso[] = [
     ['Mirarlo desde casa', [1, 'Lo has visto pasar por la ventana. Te ha llamado alguien desde abajo.', { felicidad: -2 }]],
   ]),
   elige('j-paquete-aeropuerto', 18, 35, 'En el aeropuerto, un desconocido te pide que le lleves una bolsa «hasta el otro lado».', [
-    ['Llevársela', [1, 'Has cruzado y te ha dado las gracias. No quieres saber qué era.', { felicidad: -2, delito: 'trafico' }], [2, 'El perro del control se ha sentado delante de ti.', { felicidad: -14, detenido: 'trafico' }]],
+    ['Llevársela', [1, 'Has cruzado y te ha dado las gracias. No quieres saber qué era. Has tenido suerte: no volverás a hacerlo.', { felicidad: -2 }], [2, 'El perro del control se ha sentado delante de ti. En la bolsa había algo prohibido y la llevabas tú.', { felicidad: -14, detenido: 'trafico' }]],
     ['Decir que no', [1, 'Ha desaparecido entre la gente antes de que terminaras la frase.', { felicidad: 2 }]],
     ['Avisar a seguridad', [1, 'Han cerrado media terminal. Has perdido el vuelo y has dormido con la conciencia tranquila.', { felicidad: 3, reputacion: 3 }]],
   ], { momentos: ['viaje'], peso: 0.7 }),

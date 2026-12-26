@@ -1,3 +1,4 @@
+import { TITULO_SUCESO } from '../datos/sucesos/titulos';
 import { antecedentesDe, enFilas, enPrision } from './ausencia';
 import { noPega } from './normas';
 import { seMueveRapido } from './bienes';
@@ -243,7 +244,8 @@ function segunSuerte<T extends { peso: number }>(ctx: Contexto, lista: T[], buen
   return ctx.azar.elegirPorPeso(pesos).x;
 }
 
-function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string) {
+/** `sucesoId`: de qué acontecimiento viene, para que una detención explique su porqué. */
+function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string, sucesoId?: string) {
   const { mundo } = ctx;
   const datos = mundo.datos.sucesos;
   const yo = mundo.protagonistaId;
@@ -259,10 +261,11 @@ function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string) {
   if (efecto.oferta) ctx.emitir('trabajo.oportunidad', typeof efecto.oferta === 'string' ? { oficio: efecto.oferta } : {});
   if (efecto.prestigio) ctx.emitir('carrera.prestigio', { puntos: efecto.prestigio });
   if (efecto.apoyo) ctx.emitir('politica.apoyo', { puntos: efecto.apoyo });
-  if (efecto.delito) ctx.emitir('justicia.implicar', { delito: efecto.delito });
+  const motivo = sucesoId ? TITULO_SUCESO[sucesoId] : undefined;
+  if (efecto.delito) ctx.emitir('justicia.implicar', { delito: efecto.delito, motivo });
   if (efecto.rastro || efecto.descubren) ctx.emitir('justicia.rastro', { puntos: efecto.rastro, descubren: efecto.descubren });
-  if (efecto.detenido) ctx.emitir('justicia.implicar', { delito: efecto.detenido, yaMismo: true });
-  if (efecto.acusado) ctx.emitir('justicia.implicar', { delito: efecto.acusado, culpable: false, pruebas: ctx.azar.entero(12, 48), yaMismo: true });
+  if (efecto.detenido) ctx.emitir('justicia.implicar', { delito: efecto.detenido, yaMismo: true, motivo });
+  if (efecto.acusado) ctx.emitir('justicia.implicar', { delito: efecto.acusado, culpable: false, pruebas: ctx.azar.entero(12, 48), yaMismo: true, motivo });
   if (efecto.externa) ctx.emitir('carrera.oferta', {});
   if (efecto.partido) invitar(ctx);
   if (efecto.luego) {
@@ -482,7 +485,7 @@ export const sucesos: Sistema = {
         texto: resultado.texto, importante: esImportante(ficha), decision: pendiente.texto, tipo: tipoDe(ficha),
         personas: personaId ? [personaId] : undefined,
       });
-      aplicar(ctx, resultado, personaId);
+      aplicar(ctx, resultado, personaId, ficha.id);
     },
   },
 

@@ -5,7 +5,7 @@ const KP = { paises: ['kp'] };
 export const JUSTICIA: FichaSuceso[] = [
   elige('ley-paquete', 16, 60, '{persona} te pide que guardes una bolsa en tu casa unos días. No quiere decirte qué hay dentro.', [
     ['Decirle que no', [1, 'Se ha ido enfadad<o|a>. A la semana te ha dado la razón sin decirlo.', { cercania: -4 }]],
-    ['Guardarla sin preguntar', [2, 'Ha venido a por la bolsa y te ha dado las gracias tres veces.', { cercania: 7, felicidad: -2 }], [1, 'Ha venido a por la bolsa. Olía raro y ahora no dejas de pensar en ello.', { cercania: 5, felicidad: -4, delito: 'posesion' }]],
+    ['Guardarla sin preguntar', [2, 'Ha venido a por la bolsa y te ha dado las gracias tres veces.', { cercania: 7, felicidad: -2 }], [1, 'Ha venido a por la bolsa. Olía raro y ahora no dejas de pensar en ello.', { cercania: 5, felicidad: -4 }]],
     ['Preguntar qué hay dentro', [1, 'No ha querido contestar. Se ha llevado la bolsa a otro sitio.', { cercania: -2 }]],
   ], { con: 'amigo', repetirTras: 20, peso: 0.8 }),
   elige('ley-negocio-raro', 18, 55, '{persona} te ofrece dinero fácil por mover una cantidad de una cuenta a otra. «Lo hace todo el mundo», dice.', [

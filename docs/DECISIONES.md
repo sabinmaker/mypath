@@ -962,6 +962,9 @@ Por petición del usuario, el estado de casas y vehículos se ve con la misma ba
 ### D-241. Barra de dinero
 Por petición del usuario, tu personaje y cada persona tienen una barra «Dinero» junto a la salud o la afinidad. Es el dinero a mano, sin casas ni coches, comparado con lo que valen las cosas donde vive. De los demás solo se ve la barra y su color, porque saber la cantidad no sería realista. La excepción es tu cónyuge si os casasteis con el dinero compartido. La tuya ya está junto a tu nombre.
 
+### D-242. A prisión, solo por algo que decides
+Por petición del usuario: responder mal a un acontecimiento puede acabar en prisión; un viaje o algo que el personaje hace sin preguntar, no. Llevar la bolsa de un desconocido solo tiene consecuencias en el momento, nunca años después. La detención dice de qué acontecimiento viene. A quien no lo hizo casi siempre le absuelven, con cualquier abogado. Quien estuviera en prisión por aquella bolsa sale al año siguiente, sin antecedentes.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
