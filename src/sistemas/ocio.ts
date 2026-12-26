@@ -21,7 +21,7 @@ import { reputacionDe } from './reputacion';
 import { aparecido } from '../datos/epocas';
 import { motivoFamilia } from './cuna';
 import { lejosDeTi } from './residencia';
-import { motivoNoViajar, presupuestoViaje, reqViaje, viajeros, vivirViaje, type PlanViaje, type Viaje } from './viajes';
+import { motivoNoViajar, presupuestoViaje, quienesViajan, reqViaje, vivirViaje, type PlanViaje, type Viaje } from './viajes';
 import { amistades, conPapel, esFamilia, esMiPareja, presentar, sinAmistad, vinculoCon } from './vinculos';
 
 declare module '../motor/tipos' {
@@ -40,11 +40,13 @@ declare module '../motor/tipos' {
   interface Eventos {
     'ocio.aficion': { id: string };
     /** `con` es una persona, un grupo entero o nadie. `invita`: pagas tú lo de los demás. */
-    'ocio.plan': { id: string; con: string | null; invita?: boolean };
+    'ocio.plan': { id: string; con: string | null; invita?: Invita; /** Quiénes se quedan. */ sin?: string[]; /** Ya está hablado: nadie se echa atrás. */ seguro?: true };
     'ocio.viaje': PlanViaje;
   }
 }
 
+/** A quiénes pagas: a todos, a nadie o solo a algunos. */
+export type Invita = boolean | string[];
 export const EDAD_OCIO = 5;
 const redondear = (n: number) => Math.round(n * 10) / 10;
 
@@ -57,27 +59,27 @@ export const reqAficion = (mundo: Mundo, id: string): Requisitos => {
   return { clave: `aficion:${id}`, energia: COSTE.aficion[id], fisica: esFisica(a), coste: vecesHecho(mundo, `aficion:${id}`) ? 0 : precio(mundo, a.coste, 'ocio'), edad: a.edad };
 };
 /** Lo que pagas tú: tu parte, la de tus hijos pequeños y, si organizas o invitas, la de los demás. */
-export function costePlan(mundo: Mundo, id: string, con: string | null = null, invita = false): number {
-  const p = planPorId(id), van = acompanantes(mundo, id, con);
+export function costePlan(mundo: Mundo, id: string, con: string | null = null, invita: Invita = false, sin: string[] = []): number {
+  const p = planPorId(id), van = acompanantes(mundo, id, con, sin);
   if (p.organiza) return precio(mundo, p.coste + p.organiza.porPersona * van.length, 'ocio');
-  const aMiCargo = van.filter((x) => edadDe(mundo, persona(mundo, x)) < 18 && persona(mundo, x).progenitores.includes(mundo.protagonistaId)).length;
-  return precio(mundo, p.coste * (1 + aMiCargo * 0.6 + (invita ? van.length - aMiCargo : 0)), 'ocio');
+  const mio = (x: string) => edadDe(mundo, persona(mundo, x)) < 18 && persona(mundo, x).progenitores.includes(mundo.protagonistaId), aMiCargo = van.filter(mio).length;
+  return precio(mundo, p.coste * (1 + aMiCargo * 0.6 + van.filter((x) => !mio(x) && (Array.isArray(invita) ? invita.includes(x) : invita)).length), 'ocio');
 }
-export const reqPlan = (mundo: Mundo, id: string, con: string | null = null, invita = false): Requisitos => {
+export const reqPlan = (mundo: Mundo, id: string, con: string | null = null, invita: Invita = false, sin: string[] = []): Requisitos => {
   const p = planPorId(id);
-  return { clave: `plan:${id}`, energia: p.energia, coste: costePlan(mundo, id, con, invita), edad: p.edad, porAnio: p.veces };
+  return { clave: `plan:${id}`, energia: p.energia, coste: costePlan(mundo, id, con, invita, sin), edad: p.edad, porAnio: p.veces };
 };
 const esFisica = (a: FichaAficion) => a.grupo === 'Cuerpo' || a.id === 'senderismo';
 
 const chico = (mundo: Mundo, coste: number) => (edadDe(mundo, protagonista(mundo)) < EDAD_OCIO ? `Podrás elegir a partir de los ${EDAD_OCIO} años` : motivoFamilia(mundo, coste));
 export const motivoNoAficion = (mundo: Mundo, id: string): string | null => (aparecido('aficion', id, mundo.anio) ? aficionVetada(mundo, id) ?? chico(mundo, vecesHecho(mundo, `aficion:${id}`) ? 0 : aficionPorId(id).coste) : 'Todavía no existe') ?? motivoNoHacer(mundo, reqAficion(mundo, id));
-export function motivoNoPlan(mundo: Mundo, id: string, con: string | null = null, invita = false): string | null {
-  const p = planPorId(id), van = acompanantes(mundo, id, con);
+export function motivoNoPlan(mundo: Mundo, id: string, con: string | null = null, invita: Invita = false, sin: string[] = []): string | null {
+  const p = planPorId(id), van = acompanantes(mundo, id, con, sin);
   return (aparecido('plan', id, mundo.anio) ? planVetado(mundo, id) ?? chico(mundo, p.coste * 2) : 'Todavía no existe')
     ?? (p.categoria === 'fiestas' && sinFiestas(mundo) ? 'Con la epidemia no se puede' : null)
     ?? (p.pide === 'celebracion' && !queCelebrar(mundo) ? 'Cuando te pase algo bueno que celebrar' : null)
     ?? (p.pide === 'contactos' && !tienesContactos(mundo) ? 'Tiene que conocerte más gente: hace falta buena reputación o prestigio' : null)
-    ?? motivoNoHacer(mundo, reqPlan(mundo, id, con, invita))
+    ?? motivoNoHacer(mundo, reqPlan(mundo, id, con, invita, sin))
     ?? (p.organiza && !van.length ? 'Elige a quién invitas' : null)
     ?? (con && !van.length ? 'Esa persona no puede ir contigo' : null)
     ?? (con && !esGrupo(con) && vecesHecho(mundo, `invitar:${con}`) ? 'Este año ya te ha dicho que no' : null);
@@ -95,14 +97,14 @@ export function queCelebrar(mundo: Mundo): string | null {
 }
 
 /** Quiénes van de verdad: la persona elegida o todo el grupo, hasta donde quepa. */
-export function acompanantes(mundo: Mundo, id: string, con: string | null): string[] {
+export function acompanantes(mundo: Mundo, id: string, con: string | null, sin: string[] = []): string[] {
   const p = planPorId(id);
   if (!con) return [];
   const pueden = conQuien(mundo).filter((x) => edadDe(mundo, persona(mundo, x)) >= Math.min(p.edad[0], p.organiza ? 0 : p.edad[0] >= 18 ? 16 : 3) && (!p.organiza?.soloFamilia || esFamilia(mundo, x) || esMiPareja(mundo, x)));
   if (!esGrupo(con)) return pueden.includes(con) ? [con] : [];
   const papel = new Set(conPapel(mundo, 'clase', 'trabajo')), amigos = new Set(amistades(mundo));
   const grupo = pueden.filter((x) => (con === 'grupo:amigos' ? amigos.has(x) && !soloCompanero(mundo, x) : con === 'grupo:familia' ? esFamilia(mundo, x) || esMiPareja(mundo, x) : con === 'grupo:companeros' ? papel.has(x) : vinculoCon(mundo, x)!.cercania >= 25 && !soloCompanero(mundo, x)));
-  return grupo.slice(0, Math.min(p.organiza?.aforo ?? 99, GRUPOS[con].maximo));
+  return grupo.slice(0, Math.min(p.organiza?.aforo ?? 99, GRUPOS[con].maximo)).filter((x) => !sin.includes(x));
 }
 
 /** Personas con las que se puede hacer un plan, de más a menos cercanas. */
@@ -214,13 +216,13 @@ export const ocio: Sistema = {
 
     'habilidad.mejora'(ctx, { habilidad, nivel }) { hito(ctx, aficionPorId(habilidad), nivel); },
 
-    'ocio.plan'(ctx, { id, con, invita = false }) {
-      const { mundo, azar } = ctx, motivo = motivoNoPlan(mundo, id, con, invita);
+    'ocio.plan'(ctx, { id, con, invita = false, sin = [], seguro }) {
+      const { mundo, azar } = ctx, motivo = motivoNoPlan(mundo, id, con, invita, sin);
       if (motivo) throw new Error(motivo);
       if (id === 'fiesta') return ctx.emitir('noche.salir', { con });
-      const p = planPorId(id), yo = mundo.protagonistaId, van = acompanantes(mundo, id, con), solo1 = van.length === 1 ? van[0]! : null;
+      const p = planPorId(id), yo = mundo.protagonistaId, van = acompanantes(mundo, id, con, sin), solo1 = van.length === 1 ? van[0]! : null;
       // Quien apenas te conoce puede tener otros planes.
-      if (solo1 && !p.organiza) {
+      if (solo1 && !p.organiza && !seguro) {
         const { cercania } = vinculoCon(mundo, solo1)!;
         if (cercania < 32 && !esFamilia(mundo, solo1) && !azar.ocurre(0.35 + cercania / 60 + (invita ? 0.15 : 0))) {
           hacer(ctx, { clave: `invitar:${solo1}` });
@@ -228,7 +230,7 @@ export const ocio: Sistema = {
           return ctx.emitir('diario.anotar', { texto: azar.elegir(['Le has propuesto un plan a {persona}. Ese día no podía. Ni el siguiente.', '{persona} te ha dicho que ya si eso. Ya sabes lo que significa.']), tipo: 'amistad', personas: [solo1], menor: true });
         }
       }
-      const { ilusion, repetido } = gastar(ctx, reqPlan(mundo, id, con, invita), p.categoria === 'restaurantes' ? 'Restaurantes' : p.organiza ? 'Fiestas y celebraciones' : 'Ocio');
+      const { ilusion, repetido } = gastar(ctx, reqPlan(mundo, id, con, invita, sin), p.categoria === 'restaurantes' ? 'Restaurantes' : p.organiza ? 'Fiestas y celebraciones' : 'Ocio');
       const bien = azar.ocurre(p.base), redondo = bien && azar.ocurre(0.07), mal = !bien && azar.ocurre(0.3) ? azar.elegir(DESASTRE[p.categoria]) : null;
       const caracter = p.social ? (tieneRasgo(mundo, yo, 'extrovertido') || tieneRasgo(mundo, yo, 'sociable') ? 1.2 : tieneRasgo(mundo, yo, 'introvertido') ? 0.75 : 1) : 1;
       ctx.emitir('persona.efecto', {
@@ -270,9 +272,9 @@ export const ocio: Sistema = {
     'ocio.viaje'(ctx, plan) {
       const { mundo } = ctx, motivo = motivoNoViajar(mundo, plan);
       if (motivo) throw new Error(motivo);
-      const grupo = viajeros(mundo, plan.con), { ilusion } = gastar(ctx, { ...reqViaje(mundo, plan), coste: 0 }, 'Viajes'), { transporte, alojamiento } = presupuestoViaje(mundo, plan);
-      ctx.emitir('dinero.mueve', { concepto: 'Viajes: transporte', importe: -transporte });
-      ctx.emitir('dinero.mueve', { concepto: 'Viajes: alojamiento', importe: -alojamiento });
+      const grupo = quienesViajan(mundo, plan), { ilusion } = gastar(ctx, { ...reqViaje(mundo, plan), coste: 0 }, 'Viajes'), { transporte, alojamiento } = presupuestoViaje(mundo, plan);
+      ctx.emitir('dinero.mueve', { concepto: plan.crucero ? 'Viajes: crucero' : 'Viajes: transporte', importe: -transporte });
+      if (alojamiento) ctx.emitir('dinero.mueve', { concepto: 'Viajes: alojamiento', importe: -alojamiento });
       vivirViaje(ctx, plan, grupo, ilusion);
     },
 

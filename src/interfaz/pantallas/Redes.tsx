@@ -1,3 +1,4 @@
+import { DESDE_PODCAST, oyentesTexto, tuPodcast } from '../../sistemas/podcast';
 import { Podcast } from './Podcast';
 import { BadgeCheck, BookText, Camera, Cat, ChefHat, Dog, Flower2, Gamepad2, Ghost, Mountain, Music, Rocket, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -21,8 +22,8 @@ const cifra = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping
 const breve = (n: number) => (n < 10_000 ? cifra(n) : n.toLocaleString('es-ES', { notation: 'compact', maximumFractionDigits: 1 }));
 const signo = (n: number) => (n > 0 ? `+${cifra(n)}` : n < 0 ? `−${cifra(-n)}` : '0');
 
-/** El logotipo original de cada red, guardado en el juego. */
-export const Logo = ({ red, tamano = 32 }: { red: Red; tamano?: number }) => <img className="logo-red" src={`./redes/${red}.svg`} alt="" width={tamano} height={tamano} />;
+/** El logotipo original de cada red, guardado en el juego. El del pódcast es propio. */
+export const Logo = ({ red, tamano = 32 }: { red: Red | 'podcast'; tamano?: number }) => <img className="logo-red" src={`./redes/${red}.svg`} alt="" width={tamano} height={tamano} />;
 
 function FotoDePerfil({ mundo, foto }: { mundo: Mundo; foto: FotoPerfil }) {
   const Dibujo = foto.que === 'retrato' ? null : DIBUJOS[foto.que];
@@ -234,7 +235,9 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
 
 export function Redes(props: Props) {
   const { mundo, alCambiar } = props, { cuentas } = mundo.datos.redes, yo = protagonista(mundo);
-  const [red, setRed] = useState<Red>(() => cuentas.filter((c) => !c.cerrada).sort((a, b) => b.seguidores - a.seguidores)[0]?.red ?? 'youtube');
+  const programa = tuPodcast(mundo), conPodcast = !!programa || (edadDe(mundo, yo) >= DESDE_PODCAST && !yo.fallecimiento);
+  const [elegida, setElegida] = useState<Red | 'podcast'>(() => cuentas.filter((c) => !c.cerrada).sort((a, b) => b.seguidores - a.seguidores)[0]?.red ?? (programa ? 'podcast' : 'youtube'));
+  const verPodcast = elegida === 'podcast' && conPodcast, red: Red = elegida === 'podcast' ? 'youtube' : elegida;
   const cuenta = cuentaDe(mundo, red), fama = popularidadDe(mundo), ganado = cuentas.reduce((n, c) => n + c.total.ingresos, 0), f = FICHAS_RED[red];
   if (edadDe(mundo, yo) < edadParaRedes(mundo)) {
     const no = motivoNoPedirRedes(mundo), dijeronNo = mundo.datos.redes.permiso?.anio === mundo.anio;
@@ -261,17 +264,17 @@ export function Redes(props: Props) {
       <div className="plataformas" role="group" aria-label="Plataformas">
         {REDES.map((r) => {
           const c = cuentaDe(mundo, r);
-          return <button key={r} aria-pressed={r === red} style={r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setRed(r)}><Logo red={r} /><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.baneada ? 'Cerrada' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
+          return <button key={r} aria-pressed={!verPodcast && r === red} style={!verPodcast && r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setElegida(r)}><Logo red={r} /><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.baneada ? 'Cerrada' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
         })}
+        {conPodcast && <button className="de-podcast" aria-pressed={verPodcast} style={verPodcast ? { borderColor: '#d92f5b' } : undefined} onClick={() => setElegida('podcast')}><Logo red="podcast" /><strong>Pódcast</strong><small>{programa ? `${oyentesTexto(programa.oyentes)} oyentes` : 'Sin programa'}</small></button>}
       </div>
-      {cuenta && (!cuenta.baneada || motivoNoAbrir(mundo, red)) ? <TuCuenta key={red} {...props} cuenta={cuenta} /> : (
+      {verPodcast ? <Podcast mundo={mundo} alCambiar={alCambiar} /> : cuenta && (!cuenta.baneada || motivoNoAbrir(mundo, red)) ? <TuCuenta key={red} {...props} cuenta={cuenta} /> : (
         <section key={red}>
           <h2>Abrir una cuenta en {f.nombre}</h2>
           <p className="tranquilo">{f.detalle}</p>
           <Datos mundo={mundo} red={red} boton="Crear cuenta" impide={motivoNoAbrir(mundo, red)} alEnviar={(usuario, nombre, foto) => alCambiar(abrirCuenta(mundo, red, usuario, nombre, foto))} />
         </section>
       )}
-      <Podcast mundo={mundo} alCambiar={alCambiar} />
     </div>
   );
 }

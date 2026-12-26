@@ -94,6 +94,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .testamento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .testamento select { max-width: 100%; min-height: 44px; }
 .corto { display: none; }
+@media (max-width: 1100px) { .en-ancho { display: none; } }
 .enlace { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 22px; font-weight: 550; white-space: nowrap; color: var(--texto-2); }
 .enlace[aria-current] { background: var(--hondo); color: #fff; }
 .punto { width: 8px; height: 8px; border-radius: 50%; background: oklch(.62 .2 30); }
@@ -640,8 +641,9 @@ dialog p { margin-bottom: 14px; }
 }
 @media (max-width: 1660px) { .utiles .enlace span { display: none; } .utiles .enlace { padding: 0 11px; } .utiles .punto { position: absolute; top: 7px; right: 7px; } }
 @media (min-width: 1521px) and (max-width: 1660px), (min-width: 1240px) and (max-width: 1300px) { .utiles .al-inicio span { display: inline; } }
-@media (max-width: 1300px) and (min-width: 901px) { .menu svg { display: none; } }
-@media (max-width: 1780px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
+@media (max-width: 1410px) and (min-width: 901px) { .menu svg { display: none; } }
+@media (max-width: 1880px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
+@media (max-width: 1760px) and (min-width: 1341px) { .menu .enlace { padding: 0 7px; gap: 5px; } }
 @media (max-width: 1340px) and (min-width: 901px) {
   .titular .efectivo { font-size: 1.05rem; }
   .titular { column-gap: 10px; }
@@ -789,6 +791,7 @@ dialog p { margin-bottom: 14px; }
 .plataformas button[aria-pressed=true] { box-shadow: 0 6px 14px -8px oklch(.3 .06 var(--h) / .55); }
 .plataformas .logo-red { margin-bottom: 6px; }
 .plataformas strong { font-weight: 650; }
+.redes .plataformas button[aria-pressed] small { color: oklch(.45 .03 var(--h)); }
 .foto-perfil { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; color: oklch(.25 .04 260); flex: none; }
 .foto-perfil > svg { width: 52%; height: 52%; }
 .foto-perfil .retrato { width: 100%; background: none; border-radius: 0; align-self: start; }
@@ -832,6 +835,8 @@ dialog p { margin-bottom: 14px; }
 .dejar-red { justify-self: start; }
 @media (max-width: 900px) {
   .plataformas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .plataformas .de-podcast { grid-column: 1 / -1; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 10px; }
+  .plataformas .de-podcast .logo-red { margin: 0; }
   .cuenta-red { grid-template-columns: auto minmax(0, 1fr); padding: 16px; }
   .gente { grid-column: 1 / -1; text-align: left; }
   .cuenta-red .boton { grid-column: 1 / -1; }
@@ -937,7 +942,7 @@ dialog h3.antes { margin: 18px 0 10px; }
 .solar { position: relative; display: block; aspect-ratio: 160 / 118; transition: transform 260ms var(--salir); transform-origin: 50% 100%; }
 .solar > svg { display: block; width: 100%; height: 100%; }
 .solar > i { position: absolute; top: 2px; right: 10%; width: 14px; height: 14px; border-radius: 50%; background: oklch(.62 .2 30); border: 2px solid #fff; }
-.parque { display: grid; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
+.parque { display: none; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
 .parque::after { content: ''; height: 53px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) 50% 40px / 100% 2px no-repeat, linear-gradient(#dbe4ea, #dbe4ea) top / 100% 29px no-repeat; border-top: 3px solid #f5f8fa; box-sizing: border-box; }
 .parque svg { display: block; width: 100%; aspect-ratio: 160 / 110; }
 .acera { display: block; background: #dbe4ea; border-top: 3px solid #f5f8fa; padding: 3px 2px 4px; font-size: .9rem; line-height: 1.25; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -952,7 +957,7 @@ dialog h3.antes { margin: 18px 0 10px; }
 .ciudad.encogida .boton { justify-self: start; margin-left: -18px; }
 .encogida .manzana { background: linear-gradient(#a9d6f0 55%, #8fc58b 55%) top / 100% 50% repeat-y; }
 .encogida .manzana button { padding-top: 6px; background: none; grid-template-columns: minmax(0, 1fr); }
-.encogida .manzana { grid-template-columns: repeat(13, minmax(0, 1fr)); background-size: 100% 100%; }
+.encogida .manzana { grid-template-columns: repeat(14, minmax(0, 1fr)); background-size: 100% 100%; }
 .encogida .manzana button::after { display: none; }
 .encogida .acera { font-size: .8rem; }
 @media (hover: hover) { .manzana button:hover .solar { transform: scale(1.06); } .manzana button:hover .acera { text-decoration: underline; text-underline-offset: 3px; } }
@@ -962,12 +967,20 @@ dialog h3.antes { margin: 18px 0 10px; }
 @container (max-width: 460px) {
   .ciudad:not(.encogida) .manzana, .manzana { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .manzana button, .parque { padding-top: 14px; }
-  .parque:last-child { display: none; }
+  .parque { display: grid; }
   .lejos { height: 130px; }
 }
 @container (max-width: 1050px) {
   .encogida .manzana { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; scrollbar-width: none; }
 }
+
+.escalas { margin-top: 10px; }
+.camarotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.camarotes button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 16px; border-radius: 14px; background: var(--hueso); text-align: left; }
+.camarotes strong { font-weight: 650; }
+.camarotes small { grid-column: 1 / -1; }
+.camarotes button[aria-pressed=true] { background: var(--hondo); color: #fff; }
+.camarotes button[aria-pressed=true] small { color: oklch(.92 .03 var(--h)); }
 
 /* La casa por dentro */
 .edificio { container-type: inline-size; }
@@ -1239,7 +1252,6 @@ dialog .casa-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bo
 @media (prefers-reduced-motion: reduce) { .tesoros button { transition: none; } }
 @media (max-width: 900px) { .menu .enlace { font-size: .74rem; letter-spacing: -.015em; } }
 @media (max-width: 350px) { .menu { padding-inline: 2px; } .menu .enlace { font-size: .68rem; letter-spacing: -.03em; } }
-@media (max-width: 1400px) and (min-width: 1341px) { .menu .enlace { padding: 0 9px; gap: 6px; } }
 
 /* Vehículos: apaisados, con el logo de la marca */
 .auto-dibujo { display: block; flex: none; border-radius: 12px; }

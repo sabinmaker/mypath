@@ -9,7 +9,7 @@ import { arbol, nube, p, r, revuelto, vehiculo } from './formas';
 import { BULTO } from './realce';
 import { preparar } from './revelado';
 
-const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia']];
+const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['redes', 'Redes'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia']];
 
 const LEJOS = (() => {
   const az = revuelto(4242);
@@ -19,7 +19,7 @@ const LEJOS = (() => {
   return s + p('M0 118Q190 96 400 114T780 106V170H0Z', '#8fc58b');
 })();
 
-/** Rellena la última calle cuando sobran solares. */
+/** Rellena la última calle en el móvil, donde sobran dos solares. */
 const PARQUE = arbol(40, 108, 0.9) + arbol(118, 110, 1.1) + arbol(84, 104, 0.6) + r(62, 92, 34, 4, '#8b6443', 1) + r(62, 84, 34, 4, '#a5703f', 1) + r(66, 96, 3, 10, '#46525c') + r(89, 96, 3, 10, '#46525c');
 const Parque = () => <span className="parque" aria-hidden><Dibujo vista="0 0 160 110" s={PARQUE} bulto={BULTO.edificio} /></span>;
 
@@ -63,7 +63,7 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
           {!elegida && sitio('oficio', EDIFICIOS[oficio], oficio === 'colegio' ? 'Tu colegio' : oficio === 'universidad' ? 'Tus estudios' : 'Tu trabajo', () => alIr('profesional'))}
           {NOMBRES.slice(1).map(edificio)}
           {!elegida && sitio('salud', EDIFICIOS.salud, 'Hospital', () => alIr('salud'), { nota: aviso.salud })}
-          {!elegida && <Parque />}
+          {!elegida && <><Parque /><Parque /></>}
         </div>
         {!elegida && <><Dibujo clase="trafico uno" vista="0 -10 130 72" s={vehiculo('coche', '#d8434e')} bulto={BULTO.vehiculo} /><Dibujo clase="trafico dos" vista="0 -22 136 84" s={vehiculo('furgoneta', '#f8fbfe')} bulto={BULTO.vehiculo} /></>}
       </div>

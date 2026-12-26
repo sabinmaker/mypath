@@ -21,6 +21,7 @@ import { Energia, Fila, Gasto, propio } from './actividades/piezas';
 import { Planes } from './actividades/Planes';
 import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
+import { Redes } from './Redes';
 import { AvisoPendiente } from './LoUltimo';
 import { Casa } from './patrimonio/Casa';
 import { Inversion } from './patrimonio/Inversion';
@@ -30,7 +31,7 @@ import type { Descanso } from '../../datos/descanso';
 import { Estampa } from '../Estampa';
 import { DE_AFICION, DE_GRUPO_AFICION } from '../estampas/tablas';
 
-export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'idiomas' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
+export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'idiomas' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'redes' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
 /** Las que mueven dinero y no gastan energía. */
 const DE_DINERO: ParteActividades[] = ['casa', 'inversiones', 'loteria'];
 const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'idiomas', 'deporte', 'viajes', 'casino', 'concursos'];
@@ -107,7 +108,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
   return (
     <div className="lista actividades">
       <Ciudad mundo={mundo} elegida={parte} alElegir={abrir} alIr={alIr} />
-      {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
+      {ultimas.length > 0 && parte !== 'redes' && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
       {(!parte || CON_ENERGIA.includes(parte)) && !protagonista(mundo).fallecimiento && <Energia mundo={mundo} alDescansar={acciones.alDescansar} />}
       {parte && DE_DINERO.includes(parte) && (
         <div className="lista patrimonio">
@@ -116,7 +117,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'redes' ? <Redes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

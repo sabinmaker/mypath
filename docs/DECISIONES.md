@@ -941,6 +941,18 @@ Es la única sección con colores y letra propios, iguales en claro y en oscuro.
 ### D-234. Trabajo y deporte juntos
 Quien vive del deporte lo tiene todo en «Trabajo»: contrato, sueldo, nivel y liga arriba, y plegados el entrenamiento, el vestuario, la selección, las competiciones y lo demás. «Deporte», en Actividades, queda para quien aún no es profesional.
 
+### D-235. Redes y pódcast
+Por petición del usuario, las redes se abren desde dos sitios: su pestaña y un edificio en «Qué hacer». El pódcast es una plataforma más, junto a las redes, con un logotipo dibujado para el juego.
+
+### D-236. Quien no puede pagarlo
+Por petición del usuario. En los planes de 90 € o más por persona (precio de España) y en todos los viajes, cada acompañante mira lo que gana y lo que tiene ahorrado; si no le llega, no va y sale una decisión: pagar su parte, invitar a todo el mundo, ir sin esa persona o dejarlo. A quien depende de su casa se lo pagan en casa. Si marcas «Invito yo», no se pregunta. Los viajes admiten «toda tu familia» (padres, hermanos y demás), no solo pareja e hijos.
+
+### D-237. Cruceros
+Por petición del usuario. En Viajes se elige entre ir a un país o ir de crucero: diez rutas y cinco camarotes, del interior a la suite de lujo. El precio incluye traslado, camarote y comidas. Es un viaje más: cuenta para los países visitados, tiene sus propios imprevistos y sirve lo de invitar a quien no puede pagarlo (D-236).
+
+### D-238. El año, a la vista
+Por petición del usuario, el menú y el título de la pantalla principal dicen «Este año, 2060». En el menú del móvil, donde no cabe, sigue siendo «Este año».
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

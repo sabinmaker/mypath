@@ -15,7 +15,7 @@ export function Postales({ mundo }: { mundo: Mundo }) {
   const yo = protagonista(mundo), { viajes } = mundo.datos.ocio;
   return (
     <ul className="postales" aria-label="Postales de tus viajes">
-      {viajes.slice(-6).reverse().map((v, i) => { const edad = Math.max(0, v.anio - yo.nacimiento.anio); return <li key={`${v.anio}-${i}`}><Escenario lugar={escenarioDe(v.lugar, v.paisId, viajes.length - i)} gente={[figura(mundo, yo.id, edad)]} /><strong>{v.lugar}</strong><small>Con {edad} años</small></li>; })}
+      {viajes.slice(-6).reverse().map((v, i) => { const edad = Math.max(0, v.anio - yo.nacimiento.anio); return <li key={`${v.anio}-${i}`}><Escenario lugar={v.crucero ? 'crucero' : escenarioDe(v.lugar, v.paisId, viajes.length - i)} gente={[figura(mundo, yo.id, edad)]} /><strong>{v.lugar}</strong><small>Con {edad} años</small></li>; })}
     </ul>
   );
 }

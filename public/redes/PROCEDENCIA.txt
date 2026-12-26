@@ -7,3 +7,5 @@ instagram.svg   Instagram logo 2022. Marca de Meta.
 tiktok.svg      TikTok logo, tomado de tiktok.com. Marca de TikTok. Está encuadrado en el icono; los trazos no cambian.
 x.svg           X logo 2023, tomado de x.com. Marca de X Corp.
 facebook.svg    2023 Facebook icon. Marca de Meta.
+
+podcast.svg     Dibujo propio del juego. No es la marca de nadie.

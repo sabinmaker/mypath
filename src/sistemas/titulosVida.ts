@@ -1,4 +1,5 @@
 /** El título con el que se recuerda una vida. Sale solo de lo que pasó: no guarda nada en la partida. */
+import { paisesVisitados } from './viajes';
 import { ciudadPorId } from '../datos/paises';
 import { tituloPorId } from '../datos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -26,7 +27,7 @@ export function balanceDe(mundo: Mundo): Balance {
     edad: yo.fallecimiento?.edad ?? edadDe(mundo, yo), hijos: hijos.length, nietos: hijos.reduce((n, h) => n + hijosDe(mundo, h.id).length, 0),
     bodas: bodas.length, divorcios: bodas.filter((x) => x.fin === 'ruptura').length, amor: Math.max(0, ...mias.map((x) => (x.hasta ?? fin) - x.desde)),
     amigos: Object.entries(d.vinculos.con).filter(([id, v]) => v.cercania >= 45 && mundo.personas[id] && !mundo.personas[id]!.fallecimiento).length,
-    patrimonio: patrimonioNeto(mundo), paises: new Set(d.ocio.viajes.map((v) => v.paisId)).size, vividos: new Set(d.residencia.historial.map((x) => ciudadPorId(x.ciudadId).paisId)).size,
+    patrimonio: patrimonioNeto(mundo), paises: paisesVisitados(mundo).size, vividos: new Set(d.residencia.historial.map((x) => ciudadPorId(x.ciudadId).paisId)).size,
     libros: de(['escritor']).length, discos: d.obras.hechas.filter((o) => o.arte === 'musico' && o.genero).length, peliculas: de(['actor', 'cineasta']).filter((o) => o.tipo !== 'anuncio').length, obras: d.obras.hechas.length, premios: premiosDe(mundo).length,
     condenas: d.justicia.historial.filter((x) => x.resultado !== 'absuelto').length, prision: d.justicia.historial.filter((x) => x.resultado === 'prision').reduce((n, x) => n + x.anios, 0), golpes: d.justicia.golpes,
     empresas: d.empresas.tuyas.length + d.empresas.pasadas.length, mascotas: d.mascotas.tuyas.length + d.mascotas.recordadas.length, logros: d.ocio.logros.length,

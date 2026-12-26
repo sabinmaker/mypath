@@ -39,7 +39,7 @@ export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) 
   return (
     <div className="este-anio">
       <section className="sucesos" aria-live="polite">
-        <h2>Este año</h2>
+        <h2>Este año, {mundo.anio}</h2>
         {entradas.length > 0
           ? <ul>{entradas.map((e, i) => <li key={i} className={e.importante ? 'importante' : undefined}>{e.decision && <span>{e.decision}</span>}{e.texto}</li>)}</ul>
           : <p className="tranquilo">{pendiente ? 'El año depende de lo que decidas.' : 'Un año tranquilo, sin nada que contar.'}</p>}

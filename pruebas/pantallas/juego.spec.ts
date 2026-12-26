@@ -1095,7 +1095,7 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
   await ir(page, 'Redes sociales');
   const redes = page.getByRole('group', { name: 'Plataformas' });
-  await expect(redes.getByRole('button')).toHaveCount(6);
+  await expect(redes.getByRole('button')).toHaveCount(7);
   await expect.poll(() => redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
 
   await redes.getByRole('button', { name: 'TikTok' }).click();
@@ -1436,7 +1436,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await abrirPartida(page, 'colegial');
   await ir(page, 'Actividades');
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
-  await expect(ciudad.getByRole('button')).toHaveCount(15);
+  await expect(ciudad.getByRole('button')).toHaveCount(16);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
   await expect(page.getByRole('heading', { name: 'Casa de tu familia' })).toBeVisible();
   // Quien vive contigo se ve y se puede tocar.
@@ -2354,4 +2354,93 @@ test('con fama salen la barra dorada y las citas con gente famosa', async ({ pag
   await sinDesbordes(page);
   await reveladas(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-049-famoso.png` });
+});
+
+test('las redes se abren también desde la ciudad, y el pódcast está entre las plataformas', async ({ page }, info) => {
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-0491-${n}.png`, fullPage: true });
+  await abrirCon(page, 'solteria', () => {});
+  await libre(page);
+  await ir(page, 'Actividades');
+  await sinDesbordes(page);
+  await foto('1-ciudad');
+  await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Redes', exact: true }).click();
+  await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: /^Pódcast/ }).click();
+  await page.getByRole('button', { name: 'Crear el pódcast' }).click();
+  await cerrarCuadros(page);
+  await page.getByRole('button', { name: 'Grabar episodio' }).click();
+  await cerrarCuadros(page);
+  await expect(page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: /^Pódcast.*oyentes/ })).toHaveAttribute('aria-pressed', 'true');
+  // El número de oyentes se lee sobre el blanco.
+  expect(await page.locator('.de-podcast small').evaluate((e) => getComputedStyle(e).color)).toBe(await page.locator('.plataformas button[aria-pressed=false] small').first().evaluate((e) => getComputedStyle(e).color));
+  await sinDesbordes(page);
+  await foto('2-podcast');
+});
+
+test('si alguien no puede pagar un plan caro, se le puede invitar', async ({ page }, info) => {
+  await abrirCon(page, 'solteria', (m) => {
+    m.datos.dinero.efectivo = 9_000_000; m.datos.energia.valor = 100; m.datos.energia.veces = {};
+    for (const id of Object.keys(m.personas)) { const r = m.datos.riqueza[id], e = m.datos.ocupaciones.de[id]?.empleo; if (r) r.ahorros = 0; if (e) e.sueldo = 0; }
+  });
+  await libre(page);
+  await ir(page, 'Actividades');
+  const calle = page.getByRole('group', { name: 'Partes de las actividades' });
+  await calle.getByRole('button', { name: 'Viajes', exact: true }).click();
+  await expect(page.getByLabel('Compañía').locator('option', { hasText: 'Con toda tu familia' })).toHaveCount(1);
+  await page.getByLabel('Compañía').selectOption('parientes');
+  await expect(page.getByLabel('Invito yo')).toBeVisible();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-viaje.png`, fullPage: true });
+  await calle.getByRole('button', { name: 'Planes', exact: true }).click();
+  await page.getByLabel('Compañía').first().selectOption('grupo:familia');
+  await page.getByRole('group', { name: 'Tipo de plan' }).getByRole('button', { name: 'Restaurantes' }).click();
+  await page.getByRole('button', { name: /^Restaurante de lujo/ }).click();
+  await expect(page.getByText('Se sale de presupuesto')).toBeVisible();
+  await sinDesbordes(page);
+  await reveladas(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-decision.png`, fullPage: true });
+  await page.getByRole('button', { name: /invitas tú|^Pagar lo de/ }).click();
+  await cerrarCuadros(page);
+  await expect(page.getByText('Se sale de presupuesto')).toHaveCount(0);
+});
+
+test('se puede ir de crucero, y cada camarote tiene su precio', async ({ page }, info) => {
+  await abrirCon(page, 'solteria', (m) => { m.datos.dinero.efectivo = 9_000_000; m.datos.energia.valor = 100; m.datos.energia.veces = {}; });
+  await libre(page);
+  await ir(page, 'Actividades');
+  await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Viajes', exact: true }).click();
+  await page.getByRole('button', { name: 'De crucero' }).click();
+  await expect(page.getByRole('group', { name: 'Crucero', exact: true }).getByRole('button')).toHaveCount(10);
+  await page.getByRole('button', { name: 'Caribe', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Camarote' }).getByRole('button')).toHaveCount(5);
+  await page.getByRole('button', { name: /^Con balcón/ }).click();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-crucero.png`, fullPage: true });
+  await page.getByRole('button', { name: /^Embarcar/ }).click();
+  await cerrarCuadros(page);
+  await libre(page);
+  await expect(page.getByText('Crucero por el Caribe').first()).toBeVisible();
+  await reveladas(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-postal.png`, fullPage: true });
+});
+
+test('el año en el que estás se ve en la pantalla principal', async ({ page }, info) => {
+  await abrirCon(page, 'solteria', () => {});
+  await libre(page);
+  await ir(page, 'Este año');
+  await expect(page.getByRole('heading', { name: /^Este año, 20\d\d$/ })).toBeVisible();
+  await sinDesbordes(page);
+  await reveladas(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-anio.png` });
+});
+
+test('el menú con el año cabe en cualquier ancho de ordenador', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc');
+  await abrirCon(page, 'solteria', () => {});
+  await libre(page);
+  for (let width = 905; width <= 1940; width += 15) {
+    await page.setViewportSize({ width, height: 800 });
+    await sinDesbordes(page);
+    const chocan = await page.evaluate(() => { const a = document.querySelector('.menu')!, b = document.querySelector('.utiles')!; return a.scrollWidth > a.clientWidth + 1 || a.lastElementChild!.getBoundingClientRect().right > b.getBoundingClientRect().left + 1; });
+    expect(chocan, `a ${width}`).toBe(false);
+  }
 });

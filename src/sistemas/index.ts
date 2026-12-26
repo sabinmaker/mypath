@@ -35,6 +35,7 @@ import { celebraciones } from './celebraciones';
 import { hijos } from './hijos';
 import { rivales } from './rivales';
 import { anfitrion } from './anfitrion';
+import { invitar } from './invitar';
 import { podcast } from './podcast';
 import type { Comida, FiestaCasa } from '../datos/anfitrion';
 import type { Enfoque, TemaPodcast } from '../datos/podcast';
@@ -139,7 +140,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -184,8 +185,8 @@ export const retirarAdopcion = (mundo: Mundo): Mundo => motor.enviar(mundo, 'ado
 /** Un plan en grupo. */
 export const quedar = (mundo: Mundo, grupo: Cuadrilla): Mundo => motor.enviar(mundo, 'gente.quedar', { grupo });
 export const practicar = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ocio.aficion', { id });
-export const hacerPlan = (mundo: Mundo, id: string, con: string | null, invita = false): Mundo => motor.enviar(mundo, 'ocio.plan', { id, con, invita });
-export const viajar = (mundo: Mundo, plan: PlanViaje): Mundo => motor.enviar(mundo, 'ocio.viaje', plan);
+export const hacerPlan = (mundo: Mundo, id: string, con: string | null, invita = false): Mundo => invita || id === 'fiesta' ? motor.enviar(mundo, 'ocio.plan', { id, con, invita }) : motor.enviar(mundo, 'invitar.plan', { id, con });
+export const viajar = (mundo: Mundo, plan: PlanViaje): Mundo => motor.enviar(mundo, 'invitar.viaje', plan);
 export const adoptarMascota = (mundo: Mundo, especie: Especie, via: ViaMascota = 'adopcion', raza?: string, nombre?: string, animal?: string): Mundo => motor.enviar(mundo, 'mascota.adoptar', { ...(animal && { animal }), especie, via, ...(raza && { raza }), ...(nombre && { nombre }) });
 export const nombrarMascota = (mundo: Mundo, id: number, nombre: string): Mundo => motor.enviar(mundo, 'mascota.nombrar', { id, nombre });
 export const cuidarMascota = (mundo: Mundo, id: number, cuidado: CuidadoMascota): Mundo => motor.enviar(mundo, 'mascota.cuidar', { id, cuidado });

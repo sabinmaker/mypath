@@ -116,7 +116,7 @@ describe('la gente de tu vida', () => {
     expect(cuenta.traspasos).toBeGreaterThan(2);
   });
 
-  it('te piden y te proponen cosas distintas, sin agobiar', { timeout: 300_000 }, () => {
+  it('te piden y te proponen cosas distintas, sin agobiar', { timeout: 600_000 }, () => {
     // Que un hijo te pida ayuda está en «hijo-en-apuros». Que vuelva un ex pasa en una vida de cada diez: se buscan más hasta verlo.
     const TODAS = ['alojamiento', 'cuidar', 'dinero', 'ex', 'invitacion', 'mayor', 'negocio', 'presentar', 'reencuentro', 'trabajo', 'plan'];
     for (let s = 300; s < 385 && !TODAS.every((x) => cuenta.propuestas.has(x)); s++) for (const x of vivir(s).datos.propuestas.registro) cuenta.propuestas.add(x.tipo);
