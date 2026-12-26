@@ -830,6 +830,39 @@ Pedido por el usuario. Desde los 18 años para cualquiera, y no existe donde las
 ### D-197. Sin noches con quien fue pareja de tus padres
 Fallo corregido. Quedaba un hueco de D-190.
 
+### D-198. Dejar de ser amigos y romper
+Pedido por el usuario. Los dos botones están siempre a la vista en la ficha, fuera de «Ver todas», y se pueden usar aunque ya no quepan más planes ese año. Quien deja de ser tu amigo puede entenderlo, dolerse o enfadarse. Con alguien de clase o del trabajo seguís coincidiendo. Romper ya existía, pero estaba escondido.
+
+### D-199. Barras de colores
+Pedido por el usuario. Todas las barras de nivel usan verde (75 o más), amarillo (50), naranja (25) y rojo. En las que lo malo es que estén altas, como el estrés, va al revés. Tus casas tienen ahora barra de estado.
+
+### D-200. Afinidad en familia y hasta 100
+Pedido por el usuario. Un día con toda la familia, o con todos los amigos, sube la afinidad con cada uno, salvo con quien siga muy enfadado, y el cuadro lo enseña. Un buen rato suma como poco 2,5 puntos, también por encima de 90.
+
+### D-201. Insultar y pegarse
+Pedido por el usuario. Se puede insultar a cualquiera, también a tu personal, y siempre baja la relación. Pegarse solo se puede con hermanos y con gente de tu clase, desde los 4 años, y nunca un adulto con un menor (en un mismo curso se admite un año de diferencia). Después se decide qué hacer. En el colegio cuenta como falta y puede acabar en expulsión; en la universidad, en expediente. Se cuenta en una frase, sin detalles.
+
+### D-202. Peleas que surgen en clase
+Pedido por el usuario. Alguien de clase puede buscarte: un 9 % de probabilidad al año en el colegio y el instituto, y un 2,5 % en estudios superiores. Se puede ir uno, hablarlo, avisar o pegarse. Si se pega, se elige con qué (puñetazo, patada, rodillazo, codazo, bofetada o empujón) y dónde, y hasta el último momento se puede parar. Vale también para las peleas que empieza el jugador, con hermanos o con gente de clase. Los menores de 10 años no tienen codazo ni rodillazo. Cada opción lleva su dibujo. Un golpe en la cara trae más castigo. Todo se cuenta en una frase, sin heridas a la vista.
+
+### D-203. Con quién se hacen los planes
+Pedido por el usuario. En Planes, la compañía solo ofrece familia, pareja, amigos y conocidos. La gente de clase y del trabajo no sale, ni suelta ni en «Con todo el mundo», salvo que ya sea amiga.
+
+### D-204. Tus padres os llevan de viaje
+Pedido por el usuario, sin que sea frecuente. Entre los 4 y los 17 años, solo si en casa se vive con holgura: un 5,5 % cada año y al menos cuatro años entre viaje y viaje. Se elige entre dos destinos o el propio país; desde los 12 se puede no ir. Lo pagan ellos. Van los padres (o uno, si no siguen juntos) y los hermanos menores, y al volver sale un cuadro.
+
+### D-205. Comprar o adoptar una mascota
+Pedido por el usuario. Son dos partes separadas. Al comprarla, o al pedirla en casa de pequeño, se eligen el animal, la raza y el nombre. Al adoptar se ven animales concretos de la protectora: especie, sexo, edad en meses o años, carácter, salud y si es de raza, mezcla o sin raza. La lista dura un año, sale de la semilla y no se guarda; solo se apunta a quién te has llevado. En casa pueden decir que no a ese animal (y se puede pedir otro ese año) o que no quieren ninguno; cuanto más se insiste, antes se cierra el tema.
+
+### D-206. Mejores amigos
+Pedido por el usuario. Con 75 o más de afinidad se puede pedir a un amigo que seáis mejores amigos, o te lo puede pedir él (un 10 % al año si hay alguien así). Si se acepta, sube la relación; si se rechaza, baja. Máximo dos. Se deja de serlo si la afinidad cae de 60 o se acaba la amistad. Antes la etiqueta salía sola con 80: ahora ahí pone «gran amigo».
+
+### D-207. El diario se queda como lo dejes
+Pedido por el usuario. En Tú, si se pliega el diario, sigue plegado al volver. Se recuerda en el navegador, no en la partida.
+
+### D-208. Qué pesa en las notas
+Elegido por el usuario. La inteligencia pesa poco en primaria, más en el instituto y, en la universidad, según lo difícil que sea la carrera. Esforzarse lleva al notable; por encima del 8 cada décima cuesta más, salvo con mucha inteligencia o con talento para el estudio y disciplina, que llevan al 9 sin problema.
+
 ## Pendientes
 
 ### P-10. Secretos e inquilinos

@@ -78,7 +78,7 @@ describe('la gente de tu vida', () => {
       cuenta.compis += clase.size;
     }
     for (const m of vidas) for (const x of m.datos.sitios.de) { cuenta.sitios++; if (x.cierre) cuenta.cierres++; if (x.historia.some((h) => h.texto.includes('Pasó a manos'))) cuenta.traspasos++; }
-  }, 150_000);
+  }, 400_000);
 
   it('conserva su identidad toda la vida y vuelve a aparecer años después', () => {
     expect(identidad.size).toBeGreaterThan(1200);

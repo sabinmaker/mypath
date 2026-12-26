@@ -16,6 +16,7 @@ import { Opciones } from '../../Opciones';
 import { fachada } from '../../escenas/casas';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
+import { Medidor } from '../../Medidor';
 import { Datos, Fila, palabraEstado, porcentaje, propio, type PropsPatrimonio } from './piezas';
 
 /** Cómo se ve por fuera. */
@@ -152,7 +153,8 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
                 <article key={v.id}>
                   <Fachada de={v} />
                   <header><h3>{describirCasa(v)}</h3><b>{enMoneda(mundo, valorCasa(mundo, v))}</b></header>
-                  <p>{ciudad}. {v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? `Alquilada por ${enMoneda(mundo, alquilerCasa(mundo, v) / 12)} al mes` : 'Vacía'}. {palabraEstado(v.estado)}. {antiguedad(mundo, v)}.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}</p>
+                  <p>{ciudad}. {v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? `Alquilada por ${enMoneda(mundo, alquilerCasa(mundo, v) / 12)} al mes` : 'Vacía'}. {antiguedad(mundo, v)}.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}</p>
+                  <div className="desgaste"><Medidor nombre="Estado" valor={Math.round(v.estado)} texto={palabraEstado(v.estado)} /></div>
                   {v.hipoteca && <p>Quedan {enMoneda(mundo, falta)} de hipoteca. {v.con ? 'Tu parte son ' : 'Pagas '}{enMoneda(mundo, (v.hipoteca.cuota * tuParte(v)) / 12)} al mes.</p>}
                   {viva && (
                     <div className="opciones">

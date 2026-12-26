@@ -99,7 +99,7 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mund
     <div className="perfil">
       <Libro mundo={mundo} />
       <div className="plegables">
-        <Plegable titulo="Diario" abierto={inicio === 'diario'}><Diario mundo={mundo} /></Plegable>
+        <Plegable titulo="Diario" recuerda="diario" abierto={inicio === 'diario'}><Diario mundo={mundo} /></Plegable>
         <Plegable titulo="Cómo has cambiado">
           <Album mundo={mundo} id={yo.id} />
           <dl className="datos">

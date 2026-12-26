@@ -33,6 +33,8 @@ export interface FichaAccion {
   ayuda?: string[];
   /** Rasgos de la otra persona con los que entra peor. */
   molesta?: string[];
+  /** Lo que baja la relación aunque se lo tome con calma: siempre hace daño. */
+  duele?: number;
   /** Lo que deja en un hijo que aún crece. */
   cria?: Cria;
   /** Lo que aprende la otra persona, si es tu hijo. */
@@ -310,6 +312,7 @@ export const ACCIONES: FichaAccion[] = [
 export const PASOS: Record<string, string> = {
   cuidar: 'Cuidarle en su enfermedad',
   amistad: 'Pedirle ser amigos',
+  mejoramigo: 'Pedirle ser mejores amigos',
   salir: 'Pedirle salir',
   suegros: 'Conocer a su familia',
   convivir: 'Proponer vivir juntos',
@@ -330,10 +333,12 @@ export const PASOS: Record<string, string> = {
   contarsecreto: 'Contarle lo de tu despedida',
   volverjuntos: 'Volver a vivir juntos',
   separarse: 'Daros un tiempo separados',
-  romper: 'Terminar la relación',
+  romper: 'Romper con tu pareja',
+  finamistad: 'Dejar de ser amigos',
   bloquear: 'Bloquear',
   desbloquear: 'Desbloquear',
   alejarse: 'Cortar el contacto',
+  pelearse: 'Una pelea',
 };
 /** Exigen verse en persona. */
-export const PASOS_PRESENCIALES = new Set(['salir', 'intimidad', 'intimidadSin', 'hijo', 'aventura', 'suegros', 'volverjuntos', 'convivir', 'trio']);
+export const PASOS_PRESENCIALES = new Set(['pelearse', 'salir', 'intimidad', 'intimidadSin', 'hijo', 'aventura', 'suegros', 'volverjuntos', 'convivir', 'trio']);

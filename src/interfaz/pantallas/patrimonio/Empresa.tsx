@@ -12,7 +12,7 @@ import { Dialogo } from '../../Dialogo';
 import { Estampa } from '../../Estampa';
 import { estampaPlato } from '../../estampas/platos';
 import { queSois, tratoDe } from '../../../sistemas/trato-equipo';
-import { Medidor, palabra } from '../../Medidor';
+import { colorNivel, Medidor, palabra } from '../../Medidor';
 import { Plegable } from '../../Plegable';
 import { probable } from '../Empleo';
 import { Fila, propio, type PropsPatrimonio } from './piezas';
@@ -66,12 +66,11 @@ export function Oferta({ mundo, alCambiar, e }: Props) {
   );
 }
 
-const tono = (n: number) => (n >= 60 ? 'verde' : n >= 40 ? 'ambar' : 'rojo');
-/** La línea de rendimiento: verde si va bien, amarilla si va justo y roja si va mal. */
+/** La línea de rendimiento, con los mismos colores que las demás barras. */
 export const Rinde = ({ t }: { t: Pick<Trabajador, 'nombre' | 'rinde'> }) => (
-  <div className={`rinde ${tono(t.rinde)}`}><span>Rendimiento</span><b>{palabraRinde(t.rinde)}, {t.rinde}</b><div role="meter" aria-label={`Rendimiento de ${t.nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.rinde} aria-valuetext={`${t.rinde} de 100, ${palabraRinde(t.rinde)}`}><i style={{ transform: `scaleX(${t.rinde / 100})` }} /></div></div>
+  <div className="rinde"><span>Rendimiento</span><b>{palabraRinde(t.rinde)}, {t.rinde}</b><div role="meter" aria-label={`Rendimiento de ${t.nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.rinde} aria-valuetext={`${t.rinde} de 100, ${palabraRinde(t.rinde)}`}><i data-nivel={colorNivel(t.rinde)} style={{ transform: `scaleX(${t.rinde / 100})` }} /></div></div>
 );
-const ORDEN: ConPersonal[] = ['conversar', 'cumplido', 'subir', 'motivar', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'bajar', 'despedir'];
+const ORDEN: ConPersonal[] = ['conversar', 'cumplido', 'subir', 'motivar', 'felicitar', 'formar', 'hablar', 'ascender', 'exigir', 'insultar', 'bajar', 'despedir'];
 
 /** La gente de la empresa. Hablando y con algún cumplido se puede llegar a una amistad, o a algo más. */
 export function Equipo({ mundo, alCambiar, e }: Props) {

@@ -30,8 +30,8 @@ it('se puede pedir ser amigos aunque ya se haya hecho todo lo del año', () => {
   m = structuredClone(m); vinculoCon(m, id)!.cercania = 40; delete vinculoCon(m, id)!.enemistad;
   expect(agotadas(m, id)).toBe(true);
   expect(accionesCon(m, id).map((a) => a.id)).toEqual(['amistad']);
-  // Se pregunta una vez al año, y después no queda nada.
-  expect(accionesCon(resolver(actuar(m, id, 'amistad')), id)).toEqual([]);
+  // Se pregunta una vez al año, y después solo queda dejarlo, si os habéis hecho amigos.
+  expect(accionesCon(resolver(actuar(m, id, 'amistad')), id).filter((a) => a.id !== 'finamistad')).toEqual([]);
 });
 
 /** Pasan los años hasta que se plantea algo, sin hacer caso a nadie. */

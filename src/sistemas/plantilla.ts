@@ -13,7 +13,7 @@ import { sortearApellidos, sortearCultura, sortearNombre } from './nombres';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda, segunGenero } from './textos';
-import { contestar, dejaDeTrabajar, tratarTrabajador } from './trato-equipo';
+import { contestar, dejaDeTrabajar, tratarTrabajador, tratoDe } from './trato-equipo';
 
 export interface Trabajador { nombre: string; sexo: Sexo; nacido: number; puesto: string; desde: number; /** De 0 a 100. */ rinde: number; animo: number; /** 1 es lo corriente en su puesto. */ sueldo: number; jefe?: true; /** Lo que ya has hecho con esta persona este año. */ hecho?: { anio: number; que: ConPersonal[] }; /** Ya sabes lo que le mueve. */ sabes?: true; /** Lo bien que os lleváis, mientras solo os une el trabajo. */ trato?: number; /** Quién es en tu vida, desde que sois amigos. */ id?: string }
 export interface LoPropio { cocina?: Cocina; oferta?: string[]; /** Lo que se vendió de cada cosa el último año, en dinero. */ vendido?: Record<string, number>; equipo?: Trabajador[]; jugadas?: Record<string, number> }
@@ -232,6 +232,10 @@ export const plantilla: Sistema = {
         for (const o of equipo) if (o !== t && azar.ocurre(0.12)) o.animo = Math.max(0, o.animo - 4);
       } else if (que === 'bajar') {
         t.sueldo = Math.round((t.sueldo - 0.08) * 100) / 100; pon(-azar.entero(5, 12), -azar.entero(18, 28)); di('Has bajado el sueldo a {t}. Ha dicho «vale» de una forma que no era «vale».');
+      } else if (que === 'insultar') {
+        pon(-azar.entero(3, 7), -azar.entero(14, 24)); di('Has insultado a {t} delante del equipo. Nadie ha levantado la vista de la mesa.');
+        if (t.id) ctx.emitir('vinculo.cambia', { personaId: t.id, cercania: -14 }); else t.trato = Math.round(limitar(tratoDe(mundo, t) - 14));
+        for (const o of equipo) if (o !== t) o.animo = Math.max(0, o.animo - 3);
       } else if (que === 'conversar' || que === 'cumplido') tratarTrabajador(ctx, e, t, que, di);
       else if (que === 'felicitar') { const cansa = t.animo > 85; pon(azar.entero(1, 4), cansa ? 2 : azar.entero(7, 13)); di('Le has dicho a {t} delante de todos que su trabajo se nota. Se ha puesto [rojo|roja] como un tomate.'); }
       else if (que === 'motivar') {

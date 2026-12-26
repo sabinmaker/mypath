@@ -6,7 +6,7 @@ import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { hacerPlan } from '../../../sistemas';
 import { costeEnergia, vecesHecho } from '../../../sistemas/energia';
-import { acompanantes, conQuien, costePlan, motivoNoPlan, reqPlan } from '../../../sistemas/ocio';
+import { acompanantes, companiaDe, costePlan, motivoNoPlan, reqPlan } from '../../../sistemas/ocio';
 import { esHabitual, sitiosCerrados, tusSitios } from '../../../sistemas/sitios';
 import { etiqueta, vinculoCon } from '../../../sistemas/vinculos';
 import { Hitos } from '../Pasado';
@@ -46,7 +46,7 @@ export function Planes(props: Props) {
   const posibles = PLANES.filter((p) => aparecido('plan', p.id, mundo.anio) && edad >= p.edad[0] && edad <= p.edad[1]);
   const categorias = (Object.keys(CATEGORIAS_PLAN) as CategoriaPlan[]).filter((c) => posibles.some((p) => p.categoria === c));
   const categoria = elegida && categorias.includes(elegida) ? elegida : categorias.includes('cultura') ? 'cultura' : categorias[0];
-  const gente = conQuien(mundo), grupos = (Object.keys(GRUPOS) as Grupo[]).filter((g) => posibles.some((p) => acompanantes(mundo, p.id, g).length > 1));
+  const gente = companiaDe(mundo), grupos = (Object.keys(GRUPOS) as Grupo[]).filter((g) => g !== 'grupo:companeros' && posibles.some((p) => acompanantes(mundo, p.id, g).length > 1));
   const quien = gente.includes(con) || (esGrupo(con) && grupos.includes(con)) ? con : null;
   const fila = (p: FichaPlan) => {
     const van = acompanantes(mundo, p.id, quien).length, pago = invita && !!quien, hecho = vecesHecho(mundo, `plan:${p.id}`), boton = hecho ? 'Repetir' : 'Hacerlo';

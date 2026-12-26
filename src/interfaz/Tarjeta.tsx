@@ -6,6 +6,7 @@ import { lejosDeTi } from '../sistemas/residencia';
 import { procedencia } from '../sistemas/parentesco';
 import { etiqueta, vinculoCon } from '../sistemas/vinculos';
 import { Bandera } from './Bandera';
+import { colorNivel } from './Medidor';
 import { Retrato } from './Retrato';
 import { enBreve, mayuscula, textoEdad } from './textos';
 
@@ -21,7 +22,7 @@ export function Tarjeta({ mundo, id, alAbrir, fila }: { mundo: Mundo; id: string
         <small>{mayuscula(etiqueta(mundo, id))}, {textoEdad(mundo, p).toLowerCase()}{!p.fallecimiento && lejosDeTi(mundo, id) ? <>, en {ciudadPorId(p.ciudadId).nombre}{p.paisId !== protagonista(mundo).paisId && <> <Bandera pais={p.paisId} /></>}</> : ''}{!p.fallecimiento && graveDe(mundo, id) ? '. En tratamiento' : ''}</small>
         {viene && <small className="viene">{mayuscula(viene.frase)}</small>}
         {enBreve(mundo, p) && <small className="en-breve">{enBreve(mundo, p)}</small>}
-        {v && !p.fallecimiento && <i className="cercania" title={`Afinidad: ${Math.round(v.cercania)} de 100`}><i style={{ width: `${v.cercania}%` }} /></i>}
+        {v && !p.fallecimiento && <i className="cercania" title={`Afinidad: ${Math.round(v.cercania)} de 100`}><i data-nivel={colorNivel(v.cercania)} style={{ width: `${v.cercania}%` }} /></i>}
       </span>
     </button>
   );

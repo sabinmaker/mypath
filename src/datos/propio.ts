@@ -209,6 +209,7 @@ export const CON_EL_PERSONAL = {
   hablar: { nombre: 'Preguntar qué le pasa', detalle: 'Para entender por qué rinde así' },
   exigir: { nombre: 'Llamarle la atención', detalle: 'Puede espabilar o quemarse' },
   ascender: { nombre: 'Ponerle de encargado', detalle: 'Cobra más y tira de los demás' },
+  insultar: { nombre: 'Insultarle', detalle: 'Baja vuestra relación y sus ganas de trabajar' },
   bajar: { nombre: 'Bajarle el sueldo', detalle: 'Ahorras, y se lo toma mal' },
   despedir: { nombre: 'Despedir', detalle: 'Se paga de la caja de la empresa' },
 } as const;

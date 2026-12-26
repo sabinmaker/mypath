@@ -36,7 +36,7 @@ export function Escena({ mundo, id, cambios }: { mundo: Mundo; id: string; cambi
             <Medidor nombre="Salud" suma={suma('salud')} valor={salud} texto={palabra(salud, ['Muy buena', 'Buena', 'Delicada', 'Crítica'])} />
             <Medidor nombre="Felicidad" suma={suma('felicidad')} valor={felicidad} texto={palabra(felicidad, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} />
             <Medidor nombre="Energía" suma={suma('energia')} valor={energia} texto={palabra(energia, ['Plena', 'Buena', 'Poca', 'Casi nada'])} />
-            <Medidor nombre="Estrés" suma={suma('estres')} valor={estres} texto={palabraEstres(estres)} />
+            <Medidor nombre="Estrés" suma={suma('estres')} valor={estres} texto={palabraEstres(estres)} alReves />
           </div>
         ) : (
           <div className="medidores">

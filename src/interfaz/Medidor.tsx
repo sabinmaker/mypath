@@ -3,13 +3,16 @@ export const palabra = (valor: number, escala: [string, string, string, string])
 /** En el estrés, más es peor. */
 export const palabraEstres = (valor: number) => palabra(valor, ['Al límite', 'Alto', 'Llevadero', 'Bajo']);
 
+/** El color de una barra: verde arriba, luego amarillo, naranja y rojo abajo. Con `alReves`, lo malo es que esté alta. */
+export const colorNivel = (valor: number, alReves = false) => palabra(alReves ? 100 - valor : valor, ['verde', 'amarillo', 'naranja', 'rojo']);
+
 /** `tope` marca hasta dónde puede llegar; `suma`, lo que acaba de subir o bajar. */
-export function Medidor({ nombre, valor, texto, tope, suma = 0 }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number }) {
+export function Medidor({ nombre, valor, texto, tope, suma = 0, alReves = false }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number; alReves?: boolean }) {
   return (
     <div className="medidor">
       <span>{nombre}</span><b>{texto}</b><output>{valor}</output>
       <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${valor} de 100${texto && `, ${texto}`}${tope ? `, puede llegar a ${tope}` : ''}`}>
-        <i style={{ transform: `scaleX(${valor / 100})` }} />{suma !== 0 && <s className={suma > 0 ? 'sube' : 'baja'} style={{ left: `${Math.min(valor, valor - suma)}%`, width: `${Math.abs(suma)}%` }} />}{tope !== undefined && <u style={{ left: `${tope}%` }} />}
+        <i data-nivel={colorNivel(valor, alReves)} style={{ transform: `scaleX(${valor / 100})` }} />{suma !== 0 && <s className={suma > 0 ? 'sube' : 'baja'} style={{ left: `${Math.min(valor, valor - suma)}%`, width: `${Math.abs(suma)}%` }} />}{tope !== undefined && <u style={{ left: `${tope}%` }} />}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 /** Los viajes: adónde, con quién, cómo se va y dónde se duerme. Viajar no cambia nunca dónde vives. */
 import { motivoViaje, teAfecta } from './normas';
-import { ALOJAMIENTOS, alojamientoPorId, CLASES, HALLAZGOS, haciaViaje, NOTAS, PERCANCES, RECUERDOS, TRANSPORTES, VIAJES, type Clase, type Transporte } from '../datos/viajes';
+import { ALOJAMIENTOS, alojamientoPorId, CLASES, HALLAZGOS, haciaViaje, NOTAS, PERCANCES, RECUERDOS, TRANSPORTES, VIAJES, type Clase, type FichaViaje, type Transporte } from '../datos/viajes';
 import { COSTE } from '../datos/energia';
 import { ciudadPorId, paisPorId, type Pais } from '../datos/paises';
 import { edadDe, persona, protagonista } from '../motor/consultas';
@@ -102,11 +102,11 @@ function elegirLugar(ctx: Contexto, paisId: string): { lugar: string; hacia: str
   return azar.elegirPorPeso(nuevos.length ? nuevos : sitios);
 }
 
-/** Lo que se vive en el viaje. Lo usan tus viajes y los que te proponen los demás. `ilusion` va de 0 a 1. */
-export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: string[], ilusion: number) {
+/** Lo que se vive en el viaje. Lo usan tus viajes y los que te proponen los demás. `ilusion` va de 0 a 1. Con `padres`, te llevan ellos y tú no pagas nada. */
+export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: string[], ilusion: number, { sitio, padres = [] }: { sitio?: FichaViaje; padres?: string[] } = {}) {
   const { mundo, azar } = ctx, yo = protagonista(mundo), d = mundo.datos.ocio, pais = paisPorId(plan.paisId), cama = alojamientoPorId(plan.alojamiento), fuera = plan.paisId !== yo.paisId;
   const clase = plan.transporte === 'avion' ? (plan.clase ?? 'economica') : undefined, primera = !d.viajes.some((v) => v.paisId === plan.paisId), dias = diasEn(mundo, plan.paisId);
-  const { lugar, hacia, recuerdo } = elegirLugar(ctx, plan.paisId);
+  const { lugar, hacia, recuerdo } = sitio ? { lugar: sitio.nombre, hacia: haciaViaje(sitio), recuerdo: sitio.recuerdo } : elegirLugar(ctx, plan.paisId);
   const percance = azar.ocurre(0.2 * (0.5 + cama.lios / 2)) ? azar.elegirPorPeso(PERCANCES.filter((x) => (!x.en || x.en === plan.transporte)).map((x) => (x.cama ? { ...x, peso: x.peso * cama.lios } : x))) : null;
   const hallazgo = !percance && azar.ocurre(0.24) ? azar.elegirPorPeso(HALLAZGOS) : null;
   const juntos = grupo.length ? grupo.reduce((n, id) => n + (vinculoCon(mundo, id)?.cercania ?? 50), 0) / grupo.length : 55;
@@ -115,7 +115,7 @@ export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: s
 
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: dec([0, -2, 2, 5, 7.5, 10.5][nota]! * (primera || nota < 2 ? 1 : 0.7) * (nota < 2 ? 1 : Math.max(0.6, ilusion))), salud: percance?.salud ?? (cama.calidad > 0.8 ? 0.6 : undefined) });
   if (percance?.lesion) ctx.emitir('salud.accidente', { lugar: 'viaje' });
-  if (percance?.dinero) ctx.emitir('dinero.mueve', { concepto: 'Imprevistos de viaje', importe: -aqui(mundo, percance.dinero) });
+  if (percance?.dinero && !padres.length) ctx.emitir('dinero.mueve', { concepto: 'Imprevistos de viaje', importe: -aqui(mundo, percance.dinero) });
   if (hallazgo?.aprende) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: [hallazgo.aprende, 1.2], pista: 1 });
   if (primera) ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { inteligencia: 0.4, carisma: 0.4, creatividad: 0.4 } });
   if (fuera && dominio(mundo, pais.idioma) < 90) ctx.emitir('idioma.aprende', { idioma: pais.idioma, puntos: dias > 8 ? 2 : 1 });
@@ -124,13 +124,13 @@ export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: s
     ctx.emitir('persona.efecto', { personaId: x, felicidad: nota > 2 ? 4 : 0 });
   }
   // Con {persona} al frente: quien va contigo.
-  const nombres = grupo.map((x) => persona(mundo, x).nombre), quienes = nombres.length ? ` con ${nombres.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : '';
+  const nombres = [...(padres.length ? [padres.length > 1 ? 'tus padres' : persona(mundo, padres[0]!).sexo === 'mujer' ? 'tu madre' : 'tu padre'] : []), ...grupo.filter((x) => !padres.includes(x)).map((x) => persona(mundo, x).nombre)], quienes = nombres.length ? ` con ${nombres.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : '';
   const como = `${dias} días, ${TRANSPORTES[plan.transporte].en}${clase && clase !== 'economica' ? ` en ${CLASES[clase].nombre.toLowerCase()}` : ''} y ${cama.en}`;
   const juicio = nota === 1 ? ' No ha salido nada como estaba previsto.' : nota === 5 ? ' Un viaje de los que no se olvidan.' : '';
   ctx.emitir('diario.anotar', {
     texto: `Has viajado ${hacia}${fuera && lugar !== pais.nombre ? `, ${pais.nombre}` : ''}${quienes}: ${como}. ${recuerdo}${percance ? ` ${percance.texto}` : hallazgo ? ` ${hallazgo.texto}` : ''}${juicio}`,
-    importante: (primera && fuera) || nota === 5 || nota === 1,
-    ...(grupo.length > 0 && { personas: grupo, tipo: grupo.some((x) => esMiPareja(mundo, x)) ? 'amor' : grupo.some((x) => persona(mundo, x).progenitores.includes(yo.id)) ? 'familia' : 'amistad' }),
+    importante: (primera && fuera) || nota === 5 || nota === 1 || padres.length > 0,
+    ...(grupo.length > 0 && { personas: grupo, tipo: padres.length ? 'familia' : grupo.some((x) => esMiPareja(mundo, x)) ? 'amor' : grupo.some((x) => persona(mundo, x).progenitores.includes(yo.id)) ? 'familia' : 'amistad' }),
   });
   encuentros(ctx, plan.paisId, grupo, nota);
   ctx.emitir('actividad.hecha', { clave: `viaje:${plan.paisId}`, momentos: grupo.length ? ['viaje', 'vacaciones'] : ['viaje'], ...(grupo[0] && { personaId: grupo[0] }) });

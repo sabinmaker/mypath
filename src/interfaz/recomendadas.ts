@@ -4,7 +4,7 @@ import { probabilidad, vinculoCon, type AccionPosible } from '../sistemas/vincul
 
 export const A_LA_VISTA = 6;
 /** Los pasos que merece la pena ver sin buscarlos, por orden. Los demás están en «Ver todas». */
-const PASOS = ['desbloquear', 'cuidar', 'problemas', 'casarse', 'convivir', 'volverjuntos', 'salir', 'amistad', 'hijo', 'volver', 'custodia', 'suegros'];
+const PASOS = ['desbloquear', 'cuidar', 'problemas', 'casarse', 'convivir', 'volverjuntos', 'salir', 'amistad', 'mejoramigo', 'hijo', 'volver', 'custodia', 'suegros'];
 const CLASES: ClaseAccion[] = ['charla', 'juntos', 'detalle', 'salir', 'hijos'];
 
 /** Las que mejor os vienen ahora: hacer las paces si hay enfado, los pasos importantes y una de cada tipo. */

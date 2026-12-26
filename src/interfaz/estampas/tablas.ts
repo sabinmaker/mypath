@@ -5,13 +5,21 @@ import { COSAS } from './cosas';
 import { DEPORTES } from './deportes';
 import { OCIO } from './ocio';
 import { OFICIOS_ESTAMPA } from './oficios';
+import { PELEA_ESTAMPA } from './pelea';
 import { deSector, SECTORES_ESTAMPA } from './sectores';
 import { VEHICULOS_ESTAMPA } from './vehiculos';
 
-export const ESTAMPAS = { ...OCIO, ...DEPORTES, ...OFICIOS_ESTAMPA, ...COSAS, ...VEHICULOS_ESTAMPA, ...SECTORES_ESTAMPA };
+export const ESTAMPAS = { ...OCIO, ...DEPORTES, ...OFICIOS_ESTAMPA, ...COSAS, ...VEHICULOS_ESTAMPA, ...SECTORES_ESTAMPA, ...PELEA_ESTAMPA };
 export type NombreEstampa = keyof typeof ESTAMPAS;
 export const estampa = (n: NombreEstampa): Estampa => ESTAMPAS[n];
 type Tabla = Record<string, NombreEstampa>;
+
+/** El dibujo de cada opción en las decisiones que lo llevan. */
+export function dibujoDeOpcion(origen: string | undefined, sucesoId: string, opcion: string): NombreEstampa | null {
+  const n = origen === 'colegio' && sucesoId.startsWith('buscan:') ? ({ irte: 'puerta', hablar: 'charla', avisar: 'silbato', pegar: 'golpe-punetazo' } as Tabla)[opcion]
+    : origen === 'vinculos' && /^(golpe|zona)/.test(sucesoId) ? (opcion === 'parar' ? 'apreton' : `${sucesoId.startsWith('golpe') ? 'golpe' : 'zona'}-${opcion}`) : null;
+  return n && n in ESTAMPAS ? n as NombreEstampa : null;
+}
 
 /** Los planes tienen casi todos un dibujo con su mismo nombre. */
 export const DE_PLAN = (id: string) => id as NombreEstampa;

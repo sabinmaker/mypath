@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TEORICO } from '../../src/datos/examenes';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
+import { accionesCon, amistades } from '../../src/sistemas/vinculos';
 import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { equipoDe } from '../../src/sistemas/plantilla';
 import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
@@ -885,7 +886,7 @@ test('relaciones por dentro: pareja, boda, convivencia, exes y adopción', async
   await page.getByRole('button', { name: 'Te encargas tú' }).click();
   await expect(page.getByRole('button', { name: 'Te encargas tú' })).toHaveAttribute('aria-pressed', 'true');
   // Las decisiones serias se confirman.
-  await page.getByRole('button', { name: /^Terminar la relación/ }).click();
+  await page.getByRole('button', { name: 'Pedir el divorcio' }).click();
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await gente(page, 'Otros');
@@ -2062,7 +2063,7 @@ test('lo que te cuenta un hijo, la universidad, la orientación y hablar con tu 
   await page.getByRole('button', { name: /Negocios|Empresas/ }).first().click();
   await desplegar(page, 'Tu personal');
   await page.locator('.personal button').first().click();
-  await expect(page.getByText('Vuestra relación')).toBeVisible();
+  await expect(page.getByText('Vuestra relación', { exact: true })).toBeVisible();
   await foto('5-personal');
   await page.getByRole('button', { name: /^Conversar: / }).click();
   await foto('6-amigos');
@@ -2099,4 +2100,141 @@ test('trío, relación abierta, celos y el trabajo en la sala', async ({ page },
   await page.getByRole('button', { name: /^Bailar en una noche grande/ }).click();
   await foto('3-sala');
   await sinDesbordes(page);
+});
+
+test('dejar de ser amigos y romper están a la vista aunque ya no quepan más planes', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  let amigo = '', pareja = '';
+  await abrirCon(page, 'con-cosas', (m) => {
+    const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId))!, id = p.a === m.protagonistaId ? p.b : p.a, a = amistades(m).find((x) => x !== id && m.datos.vinculos.con[x]!.cercania >= 50 && accionesCon(m, x).some((y) => y.id === 'finamistad'))!;
+    amigo = m.personas[a]!.nombre; pareja = m.personas[id]!.nombre; Object.assign(m.datos.vinculos.con[a]!, { cercania: 85, maxima: 85 });
+    for (const x of ['hablar', 'consejo', 'abrazo', 'foto', 'plan', 'cena', 'cine', 'paseo']) m.datos.energia.veces[`con:${id}:${x}`] = 1;
+  });
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: new RegExp(pareja) }).first().click();
+  await expect(page.getByRole('button', { name: /^(Pedir el divorcio|Romper con tu pareja)$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Amigos/ }).first().click();
+  await page.getByRole('button', { name: new RegExp(amigo) }).first().click();
+  const fin = page.getByRole('button', { name: /^Dejar de ser amig[oa]s$/ });
+  await fin.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-4-amistad.png` });
+  await sinDesbordes(page);
+  await fin.click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Dejar de ser/ }).click();
+  await expect(page.getByRole('dialog').getByText(/Empeora/)).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-5-fin.png` });
+});
+
+test('las barras cambian de color según su nivel', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-${n}.png` }), niveles = [92, 60, 35, 10], nombres: string[] = [];
+  await abrirCon(page, 'con-cosas', (m) => {
+    ['Juan', 'David', 'Hugo', 'Teo'].forEach((nombre, i) => { nombres.push(nombre); m.datos.vinculos.con[amistades(m).find((x) => m.personas[x]!.nombre === nombre)!]!.cercania = niveles[i]!; });
+    m.datos.salud[m.protagonistaId]!.valor = 30;
+    m.datos.bienes.vehiculos.forEach((v, i) => { v.estado = niveles[i % 4]!; }); m.datos.viviendas.tuyas.forEach((v) => { v.estado = 40; });
+  });
+  await expect(page.getByRole('meter', { name: 'Salud' }).locator('i').first()).toHaveAttribute('data-nivel', 'naranja');
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: /^Amigos/ }).first().click();
+  await page.getByRole('button', { name: /^Ver a l[oa]s/ }).first().click();
+  for (const [i, color] of ['verde', 'amarillo', 'naranja', 'rojo'].entries()) await expect(page.getByRole('button', { name: new RegExp(`^${nombres[i]} `) }).first().locator('[data-nivel]')).toHaveAttribute('data-nivel', color);
+  await foto('6-colores');
+  await ir(page, 'Patrimonio');
+  await page.getByRole('button', { name: /^Piso de 45/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Alquilar, reformar o vender' }).click();
+  await expect(page.getByRole('meter', { name: 'Estado' }).first().locator('i')).toHaveAttribute('data-nivel', 'naranja');
+  await page.getByRole('meter', { name: 'Estado' }).first().scrollIntoViewIfNeeded();
+  await foto('7-casa');
+  await sinDesbordes(page);
+});
+
+test('en una pelea se elige cómo y dónde, con su dibujo', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  let id = '';
+  await abrirCon(page, 'estudiante', (m) => {
+    id = Object.keys(m.datos.vinculos.con).find((x) => m.datos.vinculos.con[x]!.papel === 'clase')!;
+    m.personas[id]!.nacimiento.anio = m.personas[m.protagonistaId]!.nacimiento.anio;
+    m.datos.sucesos.pendiente = { origen: 'colegio', sucesoId: `buscan:${id}`, personaId: id, texto: `${m.personas[id]!.nombre} te ha empujado en la fila del comedor y se ha quedado mirándote. ¿Qué haces?`, opciones: [{ id: 'irte', texto: 'Darte la vuelta e irte' }, { id: 'hablar', texto: 'Intentar arreglarlo hablando' }, { id: 'avisar', texto: 'Avisar a un profesor' }, { id: 'pegar', texto: 'Pegarle', detalle: 'Elegirás cómo. Habrá consecuencias' }] };
+  });
+  const caja = page.locator('.decision'), foto = async (n: string) => { await page.waitForTimeout(700); await caja.screenshot({ path: `pruebas/resultados/${info.project.name}-044-${n}.png` }); await sinDesbordes(page); };
+  await expect(caja.locator('.con-dibujo img')).toHaveCount(4);
+  await foto('1-buscan');
+  await caja.getByRole('button', { name: /^Pegarle/ }).click();
+  await expect(caja.getByRole('button', { name: 'Un rodillazo' })).toBeVisible();
+  await foto('2-golpe');
+  await caja.getByRole('button', { name: 'Un puñetazo' }).click();
+  await foto('3-zona');
+  await caja.getByRole('button', { name: /^En la barriga/ }).click();
+  await expect(caja.getByText(/Ha pasado un rato desde la pelea/)).toBeVisible();
+});
+
+test('tus padres os llevan de viaje, y sale en un cuadro', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await abrirCon(page, 'estudiante', (m) => {
+    const madre = m.personas[m.protagonistaId]!.progenitores.find((x) => !m.personas[x]!.fallecimiento)!;
+    m.datos.cuna.holgura = 'holgada';
+    m.datos.sucesos.pendiente = { origen: 'veraneo', sucesoId: 'destino', personaId: madre, texto: 'Tus padres quieren que este verano os vayáis de viaje en familia, y te dejan opinar. ¿Adónde te apetece?', opciones: [{ id: 'roma', texto: 'Ir a Roma', detalle: 'Italia' }, { id: 'tokio', texto: 'Ir a Tokio', detalle: 'Japón' }, { id: 'aqui', texto: 'Un sitio sin salir del país' }] };
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-4-viaje.png` });
+  await page.locator('.decision').getByRole('button', { name: /^Ir a Roma/ }).click();
+  await expect(page.getByRole('dialog').getByText('Viaje a Roma')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-5-cuadro.png` });
+});
+
+test('la mascota se pide eligiendo raza, y se adopta a un animal concreto', async ({ page }, info) => {
+  await abrirCon(page, 'estudiante', (m) => { m.datos.mascotas.tuyas = []; m.datos.mascotas.permiso = null; m.datos.sucesos.pendiente = null; });
+  await ir(page, 'Actividades');
+  await page.locator('main').getByRole('button', { name: 'Mascotas', exact: true }).click();
+  const cuadro = page.getByRole('dialog');
+  await page.locator('.categorias button').first().click();
+  await page.getByRole('button', { name: 'Ver perro' }).click();
+  await cuadro.getByRole('group', { name: 'Raza' }).getByRole('button', { name: /^Dálmata/ }).click();
+  await expect(cuadro.getByRole('button', { name: 'Pedir un perro' })).toBeEnabled();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-6-pedir.png` });
+  await cuadro.getByRole('button', { name: 'Volver' }).click();
+  await page.getByRole('group', { name: 'Cómo conseguirla' }).getByRole('button', { name: /^Adoptar/ }).click();
+  await page.getByRole('group', { name: 'Qué animal buscas' }).getByRole('button', { name: 'Perro' }).click();
+  await sinDesbordes(page);
+  await page.locator('.vias').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-7-protectora.png` });
+  await page.locator('.protectora button').first().click();
+  await expect(cuadro.getByText('Edad')).toBeVisible();
+  await sinDesbordes(page);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-8-animal.png` });
+  await expect(cuadro.getByRole('button', { name: /^Pedir a / })).toBeEnabled();
+});
+
+test('a quien quieres mucho le puedes pedir que seáis mejores amigos', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  let amigo = '';
+  await abrirCon(page, 'con-cosas', (m) => {
+    const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId)), id = amistades(m).find((x) => ![p?.a, p?.b].includes(x) && accionesCon(m, x).some((y) => y.id === 'finamistad'))!;
+    amigo = m.personas[id]!.nombre; Object.assign(m.datos.vinculos.con[id]!, { cercania: 96, maxima: 96 }); m.datos.vinculos.con[id]!.trato.confianza = 100;
+  });
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: /^Amigos/ }).first().click();
+  await page.getByRole('button', { name: new RegExp(amigo) }).first().click();
+  await page.getByRole('button', { name: /^Pedirle ser mejores/ }).click();
+  await expect(page.getByRole('dialog')).toContainText(/mejores amig/i);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-9-mejores.png` });
+});
+
+test('el diario se queda plegado o abierto, como lo dejes', async ({ page }) => {
+  await abrirPartida(page, 'con-cosas');
+  const diario = page.getByRole('button', { name: 'Diario', exact: true });
+  await ir(page, 'Perfil');
+  await expect(diario).toHaveAttribute('aria-expanded', 'true');
+  await diario.click();
+  await ir(page, 'Gente'); await ir(page, 'Perfil');
+  await expect(diario).toHaveAttribute('aria-expanded', 'false');
+  await diario.click();
+  await ir(page, 'Gente'); await ir(page, 'Perfil');
+  await expect(diario).toHaveAttribute('aria-expanded', 'true');
 });

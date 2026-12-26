@@ -1,4 +1,5 @@
 import { ACOSO, BAILE, CASTIGO_TEXTO, CASTIGOS, EDAD_GRUPO, GRUPOS_CLASE, RESPUESTAS, TRAVESURAS, TRAVESURAS_POR_CURSO, type Grupo, type Respuesta, type Travesura } from '../datos/colegio';
+import { BUSCAN, MOTIVOS_PELEA } from '../datos/pelea';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { enPrision } from './ausencia';
@@ -11,7 +12,7 @@ import { lejosDeTi } from './residencia';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { tocar } from './trato';
-import { AMIGO, amistades, conPapel, conPareja, edadesParaSalir, esMiPareja, vinculoCon } from './vinculos';
+import { AMIGO, amistades, conPapel, conPareja, edadesParaSalir, esMiPareja, plantearGolpe, puedenPegarse, vinculoCon } from './vinculos';
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -34,6 +35,8 @@ declare module '../motor/tipos' {
     'colegio.responder': { como: Respuesta };
     'colegio.molestar': { personaId: string };
     'colegio.perdon': Record<string, never>;
+    /** Te has pegado con alguien de clase. */
+    'colegio.pelea': { personaId: string; fuerte?: true };
   }
 }
 
@@ -92,10 +95,43 @@ function castigar(ctx: Contexto, peso: 1 | 2 | 3, antes: string, personas?: stri
 }
 
 /** Alguien de clase que podría meterse contigo: con quien peor encajas. */
-function quienMolesta(ctx: Contexto): string | null {
+function quienMolesta(ctx: Contexto, sirve: (id: string) => boolean = () => true): string | null {
   const { mundo, azar } = ctx, yo = mundo.protagonistaId;
-  const posibles = conPapel(mundo, 'clase').filter((id) => vinculoCon(mundo, id)!.cercania < 40 && !esMiPareja(mundo, id));
+  const posibles = conPapel(mundo, 'clase').filter((id) => vinculoCon(mundo, id)!.cercania < 40 && !esMiPareja(mundo, id) && sirve(id));
   return posibles.length ? azar.elegirPorPeso(posibles.map((id) => ({ id, peso: 1 + Math.max(0, -compatibilidad(mundo, yo, id)) / 6 + (tieneRasgo(mundo, id, 'impulsivo') || tieneRasgo(mundo, id, 'egoista') ? 3 : 0) }))).id : null;
+}
+
+/** De vez en cuando, alguien de clase te busca. Siempre se puede evitar. */
+function provocar(ctx: Contexto) {
+  const { mundo, azar } = ctx, cole = enElColegio(mundo), yo = protagonista(mundo);
+  if (!mundo.datos.estudios.curso || yo.fallecimiento || enPrision(mundo) || edadDe(mundo, yo) < BUSCAN.desde || !azar.ocurre(cole ? BUSCAN.colegio : BUSCAN.superior)) return;
+  const id = quienMolesta(ctx, (x) => puedenPegarse(mundo, x) && !lejosDeTi(mundo, x) && !persona(mundo, x).fallecimiento);
+  if (!id) return;
+  const n = persona(mundo, id).nombre;
+  ctx.emitir('decision.plantear', {
+    origen: 'colegio', sucesoId: `buscan:${id}`, personaId: id, espera: true, texto: `${azar.elegir(cole ? MOTIVOS_PELEA.colegio : MOTIVOS_PELEA.superior).replace('{n}', n)} ¿Qué haces?`,
+    opciones: [{ id: 'irte', texto: 'Darte la vuelta e irte' }, { id: 'hablar', texto: 'Intentar arreglarlo hablando' }, { id: 'avisar', texto: cole ? 'Avisar a un profesor' : 'Avisar a alguien del centro' }, { id: 'pegar', texto: 'Pegarle', detalle: 'Elegirás cómo. Habrá consecuencias' }],
+  });
+}
+function ante(ctx: Contexto, id: string, que: string) {
+  const { mundo, azar } = ctx, v = vinculoCon(mundo, id), yo = mundo.protagonistaId;
+  if (!v || persona(mundo, id).fallecimiento) return;
+  const nota = (texto: string, felicidad: number, cercania: number) => { ctx.emitir('diario.anotar', { texto, tipo: 'amistad', personas: [id] }); ctx.emitir('persona.efecto', { personaId: yo, felicidad }); if (cercania) ctx.emitir('vinculo.cambia', { personaId: id, cercania, suceso: true }); };
+  if (que === 'pegar') return plantearGolpe(ctx, id);
+  if (que === 'irte') {
+    if (azar.ocurre(0.75)) return nota('Te has dado la vuelta y te has ido. {persona} se ha quedado con las ganas, y en dos días nadie se acordaba.', 0, 0);
+    ctx.emitir('persona.efecto', { personaId: yo, salud: -1 });
+    return nota('Te has ido, y {persona} te ha dado un empujón por detrás. Has seguido andando.', -4, -5);
+  }
+  if (que === 'avisar') { ctx.emitir('persona.efecto', { personaId: id, felicidad: -4 }); return nota('Lo has contado y lo han parado a tiempo. A {persona} le han llamado la atención, y sabe quién ha sido.', 1, -6); }
+  if (azar.ocurre(conSuerte(mundo, limitar(0.55 + (caracterDe(mundo, yo).atributos.carisma - 45) / 120 + (tieneRasgo(mundo, id, 'tranquilo') ? 0.15 : 0) - (tieneRasgo(mundo, id, 'impulsivo') ? 0.15 : 0), 0.15, 0.9)))) {
+    tocar(v.trato, { roce: -15, respeto: 6 });
+    ctx.emitir('persona.aprende', { personaId: yo, atributos: { carisma: 0.5 } });
+    return nota('Has hablado con {persona} sin levantar la voz. Era un malentendido, y habéis acabado hasta riéndoos.', 4, 10);
+  }
+  // A veces hablar no basta, y toca decidir otra vez.
+  if (azar.ocurre(0.4)) return plantearGolpe(ctx, id, `Lo has intentado, pero ${persona(mundo, id).nombre} no quiere hablar y te ha empujado.`);
+  nota('Has intentado hablar con {persona}, y no ha querido escucharte. Al menos no ha ido a más.', -2, -3);
 }
 
 /** Con quién podrías ir: tu pareja, quien te gusta y tus amistades. */
@@ -132,6 +168,7 @@ export const colegio: Sistema = {
   anual(ctx) {
     const { mundo, azar } = ctx, d = mundo.datos.colegio, yo = protagonista(mundo), edad = edadDe(mundo, yo);
     d.faltas = 0;
+    provocar(ctx);
     if (!enElColegio(mundo)) { d.grupo = null; d.acoso = null; d.haces = null; return; }
     const clase = new Set(conPapel(mundo, 'clase'));
     if (d.grupo) {
@@ -232,6 +269,16 @@ export const colegio: Sistema = {
       if (d.grupo && d.grupo.id !== 'rebeldes' && d.grupo.id !== 'populares') { ctx.emitir('diario.anotar', { texto: `A ${GRUPOS_CLASE[d.grupo.id].con} no les ha gustado nada. Hoy no te han guardado sitio.`, menor: true }); d.grupo = null; }
     },
 
+    'colegio.pelea'(ctx, { personaId, fuerte }) {
+      const { mundo, azar } = ctx;
+      // Casi siempre os ve alguien.
+      if (!azar.ocurre(0.8)) return ctx.emitir('diario.anotar', { texto: 'No os ha visto ningún profesor. De momento.', menor: true });
+      if (enElColegio(mundo)) return castigar(ctx, edadDe(mundo, protagonista(mundo)) < 10 ? 1 : fuerte ? 3 : 2, 'El centro se ha enterado de la pelea y ha llamado a tu casa.', [personaId]);
+      ctx.emitir('reputacion.cambia', { puntos: -4 });
+      ctx.emitir('estudios.refuerza', { puntos: -0.3 });
+      ctx.emitir('diario.anotar', { texto: 'Te han abierto un expediente por la pelea. Has perdido clases y bastante buena fama.', importante: true });
+    },
+
     'colegio.perdon'(ctx) {
       const { mundo, azar } = ctx, d = mundo.datos.colegio, motivo = motivoNoPerdon(mundo), a = d.haces?.a;
       if (motivo || !a) throw new Error(motivo ?? '');
@@ -248,6 +295,7 @@ export const colegio: Sistema = {
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       if (origen !== 'colegio') return;
       const { mundo, azar } = ctx, d = mundo.datos.colegio, [que, id] = sucesoId.split(':') as [string, string], yo = mundo.protagonistaId;
+      if (que === 'buscan') return ante(ctx, id, opcionId);
       if (que === 'acoso') return responder(ctx, opcionId as Respuesta);
       if (que === 'testigo') {
         if (!vinculoCon(mundo, id)) return;

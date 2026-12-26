@@ -66,6 +66,8 @@ export const ESPECIES: Record<Especie, FichaEspecie> = {
   capibara: e('Exóticas', 'Capibara', 'un capibara', [10, null, 2900, 1500, 2.1], 'Se ha metido en el agua y no ha tenido prisa por salir. Nadie ha tenido prisa.', ['Capibara mayor'], { trato: 0.85, crias: 0.06, rara: 0.8, espacio: 'terreno', edad: 21 }),
   lemur: e('Exóticas', 'Lémur de cola anillada', 'un lémur de cola anillada', [19, null, 4200, 1700, 1.8], 'Ha tomado el sol con los brazos abiertos. Los vecinos han hecho fotos.', ['Criado en cautividad, con permisos'], { trato: 0.6, crias: 0.02, rara: 0.88, espacio: 'terreno', edad: 25 }),
 };
+/** Los que no son de ninguna raza. */
+export const SIN_RAZA = new Set(['Mestizo', 'Común europeo', 'Naranja', 'Esmoquin', 'Calicó', 'Cruzado']);
 export const IDS_ESPECIE = Object.keys(ESPECIES) as Especie[];
 
 export type Personalidad = 'juguetona' | 'tranquila' | 'miedosa' | 'independiente' | 'cariñosa' | 'traviesa' | 'glotona' | 'protectora' | 'curiosa';

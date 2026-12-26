@@ -11,6 +11,23 @@ import { faltaIdioma } from './residencia';
 import { limitar, saludDe } from './salud';
 import { conPapel, vinculoCon } from './vinculos';
 
+/** Cuánto pesa la inteligencia. En primaria, poco; en la universidad, según lo difícil que sea la carrera. */
+const PESO = { infantil: 0.03, primaria: 0.032, eso: 0.055, bach: 0.065, titulo: 0.055, oposicion: 0.065 };
+/** Desde aquí, cada décima cuesta más. */
+const CUESTA = 8;
+/** Qué parte se conserva por encima del 8. Lo ponen fácil la inteligencia, o el talento para el estudio con disciplina. */
+function facilidad(mundo: Mundo): number {
+  const { curso: c } = mundo.datos.estudios, yo = protagonista(mundo), edad = edadDe(mundo, yo), madurez = edad < 25 ? 1 - 0.5 * 0.88 ** edad : 1, { atributos, talentos } = caracterDe(mundo, yo.id);
+  if (!c || c.etapa === 'infantil' || c.etapa === 'primaria') return 1;
+  const capaz = Math.max(atributos.inteligencia / madurez, talentos.intelecto * 0.7 + (atributos.disciplina / madurez) * 0.3), dificil = c.etapa === 'titulo' ? tituloPorId(c.id!).dificultad : 0;
+  return limitar(0.25 + (capaz - 45) / 45 - Math.max(0, dificil) * 0.15, 0.2, 1);
+}
+/** La nota con un curso mejor o peor de lo esperado. */
+export function notaConSuerte(mundo: Mundo, suerte: number): number {
+  const nota = notaPrevista(mundo), libre = Math.max(0, CUESTA - nota);
+  return suerte <= libre ? nota + suerte : nota + libre + (suerte - libre) * facilidad(mundo);
+}
+
 /** De qué depende la nota de este curso. Todo suma o resta décimas, y nada decide por sí solo. */
 export function causasNota(mundo: Mundo): { base: number; causas: [texto: string, puntos: number][] } {
   const { curso: c, esfuerzo, refuerzo } = mundo.datos.estudios;
@@ -23,7 +40,7 @@ export function causasNota(mundo: Mundo): { base: number; causas: [texto: string
   const causas: [string, number][] = [];
   const suma = (texto: string, puntos: number) => { if (Math.abs(puntos) >= 0.005) causas.push([texto, puntos]); };
 
-  suma('Inteligencia', (atributos.inteligencia / madurez - 55) * 0.045);
+  suma('Inteligencia', (atributos.inteligencia / madurez - 55) * (PESO[c.etapa] + (t?.dificultad ?? 0) * 0.03));
   suma('Disciplina', (atributos.disciplina / madurez - 55) * 0.03);
   if (t) {
     const don = DON_DEL_CAMPO[t.campo];
@@ -52,7 +69,9 @@ export function causasNota(mundo: Mundo): { base: number; causas: [texto: string
   suma('Te estás adaptando al centro', -(c.adapta ?? 0) * 0.3);
   suma('No dominas el idioma', -faltaIdioma(mundo) * 1.6);
   suma('Trabajas a la vez', !empleo ? 0 : empleo.jornada === 'completa' ? -1.1 : empleo.jornada === 'parcial' ? -0.35 : 0);
-  return { base: 6.575 + { infantil: 2, primaria: 1.1, eso: 0, bach: -0.35, titulo: 0, oposicion: 0 }[c.etapa] - (t?.dificultad ?? 0), causas };
+  const base = 6.575 + { infantil: 2, primaria: 1.1, eso: 0, bach: -0.35, titulo: 0, oposicion: 0 }[c.etapa] - (t?.dificultad ?? 0), cruda = base + causas.reduce((n, [, p]) => n + p, 0);
+  suma('Del 8 para arriba cuesta más', -Math.max(0, cruda - CUESTA) * (1 - facilidad(mundo)));
+  return { base, causas };
 }
 
 /** Nota que cabe esperar, de 0 a 10, si nada cambia. */

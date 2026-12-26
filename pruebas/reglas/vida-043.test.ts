@@ -1,18 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { ESTILOS, LANCES } from '../../src/datos/espectaculo';
+import { GOLPES } from '../../src/datos/pelea';
 import { oficioPorId } from '../../src/datos/oficios';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
+import { momentosDe } from '../../src/interfaz/momentos';
+import { dibujoDeOpcion } from '../../src/interfaz/estampas/tablas';
 import * as juego from '../../src/sistemas';
 import { pasosAcuerdos, posiblesTerceras } from '../../src/sistemas/acuerdos';
 import { amistadQueInquieta, probabilidadCelos } from '../../src/sistemas/celos';
 import { haySalas, motivoNoSala, sinSaberlo, tuSala } from '../../src/sistemas/espectaculo';
+import { acompanantes, companiaDe, conQuien } from '../../src/sistemas/ocio';
 import { oficioVetado } from '../../src/sistemas/normas';
 import { abierta, miPareja } from '../../src/sistemas/romance';
+import { motivoNoAdoptar } from '../../src/sistemas/mascotas';
+import { refugioDe } from '../../src/sistemas/refugio';
+import { ESPECIES } from '../../src/datos/mascotas';
 import { posiblesOficios } from '../../src/sistemas/trabajo';
 import { motivoNoPlan } from '../../src/sistemas/ocio';
-import { accionesCon, amistades, vinculoCon } from '../../src/sistemas/vinculos';
+import { accionesCon, agotadas, amistades, cuadrilla, etiqueta, mejoresAmigos, puedeSerMejor, sinAmistad, vinculoCon } from '../../src/sistemas/vinculos';
 import { decidirTodo, textoDe } from '../decidir';
 
 const abrir = (n = 'con-cosas') => { const m = structuredClone(decidirTodo(deTexto(readFileSync(`pruebas/partidas/${n}.json`, 'utf8')).mundo)); m.datos.dinero.efectivo = 900_000; m.datos.energia.valor = 100; return m; };
@@ -146,3 +153,216 @@ it('se puede bailar en una sala: prueba, nombre artístico, números, propinas y
   expect(juego.decidir(casa, 'dejar').datos.trabajo.empleo).toBeNull();
   for (const l of LANCES) todas(hasta(n, 'espectaculo', l.id, 400));
 }, 240_000);
+
+it('dejar de ser amigos y romper se pueden siempre, aunque ya no quepan más planes', () => {
+  const { m, id } = conPareja(), amigo = amistades(m).find((x) => !vinculoCon(m, x)!.papel && x !== id)!, v = vinculoCon(m, amigo)!;
+  Object.assign(v, { cercania: 85, maxima: 85 }); v.trato.roce = 0;
+  for (const x of [amigo, id]) for (const a of ['hablar', 'consejo', 'abrazo', 'foto', 'plan', 'cena', 'cine', 'paseo']) m.datos.energia.veces[`con:${x}:${a}`] = 1;
+  expect(agotadas(m, amigo)).toBe(true);
+  expect(accionesCon(m, amigo).map((a) => a.id)).toEqual(['finamistad']);
+  expect(accionesCon(m, id).map((a) => a.id)).toEqual(['romper']);
+  for (const malas of [true, false]) {
+    const n = conSuerte(m, (x) => juego.actuar(x, amigo, 'finamistad'), (x) => !!vinculoCon(x, amigo)!.enemistad === malas), w = vinculoCon(n, amigo)!;
+    expect(sinAmistad(n, amigo)).toBe(true); expect(amistades(n)).not.toContain(amigo);
+    expect(w).toMatchObject({ fin: n.anio, distante: true }); expect(w.cercania).toBeLessThanOrEqual(20);
+    expect(accionesCon(n, amigo).map((a) => a.id)).not.toContain('finamistad');
+    aTexto(decidirTodo(juego.envejecer(n)));
+  }
+  // Con quien coincides a diario también, y sigue estando ahí.
+  const clase = structuredClone(m); vinculoCon(clase, amigo)!.papel = 'trabajo';
+  expect(vinculoCon(juego.actuar(clase, amigo, 'finamistad'), amigo)!.distante).toBeUndefined();
+  // Ni con quien aún no es amigo ni con la familia.
+  const poco = structuredClone(m); vinculoCon(poco, amigo)!.cercania = 40;
+  expect(accionesCon(poco, amigo).map((a) => a.id)).not.toContain('finamistad');
+  expect(miPareja(juego.actuar(m, id, 'romper'))).toBeNull();
+});
+
+it('un día con los amigos sube la relación con cada uno, y en los planes no salen los compañeros de clase', () => {
+  const m = abrir(), gente = cuadrilla(m, 'amigos');
+  expect(gente.length).toBeGreaterThan(1);
+  for (const x of gente) { vinculoCon(m, x)!.cercania = 60; vinculoCon(m, x)!.trato.roce = 0; }
+  for (let i = 0; i < 12; i++) { const y = structuredClone(m); y.azar += i * 7919; const n = juego.quedar(y, 'amigos'); for (const x of gente) expect(vinculoCon(n, x)!.cercania).toBeGreaterThanOrEqual(62.5); }
+  const e = abrir('estudiante'), clase = Object.keys(e.datos.vinculos.con).filter((x) => vinculoCon(e, x)!.papel === 'clase' && miPareja(e)?.id !== x);
+  clase.forEach((x, i) => { vinculoCon(e, x)!.cercania = i ? 40 : 70; });
+  expect(clase.some((x) => conQuien(e).includes(x))).toBe(true);
+  // Solo queda quien ya es amigo de verdad, también en los grupos.
+  expect(clase.filter((x) => companiaDe(e).includes(x))).toEqual([clase[0]]);
+  for (const g of ['grupo:amigos', 'grupo:todos']) expect(clase.slice(1).some((x) => acompanantes(e, 'parque', g).includes(x)), g).toBe(false);
+});
+
+it('un día con toda la familia sube la afinidad con cada uno, y de 90 a 100 no se atasca', () => {
+  const m = abrir(), gente = cuadrilla(m, 'familia');
+  expect(gente.length).toBeGreaterThan(1);
+  for (const x of gente) { vinculoCon(m, x)!.cercania = 60; vinculoCon(m, x)!.trato.roce = 0; delete vinculoCon(m, x)!.enemistad; }
+  for (let i = 0; i < 12; i++) { const y = structuredClone(m); y.azar += i * 7919; const n = juego.quedar(y, 'familia'); for (const x of gente) expect(vinculoCon(n, x)!.cercania).toBeGreaterThanOrEqual(62.5); }
+  // Con quien sigue muy enfadado, no basta con un día.
+  const mal = structuredClone(m); vinculoCon(mal, gente[0]!)!.trato.roce = 80;
+  expect(Math.min(...Array.from({ length: 40 }, (_, i) => { const y = structuredClone(mal); y.azar += i * 7919; return vinculoCon(juego.quedar(y, 'familia'), gente[0]!)!.cercania; }))).toBeLessThan(62.5);
+  // Cada buen rato suma de verdad estando ya muy unidos, y se llega a 100.
+  const id = gente[0]!;
+  let alto = structuredClone(m), pasos = 0; vinculoCon(alto, id)!.cercania = 91;
+  for (let i = 0; i < 40 && vinculoCon(alto, id)!.cercania < 100; i++) {
+    const era = vinculoCon(alto, id)!.cercania, y = structuredClone(alto); y.azar += i * 7919; y.datos.energia.veces = {};
+    const n = juego.actuar(y, id, 'hablar'), sube = vinculoCon(n, id)!.cercania - era;
+    if (sube >= 2) { alto = n; pasos++; }
+  }
+  expect(vinculoCon(alto, id)!.cercania).toBe(100);
+  expect(pasos).toBeLessThanOrEqual(4);
+}, 60_000);
+
+it('se puede insultar a cualquiera, y siempre baja la relación', () => {
+  const m = abrir(), gente = Object.keys(m.datos.vinculos.con).filter((x) => accionesCon(m, x).length > 1 && m.anio - m.personas[x]!.nacimiento.anio >= 3);
+  expect(gente.some((x) => m.personas[x]!.progenitores.includes(m.protagonistaId))).toBe(true);
+  for (const x of gente) {
+    expect(accionesCon(m, x).map((a) => a.id)).toContain('insultar');
+    vinculoCon(m, x)!.cercania = 70;
+    for (let i = 0; i < 6; i++) { const y = structuredClone(m); y.azar += i * 7919; expect(vinculoCon(juego.actuar(y, x, 'insultar'), x)!.cercania).toBeLessThan(69); }
+  }
+});
+
+const pegarse = (m: Mundo, id: string, con = 'punetazo', donde = 'barriga') => juego.decidir(juego.decidir(juego.actuar(m, id, 'pelearse'), con), donde);
+
+it('te puedes pegar con tu hermano, con consecuencias, y nunca un adulto con un menor', () => {
+  let m = abrir('estudiante'), yo = m.personas[m.protagonistaId]!;
+  const id = Object.keys(m.datos.vinculos.con).find((x) => m.personas[x]!.progenitores.length && x !== yo.id && m.personas[x]!.progenitores.some((y) => yo.progenitores.includes(y)) && !m.personas[x]!.fallecimiento)!;
+  expect(id).toBeTruthy();
+  const edades = (a: number, b: number) => { const x = structuredClone(m); x.personas[yo.id]!.nacimiento.anio = x.anio - a; x.personas[id]!.nacimiento.anio = x.anio - b; vinculoCon(x, id)!.cercania = 70; return x; };
+  const puede = (x: Mundo) => accionesCon(x, id).some((a) => a.id === 'pelearse');
+  expect(puede(edades(20, 15))).toBe(false); expect(puede(edades(15, 20))).toBe(false); expect(puede(edades(12, 5))).toBe(false); expect(puede(edades(3, 5))).toBe(false);
+  for (const [a, b] of [[10, 9], [30, 27]] as const) {
+    const base = edades(a, b); expect(puede(base)).toBe(true);
+    const n = pegarse(base, id);
+    expect(es('vinculos', 'pelea')(n)).toBe(true);
+    expect(vinculoCon(n, id)!.cercania).toBeLessThan(60);
+    expect(textoDe(n, base.datos.diario.length)).toMatch(/Te has pegado con tu herman[oa] /);
+    todas(n);
+    expect(vinculoCon(juego.decidir(n, 'hielo'), id)!.cercania).toBeGreaterThan(vinculoCon(n, id)!.cercania);
+    expect(vinculoCon(juego.decidir(n, 'culpar'), id)!.cercania).toBeLessThan(vinculoCon(n, id)!.cercania);
+  }
+});
+
+it('te puedes pegar con alguien de clase, y el centro responde', () => {
+  const m = abrir('estudiante'), id = Object.keys(m.datos.vinculos.con).find((x) => vinculoCon(m, x)!.papel === 'clase')!, pega = (x: Mundo) => pegarse(x, id, 'codazo', 'cara');
+  expect(id).toBeTruthy();
+  const edades = (a: number, b: number, etapa?: 'eso' | 'titulo') => { const x = structuredClone(m); x.personas[x.protagonistaId]!.nacimiento.anio = x.anio - a; x.personas[id]!.nacimiento.anio = x.anio - b; vinculoCon(x, id)!.cercania = 50; if (etapa) x.datos.estudios.curso!.etapa = etapa; if (etapa === 'titulo') x.datos.estudios.curso!.id = 'derecho'; return x; };
+  const puede = (x: Mundo) => accionesCon(x, id).some((a) => a.id === 'pelearse');
+  expect(puede(edades(14, 14))).toBe(true); expect(puede(edades(17, 18))).toBe(true); expect(puede(edades(14, 20))).toBe(false); expect(puede(edades(30, 15))).toBe(false);
+  const profe = edades(14, 14); vinculoCon(profe, id)!.papel = 'profesor'; expect(puede(profe)).toBe(false);
+  const cole = conSuerte(edades(14, 14, 'eso'), pega, (x) => x.datos.diario.some((e) => e.texto.includes('se ha enterado de la pelea')));
+  expect(es('vinculos', 'peleaclase')(cole)).toBe(true);
+  expect(vinculoCon(cole, id)!.cercania).toBeLessThan(40);
+  expect(cole.datos.colegio.faltas).toBeGreaterThan(0);
+  todas(cole);
+  // Si era la última que te pasaban, te cambian de centro y la decisión sigue teniendo a su persona.
+  const harto = edades(14, 14, 'eso'); harto.datos.colegio.faltas = 30;
+  const fuera = conSuerte(harto, pega, (x) => x.datos.colegio.expulsiones > harto.datos.colegio.expulsiones);
+  expect(fuera.personas[id]).toBeTruthy(); todas(fuera);
+  const uni = conSuerte(edades(21, 21, 'titulo'), pega, (x) => x.datos.diario.some((e) => e.texto.includes('expediente por la pelea')));
+  expect(uni.datos.reputacion.valor).toBeLessThan(m.datos.reputacion.valor); todas(uni);
+});
+
+it('en clase te buscan alguna vez, y se puede evitar, hablar o pegarse eligiendo cómo y dónde', () => {
+  const m = abrir('estudiante'), id = Object.keys(m.datos.vinculos.con).find((x) => vinculoCon(m, x)!.papel === 'clase')!, yo = m.protagonistaId;
+  const base = structuredClone(m); for (const x of [yo, id]) base.personas[x]!.nacimiento.anio = base.anio - 13; base.datos.estudios.curso!.etapa = 'eso';
+  base.datos.sucesos.pendiente = { origen: 'colegio', sucesoId: `buscan:${id}`, personaId: id, texto: 'x', opciones: ['irte', 'hablar', 'avisar', 'pegar'].map((x) => ({ id: x, texto: x })) };
+  for (const x of ['irte', 'avisar']) { const n = juego.decidir(base, x); expect(n.datos.sucesos.pendiente).toBeNull(); expect(textoDe(n, base.datos.diario.length)).not.toBe(''); }
+  conSuerte(base, (x) => juego.decidir(x, 'hablar'), (x) => textoDe(x, base.datos.diario.length).includes('malentendido'));
+  expect(es('vinculos', 'golpeclase')(conSuerte(base, (x) => juego.decidir(x, 'hablar'), (x) => !!x.datos.sucesos.pendiente))).toBe(true);
+  const cara = juego.decidir(base, 'pegar'), dibujo = (x: Mundo) => { const p = x.datos.sucesos.pendiente!; for (const o of p.opciones) expect(dibujoDeOpcion(p.origen, p.sucesoId, o.id), o.id).toBeTruthy(); };
+  dibujo(base); dibujo(cara);
+  expect(cara.datos.sucesos.pendiente!.opciones.map((o) => o.id)).toEqual([...Object.keys(GOLPES), 'parar']);
+  expect(juego.decidir(cara, 'parar').datos.colegio.faltas).toBe(base.datos.colegio.faltas);
+  for (const g of Object.keys(GOLPES)) {
+    const donde = juego.decidir(cara, g); dibujo(donde);
+    for (const z of donde.datos.sucesos.pendiente!.opciones) { const n = juego.decidir(donde, z.id); expect(textoDe(n, base.datos.diario.length)).toMatch(/Te has pegado con .+ Le has dado un/); expect(n.datos.salud[yo]!.valor).toBeLessThan(base.datos.salud[yo]!.valor); }
+  }
+  todas(cara);
+  // Los más pequeños tienen menos entre lo que elegir.
+  const peque = structuredClone(base); for (const x of [yo, id]) peque.personas[x]!.nacimiento.anio = peque.anio - 7;
+  expect(juego.decidir(peque, 'pegar').datos.sucesos.pendiente!.opciones.map((o) => o.id)).not.toContain('codazo');
+});
+
+it('las peleas en clase pasan, pero no todos los años', () => {
+  let veces = 0, anios = 0;
+  for (let s = 0; s < 14; s++) {
+    let m = juego.nuevaVida(s, 2026);
+    while (m.anio - m.personas[m.protagonistaId]!.nacimiento.anio < 18 && !m.personas[m.protagonistaId]!.fallecimiento) {
+      m = juego.envejecer(m);
+      if (m.anio - m.personas[m.protagonistaId]!.nacimiento.anio >= 6) anios++;
+      for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) { const p = m.datos.sucesos.pendiente; if (p.sucesoId.startsWith('buscan')) veces++; m = juego.decidir(m, p.opciones.find((o) => !o.no)!.id); }
+    }
+  }
+  expect(veces / anios).toBeGreaterThan(0.02); expect(veces / anios).toBeLessThan(0.14);
+});
+
+it('si en casa hay dinero, alguna vez tus padres os llevan de viaje; si no lo hay, nunca', () => {
+  let viajes = 0, ricas = 0, sin = 0;
+  for (let s = 0; s < 40; s++) {
+    let m = juego.nuevaVida(s, 2026, { ciudadId: 'madrid', origen: s % 4 ? 'acomodada' : 'dificultades' }), n = 0;
+    const efectivo = m.datos.dinero.efectivo;
+    while (m.anio < 2043 && !m.personas[m.protagonistaId]!.fallecimiento) {
+      m = juego.envejecer(m);
+      for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) {
+        const p = m.datos.sucesos.pendiente, libre = p.opciones.find((o) => !o.no)!.id;
+        if (p.origen !== 'veraneo') { m = juego.decidir(m, libre); continue; }
+        expect(m.datos.cuna.holgura).toBe('holgada'); n++;
+        todas(m);
+        const d = juego.decidir(m, libre), v = d.datos.ocio.viajes.at(-1)!, cuadro = momentosDe(m, d).find((x) => x.titulo.startsWith('Viaje '));
+        expect(d.datos.ocio.viajes.length).toBe(m.datos.ocio.viajes.length + 1); expect(v.con.length).toBeGreaterThan(0);
+        expect(cuadro?.datos).toHaveLength(3); expect(d.datos.dinero.efectivo).toBe(m.datos.dinero.efectivo); expect(efectivo).toBeDefined();
+        m = d;
+      }
+    }
+    expect(n).toBeLessThanOrEqual(4);
+    if (s % 4) { ricas++; if (n) viajes++; } else sin += n;
+  }
+  // Pasa en bastantes casas con dinero, no en todas; en las que llegan justas, solo si un año pasan a tener de sobra.
+  expect(viajes / ricas).toBeGreaterThan(0.1); expect(viajes / ricas).toBeLessThan(0.85); expect(sin).toBeLessThanOrEqual(1);
+});
+
+it('en la protectora hay animales concretos, y te llevas justo el que eliges', () => {
+  const m = abrir(); m.personas[m.protagonistaId]!.nacimiento.anio = m.anio - 36;
+  m.datos.dinero.vivienda = 'alquiler'; m.datos.sucesos.pendiente = null; m.datos.mascotas.tuyas = [];
+  const lista = refugioDe(m), perros = lista.filter((a) => a.especie === 'perro');
+  expect(refugioDe(structuredClone(m))).toEqual(lista);
+  expect(perros.length).toBeGreaterThan(3); expect(new Set(lista.map((a) => a.id)).size).toBe(lista.length);
+  let mezcla = 0, raza = 0, sin = 0, crias = 0;
+  for (let y = m.anio + 1; y < m.anio + 21; y++) for (const a of refugioDe({ ...m, anio: y }).filter((x) => x.especie === 'perro')) { if (a.mezcla) mezcla++; else if (a.raza === 'Mestizo') sin++; else raza++; if (a.meses < 12) crias++; expect(ESPECIES.perro.razas.some((r) => r.nombre === a.raza)).toBe(true); }
+  for (const n of [mezcla, raza, sin, crias]) expect(n).toBeGreaterThan(15);
+  const a = perros[1]!, x = juego.adoptarMascota(m, 'perro', 'adopcion', undefined, 'Trufa', a.id), [p] = x.datos.mascotas.tuyas;
+  expect([p!.nombre, p!.raza, p!.sexo, p!.edad, p!.personalidad, !!p!.mezcla, p!.origen]).toEqual(['Trufa', a.raza, a.sexo, Math.floor(a.meses / 12), a.personalidad, !!a.mezcla, 'adoptada']);
+  expect(refugioDe(x).map((y) => y.id)).toEqual(lista.filter((y) => y.id !== a.id).map((y) => y.id));
+  expect(() => juego.adoptarMascota(x, 'perro', 'adopcion', undefined, '', a.id)).toThrow('Ya no está');
+  // De pequeño, al pedirla en casa también se respeta la raza.
+  const nino = structuredClone(m); nino.personas[nino.protagonistaId]!.nacimiento.anio = nino.anio - 10; nino.datos.dinero.vivienda = 'familia';
+  let suya; for (let s = 0; s < 40 && !suya; s++) { nino.azar = s * 991; suya = juego.adoptarMascota(nino, 'perro', 'compra', 'Beagle', 'Bola').datos.mascotas.tuyas[0]; }
+  expect([suya!.raza, suya!.nombre]).toEqual(['Beagle', 'Bola']);
+  // Un no a un perro no siempre es un no a todos.
+  let solo = 0, todo = 0;
+  for (let s = 0; s < 200; s++) {
+    nino.azar = s * 991; const y = juego.adoptarMascota(nino, 'perro', 'compra', 'Beagle');
+    if (y.datos.mascotas.tuyas.length) continue;
+    expect(motivoNoAdoptar(y, 'perro', 'compra')).toBeTruthy(); expect(motivoNoAdoptar({ ...y, anio: y.anio + 1 }, 'perro', 'compra')).toBeNull();
+    if (motivoNoAdoptar(y, 'gato', 'compra')) todo++; else solo++;
+  }
+  expect(todo).toBeGreaterThan(20); expect(solo).toBeGreaterThan(todo);
+});
+
+it('se puede tener hasta dos mejores amigos: lo pides tú o te lo piden, y un no separa', () => {
+  const m = abrir('estudiante'), libres = amistades(m).filter((id) => !m.personas[id]!.fallecimiento && !['profesor', 'director', 'personal'].includes(vinculoCon(m, id)!.papel ?? '')).slice(0, 4);
+  m.datos.sucesos.pendiente = null;
+  for (const id of amistades(m)) if (vinculoCon(m, id)!.cercania >= 70) vinculoCon(m, id)!.cercania = 60;
+  expect(libres.length).toBeGreaterThanOrEqual(3);
+  const [a, b, c] = libres as [string, string, string], puede = (x: Mundo, id: string) => accionesCon(x, id).some((y) => y.id === 'mejoramigo');
+  Object.assign(vinculoCon(m, a)!, { cercania: 74, maxima: 74 }); expect(puede(m, a)).toBe(false);
+  for (const id of [a, b, c]) { Object.assign(vinculoCon(m, id)!, { cercania: 82, maxima: 82 }); delete vinculoCon(m, id)!.distante; delete vinculoCon(m, id)!.enemistad; expect(puedeSerMejor(m, id)).toBe(true); }
+  const pide = (x: Mundo, id: string, si: boolean) => conSuerte(x, (y) => juego.actuar(y, id, 'mejoramigo'), (y) => (vinculoCon(y, id)!.mejor !== undefined) === si);
+  const no = pide(m, a, false); expect(vinculoCon(no, a)!.cercania).toBeLessThan(77); expect(puede(no, a)).toBe(false);
+  const uno = pide(m, a, true); expect(vinculoCon(uno, a)!.cercania).toBeGreaterThan(87); expect(etiqueta(uno, a)).toMatch(/^mejor amig/); expect(momentosDe({ ...m, semilla: uno.semilla }, uno)[0]!.titulo).toMatch(/^Sois mejores/);
+  const dos = pide(uno, b, true); expect(mejoresAmigos(dos).sort()).toEqual([a, b].sort()); expect(puede(dos, c)).toBe(false);
+  // Al dejar de ser amigos queda sitio.
+  expect(mejoresAmigos(juego.actuar(dos, a, 'finamistad'))).toEqual([b]);
+  // También puede surgir solo, y se contesta.
+  const surge = hasta(m, 'vinculos', 'mejor:'), quien = pendiente(surge)!.personaId!, antes = vinculoCon(surge, quien)!.cercania;
+  todas(surge, (x, o) => { expect(vinculoCon(x, quien)!.cercania > antes || antes === 100).toBe(o === 'si'); expect(mejoresAmigos(x).includes(quien)).toBe(o === 'si'); });
+});

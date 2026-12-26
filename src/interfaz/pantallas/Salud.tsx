@@ -51,9 +51,9 @@ function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
       <h2>Cómo estás por dentro</h2>
       <div className="por-dentro">
       <Medidor nombre="Bienestar" valor={bienestarDe(mundo)} texto={palabra(bienestarDe(mundo), ['Muy bien', 'Bien', 'Regular', 'Mal'])} />
-      <Medidor nombre="Estrés" valor={estresDe(mundo, yo.id)} texto={palabra(estresDe(mundo, yo.id), ['Al límite', 'Mucho', 'Algo', 'Poco'])} />
-      <Medidor nombre="Ansiedad" valor={ansiedadDe(mundo)} texto={palabra(ansiedadDe(mundo), ['Muy alta', 'Alta', 'Algo', 'Poca'])} />
-      <Medidor nombre="Cansancio emocional" valor={cansancioDe(mundo)} texto={palabra(cansancioDe(mundo), ['Agotamiento', 'Mucho', 'Algo', 'Poco'])} />
+      <Medidor nombre="Estrés" valor={estresDe(mundo, yo.id)} texto={palabra(estresDe(mundo, yo.id), ['Al límite', 'Mucho', 'Algo', 'Poco'])} alReves />
+      <Medidor nombre="Ansiedad" valor={ansiedadDe(mundo)} texto={palabra(ansiedadDe(mundo), ['Muy alta', 'Alta', 'Algo', 'Poca'])} alReves />
+      <Medidor nombre="Cansancio emocional" valor={cansancioDe(mundo)} texto={palabra(cansancioDe(mundo), ['Agotamiento', 'Mucho', 'Algo', 'Poco'])} alReves />
       </div>
       {delEstres.length > 0 && (
         <details className="causas">
@@ -112,7 +112,7 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               return (
                 <div key={d.id} className="con-estampa">
                   <Estampa de={DE_DOLENCIA[e.tipo] ?? 'botiquin'} />
-                  <Medidor nombre={mayuscula(e.nombre)} valor={Math.round(d.avance)} texto={palabra(d.avance, GRAVEDAD)} />
+                  <Medidor nombre={mayuscula(e.nombre)} valor={Math.round(d.avance)} texto={palabra(d.avance, GRAVEDAD)} alReves />
                   <p>Desde {d.desde}. {e.tratamiento}{e.cura >= 0.15 ? '. Se puede curar' : e.trata >= 0.6 ? '. Se controla con tratamiento' : '. El tratamiento solo la frena'}.{e.privada > 0 && viva && edad >= EDAD_MEDICO ? ' La privada se paga cada año.' : ''}</p>
                   {viva && edad >= EDAD_MEDICO && (vias.length > 1
                     ? <Opciones nombre={`Tratamiento de ${e.nombre}`} valor={d.via ?? 'nada'} opciones={vias} alElegir={(v) => (v === (d.via ?? 'nada') ? undefined : alTratar(d.id, v === 'nada' ? null : v))} />
@@ -205,7 +205,7 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               const x = ADICCIONES[a], motivo = motivoNoDejar(mundo, a);
               return (
                 <div key={a}>
-                  <Medidor nombre={x.nombre} valor={n} texto={palabra(n, ['Dependencia fuerte', 'Dependencia', 'Costumbre', 'De vez en cuando'])} />
+                  <Medidor nombre={x.nombre} valor={n} texto={palabra(n, ['Dependencia fuerte', 'Dependencia', 'Costumbre', 'De vez en cuando'])} alReves />
                   <p>{segunGenero(x.detalle, yo.sexo)}{x.coste ? `. Te cuesta unos ${enMoneda(mundo, aqui(mundo, (x.coste * n) / 100))} al año` : ''}.</p>
                   {viva && (motivo ? <p>{motivo}.</p> : (
                     <div className="elecciones">

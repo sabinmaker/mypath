@@ -20,7 +20,7 @@ import { aparecido } from '../datos/epocas';
 import { motivoFamilia } from './cuna';
 import { lejosDeTi } from './residencia';
 import { motivoNoViajar, presupuestoViaje, reqViaje, viajeros, vivirViaje, type PlanViaje, type Viaje } from './viajes';
-import { amistades, conPapel, esFamilia, esMiPareja, presentar, vinculoCon } from './vinculos';
+import { amistades, conPapel, esFamilia, esMiPareja, presentar, sinAmistad, vinculoCon } from './vinculos';
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -99,7 +99,7 @@ export function acompanantes(mundo: Mundo, id: string, con: string | null): stri
   const pueden = conQuien(mundo).filter((x) => edadDe(mundo, persona(mundo, x)) >= Math.min(p.edad[0], p.organiza ? 0 : p.edad[0] >= 18 ? 16 : 3) && (!p.organiza?.soloFamilia || esFamilia(mundo, x) || esMiPareja(mundo, x)));
   if (!esGrupo(con)) return pueden.includes(con) ? [con] : [];
   const papel = new Set(conPapel(mundo, 'clase', 'trabajo')), amigos = new Set(amistades(mundo));
-  const grupo = pueden.filter((x) => (con === 'grupo:amigos' ? amigos.has(x) : con === 'grupo:familia' ? esFamilia(mundo, x) || esMiPareja(mundo, x) : con === 'grupo:companeros' ? papel.has(x) : vinculoCon(mundo, x)!.cercania >= 25));
+  const grupo = pueden.filter((x) => (con === 'grupo:amigos' ? amigos.has(x) && !soloCompanero(mundo, x) : con === 'grupo:familia' ? esFamilia(mundo, x) || esMiPareja(mundo, x) : con === 'grupo:companeros' ? papel.has(x) : vinculoCon(mundo, x)!.cercania >= 25 && !soloCompanero(mundo, x)));
   return grupo.slice(0, Math.min(p.organiza?.aforo ?? 99, GRUPOS[con].maximo));
 }
 
@@ -115,6 +115,11 @@ export function conQuien(mundo: Mundo): string[] {
     })
     .sort((a, b) => con[b]!.cercania - con[a]!.cercania);
 }
+
+/** De clase o del trabajo, sin ser amigo, familia ni pareja. */
+const soloCompanero = (mundo: Mundo, id: string) => ['clase', 'trabajo'].includes(vinculoCon(mundo, id)!.papel ?? '') && sinAmistad(mundo, id) && !esFamilia(mundo, id) && !esMiPareja(mundo, id);
+/** La compañía que se ofrece al hacer planes: familia, pareja, amigos y conocidos. */
+export const companiaDe = (mundo: Mundo): string[] => conQuien(mundo).filter((id) => !soloCompanero(mundo, id));
 
 const esHabilidad = (id: string): id is Habilidad => (HABILIDADES as readonly string[]).includes(id);
 export const nivelAficion = (mundo: Mundo, id: string): number =>

@@ -178,6 +178,12 @@ export const MAS_ACCIONES: FichaAccion[] = [
   },
   // Malas maneras
   {
+    id: 'insultar', nombre: 'Insultarle', clase: 'roce', edad: [4, 3], base: 0.2, duele: -9, ayuda: ['tranquilo'], molesta: ['rencoroso', 'impulsivo', 'melancolico'], cria: 'disputas',
+    bien: { cercania: -5, felicidad: 1, trato: { roce: 8, respeto: -5 }, textos: ['Has insultado a {persona}. Te ha mirado, ha respirado hondo y ha seguido a lo suyo.', 'Has insultado a {persona}. Ha dicho que ya se te pasará.'] },
+    regular: ['Has insultado a {persona}. Te lo ha devuelto, y habéis acabado los dos sin hablaros.', 'Has insultado a {persona}. Se ha ido de la habitación sin contestar.'],
+    mal: { cercania: -17, felicidad: -4, trato: { roce: 22, respeto: -12, confianza: -8 }, textos: ['Has insultado a {persona} donde más duele. Tardará mucho en olvidarlo.', 'Has insultado a {persona} delante de todo el mundo. Se ha hecho un silencio larguísimo.'] },
+  },
+  {
     id: 'burlarse', nombre: 'Burlarte', clase: 'roce', edad: [6, 5], base: 0.28, atributo: 'carisma', ayuda: ['egoista', 'impulsivo'], molesta: ['timido', 'rencoroso'], cria: 'disputas',
     bien: { cercania: -1, felicidad: 3, trato: { respeto: -2 }, textos: ['Te has burlado de {persona} y ha contestado mejor que tú. Habéis acabado riéndoos.'] },
     regular: ['Te has burlado de {persona}. Ha hecho como que no lo oía.'],

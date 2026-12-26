@@ -70,7 +70,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 - Economía adaptada a cada país y ciudad, sin cambio de divisas al mudarse (D-25).
 - Educación propia de cada país, a cualquier edad: escuela, formación profesional, universidad, cursos, exámenes y becas.
 - Sistemas laborales.
-- Familia, amistades y relaciones, también entre los demás personajes: conversaciones, parejas, bodas, divorcios, infidelidades, líos de una noche, relación abierta, celos, exparejas, embarazos (y decidir si seguir adelante), adopción, hijos y custodia.
+- Familia, amistades y relaciones, también entre los demás personajes: conversaciones, parejas, bodas, divorcios, infidelidades, líos de una noche, relación abierta, celos, insultos, peleas entre hermanos o en clase, fin de una amistad, exparejas, embarazos (y decidir si seguir adelante), adopción, hijos y custodia.
 - Trabajo por cuenta ajena, por cuenta propia, en el ejército o en la política, siempre con partidos inventados y sin detalles de combate.
 - Sitios habituales con dueño, trabajadores y clientes.
 - Salud, herencia, enfermedades, sanidad de cada país, lesiones, envejecimiento y fallecimiento.

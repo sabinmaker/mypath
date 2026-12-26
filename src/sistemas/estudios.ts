@@ -14,7 +14,7 @@ import { caracterDe } from './caracter';
 import { costeEnergia, hacer, motivoNoHacer, type Requisitos } from './energia';
 import { colocar, cumpleRequisitos, nombrePuesto, rentaFamiliar } from './ocupaciones';
 import { aqui, ciudadDe, escuelaDe, leyesDe, paisDe, renta, tieneUniversidad } from './lugar';
-import { notaPrevista } from './rendimiento';
+import { notaConSuerte } from './rendimiento';
 import { libreEn } from './residencia';
 import { nombreLocal } from './nombres';
 import { becaDeportiva } from './escolares';
@@ -519,7 +519,7 @@ function evaluar(ctx: Contexto, c: Curso) {
     return ctx.emitir('oposicion.aprobada', { oficioId: c.id! });
   }
 
-  const nota = Math.round(limitar(notaPrevista(mundo) + azar.normal(0.75), 0.5, 10) * 10) / 10;
+  const nota = Math.round(limitar(notaConSuerte(mundo, azar.normal(0.75)), 0.5, 10) * 10) / 10;
   if (edad > 16 || c.etapa === 'titulo') {
     const publico = c.centro.tipo !== 'privado';
     const previa = c.notas.at(-1) ?? 0, aptas = c.etapa === 'titulo' && c.id !== 'doctorado' && nota >= 5;

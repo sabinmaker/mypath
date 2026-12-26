@@ -6,7 +6,7 @@ import { objetoPorId } from '../../datos/objetos';
 import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
-import { ArrowLeft, PartyPopper, Search, UserPlus } from 'lucide-react';
+import { ArrowLeft, HeartCrack, PartyPopper, Search, UserPlus, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo, Persona } from '../../motor/tipos';
@@ -20,7 +20,7 @@ import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, proced
 import { bloqueado as loTienesBloqueado } from '../../sistemas/romance';
 import { enMoneda } from '../../sistemas/textos';
 import {
-  accionesCon, agotadas, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, type AccionPosible, type Cuadrilla,
+  accionesCon, agotadas, casiMejor, MEJORES, mejoresAmigos, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, PASOS_FINALES, type AccionPosible, type Cuadrilla,
   esAutoridad,
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
@@ -47,13 +47,15 @@ import { Vecinos } from './Vecinos';
 const CASA = ['madre', 'padre', 'hijo', 'hija', 'hermano', 'hermana', 'medio hermano', 'media hermana'];
 /** Lo que no se hace sin pensarlo: el título y lo que pasará. */
 const DELICADAS: Record<string, [titulo: string, detalle: string]> = {
-  romper: ['¿Terminar tu relación con {n}?', 'La relación acabará y vuestra cercanía caerá mucho. Si estáis casados, repartiréis lo que tenéis.'],
+  romper: ['¿Romper con {n}?', 'La relación acabará y vuestra cercanía caerá mucho. Si estáis casados, repartiréis lo que tenéis.'],
+  finamistad: ['¿Acabar tu amistad con {n}?', 'Se lo dirás claramente. Puede entenderlo, dolerle o enfadarse contigo. Más adelante podréis volver a serlo.'],
   alejarse: ['¿Cortar el contacto con {n}?', 'Dejaréis de veros. Podrás intentar recuperar el contacto más adelante.'],
   separarse: ['¿Daros un tiempo?', 'Seguiréis siendo pareja, pero cada uno en su casa. Puede arreglar las cosas o terminarlas.'],
   aventura: ['¿Tener una aventura con {n}?', 'Tu pareja puede descubrirlo, y no todas las parejas lo superan.'],
   confesar: ['¿Contárselo a {n}?', 'Le dolerá. Quizá lo perdone y quizá no, pero no lo sabrá por otra persona.'],
   trio: ['¿Proponerle un trío a {n}?', 'Si acepta, puede uniros más, quedar en una anécdota o traer problemas. Si no le gusta la idea, habrá discusión y podéis dejarlo.'],
   abrir: ['¿Proponerle a {n} abrir la relación?', 'Si acepta, pondréis una regla y saltársela contará como infidelidad. Si no quiere, habrá discusión y podéis dejarlo.'],
+  pelearse: ['¿Pegarte con {n}?', 'Elegirás cómo. Os haréis daño y vuestra relación caerá mucho.'],
   bloquear: ['¿Bloquear a {n}?', 'No podrá escribirte ni aparecerá en tu vida. Lo puedes deshacer cuando quieras.'],
 };
 const CLASES: [AccionPosible['clase'], string][] = [['charla', 'Conversar'], ['juntos', 'Hacer algo juntos'], ['salir', 'Salir por ahí'], ['detalle', 'Tener un detalle'], ['cumplido', 'Hacerle un cumplido'], ['hijos', 'Como su familia'], ['roce', 'Malas maneras'], ['paso', 'Vuestra relación']];
@@ -65,8 +67,8 @@ const tituloLado = (mundo: Mundo, i: 0 | 1) => { const x = persona(mundo, ladosD
 /** Reparte a la gente que conoces, de más a menos cercana. */
 export function gruposDe(mundo: Mundo) {
   const { con } = mundo.datos.vinculos;
-  const g = { pareja: [], exes: [], casa: [], nietos: [], sobrinos: [], materna: [], paterna: [], extensa: [], amigos: [], clase: [], dentro: [], banda: [], vecinos: [], entorno: [], sitios: [], conocidos: [], distantes: [], fallecidos: [] } as Record<
-    'pareja' | 'exes' | 'casa' | 'nietos' | 'sobrinos' | 'materna' | 'paterna' | 'extensa' | 'amigos' | 'clase' | 'dentro' | 'banda' | 'vecinos' | 'entorno' | 'sitios' | 'conocidos' | 'distantes' | 'fallecidos', string[]>;
+  const g = { pareja: [], exes: [], casa: [], nietos: [], sobrinos: [], materna: [], paterna: [], extensa: [], mejores: [], amigos: [], clase: [], dentro: [], banda: [], vecinos: [], entorno: [], sitios: [], conocidos: [], distantes: [], fallecidos: [] } as Record<
+    'pareja' | 'exes' | 'casa' | 'nietos' | 'sobrinos' | 'materna' | 'paterna' | 'extensa' | 'mejores' | 'amigos' | 'clase' | 'dentro' | 'banda' | 'vecinos' | 'entorno' | 'sitios' | 'conocidos' | 'distantes' | 'fallecidos', string[]>;
   const nombre = (id: string) => parentesco(mundo, mundo.protagonistaId, id) ?? '', [ladoA, ladoB] = ladosDe(mundo);
   const porParte = (id: string) => { const lado = procedencia(mundo, mundo.protagonistaId, id)?.lado; return !lado ? g.extensa : lado === ladoA ? g.materna : lado === ladoB ? g.paterna : g.extensa; };
   for (const id of Object.keys(con).sort((a, b) => con[b]!.cercania - con[a]!.cercania)) {
@@ -80,7 +82,7 @@ export function gruposDe(mundo: Mundo) {
       : esFamilia(mundo, id) || afinidad(mundo, mundo.protagonistaId, id) ? porParte(id)
       : v.papel && (v.cercania < AMIGO || esAutoridad(v)) ? (['clase', 'profesor', 'director', 'personal'].includes(v.papel) ? g.clase : v.papel === 'sitio' ? g.sitios : v.papel === 'celda' ? g.dentro : v.papel === 'banda' ? g.banda : v.papel === 'vecino' ? g.vecinos : g.entorno)
       : v.distante || v.enemistad ? g.distantes
-      : v.cercania >= AMIGO ? g.amigos : g.conocidos;
+      : v.mejor !== undefined && v.cercania >= MEJORES.pierde ? g.mejores : v.cercania >= AMIGO ? g.amigos : g.conocidos;
     destino.push(id);
   }
   // Primero los abuelos, luego los tíos, cada uno junto a su pareja, y después los primos.
@@ -93,7 +95,7 @@ export function gruposDe(mundo: Mundo) {
 /** La gente menos cercana ocupa menos. */
 const FILAS = new Set(['exes', 'materna', 'paterna', 'extensa', 'clase', 'dentro', 'banda', 'entorno', 'sitios', 'conocidos', 'distantes', 'fallecidos']);
 const TITULOS = {
-  pareja: 'Pareja', casa: 'Familia', nietos: 'Nietos', sobrinos: 'Sobrinos', materna: '', paterna: '', extensa: 'Familia política y otros parientes', amigos: 'Amistades',
+  pareja: 'Pareja', casa: 'Familia', nietos: 'Nietos', sobrinos: 'Sobrinos', materna: '', paterna: '', extensa: 'Familia política y otros parientes', mejores: 'Mejores amigos', amigos: 'Amistades',
   clase: 'Tu clase', dentro: 'En prisión contigo', banda: 'De la banda', entorno: 'Del trabajo', sitios: 'De tus sitios de siempre', conocidos: 'Conocidos', exes: 'Exes', distantes: 'Relaciones rotas o lejanas', fallecidos: 'Siempre contigo',
 };
 
@@ -154,7 +156,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false), [extra, setExtra] = useState<'cumplido' | 'dinero' | null>(null);
   const p = persona(mundo, id);
   const v = vinculoCon(mundo, id)!;
-  const acciones = accionesCon(mundo, id), mejores = recomendadas(mundo, id, acciones);
+  const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), acciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), mejores = recomendadas(mundo, id, acciones);
   const boton = (a: AccionPosible) => (
     <BotonIcono key={a.id} id={a.id} nombre={a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
       onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))} />
@@ -190,6 +192,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       {viene && <p className="procede">{mayuscula(viene.frase)}.</p>}
       {situacion(mundo, id).length > 0 && <p className="situacion">{situacion(mundo, id).join('. ')}.</p>}
       {conocidos && <p className="nota">{conocidos}.</p>}
+      {casiMejor(mundo, id) && mejoresAmigos(mundo).length >= MEJORES.maximo && <p className="nota">Ya tienes dos mejores amigos, {mejoresAmigos(mundo).map((x) => persona(mundo, x).nombre).join(' y ')}. No caben más.</p>}
       <ConQuienVive mundo={mundo} id={id} />
       {trasContarlo(mundo, id) && <p className="nota">{trasContarlo(mundo, id)}.</p>}
       <ul className="huellas">
@@ -219,6 +222,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       )}
       {motivo && <p className="tranquilo">{motivo}</p>}
       {!acciones.length && pedir && <div className="iconos">{pedir}</div>}
+      {finales.map((a) => <button key={a.id} className="boton suave ver-todas" onClick={() => setConfirmar(a)}>{a.id === 'romper' ? <HeartCrack aria-hidden size={18} /> : <UserX aria-hidden size={18} />}{a.nombre}</button>)}
       {!protagonista(mundo).fallecimiento && !p.fallecimiento && p.progenitores.includes(yo) && (
         <section>
           <h3>Seguir con su vida</h3>
@@ -271,7 +275,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
 type Grupo = keyof typeof TITULOS;
 type Pestana = 'familia' | 'amigos' | 'otros';
 const PESTANAS: Record<Pestana, Grupo[]> = {
-  familia: ['pareja', 'casa', 'nietos', 'sobrinos', 'materna', 'paterna', 'extensa'], amigos: ['amigos', 'conocidos'],
+  familia: ['pareja', 'casa', 'nietos', 'sobrinos', 'materna', 'paterna', 'extensa'], amigos: ['mejores', 'amigos', 'conocidos'],
   otros: ['clase', 'dentro', 'banda', 'entorno', 'sitios', 'exes', 'distantes', 'fallecidos'],
 };
 const sinTildes = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -337,7 +341,7 @@ export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alCo
           if (!grupos[g].length) return null;
           const plan = viva ? PLAN[g] : undefined, noPlan = plan && motivoNoQuedar(mundo, plan[0]);
           const largo = FILAS.has(g) && grupos[g].length > A_LA_VISTA + 2, entero = !largo || abiertos[g];
-          const alumnos = g === 'clase' ? conPapel(mundo, 'clase') : [], yaAmigos = alumnos.filter((id) => grupos.amigos.includes(id)).length;
+          const alumnos = g === 'clase' ? conPapel(mundo, 'clase') : [], yaAmigos = alumnos.filter((id) => grupos.amigos.includes(id) || grupos.mejores.includes(id)).length;
           return (
           <section key={g}>
             <div className="cabecera-grupo">

@@ -150,6 +150,11 @@ dialog .caminos { grid-template-columns: minmax(0, 1fr); margin: 14px 0 18px; }
 dialog .caminos button { text-align: left; background: var(--hueso); color: var(--texto); font-weight: 650; padding: 13px 18px; min-height: 50px; border-radius: 12px; }
 .decision button { text-align: left; background: var(--hoja); color: var(--texto); font-size: 1.05rem; font-weight: 650; padding: 13px 18px; min-height: 52px; border-radius: 12px; }
 .decision button small { display: block; font-weight: 450; }
+.decision button.con-dibujo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 8px 16px 8px 8px; }
+.decision .con-dibujo > .estampa { width: 72px; height: 72px; grid-area: 1 / 1 / 3; }
+.decision .con-dibujo > span:not(:has(~ small)) { grid-row: 1 / 3; }
+.decision .con-dibujo > span:has(~ small) { align-self: end; }
+.decision .con-dibujo > small { align-self: start; }
 .decision button:disabled { background: none; outline: 1px solid currentColor; outline-offset: -1px; color: var(--tinta); cursor: default; }
 .decision button:disabled small { color: inherit; }
 .actividades .tranquilo + .partes, .actividades .situacion + .medidor { margin-top: 16px; }
@@ -1139,6 +1144,14 @@ dialog .casa-dibujo { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bo
 .volver-a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 14px; }
 .volver-a .boton { padding-left: 10px; }
 .volver-a h3 { font-weight: 700; font-size: 1.15rem; }
+.vias { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.vias button { display: grid; gap: 2px; align-content: start; padding: 12px 16px; border-radius: 14px; background: var(--hueso); text-align: left; line-height: 1.3; }
+.vias strong { font-size: 1.08rem; font-weight: 700; }
+.vias button[aria-pressed=true] { background: var(--hondo); color: #fff; }
+.vias button[aria-pressed=true] small { color: oklch(.89 .035 var(--h)); }
+.ficha-animal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin: 0 0 14px; }
+.ficha-animal dt { font-size: .88rem; }
+.ficha-animal dd { margin: 0; font-weight: 700; }
 .bicho.grande { width: 100%; height: 190px; padding: 12px; margin-bottom: 14px; }
 .razas { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin: 10px 0 6px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
 .razas button { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 6px 6px 9px; border-radius: 14px; background: var(--hueso); text-align: center; line-height: 1.25; }
@@ -1370,9 +1383,13 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
 .rinde { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .92rem; }
 .rinde b { text-align: right; font-weight: 650; }
 .rinde > div { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; }
-.rinde i { display: block; height: 100%; border-radius: 4px; transform-origin: left; transition: transform 500ms var(--salir); background: oklch(.62 .15 152); }
-.rinde.ambar i { background: oklch(.78 .15 85); }
-.rinde.rojo i { background: oklch(.6 .18 30); }
+.rinde i { display: block; height: 100%; border-radius: 4px; transform-origin: left; transition: transform 500ms var(--salir); }
+/* El color dice cómo está cada cosa, y el largo cuánto. */
+[data-nivel=verde] { --nivel: oklch(.66 .17 150); }
+[data-nivel=amarillo] { --nivel: oklch(.82 .17 95); }
+[data-nivel=naranja] { --nivel: oklch(.7 .18 52); }
+[data-nivel=rojo] { --nivel: oklch(.6 .21 27); }
+.medidor i[data-nivel], .cercania i[data-nivel], .rinde i[data-nivel] { background: var(--nivel); transition: transform 600ms var(--salir), background-color 400ms; }
 @media (prefers-reduced-motion: reduce) { .rinde i { transition: none; } }
 
 /* Casos, juicios y minijuegos */

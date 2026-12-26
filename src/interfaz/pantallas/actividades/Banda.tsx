@@ -35,7 +35,7 @@ export function Banda({ mundo, alCambiar, alAbrirPersona }: Props) {
             <h2>{a.nombre}</h2>
             <p className="situacion">{rango.nombre}, desde {a.desde}. Has sacado {enMoneda(mundo, a.ganado)} en total.{a.rango < 3 ? ` Cumplir encargos te acerca a subir: ${Math.min(100, Math.round((a.puntos / rango.sube) * 100))} %.` : ''}</p>
             <Medidor nombre="Confianza" valor={a.lealtad} texto={a.lealtad >= 65 ? 'Se fían de ti' : a.lealtad >= 30 ? 'Te vigilan un poco' : 'Dudan de ti'} />
-            <Medidor nombre="Enemigos" valor={a.amenaza} texto={a.amenaza >= 60 ? 'Mucha gente te busca' : a.amenaza >= 25 ? 'Alguien te la tiene jurada' : 'De momento, tranquilo'} />
+            <Medidor nombre="Enemigos" valor={a.amenaza} texto={a.amenaza >= 60 ? 'Mucha gente te busca' : a.amenaza >= 25 ? 'Alguien te la tiene jurada' : 'De momento, tranquilo'} alReves />
             <p className="tranquilo antes">{mundo.datos.justicia.condena ? 'Mientras estés en prisión no te pedirán nada.' : 'Los encargos llegan al pasar el año. Puedes aceptar, negarte o hacerlos a medias.'}</p>
           </section>
           {a.rango === 3 && <section><h2>Subir al último escalón</h2><ul className="listado"><Fila dibujo={<Estampa de={'corona'} />} titulo="Quedarte con el mando" detalle={`${probabilidadMandar(mundo) >= 0.5 ? 'Tienes bastante apoyo' : probabilidadMandar(mundo) >= 0.3 ? 'Está en el aire' : 'Tienes poco apoyo'}. Si sale mal, te quedas fuera y con enemigos`} motivo={motivoNoMandar(mundo)} boton="Intentarlo" etiqueta="Quedarte con el mando de la banda" alPulsar={() => alCambiar(tomarElMando(mundo))} /></ul></section>}

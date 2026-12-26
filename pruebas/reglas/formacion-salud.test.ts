@@ -64,6 +64,25 @@ describe('educación', () => {
     expect(despues.datos.energia.valor).toBeLessThan(m.datos.energia.valor);
   });
 
+  it('la inteligencia pesa más cuanto más difícil es lo que estudias, y el talento con disciplina lleva al nueve', () => {
+    const quien = (etapa: 'primaria' | 'eso' | 'titulo', id: string | undefined, inteligencia: number, disciplina = 60, intelecto = 50) => {
+      const m = con(alguien(13), (x) => {
+        const yo = x.protagonistaId, c = x.datos.caracter[yo]!, e = x.datos.estudios, edad = etapa === 'primaria' ? 10 : etapa === 'eso' ? 14 : 21;
+        x.personas[yo]!.nacimiento.anio = x.anio - edad; Object.assign(e.curso!, { etapa, id, adapta: 0 }); e.esfuerzo = 'mucho'; e.refuerzo = 1.2;
+        const madurez = 1 - 0.5 * 0.88 ** edad;
+        Object.assign(c.atributos, { inteligencia: inteligencia * (etapa === 'titulo' ? 1 : madurez), disciplina: disciplina * madurez }); c.talentos.intelecto = intelecto;
+        x.datos.enfermedades.baja = 0; x.datos.estres[yo] = 30;
+      });
+      return notaPrevista(m);
+    };
+    const pesa = (etapa: 'primaria' | 'eso' | 'titulo', id?: string) => quien(etapa, id, 60) - quien(etapa, id, 34);
+    expect(pesa('eso')).toBeGreaterThan(pesa('primaria')); expect(pesa('titulo', 'matematicas')).toBeGreaterThan(pesa('titulo', 'turismo') + 0.3);
+    // Esforzarse a fondo con poca inteligencia da para un notable; con talento y disciplina, para el nueve.
+    expect(quien('eso', undefined, 34)).toBeGreaterThan(7); expect(quien('eso', undefined, 34)).toBeLessThan(8.6);
+    expect(quien('eso', undefined, 34, 90, 85)).toBeGreaterThan(9); expect(quien('eso', undefined, 82)).toBeGreaterThan(9);
+    expect(quien('titulo', 'medicina', 34)).toBeLessThan(quien('titulo', 'turismo', 34) - 0.8);
+  });
+
   it('quien acaba la escuela obligatoria antes que en su nuevo país puede seguir estudiando', () => {
     const sin = con(alguien(15, 'madrid'), (x) => void (x.datos.estudios.curso = null)), bach = (m: Mundo) => opcionesEstudio(m).find((o) => o.id === 'bach')!.motivo;
     expect(bach(sin)).toMatch(/Podrás elegir/);

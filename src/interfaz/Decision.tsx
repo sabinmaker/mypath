@@ -4,6 +4,8 @@ import { protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import { Escenario, figura } from './escenas/Escenario';
 import { genteDeDecision, lugarDeDecision } from './escenas/lugares';
+import { Estampa } from './Estampa';
+import { dibujoDeOpcion } from './estampas/tablas';
 import { Medidor, palabra } from './Medidor';
 import { Cinta } from './Momento';
 import { FILAS } from '../datos/vista';
@@ -39,11 +41,11 @@ export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcio
         {medidas.map((m) => (m.tipo === 'medidor' ? <Medidor key={m.nombre} nombre={m.nombre} valor={m.valor} texto={palabra(m.valor, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} /> : <p key={m.nombre} className="cuenta"><span>{m.nombre}</span><b>{m.valor}</b></p>))}
       </div>}
       <div className={letra ? 'caminos letras' : 'caminos'}>
-        {pendiente.opciones.map((o) => (
-          <button key={o.id} disabled={!!o.no} onClick={() => alDecidir(o.id)}>
-            {o.texto}{(o.no ?? o.detalle) && <small>{o.no ? `${o.detalle ? `${o.detalle}. ` : ""}${o.no}` : o.detalle}</small>}{o.rasgo && <small>Por ser {nombreRasgo(o.rasgo, protagonista(mundo).sexo).toLowerCase()}</small>}
+        {pendiente.opciones.map((o) => { const dibujo = dibujoDeOpcion(pendiente.origen, pendiente.sucesoId, o.id); return (
+          <button key={o.id} className={dibujo ? 'con-dibujo' : undefined} disabled={!!o.no} onClick={() => alDecidir(o.id)}>
+            {dibujo && <Estampa de={dibujo} />}{dibujo ? <span>{o.texto}</span> : o.texto}{(o.no ?? o.detalle) && <small>{o.no ? `${o.detalle ? `${o.detalle}. ` : ""}${o.no}` : o.detalle}</small>}{o.rasgo && <small>Por ser {nombreRasgo(o.rasgo, protagonista(mundo).sexo).toLowerCase()}</small>}
           </button>
-        ))}
+        ); })}
       </div>
     </section>
   );

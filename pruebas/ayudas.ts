@@ -435,7 +435,7 @@ export function vivirDesde(mundo: Mundo, semilla: number, cadaPaso?: (mundo: Mun
       // Las rupturas y broncas, solo de vez en cuando; los pasos importantes, a menudo.
       const todas = accionesCon(mundo, id).filter((a) => !a.falta);
       const pasos = todas.filter((a) => sensato(mundo, a.id) && ['salir', 'convivir', 'casarse', 'hijo', 'suegros'].includes(a.id));
-      const suaves = todas.filter((a) => sensato(mundo, a.id) && !['romper', 'alejarse', 'discutir', 'separarse', 'aventura', 'bloquear', 'intimidadSin', 'custodia'].includes(a.id) && a.coste < mundo.datos.dinero.efectivo / 8 + 1);
+      const suaves = todas.filter((a) => sensato(mundo, a.id) && !['romper', 'finamistad', 'pelearse', 'insultar', 'alejarse', 'discutir', 'separarse', 'aventura', 'bloquear', 'intimidadSin', 'custodia'].includes(a.id) && a.coste < mundo.datos.dinero.efectivo / 8 + 1);
       const acciones = turno % 23 === 0 ? todas : pasos.length > 0 && turno % 2 ? pasos : suaves;
       if (acciones.length > 0) mundo = actuar(mundo, id, acciones[turno++ % acciones.length]!.id);
     }

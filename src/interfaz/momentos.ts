@@ -7,6 +7,7 @@ import { nombreNivel } from '../datos/lugares/escuelas';
 import { negocioPorId } from '../datos/negocios';
 import { oficioPorId } from '../datos/oficios';
 import { ciudadPorId, paisPorId } from '../datos/paises';
+import { NOTAS } from '../datos/viajes';
 import { tituloPorId } from '../datos/titulos';
 import { medioDe, vehiculoPorId } from '../datos/vehiculos';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -27,7 +28,7 @@ import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
 import { ACCIONES_VECINO } from '../datos/vecinos';
 import { nombreLugar } from '../sistemas/emigracion';
-import { AMIGO, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
+import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
 import type { NombreDecorado } from './escenas/decorados';
 import type { Tema } from './temas';
@@ -174,6 +175,12 @@ const negocio: Mira = (a, m) => {
   const e = m.datos.empresas.tuyas.find((x) => !a.datos.empresas.tuyas.some((y) => y.id === x.id));
   return !!e && { tema: 'Dinero', titulo: e.nombre, frase: 'Abre tu negocio. La primera persona ha entrado a preguntar por otra tienda.', lugar: 'tienda', gente: [yo(m)], datos: [['Tipo', negocioPorId(e.tipo).nombre], ['Sede', ciudadPorId(e.ciudadId).nombre], ['Capital inicial', enMoneda(m, e.capital)], ...(e.socios.length ? [['Socios', String(e.socios.length)] as [string, string]] : [])] };
 };
+/** Cuando tus padres os llevan de viaje. */
+const veraneo: Mira = (a, m) => {
+  const v = m.datos.ocio.viajes.length > a.datos.ocio.viajes.length && m.datos.ocio.viajes.at(-1), p = protagonista(m), padres = v ? v.con.filter((x) => p.progenitores.includes(x)) : [], nueva = m.datos.diario.slice(a.datos.diario.length).find((e) => e.texto.startsWith('Has viajado'));
+  if (!v || !nueva || !padres.length || edadDe(m, p) >= 18) return null;
+  return { tema: 'Familia', titulo: `Viaje ${/^Has viajado (.+?)(?:,| con tus? |:)/.exec(nueva.texto)?.[1] ?? 'en familia'}`, frase: nueva.texto.split('. ').slice(1).join('. '), lugar: 'aeropuerto', gente: [yo(m), ...v.con.filter((x) => m.personas[x]).slice(0, 4)], datos: [['País', paisPorId(v.paisId).nombre], ['Días', String(v.dias)], ['Ha sido', NOTAS[v.nota ?? 3]!]] };
+};
 const pais: Mira = (a, m) => {
   const antes = protagonista(a), p = protagonista(m);
   return antes.paisId !== p.paisId && { tema: 'Un país nuevo', titulo: paisPorId(p.paisId).nombre, frase: 'Te vas a vivir a otro país.', lugar: 'aeropuerto', gente: [yo(m)], datos: [['Tu ciudad', ciudadPorId(p.ciudadId).nombre], ['Vienes de', `${ciudadPorId(antes.ciudadId).nombre}, ${paisPorId(antes.paisId).nombre}`], ['Llegas con', enAnios(edadDe(m, p))]] };
@@ -195,6 +202,13 @@ const condena: Mira = (a, m) => {
   return { tema: 'Justicia', titulo: c.centro === 'menores' ? 'Un centro de menores' : 'Entras en prisión', frase: 'La sentencia es firme.', lugar: 'celda', gente: [yo(m)], datos: [['Motivo', DELITOS.find((x) => x.id === c.delito)?.nombre ?? 'Un delito'], ['Condena', anios(c.hasta - c.desde)], ['Sales en', String(c.hasta)]] };
 };
 
+/** Alguien pasa a ser de tus mejores amigos. */
+const mejores: Mira = (a, m) => {
+  const id = Object.keys(m.datos.vinculos.con).find((x) => m.datos.vinculos.con[x]!.mejor === m.anio && a.datos.vinculos.con[x] && a.datos.vinculos.con[x]!.mejor === undefined);
+  if (!id || !m.personas[id]) return null;
+  const p = m.personas[id]!, mujeres = protagonista(m).sexo === 'mujer' && p.sexo === 'mujer', v = m.datos.vinculos.con[id]!, otro = mejoresAmigos(m).find((x) => x !== id);
+  return { tema: 'Amistad', titulo: `Sois mejores ${mujeres ? 'amigas' : 'amigos'}`, frase: m.datos.diario.slice(a.datos.diario.length).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), lugar: 'parque', gente: [yo(m), id], datos: [['Os conocéis desde', String(v.desde)], ['Vuestra relación', `${Math.round(a.datos.vinculos.con[id]!.cercania)} → ${Math.round(v.cercania)}`], ...(otro ? [['Junto a', m.personas[otro]!.nombre] as [string, string]] : [])] };
+};
 /** Alguien pasa a ser amigo tuyo, se lo hayas pedido o haya salido solo. */
 const amistad: Mira = (a, m) => {
   const ahora = m.datos.vinculos.con, antes = a.datos.vinculos.con, nuevos = Object.keys(ahora).filter((id) => {
@@ -216,13 +230,13 @@ const carrera: Mira = (a, m) => {
   const x = m.datos.campus!.de[id]!, dura = x.hasta - m.anio;
   return { tema: 'Educación', titulo: `${p.nombre} va a la universidad`, frase: m.datos.diario.slice(a.datos.diario.length).find((e) => e.personas?.includes(id))?.texto ?? 'Empieza una etapa nueva.', lugar: 'aula', gente: [yo(m), id], datos: [['Estudia', tituloPorId(x.titulo).nombre], ['Durante', anios(dura)], ['Pagas al año', enMoneda(m, x.coste)], ['Vuestra relación', `${Math.round(vinculoCon(m, id)?.cercania ?? 0)} de 100`]] };
 };
-const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, pais, casa, negocio, coche, carrera, amistad];
+const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {
   llamada: 'movil', cocinar: 'cocina', desayuno: 'cocina', partida: 'juegos', jugar: 'juegos', ejercicio: 'gimnasio', tomaralgo: 'bar', vuelta: 'calle', paseo: 'parque', parque: 'columpios', cinejuntos: 'ciudad', cine: 'ciudad', comerfuera: 'restaurante',
   cena: 'restaurante', cita: 'restaurante', aniversario: 'restaurante', compras: 'tienda', regalar: 'tienda', concierto: 'escenario', excursion: 'campo', escapada: 'hotel', viajehijo: 'aeropuerto', cuento: 'dormitorio', estudios: 'aula', aprender: 'taller', ensenar: 'taller',
-  regalo: 'taller', aficion: 'taller', plan: 'parque', foto: 'parque', cuidar: 'hospital', casarse: 'restaurante', acto: 'escenario', broma: 'calle', ignorar: 'movil', bloquear: 'movil', desbloquear: 'movil', intimidad: 'dormitorio', intimidadSin: 'dormitorio', salir: 'bar', amistad: 'parque',
+  regalo: 'taller', aficion: 'taller', plan: 'parque', foto: 'parque', cuidar: 'hospital', casarse: 'restaurante', acto: 'escenario', broma: 'calle', ignorar: 'movil', bloquear: 'movil', desbloquear: 'movil', intimidad: 'dormitorio', intimidadSin: 'dormitorio', salir: 'bar', amistad: 'parque', mejoramigo: 'parque', finamistad: 'parque',
 };
 const PLAN_CON: Record<Cuadrilla, [titulo: string, tema: Tema, lugar: NombreDecorado]> = { amigos: ['Un día con los tuyos', 'Amistad', 'parque'], familia: ['Un día en familia', 'Familia', 'comedor'], clase: ['Plan con toda la clase', 'Amistad', 'parque'], trabajo: ['Plan con el equipo', 'Trabajo', 'restaurante'] };
 
@@ -235,7 +249,7 @@ const trato: Mira = (a, m) => {
   const [que, x = '', y = ''] = clave.split(':'), frase = nuevas.map((e) => e.texto).join(' '), preso = !!m.datos.justicia.condena;
   if (que === 'quedar') {
     const [titulo, tema, lugar] = PLAN_CON[x as Cuadrilla], gente = cuadrilla(a, x as Cuadrilla), mejor = gente.filter((id) => (vinculoCon(m, id)?.cercania ?? 0) > (vinculoCon(a, id)?.cercania ?? 0)).length;
-    return { tema, titulo, frase, lugar, gente: [yo(m), ...gente.filter((id) => m.personas[id]).slice(0, 4)], datos: [['Habéis estado', `${gente.length + 1} personas`], ['Os lleváis mejor', mejor === gente.length ? 'Con todos' : `Con ${mejor} de ${gente.length}`]] };
+    return { tema, titulo, frase, lugar, gente: [yo(m), ...gente.filter((id) => m.personas[id]).slice(0, 4)], datos: [['Habéis estado', `${gente.length + 1} personas`], ['Os lleváis mejor', mejor === gente.length ? 'Con todos' : `Con ${mejor} de ${gente.length}`], ...(x === 'familia' || x === 'amigos' ? gente.filter((id) => m.personas[id] && vinculoCon(m, id) && vinculoCon(a, id)).slice(0, 5).map((id): [string, string] => [m.personas[id]!.nombre, `${Math.round(vinculoCon(a, id)!.cercania)} → ${Math.round(vinculoCon(m, id)!.cercania)} de 100`]) : [])] };
   }
   const id = que === 'vecino' ? y : que === 'conocer' ? nuevas.flatMap((e) => e.personas ?? [])[0] : x, p = id ? m.personas[id] : undefined;
   if (que === 'conocer') return { tema: 'Amistad', titulo: p ? `Conoces a ${p.nombre}` : 'Hoy no ha habido suerte', frase, lugar: 'bar', gente: [yo(m), ...(p ? [p.id] : [])], datos: p ? [['Edad', enAnios(edadDe(m, p))], ['Se dedica a', ocupacionDe(m, p.id) ?? 'Nada, de momento']] : [] };
@@ -244,6 +258,8 @@ const trato: Mira = (a, m) => {
   const tema: Tema = que === 'tumba' ? 'La vida' : que === 'vecino' ? 'Vecinos' : ['pedir', 'dar', 'prestar'].includes(que!) ? 'Dinero' : esMiPareja(m, p.id) || esMiPareja(a, p.id) ? 'Amor' : esFamilia(m, p.id) ? 'Familia' : 'Amistad';
   const relacion: [string, string][] = v && !p.fallecimiento ? [['Vuestra relación', `${ahora > era ? 'Mejora' : ahora < era ? 'Empeora' : 'Sigue igual'}: ${ahora} de 100`]] : [];
   const base = { tema, frase, gente: [yo(m), p.id] };
+  // La pelea aún no ha pasado: falta elegir cómo.
+  if (que === 'con' && y === 'pelearse') return null;
   if (que === 'con') return { ...base, titulo: ACCIONES.find((f) => f.id === y)?.nombre ?? PASOS[y] ?? quien, lugar: preso ? 'rejas' : DONDE[y] ?? 'salon', datos: [['Con', quien], ...relacion] };
   if (que === 'vecino') return { ...base, titulo: ACCIONES_VECINO[x as keyof typeof ACCIONES_VECINO].nombre, lugar: 'portal', datos: [['Con', quien], ...relacion] };
   if (que === 'tumba') return { ...base, titulo: `Has ido a ver a ${p.nombre}`, lugar: 'parque', datos: [] };

@@ -67,6 +67,7 @@ import type { PlanViaje } from './viajes';
 import type { NivelVida, TipoVivienda } from '../datos/precios';
 import { epoca } from './epoca';
 import { cuna } from './cuna';
+import { veraneo } from './veraneo';
 import { emigracion } from './emigracion';
 import { residencia } from './residencia';
 import type { Via as ViaResidencia } from '../datos/residencia';
@@ -138,7 +139,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -185,7 +186,7 @@ export const quedar = (mundo: Mundo, grupo: Cuadrilla): Mundo => motor.enviar(mu
 export const practicar = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ocio.aficion', { id });
 export const hacerPlan = (mundo: Mundo, id: string, con: string | null, invita = false): Mundo => motor.enviar(mundo, 'ocio.plan', { id, con, invita });
 export const viajar = (mundo: Mundo, plan: PlanViaje): Mundo => motor.enviar(mundo, 'ocio.viaje', plan);
-export const adoptarMascota = (mundo: Mundo, especie: Especie, via: ViaMascota = 'adopcion', raza?: string, nombre?: string): Mundo => motor.enviar(mundo, 'mascota.adoptar', { especie, via, ...(raza && { raza }), ...(nombre && { nombre }) });
+export const adoptarMascota = (mundo: Mundo, especie: Especie, via: ViaMascota = 'adopcion', raza?: string, nombre?: string, animal?: string): Mundo => motor.enviar(mundo, 'mascota.adoptar', { ...(animal && { animal }), especie, via, ...(raza && { raza }), ...(nombre && { nombre }) });
 export const nombrarMascota = (mundo: Mundo, id: number, nombre: string): Mundo => motor.enviar(mundo, 'mascota.nombrar', { id, nombre });
 export const cuidarMascota = (mundo: Mundo, id: number, cuidado: CuidadoMascota): Mundo => motor.enviar(mundo, 'mascota.cuidar', { id, cuidado });
 export const cederMascota = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'mascota.ceder', { id });
