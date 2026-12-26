@@ -7,7 +7,7 @@ import { DeDondeEs, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
 import { ArrowLeft, HeartCrack, PartyPopper, Search, UserPlus, UserX } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo, Persona } from '../../motor/tipos';
 import { caracterDe } from '../../sistemas/caracter';
@@ -36,6 +36,7 @@ import { Plegable } from '../Plegable';
 import { recomendadas } from '../recomendadas';
 import { Tarjeta } from '../Tarjeta';
 import { enAnios, frasesFamilia, mayuscula, nombreRasgo } from '../textos';
+import { TusMascotas } from './actividades/Mascotas';
 import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro } from './Familia';
 import { Hitos, Pasado } from './Pasado';
 import { Citas } from './Citas';
@@ -299,7 +300,7 @@ const PLAN: Partial<Record<keyof typeof TITULOS, [grupo: Cuadrilla, nombre: stri
 export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alConocer, alQuedar, alReencontrar, alSeguir }: Props) {
   const [abiertos, setAbiertos] = useState<Partial<Record<keyof typeof TITULOS, boolean>>>({});
   const grupos = gruposDe(mundo), [buscado, setBuscado] = useState('');
-  const cuantos = (p: Pestana) => PESTANAS[p].reduce((n, g) => n + grupos[g].length, 0) + (p === 'otros' ? grupos.vecinos.length : 0);
+  const cuantos = (p: Pestana) => PESTANAS[p].reduce((n, g) => n + grupos[g].length, 0) + (p === 'otros' ? grupos.vecinos.length : p === 'familia' ? mundo.datos.mascotas.tuyas.length : 0);
   const [pestana, setPestana] = useState<Pestana>(() => (['familia', 'amigos', 'otros'] as const).find(cuantos) ?? 'amigos');
   const orden = Object.values(grupos).flat();
   const texto = sinTildes(buscado.trim());
@@ -338,12 +339,15 @@ export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alCo
         {pestana === 'amigos' && <Citas mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} />}
         {pestana === 'familia' && <HijosQueVienen mundo={mundo} alCambiar={alCambiar} />}
         {PESTANAS[pestana].map((g) => {
+          // Las mascotas van justo después de los de casa.
+          if (g === 'casa' && !grupos.casa.length) return <TusMascotas key="mascotas" mundo={mundo} alCambiar={alCambiar} />;
           if (!grupos[g].length) return null;
           const plan = viva ? PLAN[g] : undefined, noPlan = plan && motivoNoQuedar(mundo, plan[0]);
           const largo = FILAS.has(g) && grupos[g].length > A_LA_VISTA + 2, entero = !largo || abiertos[g];
           const alumnos = g === 'clase' ? conPapel(mundo, 'clase') : [], yaAmigos = alumnos.filter((id) => grupos.amigos.includes(id) || grupos.mejores.includes(id)).length;
           return (
-          <section key={g}>
+          <Fragment key={g}>
+          <section>
             <div className="cabecera-grupo">
               <h2>{g === 'materna' ? tituloLado(mundo, 0) : g === 'paterna' ? tituloLado(mundo, 1) : TITULOS[g]}<small>{g === 'clase' ? `${alumnos.length + 1} alumnos` : grupos[g].length}</small></h2>
               {plan && noPlan !== 'Hace falta más gente' && <button className="boton pequeno" disabled={!!noPlan} title={noPlan ?? undefined} onClick={() => alQuedar(plan[0])}><PartyPopper aria-hidden size={17} />{plan[1]}</button>}
@@ -355,6 +359,8 @@ export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alCo
             </div>
             {largo && <button className="enlace ver-todos" aria-expanded={!!entero} onClick={() => setAbiertos({ ...abiertos, [g]: !entero })}>{entero ? 'Ver menos' : `Ver a los ${grupos[g].length}`}</button>}
           </section>
+          {g === 'casa' && <TusMascotas mundo={mundo} alCambiar={alCambiar} />}
+          </Fragment>
           );
         })}
         {pestana === 'otros' && <><Vecinos mundo={mundo} alCambiar={alCambiar} alElegir={alElegir} /><Pasado mundo={mundo} alReencontrar={alReencontrar} /></>}

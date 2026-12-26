@@ -187,7 +187,7 @@ Petición del usuario. Nadie se hace amigo por el paso del tiempo ni por un suce
 
 Elegidos al construirlo; el usuario puede cambiarlos.
 
-- **Permisos:** quien es de una zona común vive en ella sin pedirlos. Los demás necesitan trabajo, estudios (hasta los 35 años), pareja o ahorros. A los 5 años llega la residencia permanente. Si se pierde el motivo, hay 2 años para arreglarlo.
+- **Permisos:** quien es de una zona común vive en ella sin pedirlos. Los demás pueden ir con trabajo, estudios (hasta los 35 años), pareja, ahorros o por su cuenta (D-213). A los 5 años llega la residencia permanente.
 - **Mudarse** cuesta dinero y energía, más cuanto más lejos. La pareja puede negarse si la relación no es fuerte.
 - **Buscar trabajo fuera** se puede hacer hasta 3 veces al año, antes de mudarse.
 - **Menores:** no pueden mudarse por su cuenta hasta los 18 años.
@@ -863,7 +863,28 @@ Pedido por el usuario. En Tú, si se pliega el diario, sigue plegado al volver. 
 ### D-208. Qué pesa en las notas
 Elegido por el usuario. La inteligencia pesa poco en primaria, más en el instituto y, en la universidad, según lo difícil que sea la carrera. Esforzarse lleva al notable; por encima del 8 cada décima cuesta más, salvo con mucha inteligencia o con talento para el estudio y disciplina, que llevan al 9 sin problema.
 
+### D-209. Seguidores comprados
+Pedido por el usuario. Cinco cantidades, de 1.000 a 1.000.000, por entre 15 y 4.500 € a precios de España, hasta tres veces al año por red. Suben al momento, no ven lo que publicas y no cuentan como público de verdad ni para las marcas. Al acabar el año no pasa nada o la red cierra la cuenta: el riesgo crece con lo comprado y baja con los seguidores reales. Con la cuenta cerrada se empieza de cero al año siguiente.
+
+### D-210. Cambiar de cantera
+Pedido por el usuario. Desde una cantera se puede hacer la prueba con otros clubes, con la misma dificultad que para entrar. Si dicen que no, sigues en la tuya. El año en que entras en una no se puede cambiar.
+
+### D-211. Las mascotas, en Familia
+Pedido por el usuario. Las tuyas se ven y se cuidan en Gente, en Familia. En Actividades queda comprar, pedir y adoptar.
+
+### D-212. Cuadro de acontecimiento en la competición académica
+Pedido por el usuario, que llama así a los cuadros de los momentos importantes. Al participar sale un cuadro con la competición y hasta dónde llegas: primer, segundo o tercer puesto, semifinales, segunda o primera ronda. Las opciones de ganar son las de antes.
+
+### D-213. Mudarse sin trabajo y sin idioma
+Pedido por el usuario. No tener trabajo o no hablar el idioma ya no impide irse a ningún país, ni buscar trabajo allí desde aquí. Quien se va por su cuenta busca al llegar y, mientras, gasta lo que tenga. Quedarse sin trabajo tampoco obliga a volver. Siguen contando: tener 18 años, el dinero y la energía de la mudanza, una al año, salud, antecedentes graves (salvo con pareja de allí o libre circulación) y los países de los que no dejan salir. No hablar el idioma hace más difícil encontrar trabajo, y los puestos con título piden hablarlo bien.
+
 ## Pendientes
+
+### Lista de la versión de las caras nuevas
+Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y energía al cumplir años (P-11).
+
+### P-11. Energía al 100 % al empezar el año
+**Estado:** guardado para la versión de las caras nuevas, sin aplicar. El usuario agotó la energía con 13 años y a los 14 empezó con 70. Quiere empezar cada año con el 100 %. Hoy la energía inicial sale de `recuperacion()` en `src/sistemas/energia.ts`: edad, estudios, trabajo, sueño, salud y si acabaste el año sin fuerzas.
 
 ### P-10. Secretos e inquilinos
 **Estado:** los secretos, aplazados por el usuario a una versión más lejana. Los inquilinos, explicados y sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.

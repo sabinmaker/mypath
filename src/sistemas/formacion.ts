@@ -1,6 +1,6 @@
 import { estudiosCerrados } from './limites';
 import { SIN_ESTUDIOS } from './normas';
-import { ACCIONES_ESTUDIO, accionEstudioPorId, COMPETICION, CURSO_IDIOMA, CURSOS_CORTOS, cursoCortoPorId, especialidadDe, TOPE_REFUERZO, type AccionEstudio, type CursoCorto } from '../datos/formacion';
+import { ACCIONES_ESTUDIO, accionEstudioPorId, COMPETICION, COMPETICIONES, type PuestoAcademico, CURSO_IDIOMA, CURSOS_CORTOS, cursoCortoPorId, especialidadDe, TOPE_REFUERZO, type AccionEstudio, type CursoCorto } from '../datos/formacion';
 import type { Oficio } from '../datos/oficios';
 import { tituloPorId } from '../datos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -18,7 +18,7 @@ import { conPapel, vinculoCon } from './vinculos';
 declare module '../motor/tipos' {
   interface DatosSistemas {
     /** Cursos cortos terminados, con su año. */
-    formacion: { certificados: Record<string, number> };
+    formacion: { certificados: Record<string, number>; /** La última competición académica a la que has ido. */ competicion?: { anio: number; nombre: string; puesto: PuestoAcademico; texto: string } };
   }
   interface Eventos {
     'formacion.accion': { id: string };
@@ -93,9 +93,14 @@ export const formacion: Sistema = {
         ctx.emitir('vinculo.cambia', { personaId: con, cercania: a.con === 'profesor' ? 6 : 5, suceso: true });
       }
       if (a.id === 'competicion') {
-        const c = caracterDe(mundo, yo), gana = azar.ocurre(conSuerte(mundo, limitar(0.12 + (c.atributos.inteligencia - 55) / 130 + (c.talentos.intelecto - 50) / 160, 0.04, 0.7)));
-        if (gana) ctx.emitir('estudios.premia', { texto: azar.elegir(COMPETICION.gana), honor: true });
-        else ctx.emitir('diario.anotar', { texto: azar.elegir(COMPETICION.participa), menor: true });
+        const c = caracterDe(mundo, yo), opciones = conSuerte(mundo, limitar(0.12 + (c.atributos.inteligencia - 55) / 130 + (c.talentos.intelecto - 50) / 160, 0.04, 0.7)), gana = azar.ocurre(opciones);
+        // Quien no gana llega más o menos lejos según lo que sabe y el día que tenga.
+        const lejos = azar.decimal() * 0.9 + opciones * 0.35, puesto: PuestoAcademico = gana ? 'oro' : lejos > 0.84 ? 'plata' : lejos > 0.66 ? 'bronce' : lejos > 0.48 ? 'semifinal' : lejos > 0.26 ? 'segunda' : 'primera';
+        const nombre = azar.elegir(COMPETICIONES), { textos, felicidad, puesto: hasta } = COMPETICION[puesto], frase = azar.elegir(textos), texto = `${nombre}, ${hasta.toLowerCase()}. ${frase}`;
+        mundo.datos.formacion.competicion = { anio: mundo.anio, nombre, puesto, texto: frase };
+        if (felicidad) ctx.emitir('persona.efecto', { personaId: yo, felicidad });
+        if (gana) ctx.emitir('estudios.premia', { texto, honor: true });
+        else ctx.emitir('diario.anotar', { texto, menor: puesto !== 'plata' && puesto !== 'bronce' });
       } else ctx.emitir('diario.anotar', { texto: azar.elegir(a.textos), menor: true, ...(con && { personas: [con] }) });
       ctx.emitir('actividad.hecha', { clave: `estudio:${id}`, momentos: ['estudio'], ...(con && { personaId: con }) });
     },

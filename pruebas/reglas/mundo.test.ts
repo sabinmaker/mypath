@@ -127,19 +127,22 @@ describe('cambiar de residencia', () => {
     expect(vuelta.datos.residencia.permiso).toBeNull();
   });
 
-  it('en la Unión Europea no hace falta permiso, y fuera se piden requisitos', () => {
+  it('en la Unión Europea no hace falta permiso, y fuera se puede ir sin trabajo ni idioma', () => {
     const m = listo(ana, 9000);
     expect(viasPara(m, 'de-berlin')).toEqual([{ via: 'libre', motivo: null }]);
     expect(viasPara(m, 'barcelona')).toEqual([{ via: 'libre', motivo: null }]);
     const vias = viasPara(m, 'us-nueva-york');
-    expect(vias.map((v) => v.via)).toEqual(['trabajo', 'estudios', 'familia', 'ahorros']);
-    expect(vias.every((v) => v.motivo)).toBe(true);
+    expect(vias.map((v) => v.via)).toEqual(['trabajo', 'estudios', 'familia', 'ahorros', 'buscar']);
+    expect(vias.filter((v) => !v.motivo).map((v) => v.via)).toEqual(['buscar']);
+    const alli = emigrar(m, 'us-nueva-york', 'buscar', false);
+    expect(protagonista(alli).paisId).toBe('us'); expect(alli.datos.trabajo.empleo).toBeNull(); expect(dominio(alli, 'inglés')).toBeLessThan(100);
+    expect(planMudanza(con(m, (x) => { x.datos.residencia.idiomas = { español: 100 }; }), 'jp-tokio', 'buscar', false).motivo).toBeNull();
     expect(() => emigrar(m, 'us-nueva-york', 'trabajo', false)).toThrow('oferta');
     expect(() => emigrar(m, 'us-nueva-york', 'libre', false)).toThrow();
     expect(viasPara(listo(ana, 400_000), 'us-nueva-york').find((v) => v.via === 'ahorros')!.motivo).toBeNull();
     expect(planMudanza(listo(de(12)), 'barcelona', 'libre', false).motivo).toMatch('18');
     expect(planMudanza(listo(ana, 10), 'barcelona', 'libre', false).motivo).toBeTruthy();
-    expect(motivoNoBuscarFuera(listo(ana), 'jp-tokio')).toMatch('japonés');
+    expect(motivoNoBuscarFuera(listo(ana), 'jp-tokio') ?? '').not.toMatch('japonés');
   });
 
   it('buscar trabajo fuera da ofertas en la moneda de allí', () => {
@@ -178,7 +181,7 @@ describe('cambiar de residencia', () => {
     expect(planMudanza(fria, 'fr-paris', 'libre', true)).toMatchObject({ pareja: { acepta: false }, motivo: expect.stringContaining('no quiere irse') });
   });
 
-  it('con los años se aprende el idioma, se consigue la nacionalidad y sin papeles hay que volver', () => {
+  it('con los años se aprende el idioma, se consigue la nacionalidad y sin trabajo no te echan', () => {
     const m = emigrar(oferta(listo(ana), 'jp-tokio'), 'jp-tokio', 'trabajo', false);
     expect(dominio(m, 'japonés')).toBeLessThan(5);
     let largo = m;
@@ -187,11 +190,13 @@ describe('cambiar de residencia', () => {
     expect(motivoNoNacionalidad(m)).toBeTruthy();
     const apta = con(listo(largo), (x) => { x.datos.residencia.desde = x.anio - 12; x.datos.residencia.idiomas['japonés'] = 80; x.datos.sucesos.pendiente = null; });
     expect(pedirNacionalidad(apta).datos.residencia).toMatchObject({ nacionalidades: ['es', 'jp'], permiso: null });
-    // Sin trabajo, sin paro y sin cumplir nada, el permiso se pierde.
+    // Sin trabajo ni paro se sigue allí, y el dinero va bajando.
     let sin = con(m, (x) => { x.datos.trabajo.empleo = null; x.datos.trabajo.paro = null; });
+    const habia = sin.datos.dinero.efectivo;
     for (let i = 0; i < 4 && protagonista(sin).paisId === 'jp'; i++) sin = paso(con(sin, (x) => { x.datos.trabajo.empleo = null; x.datos.trabajo.paro = null; }));
-    expect(protagonista(sin)).toMatchObject({ paisId: 'es', ciudadId: 'madrid' });
-    expect(sin.datos.diario.some((e) => e.texto.includes('has tenido que volver'))).toBe(true);
+    expect(protagonista(sin)).toMatchObject({ paisId: 'jp' });
+    expect(sin.datos.residencia.permiso?.via).toBe('buscar');
+    expect(sin.datos.dinero.efectivo).toBeLessThan(habia);
   });
 });
 

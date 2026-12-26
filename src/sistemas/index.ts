@@ -358,6 +358,8 @@ export const abrirCuenta = (mundo: Mundo, red: Red, usuario: string, nombre: str
 export const editarCuenta = (mundo: Mundo, red: Red, cambios: { usuario?: string; nombre?: string; foto?: FotoPerfil }): Mundo => motor.enviar(mundo, 'redes.editar', { red, ...cambios });
 export const abandonarCuenta = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.abandonar', { red });
 export const volverCuenta = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.volver', { red });
+/** Comprar seguidores falsos. */
+export const comprarBots = (mundo: Mundo, red: Red, cantidad: number): Mundo => motor.enviar(mundo, 'redes.bots', { red, cantidad });
 export const publicar = (mundo: Mundo, red: Red, formato: FormatoId, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.publicar', { red, formato, tema, titulo });
 export const pedirVerificacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.verificar', { red });
 export const colaborar = (mundo: Mundo, red: Red, con: string | number, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.colaborar', { red, con, tema, titulo });

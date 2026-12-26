@@ -127,14 +127,36 @@ function Protectora({ mundo, alVer }: { mundo: Mundo; alVer: (a: AnimalRefugio) 
   );
 }
 
-export function Mascotas({ mundo, alCambiar }: Props) {
-  const [ceder, setCeder] = useState<Mascota | null>(null), [ver, setVer] = useState<Especie | null>(null), [categoria, setCategoria] = useState<CategoriaMascota | null>(null), [via, setVia] = useState<'compra' | 'adopcion'>('compra'), [animal, setAnimal] = useState<AnimalRefugio | null>(null);
-  const { tuyas, recordadas } = mundo.datos.mascotas, viva = !protagonista(mundo).fallecimiento, menor = edadDe(mundo, protagonista(mundo)) < 18;
+/** Las que viven contigo y las que recuerdas. Se ven en Gente, con la familia. */
+export function TusMascotas({ mundo, alCambiar }: Props) {
+  const [ceder, setCeder] = useState<Mascota | null>(null), [desde, setDesde] = useState(mundo.datos.diario.length), { tuyas, recordadas } = mundo.datos.mascotas;
+  const hacer = (nuevo: Mundo) => { setDesde(mundo.datos.diario.length); alCambiar(nuevo); }, ultimas = mundo.datos.diario.slice(desde).slice(-3);
+  if (!tuyas.length && !recordadas.length) return null;
+  return (
+    <>
+      {tuyas.length > 0 && <section><div className="cabecera-grupo"><h2>Mascotas<small>{tuyas.length}</small></h2></div>{ultimas.length > 0 && <div className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</div>}<div className="habilidades">{tuyas.map((m) => <Tuya key={m.id} mundo={mundo} alCambiar={hacer} m={m} alCeder={() => setCeder(m)} />)}</div></section>}
+      {recordadas.length > 0 && <section><h2>Mascotas que recuerdas</h2><ul className="huellas">{recordadas.map((m, i) => <li key={i}>{m.nombre}, {ESPECIES[m.especie].nombre.toLowerCase()}, hasta {m.hasta}</li>)}</ul></section>}
+      {ceder && (
+        <Dialogo titulo={`¿Buscar otra familia para ${ceder.nombre}?`} alCerrar={() => setCeder(null)}>
+          <p>Se irá de casa y no volverá. Te dolerá más cuanto más cariño os tengáis{favoritaDe(mundo, ceder) ? `, y a ${persona(mundo, favoritaDe(mundo, ceder)!).nombre} también` : ''}.</p>
+          <div className="acciones">
+            <button className="boton principal" onClick={() => { hacer(cederMascota(mundo, ceder.id)); setCeder(null); }}>Buscarle otra familia</button>
+            <button className="boton suave" onClick={() => setCeder(null)}>Cancelar</button>
+          </div>
+        </Dialogo>
+      )}
+    </>
+  );
+}
+
+export function Mascotas({ mundo, alCambiar, alVerlas }: Props & { alVerlas: () => void }) {
+  const [ver, setVer] = useState<Especie | null>(null), [categoria, setCategoria] = useState<CategoriaMascota | null>(null), [via, setVia] = useState<'compra' | 'adopcion'>('compra'), [animal, setAnimal] = useState<AnimalRefugio | null>(null);
+  const { tuyas } = mundo.datos.mascotas, viva = !protagonista(mundo).fallecimiento, menor = edadDe(mundo, protagonista(mundo)) < 18;
   const impide = (id: Especie) => { const x = motivoNoAdoptar(mundo, id, 'compra', ESPECIES[id].razas.reduce((a, b) => (b.precio < a.precio ? b : a)).nombre); return x?.startsWith('Necesitas') && !x.startsWith('Necesitas una casa') ? null : x; };
   const comun = IDS_ESPECIE.map(impide), motivo = comun.every((m) => m && m === comun[0]) ? comun[0] : null;
   return (
     <>
-      {tuyas.length > 0 && <section><h2>En casa</h2><div className="habilidades">{tuyas.map((m) => <Tuya key={m.id} mundo={mundo} alCambiar={alCambiar} m={m} alCeder={() => setCeder(m)} />)}</div></section>}
+      {tuyas.length > 0 && <section><h2>En casa</h2><p className="tranquilo">{tuyas.map((m) => m.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1')} {tuyas.length > 1 ? 'viven' : 'vive'} contigo. {tuyas.length > 1 ? 'Las' : 'La'} cuidas desde Gente, en Familia.</p><div className="opciones antes"><button className="boton" onClick={alVerlas}>Ir con {tuyas.length > 1 ? 'tus mascotas' : tuyas[0]!.nombre}</button></div></section>}
       {viva && (
         <section>
           <h2>Una mascota nueva</h2>
@@ -167,18 +189,8 @@ export function Mascotas({ mundo, alCambiar }: Props) {
           )}
         </section>
       )}
-      {recordadas.length > 0 && <section><h2>Siempre contigo</h2><ul className="huellas">{recordadas.map((m, i) => <li key={i}>{m.nombre}, {ESPECIES[m.especie].nombre.toLowerCase()}, hasta {m.hasta}</li>)}</ul></section>}
       {ver && <Llegada mundo={mundo} alCambiar={alCambiar} especie={ver} alCerrar={() => setVer(null)} />}
       {animal && <Acogida mundo={mundo} alCambiar={alCambiar} animal={animal} alCerrar={() => setAnimal(null)} />}
-      {ceder && (
-        <Dialogo titulo={`¿Buscar otra familia para ${ceder.nombre}?`} alCerrar={() => setCeder(null)}>
-          <p>Se irá de casa y no volverá. Te dolerá más cuanto más cariño os tengáis{favoritaDe(mundo, ceder) ? `, y a ${persona(mundo, favoritaDe(mundo, ceder)!).nombre} también` : ''}.</p>
-          <div className="acciones">
-            <button className="boton principal" onClick={() => { alCambiar(cederMascota(mundo, ceder.id)); setCeder(null); }}>Buscarle otra familia</button>
-            <button className="boton suave" onClick={() => setCeder(null)}>Cancelar</button>
-          </div>
-        </Dialogo>
-      )}
     </>
   );
 }

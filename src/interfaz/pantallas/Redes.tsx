@@ -1,12 +1,12 @@
 import { Podcast } from './Podcast';
 import { BadgeCheck, BookText, Camera, Cat, ChefHat, Dog, Flower2, Gamepad2, Ghost, Mountain, Music, Rocket, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
+import { BOTS, COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { abandonarCuenta, abrirCuenta, colaborar, editarCuenta, pedirPermisoRedes, pedirVerificacion, publicar, volverCuenta } from '../../sistemas';
+import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirVerificacion, publicar, volverCuenta } from '../../sistemas';
 import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
-import { audienciaDe, creadoresConocidos, cuentaDe, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoColaborar, motivoNoPedirRedes, motivoNoPublicar, motivoNoVerificar, motivoUsuario, probabilidadColaborar, requisitosPublicar, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
+import { audienciaDe, costeBots, creadoresConocidos, cuentaDe, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPublicar, motivoNoVerificar, motivoUsuario, probabilidadColaborar, requisitosPublicar, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
@@ -88,6 +88,25 @@ const Requisitos = ({ titulo, bien, faltan }: { titulo: string; bien: string; fa
   <div><h3>{titulo}</h3>{faltan.length ? <><p>Te falta:</p><ul>{faltan.map((x) => <li key={x}>{x}</li>)}</ul></> : <p>{bien}</p>}</div>
 );
 
+const riesgo = (p: number) => (p < 0.15 ? 'Riesgo bajo' : p < 0.35 ? 'Riesgo medio' : 'Riesgo alto');
+/** Seguidores falsos: suben al momento, y al acabar el año la red puede darse cuenta. */
+function Bots({ mundo, cuenta: c, alCambiar }: { mundo: Mundo; cuenta: Cuenta; alCambiar: (mundo: Mundo) => void }) {
+  const { publico, nombre } = FICHAS_RED[c.red], no = propio(motivoNoBots(mundo, c.red, BOTS[0]![0]));
+  return (
+    <section>
+      <h2>Comprar {publico}</h2>
+      <p className="tranquilo">Son bots: hacen bulto, pero no ven lo que publicas. Al acabar el año puede que no pase nada o que {nombre} te cierre la cuenta.{c.falsos ? ` Ahora tienes ${cifra(c.falsos)}.` : ''}</p>
+      {!!c.comprados && <p className="situacion">Este año has comprado {cifra(c.comprados)}. {riesgo(riesgoBots(c))} de que te cierren la cuenta.</p>}
+      {no && !no.startsWith('Necesitas') && <p className="tranquilo">{no}.</p>}
+      <ul className="listado">
+        {BOTS.map(([n]) => { const motivo = motivoNoBots(mundo, c.red, n); return (
+          <li key={n}><span><strong>{cifra(n)} {publico}</strong><small>{riesgo(riesgoBots(c, n))}{motivo?.startsWith('Necesitas') ? '. No te llega el dinero' : ''}</small></span><span className="cifra"><b>{enMoneda(mundo, costeBots(mundo, n))}</b></span><button className="boton" disabled={!!motivo} onClick={() => alCambiar(comprarBots(mundo, c.red, n))} aria-label={`Comprar ${cifra(n)} ${publico}`}>Comprar</button></li>
+        ); })}
+      </ul>
+    </section>
+  );
+}
+
 function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cuenta: Cuenta }) {
   const { red } = c, f = FICHAS_RED[red], { tendencias, disponibles, creadores } = mundo.datos.redes;
   const [formato, setFormato] = useState<FormatoId>(f.formatos.at(-1)!.id), [tema, setTema] = useState<Tema>(c.publicaciones[0]?.tema ?? f.temas[0]!);
@@ -112,13 +131,18 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
           <p>@{c.usuario}</p>
         </div>
         <p className="gente"><b>{cifra(c.seguidores)}</b> {f.publico}<small>{crece ? `${signo(crece)} este año` : 'Sin cambios este año'}{red === 'twitch' && c.pago > 0 ? `. ${cifra(c.pago)} pagan suscripción` : ''}</small></p>
-        <button className="boton" onClick={() => setEditando(!editando)} aria-expanded={editando}>{editando ? 'Cerrar' : 'Editar perfil'}</button>
+        {!c.baneada && <button className="boton" onClick={() => setEditando(!editando)} aria-expanded={editando}>{editando ? 'Cerrar' : 'Editar perfil'}</button>}
       </section>
       {editando && <Datos mundo={mundo} red={red} cuenta={c} boton="Guardar cambios" impide={null} alEnviar={(usuario, nombre, foto) => { hacer(editarCuenta(mundo, red, { usuario, nombre, foto })); setEditando(false); }} />}
       {novedades.length > 0 && <section className="lo-ultimo" aria-live="polite">{novedades.map((e, i) => <p key={`${visto}-${i}`}>{e.texto}</p>)}</section>}
       {c.total.publicaciones > alEntrar && c.publicaciones[0] && <Resultado key={c.total.publicaciones} mundo={mundo} red={red} p={c.publicaciones[0]} />}
 
-      {c.cerrada ? (
+      {c.baneada ? (
+        <section>
+          <h2>Te han cerrado esta cuenta</h2>
+          <p className="tranquilo">{f.nombre} descubrió que comprabas {f.publico} y la cerró. Podrás abrir otra desde cero el año que viene.</p>
+        </section>
+      ) : c.cerrada ? (
         <section>
           <h2>Has abandonado esta cuenta</h2>
           <p className="tranquilo">Sigue ahí, pero cada año la recuerda menos gente.</p>
@@ -161,6 +185,8 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
           </ul>
         </section>
       )}
+
+      {!c.cerrada && !protagonista(mundo).fallecimiento && <Bots mundo={mundo} cuenta={c} alCambiar={hacer} />}
 
       <section>
         <h2>Estadísticas</h2>
@@ -234,10 +260,10 @@ export function Redes(props: Props) {
       <div className="plataformas" role="group" aria-label="Plataformas">
         {REDES.map((r) => {
           const c = cuentaDe(mundo, r);
-          return <button key={r} aria-pressed={r === red} style={r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setRed(r)}><Logo red={r} /><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
+          return <button key={r} aria-pressed={r === red} style={r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setRed(r)}><Logo red={r} /><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.baneada ? 'Cerrada' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
         })}
       </div>
-      {cuenta ? <TuCuenta key={red} {...props} cuenta={cuenta} /> : (
+      {cuenta && (!cuenta.baneada || motivoNoAbrir(mundo, red)) ? <TuCuenta key={red} {...props} cuenta={cuenta} /> : (
         <section key={red}>
           <h2>Abrir una cuenta en {f.nombre}</h2>
           <p className="tranquilo">{f.detalle}</p>

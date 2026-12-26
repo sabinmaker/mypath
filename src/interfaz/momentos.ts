@@ -1,4 +1,6 @@
 /** Los momentos importantes salen en un cuadro. Se sacan de comparar la vida antes y después de cada cosa que ocurre, así que no hay nada que guardar. */
+import { FICHAS_RED } from '../datos/redes';
+import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { deportePorId } from '../datos/deportes/deportes';
 import { DELITOS } from '../datos/justicia';
@@ -230,7 +232,23 @@ const carrera: Mira = (a, m) => {
   const x = m.datos.campus!.de[id]!, dura = x.hasta - m.anio;
   return { tema: 'Educación', titulo: `${p.nombre} va a la universidad`, frase: m.datos.diario.slice(a.datos.diario.length).find((e) => e.personas?.includes(id))?.texto ?? 'Empieza una etapa nueva.', lugar: 'aula', gente: [yo(m), id], datos: [['Estudia', tituloPorId(x.titulo).nombre], ['Durante', anios(dura)], ['Pagas al año', enMoneda(m, x.coste)], ['Vuestra relación', `${Math.round(vinculoCon(m, id)?.cercania ?? 0)} de 100`]] };
 };
-const MIRADAS: Mira[] = [condena, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+/** Una red te cierra la cuenta por tener seguidores comprados. */
+const cuentaCerrada: Mira = (a, m) => {
+  const c = m.datos.redes.cuentas.find((x) => x.baneada === m.anio && !a.datos.redes.cuentas.find((y) => y.red === x.red)?.baneada), antes = c && a.datos.redes.cuentas.find((y) => y.red === c.red);
+  if (!c || !antes) return null;
+  const f = FICHAS_RED[c.red];
+  return { tema: 'Redes y fama', titulo: `${f.nombre} te ha cerrado la cuenta`, frase: `Han descubierto que comprabas ${f.publico}. Podrás abrir otra desde cero el año que viene.`, lugar: 'movil', gente: [yo(m)], datos: [['Cuenta', `@${c.usuario}`], ['Has perdido', `${antes.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} ${f.publico}`], ['La tenías desde', String(c.desde)]] };
+};
+
+/** Cómo te ha ido en una competición académica, ganes o no. */
+const academica: Mira = (a, m) => {
+  const x = m.datos.formacion.competicion;
+  if (!x || a.datos.formacion.competicion?.anio === x.anio) return null;
+  const f = COMPETICION[x.puesto];
+  return { tema: 'Educación', titulo: f.titulo, frase: x.texto, lugar: x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'escenario' : 'aula', gente: [yo(m)], datos: [['Competición', x.nombre], [x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'Resultado' : 'Has llegado a', f.puesto]] };
+};
+
+const MIRADAS: Mira[] = [condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

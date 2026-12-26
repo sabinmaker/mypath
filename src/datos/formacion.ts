@@ -44,9 +44,16 @@ export const accionEstudioPorId = (id: string): AccionEstudio => {
 };
 /** Hasta dónde puede subir la nota lo que hagas aparte. */
 export const TOPE_REFUERZO = 1.2;
-export const COMPETICION = {
-  gana: ['Has quedado entre los primeros de la olimpiada académica. Tu nombre sale mal escrito en el diploma, pero es tuyo.', 'Has ganado el concurso académico de la región. En el centro han colgado tu foto junto al reloj.'],
-  participa: ['Has participado en la olimpiada académica. No has ganado, pero has conocido a gente tan rara como tú.', 'Te han eliminado en la segunda ronda del concurso. La pregunta era de lo único que no habías mirado.'],
+export const COMPETICIONES = ['Olimpiada de matemáticas', 'Olimpiada de física', 'Olimpiada de historia', 'Concurso de ortografía', 'Concurso de robótica', 'Concurso de ciencias', 'Torneo de debate', 'Concurso de cultura general'];
+export type PuestoAcademico = 'oro' | 'plata' | 'bronce' | 'semifinal' | 'segunda' | 'primera';
+/** Hasta dónde se llega en una competición académica, y lo que se siente. */
+export const COMPETICION: Record<PuestoAcademico, { titulo: string; puesto: string; felicidad: number; textos: string[] }> = {
+  oro: { titulo: '¡Has ganado la competición académica!', puesto: 'Primer puesto', felicidad: 0, textos: ['Has quedado en primer lugar. Tu nombre sale mal escrito en el diploma, pero es tuyo.', 'Has ganado la final. En el centro han colgado tu foto junto al reloj.'] },
+  plata: { titulo: 'Has llegado a la final', puesto: 'Segundo puesto', felicidad: 4, textos: ['Has perdido la final por una sola pregunta. Aún te despiertas sabiendo la respuesta.', 'Has quedado en segundo lugar. La medalla de plata pesa igual que la otra, ya lo has comprobado.'] },
+  bronce: { titulo: 'Has quedado en tercer lugar', puesto: 'Tercer puesto', felicidad: 2.5, textos: ['Has ganado el duelo por el tercer puesto y te llevas una medalla de bronce.', 'Has subido al podio, al escalón más bajo. Desde ahí también se ve bien.'] },
+  semifinal: { titulo: 'Has caído en la semifinal', puesto: 'Semifinales', felicidad: 0.5, textos: ['Has llegado mucho más lejos de lo que esperabas, hasta que ha salido el único tema que no habías mirado.', 'Te has quedado a un paso de la final. Te han dado un diploma y muchas palmadas en la espalda.'] },
+  segunda: { titulo: 'Te han eliminado en la segunda ronda', puesto: 'Segunda ronda', felicidad: 0, textos: ['Has pasado la primera ronda con soltura. La segunda ya era otra cosa.', 'No has ganado, pero has conocido a gente tan rara como tú.'] },
+  primera: { titulo: 'Has perdido en la primera ronda', puesto: 'Primera ronda', felicidad: -1.5, textos: ['Has fallado la segunda pregunta por contestar antes de que terminaran de leerla.', 'Te ha tocado contra quien ganó el año pasado. Ha durado poco.'] },
 };
 
 /** Cursos cortos, a cualquier edad y sin dejar lo que estés haciendo. */

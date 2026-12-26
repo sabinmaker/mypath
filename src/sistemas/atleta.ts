@@ -242,14 +242,14 @@ export interface Prueba { club: Club; tipo: 'cantera' | 'pro'; posibilidad: numb
 /** Los clubes de tu país que harían una prueba a alguien como tú. */
 export function pruebasPosibles(mundo: Mundo): Prueba[] {
   const at = datos(mundo), edad = anioDe(mundo);
-  if (!at.deporte || deportePorId(at.deporte).formato !== 'equipo' || edad < 9 || edad > 34 || at.equipo?.tipo === 'pro' || at.equipo?.tipo === 'cantera') return [];
+  if (!at.deporte || deportePorId(at.deporte).formato !== 'equipo' || edad < 9 || edad > 34 || at.equipo?.tipo === 'pro') return [];
   const joven = edad < 18, tu = joven ? nivelPosible(mundo) * 0.6 + nivelSinEdad(mundo) * 0.4 : enCompeticion(mundo), pide = joven ? 16 : 6;
-  const clubes = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.paisId === protagonista(mundo).paisId && l.nivel < 3).flatMap((l) => l.equipos.map((x) => clubPorId(mundo, x)));
+  const clubes = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.paisId === protagonista(mundo).paisId && l.nivel < 3).flatMap((l) => l.equipos.filter((x) => x !== at.equipo?.clubId).map((x) => clubPorId(mundo, x)));
   const { ciudadId } = protagonista(mundo);
   return clubes.map((club) => { const falta = fuerzaDe(club) - pide - tu; return { club, tipo: joven ? 'cantera' as const : 'pro' as const, posibilidad: limitar(logistica(-falta / (joven ? 4 : 3)) * 0.88, 0.01, 0.88), orden: Math.abs(falta + 1) - (club.ciudadId === ciudadId ? 8 : 0) }; })
     .sort((a, b) => a.orden - b.orden).slice(0, 5).map(({ orden: _, ...x }) => x);
 }
-export const motivoNoProbar = (mundo: Mundo): string | null => sancionado(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : datos(mundo).equipo?.tipo === 'pro' ? 'Ya tienes contrato' : datos(mundo).ofertas.some((o) => o.tipo === 'fichaje') ? 'Tienes una oferta pendiente' : anioDe(mundo) >= 18 && enCompeticion(mundo) < nivelContrato(mundo) ? `Te falta nivel: tienes ${enCompeticion(mundo)} y los clubes piden ${nivelContrato(mundo)}` : null) ?? motivoNoHacer(mundo, PRUEBA);
+export const motivoNoProbar = (mundo: Mundo): string | null => sancionado(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : datos(mundo).equipo?.tipo === 'pro' ? 'Ya tienes contrato' : datos(mundo).equipo?.tipo === 'cantera' && datos(mundo).equipo!.desde === mundo.anio ? 'Acabas de entrar en tu cantera. Podrás probar en otras el año que viene' : datos(mundo).ofertas.some((o) => o.tipo === 'fichaje') ? 'Tienes una oferta pendiente' : anioDe(mundo) >= 18 && enCompeticion(mundo) < nivelContrato(mundo) ? `Te falta nivel: tienes ${enCompeticion(mundo)} y los clubes piden ${nivelContrato(mundo)}` : null) ?? motivoNoHacer(mundo, PRUEBA);
 export const costePrueba = PRUEBA;
 
 const NIVEL_PRO: Partial<Record<DeporteId, number>> = { boxeo: 40, mma: 42 };
@@ -720,18 +720,18 @@ export const atleta: Sistema = {
     'estudios.expulsa': (ctx) => revisarEscolar(ctx),
 
     'atleta.probar'(ctx, { clubId }) {
-      const { mundo, azar } = ctx, at = datos(mundo), x = pruebasPosibles(mundo).find((y) => y.club.id === clubId), motivo = motivoNoProbar(mundo) ?? (x ? null : 'Ese club no te haría una prueba');
+      const { mundo, azar } = ctx, at = datos(mundo), deCasa = at.equipo?.tipo === 'cantera' ? clubPorId(mundo, at.equipo.clubId).nombre : null, x = pruebasPosibles(mundo).find((y) => y.club.id === clubId), motivo = motivoNoProbar(mundo) ?? (x ? null : 'Ese club no te haría una prueba');
       if (motivo || !x) throw new Error(motivo ?? '');
       hacer(ctx, PRUEBA);
       if (!azar.ocurre(conSuerte(mundo, x.posibilidad))) {
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -3 });
-        return ctx.emitir('diario.anotar', { texto: `Has hecho una prueba con ${x.club.nombre}. ${azar.elegir(['Te han dado las gracias y una botella de agua.', 'Había cuarenta como tú y han cogido a dos.', 'Han dicho que vuelvas el año que viene, que es una forma amable de decirlo.'])}` });
+        return ctx.emitir('diario.anotar', { texto: `Has hecho una prueba con ${x.club.nombre}. ${azar.elegir(['Te han dado las gracias y una botella de agua.', 'Había cuarenta como tú y han cogido a dos.', 'Han dicho que vuelvas el año que viene, que es una forma amable de decirlo.'])}${deCasa ? ` Sigues en la cantera de ${deCasa}.` : ''}` });
       }
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 9 });
       if (x.tipo === 'cantera') {
         if (at.equipo) soltar(mundo);
         at.equipo = { clubId, tipo: 'cantera', desde: mundo.anio, hasta: null, sueldo: 0, confianza: 50 };
-        return ctx.emitir('diario.anotar', { texto: `Has pasado la prueba: entras en la cantera de ${x.club.nombre}. Nadie te promete nada, y te lo han repetido tres veces.`, importante: true });
+        return ctx.emitir('diario.anotar', { texto: `Has pasado la prueba: ${deCasa ? `dejas la cantera de ${deCasa} y te vas a la de ${x.club.nombre}` : `entras en la cantera de ${x.club.nombre}`}. Nadie te promete nada, y te lo han repetido tres veces.`, importante: true });
       }
       const nivel = enCompeticion(mundo), o: OfertaClub = { id: `p${mundo.anio}-${clubId}`, tipo: 'fichaje', clubId, hasta: mundo.anio + azar.entero(1, 2), sueldo: Math.round(Math.max(sueldoEn(paisPorId(x.club.paisId), 17_800), sueldoPro(mundo, x.club, Math.min(nivel, fuerzaDe(x.club) - 6)) * 0.9) / 100) * 100 };
       at.ofertas.push(o);

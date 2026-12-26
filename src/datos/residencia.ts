@@ -12,29 +12,27 @@ export const MUDANZA = {
   buscarPorAnio: 3,
 };
 export const PERMISOS = {
-  /** Años de residencia para el permiso permanente, y margen para arreglar los papeles. */
+  /** Años de residencia para el permiso permanente. */
   permanente: 5,
-  margen: 2,
   /** Gastos de un año en el destino que hay que tener ahorrados, según lo exigente que sea el país. */
   ahorros: [0, 1.5, 2.5, 4],
   ahorrosMinimos: 0.6,
   edadEstudios: 35,
   /** Nivel del idioma, de 0 a 100. */
-  idiomaTrabajo: [0, 0, 15, 30],
-  idiomaEstudios: 30,
   idiomaNacionalidad: 50,
   idiomaRegulado: 60,
   /** Entre países hispanohablantes, la nacionalidad española se pide antes. */
   hispanosEnEspana: 2,
   tasaNacionalidad: 140,
 };
-export type Via = 'libre' | 'trabajo' | 'estudios' | 'familia' | 'ahorros' | 'asilo' | 'permanente';
+export type Via = 'libre' | 'trabajo' | 'estudios' | 'familia' | 'ahorros' | 'buscar' | 'asilo' | 'permanente';
 export const VIAS: Record<Via, { nombre: string; explica: string }> = {
   libre: { nombre: 'Libre', explica: 'Puedes vivir y trabajar sin pedir permiso.' },
-  trabajo: { nombre: 'Permiso de trabajo', explica: 'Vale mientras trabajes o cobres el paro.' },
-  estudios: { nombre: 'Permiso de estudios', explica: 'Vale mientras estudies y dos años más para encontrar trabajo.' },
-  familia: { nombre: 'Permiso por tu pareja', explica: 'Vale mientras sigáis juntos.' },
-  ahorros: { nombre: 'Permiso por ahorros', explica: 'Vale mientras puedas mantenerte.' },
+  trabajo: { nombre: 'Permiso de trabajo', explica: 'Llegas con un puesto esperándote.' },
+  estudios: { nombre: 'Permiso de estudios', explica: 'Te vas a estudiar.' },
+  familia: { nombre: 'Permiso por tu pareja', explica: 'Te vas al país de tu pareja.' },
+  ahorros: { nombre: 'Permiso por ahorros', explica: 'Llegas con dinero para mantenerte.' },
+  buscar: { nombre: 'Por tu cuenta', explica: 'Te vas sin trabajo y lo buscas allí. Mientras tanto, vives de lo que tengas ahorrado.' },
   asilo: { nombre: 'Asilo', explica: 'Protección para quien no puede vivir con normalidad en su país.' },
   permanente: { nombre: 'Residencia permanente', explica: 'Ya no depende de tu trabajo ni de nadie.' },
 };

@@ -94,7 +94,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   );
 }
 
-interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'salud' | 'cosas') => void; alMudarse: () => void; alSubastas: () => void }
+interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'salud' | 'cosas' | 'relaciones') => void; alMudarse: () => void; alSubastas: () => void }
 export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas, ...acciones }: Props & Salidas & { inicio?: ParteActividades | null }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
   // Solo se cuenta lo que ha ocurrido desde que se abrió esta parte.
@@ -110,11 +110,11 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
       {parte && DE_DINERO.includes(parte) && (
         <div className="lista patrimonio">
           <AvisoPendiente mundo={mundo} />
-          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => abrir('mascotas')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
+          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => alIr('relaciones')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

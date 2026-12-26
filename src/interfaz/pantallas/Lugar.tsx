@@ -115,11 +115,11 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
             </>}
         </div>}
 
-        {vias.length > 1 && (
+        {vias.length > 1 && cambiaPais && (
           <div className="ajuste">
             <h3>Con qué permiso</h3>
             <div className="elecciones">
-              {vias.map((v) => (
+              {(vias.some((v) => !v.motivo) ? vias.filter((v) => !v.motivo) : vias).map((v) => (
                 <button key={v.via} aria-pressed={via === v.via && !v.motivo} disabled={!!v.motivo} onClick={() => setPreferida(v.via)}>
                   <strong>{VIAS[v.via].nombre}</strong><small>{v.motivo ?? `${VIAS[v.via].explica}${v.via === 'asilo' ? ` Que te lo concedan es ${probable(probabilidadAsilo(mundo, id)).toLowerCase()}.` : ''}`}</small>
                 </button>
@@ -195,7 +195,6 @@ export function TuLugar({ mundo, alCambiar }: Props) {
             <button className="boton" disabled={!!motivo} onClick={() => alCambiar(pedirNacionalidad(mundo))}>Pedir la nacionalidad, {enMoneda(mundo, costeNacionalidad(mundo))}</button>
           </div>
         )}
-        {fuera && d.irregular > 0 && <p className="impide">Ahora no cumples lo que pide tu permiso. Encuentra trabajo o tendrás que irte.</p>}
       </section>
       <section>
         <h2>Los idiomas que hablas</h2>

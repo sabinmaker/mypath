@@ -358,9 +358,6 @@ test('salud y actividades', async ({ page }, info) => {
   await sinDesbordes(page);
 
   await partes.getByRole('button', { name: 'Mascotas' }).click();
-  await page.getByRole('button', { name: /^Jugar y pasar tiempo/ }).first().click();
-  await expect(page.getByText('Hecho este año').first()).toBeVisible();
-  await libre(page);
   const tipos = page.getByRole('list', { name: 'Tipo de mascota' });
   await foto('21c-tipos-de-mascota');
   await tipos.getByRole('button', { name: /^De casa/ }).click();
@@ -374,6 +371,12 @@ test('salud y actividades', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Ver ajolote' }).click();
   await foto('21b-mascota-nueva');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  // Las tuyas están en Gente, con la familia.
+  await page.getByRole('button', { name: /^Ir con / }).click();
+  await expect(page.getByRole('heading', { name: /^Mascotas ?\d/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Jugar y pasar tiempo/ }).first().click();
+  await expect(page.getByText('Hecho este año').first()).toBeVisible();
+  await libre(page);
   await page.getByRole('button', { name: /^Buscar otra familia/ }).first().click();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await foto('21-mascotas');
@@ -2182,6 +2185,42 @@ test('tus padres os llevan de viaje, y sale en un cuadro', async ({ page }, info
   await expect(page.getByRole('dialog').getByText('Viaje a Roma')).toBeVisible();
   await page.waitForTimeout(700);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-5-cuadro.png` });
+});
+
+test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page }, info) => {
+  const foto = async (n: string) => { await page.waitForTimeout(500); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-045-${n}.png` }); };
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await abrirCon(page, 'con-cosas', (m) => { m.datos.redes.cuentas = []; m.datos.dinero.efectivo = 90_000; m.datos.sucesos.pendiente = null; });
+  await ir(page, 'Redes sociales');
+  await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'Instagram' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await page.getByRole('button', { name: 'Comprar 50.000 seguidores' }).click();
+  await expect(page.getByText(/Este año has comprado 50\.000/)).toBeVisible();
+  await page.getByRole('heading', { name: 'Comprar seguidores' }).scrollIntoViewIfNeeded();
+  await foto('1-bots');
+  await sinDesbordes(page);
+});
+
+test('la competición académica saca su cuadro', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await abrirCon(page, 'estudiante', (m) => { m.datos.sucesos.pendiente = null; m.datos.energia.valor = 100; m.datos.energia.veces = {}; m.datos.estudios.curso!.notas = [9]; });
+  await ir(page, 'Trabajo');
+  await page.getByRole('button', { name: /Competición académica/ }).first().click();
+  await expect(page.locator('dialog.cuadro')).toContainText('Competición');
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-045-3-competicion.png` });
+  await sinDesbordes(page);
+});
+
+test('desde una cantera se puede probar en otra', async ({ page }, info) => {
+  await abrirCon(page, 'estudiante', (m) => { m.datos.sucesos.pendiente = null; m.datos.energia.valor = 100; const l = Object.values(m.datos.deportes.ligas).find((x) => x.deporte === 'futbol' && x.paisId === m.personas[m.protagonistaId]!.paisId)!; Object.assign(m.datos.atleta, { deporte: 'futbol', individual: null, equipo: { clubId: l.equipos[0]!, tipo: 'cantera', desde: m.anio - 1, hasta: null, sueldo: 0, confianza: 50 } }); });
+  await ir(page, 'Actividades');
+  await page.locator('main').getByRole('button', { name: 'Deporte', exact: true }).click();
+  await page.getByRole('heading', { name: 'Cambiar de cantera' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: /^Hacer una prueba con / }).first()).toBeEnabled();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-045-2-cantera.png` });
+  await sinDesbordes(page);
 });
 
 test('la mascota se pide eligiendo raza, y se adopta a un animal concreto', async ({ page }, info) => {

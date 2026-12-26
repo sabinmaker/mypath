@@ -7,6 +7,9 @@ export const EDAD_REDES = 14;
 /** Desde aquí, si en casa dan permiso. */
 export const EDAD_REDES_PERMISO = 12;
 
+/** Seguidores falsos: cuántos y lo que valen, a precios de España. */
+export const BOTS: [cantidad: number, coste: number][] = [[1_000, 15], [10_000, 90], [50_000, 350], [250_000, 1_400], [1_000_000, 4_500]];
+
 export const TEMAS_IDS = ['videojuegos', 'tecnologia', 'viajes', 'deportes', 'musica', 'entretenimiento', 'humor', 'educacion', 'cocina', 'reacciones', 'vida', 'arte', 'opinion'] as const;
 export type Tema = (typeof TEMAS_IDS)[number];
 export interface FichaTema {

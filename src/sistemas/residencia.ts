@@ -46,7 +46,7 @@ declare module '../motor/tipos' {
       /** Ciudades escritas a mano, para volver a elegirlas. */
       propias: string[];
       oferta: OfertaFuera | null;
-      /** Años seguidos sin cumplir lo que pide el permiso. */
+      /** Ya no se usa: quedarse sin trabajo no obliga a irse (D-213). Sigue por las partidas guardadas. */
       irregular: number;
       /** Idioma que has elegido estudiar en la afición de idiomas. Sin elegir, el inglés. */
       estudia?: string;
@@ -117,16 +117,18 @@ export function viasPara(mundo: Mundo, ciudadId: string): OpcionVia[] {
   const pais = paisEn(mundo, ciudadId), yo = protagonista(mundo), { efectivo } = mundo.datos.dinero;
   if (pais.id === yo.paisId || libreEn(mundo, pais.id)) return [{ via: 'libre', motivo: null }];
   const antes = antecedentesDe(mundo, 2).length ? 'No dan permiso a quien tiene antecedentes graves' : null;
-  const { visado } = pais.leyes, edad = edadDe(mundo, yo), habla = dominio(mundo, pais.idioma), anio = costeVida(ciudadId, mundo.anio) * 12;
+  const { visado } = pais.leyes, edad = edadDe(mundo, yo), anio = costeVida(ciudadId, mundo.anio) * 12;
   const pareja = parejaActual(mundo, yo.id), otro = pareja && pareja.tipo !== 'noviazgo' ? elOtro(pareja, yo.id) : null;
   const curso = redondo(anio * PERMISOS.ahorrosMinimos + pais.universidad[0]);
   const reserva = redondo(anio * PERMISOS.ahorros[visado]!);
   const faltaDinero = (n: number) => (efectivo + (n === reserva ? valorInversiones(mundo) : 0) < n ? `Piden demostrar ${conDestino(pais, n)}` : null);
   return [
-    { via: 'trabajo', motivo: antes ?? ofertaEn(mundo, ciudadId) ? null : 'Necesitas una oferta de trabajo allí' },
-    { via: 'estudios', motivo: antes ?? edad > PERMISOS.edadEstudios ? `Hasta los ${PERMISOS.edadEstudios} años` : RANGO[tusTitulos(mundo).nivel] < RANGO.bach ? 'Necesitas haber terminado la secundaria' : habla < PERMISOS.idiomaEstudios ? `Necesitas hablar algo de ${pais.idioma}` : faltaDinero(curso) },
+    { via: 'trabajo', motivo: antes ?? (ofertaEn(mundo, ciudadId) ? null : 'Necesitas una oferta de trabajo allí') },
+    { via: 'estudios', motivo: antes ?? (edad > PERMISOS.edadEstudios ? `Hasta los ${PERMISOS.edadEstudios} años` : RANGO[tusTitulos(mundo).nivel] < RANGO.bach ? 'Necesitas haber terminado la secundaria' : faltaDinero(curso)) },
     { via: 'familia', motivo: !otro ? 'Necesitas vivir con una pareja de ese país' : origenDe(mundo, otro) !== pais.id ? `${persona(mundo, otro).nombre} no es de ese país` : null },
     { via: 'ahorros', motivo: antes ?? faltaDinero(reserva) },
+    // Sin trabajo y sin hablar el idioma también se puede ir uno.
+    { via: 'buscar', motivo: antes ?? motivoViaje(mundo) },
     ...(puedePedirAsilo(mundo) ? [{ via: 'asilo' as const, motivo: vecesHecho(mundo, 'asilo') ? 'Este año ya lo has pedido' : null }] : []),
   ];
 }
@@ -180,10 +182,9 @@ const reqMudar = (energia: number, coste: number): Requisitos => ({ clave: 'muda
 
 const BUSCAR: Requisitos = { clave: 'fuera', energia: MUDANZA.energiaBuscar, porAnio: MUDANZA.buscarPorAnio };
 export function motivoNoBuscarFuera(mundo: Mundo, ciudadId: string): string | null {
-  const pais = paisEn(mundo, ciudadId), libre = pais.id === protagonista(mundo).paisId || libreEn(mundo, pais.id), pide = PERMISOS.idiomaTrabajo[pais.leyes.visado]!;
+  const pais = paisEn(mundo, ciudadId), libre = pais.id === protagonista(mundo).paisId || libreEn(mundo, pais.id);
   return general(mundo) ?? (mundo.datos.trabajo.jubilacion ? 'Ya te has jubilado' : null) ?? (ciudadId === protagonista(mundo).ciudadId ? 'Ya vives aquí' : null)
     ?? (ofertaEn(mundo, ciudadId) ? 'Ya tienes una oferta allí' : null)
-    ?? (!libre && dominio(mundo, pais.idioma) < pide ? `Piden saber algo de ${pais.idioma}` : null)
     // Los países más exigentes solo dan permiso a quien trae estudios u oficio.
     ?? (!libre && pais.leyes.visado === 3 && RANGO[tusTitulos(mundo).nivel] < 2 && experiencia(mundo) < 3 ? 'Piden un título o tres años de experiencia' : null)
     ?? motivoNoHacer(mundo, BUSCAR);
@@ -303,23 +304,12 @@ function resolverDistancia(ctx: Contexto, opcionId: string) {
 function cumple(mundo: Mundo, via: Via): boolean {
   const { empleo, paro, jubilacion } = mundo.datos.trabajo, yo = mundo.protagonistaId;
   switch (via) {
-    case 'libre': case 'permanente': case 'asilo': return true;
+    case 'libre': case 'permanente': case 'asilo': case 'buscar': return true;
     case 'trabajo': return !!empleo || !!paro || !!jubilacion || mundo.datos.empresas.tuyas.length > 0 || !!mundo.datos.autonomo.actual;
     case 'estudios': return !!mundo.datos.estudios.curso || !!empleo;
     case 'familia': { const p = conviviente(mundo); return (!!p && !persona(mundo, p).origen) || protagonista(mundo).progenitores.some((id) => { const x = persona(mundo, id); return !x.fallecimiento && x.paisId === protagonista(mundo).paisId; }); }
     case 'ahorros': return !!empleo || !!mundo.datos.autonomo.actual || !!jubilacion || !!parejaActual(mundo, yo) || mundo.datos.dinero.efectivo + valorInversiones(mundo) > costeVida(protagonista(mundo).ciudadId, mundo.anio) * 6;
   }
-}
-
-/** Sin papeles hay que volver a donde se pueda vivir sin pedirlos. */
-function regresar(ctx: Contexto) {
-  const { mundo } = ctx, d = datos(mundo), yo = protagonista(mundo);
-  const destino = d.historial.findLast((h) => d.nacionalidades.includes(ciudadPorId(h.ciudadId).paisId))?.ciudadId ?? d.historial[0]!.ciudadId;
-  const p = parejaActual(mundo, yo.id), otro = p && elOtro(p, yo.id), plan = planMudanza(mundo, destino, 'libre', true);
-  const pareja = otro ? { id: otro, acepta: plan.pareja!.acepta } : null;
-  ctx.emitir('diario.anotar', { texto: `No has podido renovar el permiso para vivir en ${paisDe(mundo).nombre} y has tenido que volver a ${ciudadPorId(destino).nombre}.`, importante: true });
-  for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
-  instalarse(ctx, destino, 'libre', { ...plan, pareja }, true);
 }
 
 export const residencia: Sistema = {
@@ -364,11 +354,12 @@ export const residencia: Sistema = {
       if (permiso.via === 'estudios') d.desde = mundo.anio;
       d.permiso = { via: 'trabajo', desde: mundo.anio };
     } else if (permiso.via === 'familia' && !cumple(mundo, 'familia') && cumple(mundo, 'trabajo')) d.permiso = { via: 'trabajo', desde: mundo.anio };
-    if (cumple(mundo, d.permiso!.via)) { d.irregular = 0; return; }
-    d.irregular += 1;
-    if (d.irregular > PERMISOS.margen) return regresar(ctx);
-    ctx.emitir('diario.anotar', { texto: `Ya no cumples lo que pide tu permiso para vivir en ${pais.nombre}. ${d.irregular < PERMISOS.margen ? 'Tienes un par de años para arreglarlo.' : 'Si no lo arreglas este año, tendrás que irte.'}`, importante: true });
-    ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -5 });
+    d.irregular = 0;
+    // Quedarse sin trabajo, sin estudios o sin pareja no obliga a irse: se sigue por cuenta propia, gastando lo que haya.
+    if (!cumple(mundo, d.permiso!.via)) {
+      if (d.permiso!.via === 'estudios') d.desde = mundo.anio;
+      d.permiso = { via: 'buscar', desde: mundo.anio };
+    }
   },
 
   escucha: {

@@ -172,11 +172,11 @@ function Situacion({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) =>
 function Pruebas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => void }) {
   const lista = pruebasPosibles(mundo), no = motivoNoProbar(mundo);
   if (!lista.length) return null;
-  const joven = lista[0]!.tipo === 'cantera';
+  const joven = lista[0]!.tipo === 'cantera', yaEn = mundo.datos.atleta.equipo?.tipo === 'cantera';
   return (
     <section>
-      <h2>{joven ? 'Pruebas para entrar en una cantera' : 'Pruebas con clubes profesionales'}</h2>
-      <p className="tranquilo">{joven ? 'Los clubes se fijan en lo que puedes llegar a ser. Con 18 años deciden si sigues.' : 'Miran tu nivel de hoy. Si convences, te ofrecen contrato.'} <Gasta mundo={mundo} r={costePrueba} /></p>
+      <h2>{yaEn ? 'Cambiar de cantera' : joven ? 'Pruebas para entrar en una cantera' : 'Pruebas con clubes profesionales'}</h2>
+      <p className="tranquilo">{yaEn ? 'Haz una prueba con otro club. Si te cogen, te cambias; si no, sigues donde estás.' : joven ? 'Los clubes se fijan en lo que puedes llegar a ser. Con 18 años deciden si sigues.' : 'Miran tu nivel de hoy. Si convences, te ofrecen contrato.'} <Gasta mundo={mundo} r={costePrueba} /></p>
       {no && <p className="tranquilo">{no}</p>}
       <ul className="listado">
         {lista.map(({ club, posibilidad: p }) => (
