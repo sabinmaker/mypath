@@ -2444,3 +2444,31 @@ test('el menú con el año cabe en cualquier ancho de ordenador', async ({ page 
     expect(chocan, `a ${width}`).toBe(false);
   }
 });
+
+test('casas y vehículos en venta enseñan su estado con una barra', async ({ page }, info) => {
+  await abrirCon(page, 'con-cosas', (m) => { m.datos.sucesos.pendiente = null; m.datos.dinero.efectivo = 900000; for (const v of m.datos.bienes.vehiculos) v.estado = 45; });
+  const cuadro = page.getByRole('dialog'), foto = async (n: string) => { await sinDesbordes(page); await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-051-${n}.png` }); };
+  await ir(page, 'Actividades');
+  const partes = page.getByRole('group', { name: 'Partes de las actividades' });
+  await partes.getByRole('button', { name: 'Tu casa' }).click();
+  const casa = page.locator('.listado li').filter({ has: page.getByRole('button', { name: /^Ver (?!toda)/ }) }).first();
+  await expect(casa.getByRole('meter', { name: 'Estado' })).toBeVisible(); await casa.scrollIntoViewIfNeeded(); await foto('casas');
+  await casa.getByRole('button').click(); await expect(cuadro.getByRole('meter', { name: 'Estado' })).toBeVisible(); await page.keyboard.press('Escape');
+  await partes.getByRole('button', { name: 'Compras' }).click();
+  await page.getByRole('button', { name: 'Coches y motos', exact: true }).click();
+  await page.getByRole('group', { name: 'Dónde comprar' }).getByRole('button', { name: /^Segunda mano/ }).click();
+  const coche = page.locator('.listado li').filter({ has: page.getByRole('button', { name: /^Ver / }) }).first();
+  await expect(coche.getByRole('meter', { name: 'Estado' })).toBeVisible(); await coche.scrollIntoViewIfNeeded(); await foto('usados');
+  await partes.getByRole('button', { name: 'Idiomas' }).click();
+  await page.getByLabel('Qué idioma').selectOption('chino'); await expect(page.getByText('muy difícil')).toBeVisible(); await foto('idiomas');
+});
+
+test('tú y cada persona tenéis una barra de dinero', async ({ page }, info) => {
+  await abrirCon(page, 'solteria', (m) => { m.datos.sucesos.pendiente = null; m.datos.dinero.efectivo = 45000; for (const r of Object.values(m.datos.riqueza)) r.ahorros = 312500; });
+  const foto = async (n: string) => { await sinDesbordes(page); await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-051-dinero-${n}.png` }); };
+  await expect(page.locator('.escena').getByRole('meter', { name: 'Dinero' })).toBeVisible(); await foto('tuyo');
+  await ir(page, 'Gente');
+  await page.locator('.contenido').getByRole('button', { name: /madre/i }).first().click();
+  await expect(page.locator('.escena').getByRole('meter', { name: 'Dinero' })).toHaveAttribute('aria-valuetext', 'Bastante');
+  await expect(page.locator('.escena')).not.toContainText('312.500'); await foto('suyo');
+});

@@ -13,6 +13,23 @@ const GRUPOS = [
   ['amhárico', 'tigriña'],
 ];
 export const parecidos = (a: string, b: string) => a !== b && GRUPOS.some((g) => g.includes(a) && g.includes(b));
+
+/** Lo que cuesta aprender cada idioma a quien viene de una lengua europea, de 0 (fácil) a 3 (muy difícil). Los que no están son difíciles. */
+const DIFICULTAD: Record<string, number> = Object.fromEntries([
+  ['español', 'portugués', 'italiano', 'francés', 'rumano', 'catalán', 'inglés', 'neerlandés', 'sueco', 'danés', 'noruego'],
+  ['alemán', 'islandés', 'indonesio', 'malayo', 'filipino', 'suajili', 'malgache'],
+  [],
+  ['chino', 'japonés', 'coreano', 'árabe'],
+].flatMap((g, n) => g.map((x) => [x, n])));
+export type Dificultad = 0 | 1 | 2 | 3;
+export const DIFICULTADES: { nombre: string; ritmo: number }[] = [{ nombre: 'fácil', ritmo: 1 }, { nombre: 'de dificultad media', ritmo: 0.75 }, { nombre: 'difícil', ritmo: 0.55 }, { nombre: 'muy difícil', ritmo: 0.35 }];
+/** Depende también de lo que ya hablas: el español es fácil para un francés y no tanto para quien solo habla chino; uno del mismo grupo cuesta menos. */
+export function dificultadDe(idioma: string, hablas: string[]): Dificultad {
+  const base = DIFICULTAD[idioma] ?? 2;
+  if (hablas.some((x) => parecidos(x, idioma))) return Math.max(0, base - 1) as Dificultad;
+  return (base < 2 && hablas.length && !hablas.some((x) => (DIFICULTAD[x] ?? 2) < 2 || EUROPEOS.has(x)) ? base + 1 : base) as Dificultad;
+}
+const EUROPEOS = new Set(['ruso', 'ucraniano', 'polaco', 'checo', 'eslovaco', 'búlgaro', 'serbio', 'croata', 'bosnio', 'esloveno', 'macedonio', 'griego', 'albanés', 'letón', 'lituano', 'estonio', 'finés', 'húngaro']);
 export const nivelIdioma = (n: number) => (n >= 95 ? 'Lo hablas como cualquiera' : n >= 75 ? 'Lo hablas con soltura' : n >= 50 ? 'Te defiendes bien' : n >= 25 ? 'Te haces entender' : n >= 8 ? 'Sabes cuatro frases' : 'No lo hablas');
 
 /** Cuánto sirve el inglés en lugar del idioma del país, de 0 a 1, según el sector. */

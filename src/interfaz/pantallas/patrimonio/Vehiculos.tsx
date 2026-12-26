@@ -13,11 +13,10 @@ import { cuotaDe, interesPrestamo } from '../../../sistemas/dinero';
 import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
-import { Medidor } from '../../Medidor';
 import { Opciones } from '../../Opciones';
 import { Preguntas } from '../Preguntas';
 import { Practico } from './Practico';
-import { Datos, Fila, palabraEstado, propio, type PropsPatrimonio } from './piezas';
+import { Datos, Estado, Fila, propio, type PropsPatrimonio } from './piezas';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
 import { escaparate } from '../../escenas/escaparates';
@@ -37,7 +36,8 @@ function ComprarVehiculo({ mundo, alCambiar, eleccion: { modelo, usado }, alCerr
   return (
     <Dialogo titulo={f.nombre} alCerrar={alCerrar}>
       <DibujoVehiculo de={modelo} />
-      <p>{f.que}. {usado ? `Tiene ${anios(usado.edad).toLowerCase()}. ${palabraEstado(usado.estado)}.` : f.clasico ? 'Un clásico: no pierde valor, pero pide mimos.' : 'Nuevo. Perderá buena parte de su valor los primeros años.'}</p>
+      <p>{f.que}. {usado ? `Tiene ${anios(usado.edad).toLowerCase()}.` : f.clasico ? 'Un clásico: no pierde valor, pero pide mimos.' : 'Nuevo. Perderá buena parte de su valor los primeros años.'}</p>
+      <Estado n={usado?.estado ?? (f.clasico ? 80 : 100)} />
       <div className="formulario"><div><h3>Seguro</h3><Opciones nombre="Seguro" valor={seguro} opciones={[['terceros', 'A terceros'], ['todo', 'A todo riesgo']]} alElegir={setSeguro} /></div>
         <div><h3>Cómo lo pagas</h3><Opciones nombre="Cómo lo pagas" valor={String(plazo)} opciones={[['0', 'De una vez'], ...PLAZOS_VEHICULO.map((n): [string, string] => [String(n), `${n} años`])]} alElegir={(n) => setPlazo(Number(n))} /></div></div>
       <Datos datos={[['Precio', enMoneda(mundo, precio)], ...(plazo ? [['Al recogerlo', enMoneda(mundo, precio - presta)], ['Cuota', `${enMoneda(mundo, cuotaDe(presta, plazo, interesPrestamo(mundo, true)))} al año`]] as [string, string][] : []), ['Seguro', `${enMoneda(mundo, costeSeguro(mundo, modelo, seguro))} al año`], ['En total, moverlo cuesta', `${enMoneda(mundo, costeVehiculo(mundo, { modelo, seguro }))} al año`]]} />
@@ -80,7 +80,7 @@ export function AccionesVehiculo({ mundo, alCambiar, v }: PropsPatrimonio & { v:
   const [paseo, setPaseo] = useState(false), quieto = !!mundo.datos.sucesos.pendiente, f = vehiculoPorId(v.modelo), t = TRATO_VEHICULO[f.tipo];
   return (
     <>
-      <div className="desgaste"><Medidor nombre="Estado" valor={v.estado} texto={palabraEstado(v.estado)} /></div>
+      <Estado n={v.estado} />
       <div className="opciones">
         <Cuidado principal nombre={t.salir} de={f.nombre} motivo={motivoNoPaseo(mundo, v)} alPulsar={() => setPaseo(true)} />
         <Cuidado nombre={t.lavar} de={f.nombre} coste={enMoneda(mundo, costeCuidadoVehiculo(mundo, v, 'lavar'))} motivo={motivoNoCuidarVehiculo(mundo, v, 'lavar')} alPulsar={() => alCambiar(cuidarVehiculo(mundo, v.id, 'lavar'))} />
@@ -118,8 +118,8 @@ export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPat
         {tienda && clases.length > 1 && <div className="fichas antes" role="group" aria-label="Qué buscas">{clases.map((c) => <button key={c} aria-pressed={vista === c} onClick={() => setClase(c)}>{c}</button>)}</div>}
         <ul className="listado antes">
           {tienda
-            ? modelos.filter((v) => v.clase === vista).map((v) => <Fila key={v.id} dibujo={<DibujoVehiculo de={v.id} />} titulo={v.nombre} detalle={[v.que, falta(v.id)].filter(Boolean).join('. ')} precio={enMoneda(mundo, v.precio)} boton="Ver" etiqueta={`Ver ${v.nombre}`} alPulsar={() => setEleccion({ modelo: v.id, usado: null })} />)
-            : usados.map((u) => <Fila key={u.id} dibujo={<DibujoVehiculo de={u.modelo} />} titulo={vehiculoPorId(u.modelo).nombre} detalle={[vehiculoPorId(u.modelo).que, anios(u.edad), palabraEstado(u.estado), falta(u.modelo)].filter(Boolean).join('. ')} precio={enMoneda(mundo, u.precio)} boton="Ver" etiqueta={`Ver ${vehiculoPorId(u.modelo).nombre}, ${anios(u.edad)}`} alPulsar={() => setEleccion({ modelo: u.modelo, usado: u })} />)}
+            ? modelos.filter((v) => v.clase === vista).map((v) => <Fila key={v.id} dibujo={<DibujoVehiculo de={v.id} />} titulo={v.nombre} detalle={[v.que, falta(v.id)].filter(Boolean).join('. ')} estado={v.clasico ? 80 : 100} precio={enMoneda(mundo, v.precio)} boton="Ver" etiqueta={`Ver ${v.nombre}`} alPulsar={() => setEleccion({ modelo: v.id, usado: null })} />)
+            : usados.map((u) => <Fila key={u.id} dibujo={<DibujoVehiculo de={u.modelo} />} titulo={vehiculoPorId(u.modelo).nombre} detalle={[vehiculoPorId(u.modelo).que, anios(u.edad), falta(u.modelo)].filter(Boolean).join('. ')} estado={u.estado} precio={enMoneda(mundo, u.precio)} boton="Ver" etiqueta={`Ver ${vehiculoPorId(u.modelo).nombre}, ${anios(u.edad)}`} alPulsar={() => setEleccion({ modelo: u.modelo, usado: u })} />)}
         </ul>
         <p className="tranquilo antes">{tienda ? 'Cada año cambian los modelos expuestos. Si hoy no está el que buscas, puede llegar otro año.' : usados.length ? 'Los anuncios se renuevan cada año.' : 'Los anuncios de segunda mano llegarán el año que viene.'}</p>
       </section>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nivelIdioma, parecidos } from '../../../datos/idiomas';
+import { DIFICULTADES, nivelIdioma, parecidos } from '../../../datos/idiomas';
 import { PAISES } from '../../../datos/paises';
 import { edadDe, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
@@ -9,7 +9,7 @@ import { costeEnergia } from '../../../sistemas/energia';
 import { costeIdioma, motivoNoIdioma } from '../../../sistemas/formacion';
 import { paisDe } from '../../../sistemas/lugar';
 import { motivoNoAficion, reqAficion } from '../../../sistemas/ocio';
-import { dominio, idiomasDe } from '../../../sistemas/residencia';
+import { dificultadIdioma, dominio, idiomasDe } from '../../../sistemas/residencia';
 import { enMoneda } from '../../../sistemas/textos';
 import { Estampa } from '../../Estampa';
 import { Medidor } from '../../Medidor';
@@ -36,7 +36,7 @@ export function Idiomas({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo:
             <select value={cual} onChange={(e) => setCual(e.target.value)}>{TODOS.map((x) => <option key={x} value={x}>{mayuscula(x)}</option>)}</select>
           </label>
           <div className="atributos antes"><Medidor nombre={mayuscula(cual)} valor={nivel} texto={nivelIdioma(nivel)} /></div>
-          <p className="tranquilo antes">Se habla en {dondeSeHabla(cual)}.{ayuda && nivel < 95 && ` Se parece al ${ayuda}, así que avanzarás más deprisa.`}</p>
+          <p className="tranquilo antes">Se habla en {dondeSeHabla(cual)}.{nivel < 95 && <> Para ti es un idioma <strong>{DIFICULTADES[dificultadIdioma(mundo, cual)]!.nombre}</strong>.</>}{ayuda && nivel < 95 && ` Se parece al ${ayuda}, así que avanzarás más deprisa.`}</p>
           <ul className="listado">
             <Fila dibujo={<Estampa de="libro" />} titulo="Estudiar por tu cuenta" detalle="Con libros, películas y aplicaciones. Se avanza más despacio" precio="Gratis" gasto={<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, 'idiomas'))} />} motivo={solo} boton="Estudiar" etiqueta={`Estudiar ${cual} por tu cuenta`} alPulsar={() => alCambiar(practicar(estudiarIdioma(mundo, cual), 'idiomas'))} />
             <Fila dibujo={<Estampa de="bocadillos" />} titulo="Hacer un curso" detalle="Con profesor. Es lo que más avanza" precio={precio ? enMoneda(mundo, precio) : 'Lo paga tu familia'} gasto={<Gasto mundo={mundo} energia={CURSO_IDIOMA.energia} />} motivo={curso} boton="Apuntarte" etiqueta={`Hacer un curso de ${cual}`} alPulsar={() => alCambiar(cursoDeIdioma(mundo, cual))} />

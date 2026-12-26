@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { PAISES } from '../../src/datos/paises';
+import { dificultadDe } from '../../src/datos/idiomas';
 import { deTexto } from '../../src/guardado/formato';
 import { persona, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
@@ -8,6 +9,7 @@ import * as juego from '../../src/sistemas';
 import { humorDe } from '../../src/sistemas/caracter';
 import { energiaDe } from '../../src/sistemas/energia';
 import { dominio, planMudanza, probabilidadFuera } from '../../src/sistemas/residencia';
+import { sabesSuDinero } from '../../src/sistemas/riqueza';
 import { motivoIdioma, notaIdioma } from '../../src/sistemas/trabajo';
 import { decidirTodo } from '../decidir';
 
@@ -26,7 +28,7 @@ it('se puede estudiar cualquier idioma, por tu cuenta o con un curso', () => {
   for (const idioma of ['japonés', 'urdu', 'francés']) {
     const m = base(); delete m.datos.residencia.idiomas[idioma];
     const solo = juego.practicar(juego.estudiarIdioma(m, idioma), 'idiomas'), curso = juego.cursoDeIdioma(m, idioma);
-    expect(dominio(solo, idioma)).toBeGreaterThan(5); expect(dominio(curso, idioma)).toBeGreaterThan(dominio(solo, idioma));
+    expect(dominio(solo, idioma)).toBeGreaterThan(0.5); expect(dominio(curso, idioma)).toBeGreaterThan(dominio(solo, idioma));
     expect(solo.datos.dinero.efectivo).toBe(m.datos.dinero.efectivo); expect(curso.datos.dinero.efectivo).toBeLessThan(m.datos.dinero.efectivo);
   }
 });
@@ -53,4 +55,26 @@ it('el sentido del humor varía de una persona a otra y va de 0 a 100', () => {
   expect(n.every((x) => x >= 0 && x <= 100)).toBe(true);
   expect(Math.max(...n) - Math.min(...n)).toBeGreaterThan(35);
   expect(n.reduce((a, b) => a + b, 0) / n.length).toBeGreaterThan(35); expect(n.reduce((a, b) => a + b, 0) / n.length).toBeLessThan(70);
+});
+
+it('cada idioma cuesta según su dificultad y según lo que ya hablas', () => {
+  expect(['portugués', 'inglés', 'alemán', 'ruso', 'chino'].map((x) => dificultadDe(x, ['español']))).toEqual([0, 0, 1, 2, 3]);
+  expect(dificultadDe('español', ['chino'])).toBe(1); expect(dificultadDe('español', ['ruso'])).toBe(0); expect(dificultadDe('ucraniano', ['ruso'])).toBe(1);
+  // Dos cursos y tres ratos por tu cuenta al año: cuántos años hasta hablarlo con soltura.
+  const cuanto = (idioma: string) => {
+    let m = base(); m.datos.residencia.idiomas = { español: 100 }; m = juego.estudiarIdioma(m, idioma);
+    for (let n = 1; n < 40; n++) {
+      for (const paso of ['curso', 'curso', 'solo', 'solo', 'solo']) { m.datos.energia.valor = 100; m.datos.dinero.efectivo = 200_000; m.datos.sucesos.pendiente = null; m = paso === 'curso' ? juego.cursoDeIdioma(m, idioma) : juego.practicar(m, 'idiomas'); m = structuredClone(m); }
+      m.datos.energia.veces = {}; if (dominio(m, idioma) >= 75) return n;
+    }
+    return 40;
+  };
+  const [facil, medio, dificil, muy] = ['inglés', 'alemán', 'ruso', 'chino'].map(cuanto) as [number, number, number, number];
+  expect(facil).toBeGreaterThanOrEqual(3); expect(medio).toBeGreaterThan(facil); expect(dificil).toBeGreaterThan(medio); expect(muy).toBeGreaterThan(dificil); expect(muy).toBeLessThan(20);
+});
+
+it('solo se sabe cuánto dinero tiene tu cónyuge, y si lo juntasteis', () => {
+  const m = base(), id = Object.keys(m.datos.vinculos.con)[0]!, casados = (regimen: 'compartidos' | 'separacion' | 'mixto') => { m.datos.herencias.matrimonio = { con: id, regimen, tuyo: 0, suyo: 0 }; return sabesSuDinero(m, id); };
+  expect(casados('compartidos')).toBe(true); expect(casados('separacion')).toBe(false); expect(casados('mixto')).toBe(false);
+  m.datos.herencias.matrimonio = null; expect(sabesSuDinero(m, id)).toBe(false);
 });

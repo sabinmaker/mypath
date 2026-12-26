@@ -89,7 +89,7 @@ export const cursoCortoPorId = (id: string): CursoCorto => {
   if (!c) throw new Error(`Curso desconocido: ${id}`);
   return c;
 };
-export const CURSO_IDIOMA = { energia: 11, coste: 260, puntos: 14 };
+export const CURSO_IDIOMA = { energia: 11, coste: 260, puntos: 6 };
 
 /** Lo que se te tiene que dar bien en cada rama, además del estudio en general. */
 export const DON_DEL_CAMPO: Record<Campo, Habilidad> = {

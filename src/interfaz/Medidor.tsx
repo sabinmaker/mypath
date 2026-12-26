@@ -12,11 +12,11 @@ export function MedidorFama({ valor, texto, suma = 0 }: { valor: number; texto: 
 }
 
 /** `tope` marca hasta dónde puede llegar; `suma`, lo que acaba de subir o bajar. */
-export function Medidor({ nombre, valor, texto, tope, suma = 0, alReves = false }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number; alReves?: boolean }) {
+export function Medidor({ nombre, valor, texto, tope, suma = 0, alReves = false, cifra }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number; alReves?: boolean; /** Lo que se lee en lugar de la palabra y el número. Vacía, solo queda la barra. */ cifra?: string }) {
   return (
     <div className="medidor">
-      <span>{nombre}</span><b>{texto}</b><output>{valor}</output>
-      <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${valor} de 100${texto && `, ${texto}`}${tope ? `, puede llegar a ${tope}` : ''}`}>
+      <span>{nombre}</span><b>{cifra === undefined && texto}</b><output>{cifra ?? valor}</output>
+      <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${cifra === '' ? texto : `${cifra ?? `${valor} de 100`}${texto && `, ${texto}`}`}${tope ? `, puede llegar a ${tope}` : ''}`}>
         <i data-nivel={colorNivel(valor, alReves)} style={{ transform: `scaleX(${valor / 100})` }} />{suma !== 0 && <s className={suma > 0 ? 'sube' : 'baja'} style={{ left: `${Math.min(valor, valor - suma)}%`, width: `${Math.abs(suma)}%` }} />}{tope !== undefined && <u style={{ left: `${tope}%` }} />}
       </div>
     </div>

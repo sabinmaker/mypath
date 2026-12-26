@@ -16,8 +16,7 @@ import { Opciones } from '../../Opciones';
 import { fachada } from '../../escenas/casas';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
-import { Medidor } from '../../Medidor';
-import { Datos, Fila, palabraEstado, porcentaje, propio, type PropsPatrimonio } from './piezas';
+import { Datos, Estado, Fila, porcentaje, propio, type PropsPatrimonio } from './piezas';
 
 /** Cómo se ve por fuera. */
 const Fachada = ({ de }: { de: Parameters<typeof fachada>[0] }) => <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(de)} bulto={BULTO.casa} />;
@@ -35,7 +34,8 @@ function Anuncio({ mundo, alCambiar, oferta, trato: primero, alCerrar }: PropsPa
   return (
     <Dialogo titulo={describirCasa(oferta)} alCerrar={alCerrar}>
       <Fachada de={oferta} />
-      <p>{palabraEstado(oferta.estado)}. {antiguedad(mundo, oferta)}. {seAlquila ? 'Puedes comprarla o vivir en ella de alquiler.' : 'Solo se vende: así como está, nadie puede alquilarla.'}</p>
+      <Estado n={oferta.estado} />
+      <p>{antiguedad(mundo, oferta)}. {seAlquila ? 'Puedes comprarla o vivir en ella de alquiler.' : 'Solo se vende: así como está, nadie puede alquilarla.'}</p>
       {seAlquila && <div className="grandes"><Opciones nombre="Comprar o alquilar" valor={trato} opciones={TRATOS} alElegir={setTrato} /></div>}
       {comprando ? (
         <>
@@ -154,7 +154,7 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
                   <Fachada de={v} />
                   <header><h3>{describirCasa(v)}</h3><b>{enMoneda(mundo, valorCasa(mundo, v))}</b></header>
                   <p>{ciudad}. {v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? `Alquilada por ${enMoneda(mundo, alquilerCasa(mundo, v) / 12)} al mes` : 'Vacía'}. {antiguedad(mundo, v)}.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}</p>
-                  <div className="desgaste"><Medidor nombre="Estado" valor={Math.round(v.estado)} texto={palabraEstado(v.estado)} /></div>
+                  <Estado n={v.estado} />
                   {v.hipoteca && <p>Quedan {enMoneda(mundo, falta)} de hipoteca. {v.con ? 'Tu parte son ' : 'Pagas '}{enMoneda(mundo, (v.hipoteca.cuota * tuParte(v)) / 12)} al mes.</p>}
                   {viva && (
                     <div className="opciones">
@@ -183,7 +183,7 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
               <p className="tranquilo">{trato === 'compra' ? `La casa será tuya. ${mercado}. Las hipotecas están al ${porcentaje(interes).slice(1)}.` : 'Pagas cada mes y te mudas ya. La casa no será tuya.'}</p>
               <ul className="listado">
                 {ofertas.filter((o) => trato === 'compra' || o.estado >= ESTADO_ALQUILABLE).map((o) => (
-                  <Fila key={o.id} dibujo={<Fachada de={o} />} titulo={describirCasa(o)} detalle={`${palabraEstado(o.estado)}. ${antiguedad(mundo, o)}`} precio={enMoneda(mundo, trato === 'compra' ? o.precio : alquilerCasa(mundo, o) / 12)}
+                  <Fila key={o.id} dibujo={<Fachada de={o} />} titulo={describirCasa(o)} detalle={antiguedad(mundo, o)} estado={o.estado} precio={enMoneda(mundo, trato === 'compra' ? o.precio : alquilerCasa(mundo, o) / 12)}
                     bajo={trato === 'compra' ? `${enMoneda(mundo, o.precio / o.metros)}/m²` : 'al mes'} boton="Ver" etiqueta={`Ver ${describirCasa(o)}`} alPulsar={() => setVer(o)} />
                 ))}
               </ul>

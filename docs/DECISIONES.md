@@ -953,6 +953,15 @@ Por petición del usuario. En Viajes se elige entre ir a un país o ir de crucer
 ### D-238. El año, a la vista
 Por petición del usuario, el menú y el título de la pantalla principal dicen «Este año, 2060». En el menú del móvil, donde no cabe, sigue siendo «Este año».
 
+### D-239. Idiomas según su dificultad
+Por petición del usuario, los idiomas se aprenden más despacio y cada uno a su ritmo: fácil, de dificultad media, difícil o muy difícil (chino, japonés, coreano y árabe). Depende también de los que ya hablas: uno parecido cuesta menos, y uno europeo cuesta algo más a quien no habla ninguno. Viviendo en el país la dificultad pesa la mitad, y antes de los 12 años, nada. La pantalla dice cómo de difícil es para ti.
+
+### D-240. El estado, con una barra
+Por petición del usuario, el estado de casas y vehículos se ve con la misma barra que la salud, también en los anuncios y al comprar. Sube con revisiones, cuidados y reformas, como antes.
+
+### D-241. Barra de dinero
+Por petición del usuario, tu personaje y cada persona tienen una barra «Dinero» junto a la salud o la afinidad. Es el dinero a mano, sin casas ni coches, comparado con lo que valen las cosas donde vive. De los demás solo se ve la barra y su color, porque saber la cantidad no sería realista. La excepción es tu cónyuge si os casasteis con el dinero compartido. La tuya ya está junto a tu nombre.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

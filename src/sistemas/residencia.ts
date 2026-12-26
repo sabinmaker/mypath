@@ -2,7 +2,7 @@ import { antecedentesDe, motivoAusente } from './ausencia';
 import { ASILO } from '../datos/lugares/normas';
 import { motivoViaje, teAfecta } from './normas';
 import { OFICIOS, SECTORES, type Oficio } from '../datos/oficios';
-import { parecidos, sinHablar, sirveIngles } from '../datos/idiomas';
+import { DIFICULTADES, dificultadDe, parecidos, sinHablar, sirveIngles } from '../datos/idiomas';
 import { RANGO } from '../datos/titulos';
 import { ciudadPorId, paisEnAnio, paisPorId, type Pais } from '../datos/paises';
 import { MUDANZA, PERMISOS, type Via } from '../datos/residencia';
@@ -102,11 +102,17 @@ export function idiomaQuePiden(mundo: Mundo, paisId: string, oficio: Pick<Oficio
   const { idioma } = paisPorId(paisId), vale = sirveIngles(paisId, oficio) * 100;
   return `Para este puesto piden hablar bien ${idioma}${idioma === 'inglés' || vale < PERMISOS.idiomaRegulado ? '' : vale < 85 ? ' o muy bien inglés' : ' o inglés'}`;
 }
-function aprender(mundo: Mundo, idioma: string, puntos: number) {
+/** Lo que se avanza practicando por tu cuenta; un curso da más, en CURSO_IDIOMA. */
+const SOLO_IDIOMA = 3;
+/** Cuánto le cuesta a tu personaje un idioma, según el idioma y los que ya habla bien. */
+export const dificultadIdioma = (mundo: Mundo, idioma: string) => dificultadDe(idioma, Object.entries(idiomasDe(mundo)).filter(([x, n]) => n >= 80 && x !== idioma).map(([x]) => x));
+/** `suave`: viviendo allí se oye a todas horas, y la dificultad pesa la mitad. De pequeño, nada. */
+function aprender(mundo: Mundo, idioma: string, puntos: number, suave = false) {
   const { idiomas } = datos(mundo), ya = idiomas[idioma] ?? 0;
   const ayuda = Object.keys(idiomas).some((x) => idiomas[x]! >= 80 && parecidos(x, idioma)) ? 1.45 : 1;
+  const { ritmo } = DIFICULTADES[dificultadIdioma(mundo, idioma)]!, frena = !suave ? ritmo : edadDe(mundo, protagonista(mundo)) < 12 ? 1 : (1 + ritmo) / 2;
   // Los primeros pasos se dan deprisa; hablar como los de allí cuesta años.
-  idiomas[idioma] = Math.round(limitar(ya + puntos * ayuda * (1.3 - ya / 110)) * 10) / 10;
+  idiomas[idioma] = Math.round(limitar(ya + puntos * ayuda * frena * (1.3 - ya / 110)) * 10) / 10;
 }
 
 /** Con quién vives de verdad: quien no está en tu ciudad está lejos. */
@@ -353,7 +359,7 @@ export const residencia: Sistema = {
     if (curso && ['primaria', 'eso', 'bach'].includes(curso.etapa) && pais.idioma !== 'inglés' && (d.idiomas['inglés'] ?? 0) < 48) aprender(mundo, 'inglés', 2.2 + Math.min(1.3, pais.sueldos));
     const antes = dominioAqui(mundo);
     if (antes < 100 && !d.nacionalidades.includes(pais.id)) {
-      aprender(mundo, pais.idioma, 11 * (mundo.datos.trabajo.empleo || curso ? 1.25 : 0.9));
+      aprender(mundo, pais.idioma, 11 * (mundo.datos.trabajo.empleo || curso ? 1.25 : 0.9), true);
       if (antes < 50 && dominioAqui(mundo) >= 50) ctx.emitir('diario.anotar', { texto: `Has soñado por primera vez en ${pais.idioma}. Tú hablabas; los demás corregían.`, tipo: 'vida' });
     }
     if (!d.nacionalidades.includes(pais.id) && aniosAqui(mundo) <= 4) ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -0.8 - faltaIdioma(mundo) * 1.6 });
@@ -453,7 +459,7 @@ export const residencia: Sistema = {
       if (clave !== 'aficion:idiomas') return;
       const suyo = paisDe(mundo).idioma, { oferta } = datos(mundo), futuro = oferta && paisPorId(ciudadPorId(oferta.ciudadId).paisId).idioma;
       const elegido = datos(mundo).estudia, cual = elegido && dominio(mundo, elegido) < 95 ? elegido : dominio(mundo, suyo) < 95 ? suyo : futuro && dominio(mundo, futuro) < 95 ? futuro : 'inglés';
-      aprender(mundo, cual, 9);
+      aprender(mundo, cual, SOLO_IDIOMA);
     },
 
     'idioma.aprende': ({ mundo }, { idioma, puntos }) => aprender(mundo, idioma, puntos),

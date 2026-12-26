@@ -36,6 +36,15 @@ export function casaDe(mundo: Mundo, id: string): { casa: NonNullable<Riqueza['c
   const otro = elOtro(p, id), casa = mundo.datos.riqueza[otro]?.casa;
   return casa ? { casa, titular: otro } : null;
 }
+/** El dinero a mano: el tuyo, o los ahorros de los demás. Casas y coches van aparte. */
+export const dineroDe = (mundo: Mundo, id: string) => Math.round(id === mundo.protagonistaId ? mundo.datos.dinero.efectivo : mundo.datos.riqueza[id]?.ahorros ?? 0);
+/** De 0 a 100, según lo que valen las cosas donde vive. Cada cuarto de barra es diez veces más: 2.000, 20.000, 200.000 y 2 millones en España. */
+export function nivelDinero(mundo: Mundo, id: string): number {
+  const n = dineroDe(mundo, id) / nivel(mundo, id);
+  return n <= 0 ? 0 : Math.round(Math.min(100, Math.max(1, 25 * Math.log10(Math.max(n, 1) / 200))));
+}
+/** Solo sabes la cantidad exacta de tu cónyuge, y si al casaros juntasteis el dinero. */
+export const sabesSuDinero = (mundo: Mundo, id: string) => mundo.datos.herencias.matrimonio?.con === id && mundo.datos.herencias.matrimonio.regimen === 'compartidos';
 export const valorCoche = (mundo: Mundo, id: string, c: NonNullable<Riqueza['coche']>) => Math.round(vehiculoPorId(c.modelo).precio * factorMundial(paisDe(mundo, id)) * 0.82 * 0.87 ** c.edad);
 /** Altura de los sueldos donde vive cada cual. */
 const nivel = (mundo: Mundo, id: string) => paisDe(mundo, id).sueldos;
