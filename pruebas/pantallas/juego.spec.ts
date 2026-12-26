@@ -2433,7 +2433,7 @@ test('el año en el que estás se ve en la pantalla principal', async ({ page },
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-anio.png` });
 });
 
-test('el menú con el año cabe en cualquier ancho de ordenador', async ({ page }, info) => {
+test('el menú cabe en cualquier ancho de ordenador', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc');
   await abrirCon(page, 'solteria', () => {});
   await libre(page);

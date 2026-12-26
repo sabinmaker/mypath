@@ -195,9 +195,9 @@ export function App() {
       <Escena mundo={mundo} id={mirando} cambios={momentos.length ? null : cambios} />
       <div className="barra">
       <nav className="menu" aria-label="Principal">
-        {MENU.map((m) => { const nombre = m.dentro[0]![0] === 'anio' && !viva ? 'Tu vida' : m.dentro[0]![0] === 'anio' ? `${m.nombre}, ${mundo.anio}` : m.nombre; return (
+        {MENU.map((m) => { const nombre = m.dentro[0]![0] === 'anio' && !viva ? 'Tu vida' : m.nombre; return (
           <button key={m.nombre} className="enlace" aria-current={sitio === m ? (apartado === m.dentro[0]![0] ? 'page' : 'true') : undefined} onClick={() => ir(m.dentro[0]![0])} aria-label={nombre}>
-            <m.Icono aria-hidden size={20} /><span>{nombre}</span><span className="corto">{m.corto ?? (viva ? m.nombre : nombre)}{viva && m.dentro[0]![0] === 'anio' && <span className="en-ancho">, {mundo.anio}</span>}</span>
+            <m.Icono aria-hidden size={20} /><span>{nombre}</span><span className="corto">{m.corto ?? nombre}</span>
           </button>
         ); })}
       </nav>

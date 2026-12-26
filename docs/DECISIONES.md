@@ -951,7 +951,7 @@ Por petición del usuario. En los planes de 90 € o más por persona (precio de
 Por petición del usuario. En Viajes se elige entre ir a un país o ir de crucero: diez rutas y cinco camarotes, del interior a la suite de lujo. El precio incluye traslado, camarote y comidas. Es un viaje más: cuenta para los países visitados, tiene sus propios imprevistos y sirve lo de invitar a quien no puede pagarlo (D-236).
 
 ### D-238. El año, a la vista
-Por petición del usuario, el menú y el título de la pantalla principal dicen «Este año, 2060». En el menú del móvil, donde no cabe, sigue siendo «Este año».
+Por petición del usuario, el título de la pantalla principal dice «Este año, 2060». El menú dice solo «Este año», también por petición suya.
 
 ### D-239. Idiomas según su dificultad
 Por petición del usuario, los idiomas se aprenden más despacio y cada uno a su ritmo: fácil, de dificultad media, difícil o muy difícil (chino, japonés, coreano y árabe). Depende también de los que ya hablas: uno parecido cuesta menos, y uno europeo cuesta algo más a quien no habla ninguno. Viviendo en el país la dificultad pesa la mitad, y antes de los 12 años, nada. La pantalla dice cómo de difícil es para ti.
