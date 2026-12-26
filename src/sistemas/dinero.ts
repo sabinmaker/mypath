@@ -1,6 +1,6 @@
 import { antecedentesDe, enFilas, enPrision } from './ausencia';
 import {
-  costeHijo, CREDITO_INICIAL, GASTOS, IMPORTES_PRESTAMO, INGRESO_MINIMO, INTERES_DESCUBIERTO, NIVELES_VIDA, PLAZOS_PRESTAMO, PLAZOS_VEHICULO, RECARGO_IMPAGO, type NivelVida, type TipoVivienda,
+  costeHijo, CREDITO_INICIAL, GASTOS, IMPORTES_PRESTAMO, INGRESO_MINIMO, INTERES_DESCUBIERTO, PLAZOS_PRESTAMO, PLAZOS_VEHICULO, RECARGO_IMPAGO, type TipoVivienda,
 } from '../datos/precios';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -48,7 +48,6 @@ declare module '../motor/tipos' {
       efectivo: number;
       prestamos: Prestamo[];
       vivienda: TipoVivienda;
-      nivel: NivelVida;
       /** Lo cobrado y pagado desde el último cierre. */
       movimientos: Linea[];
       cuentas: Cuentas | null;
@@ -70,7 +69,6 @@ declare module '../motor/tipos' {
     'dinero.amortizar': { id: number; importe?: number };
     'dinero.historial': { puntos: number };
     'hogar.mudar': { vivienda: TipoVivienda };
-    'hogar.nivel': { nivel: NivelVida };
   }
 }
 
@@ -92,13 +90,13 @@ function hijosDependientes(mundo: Mundo) {
 }
 
 /** Alquiler anual que pagarías en cada tipo de vivienda. */
-export function costeVivienda(mundo: Mundo, tipo: TipoVivienda, nivel = mundo.datos.dinero.nivel): number {
+export function costeVivienda(mundo: Mundo, tipo: TipoVivienda): number {
   if (tipo === 'familia' || tipo === 'propia' || tipo === 'pareja') return 0;
   const piso = tipo === 'alquiler' ? pisoAlquilado(mundo) : null;
   if (piso) return alquilerCasa(mundo, piso);
   const metro = alquilerMetro(protagonista(mundo).ciudadId, mundo.anio) * (1 + porLey(mundo, paisDe(mundo).id, 'alquiler'));
   if (tipo === 'compartido') return Math.round((metro * 21 + aqui(mundo, 130)) * 12);
-  return Math.round(metro * (44 + (conviviente(mundo) ? 10 : 0) + Math.min(3, hijosDependientes(mundo).length) * 8) * 12 * NIVELES_VIDA[nivel].casa);
+  return Math.round(metro * (44 + (conviviente(mundo) ? 10 : 0) + Math.min(3, hijosDependientes(mundo).length) * 8) * 12);
 }
 
 /** Donde la sanidad no es pública hace falta un seguro. El trabajo suele poner la mayor parte, y quien no llega a pagarlo tiene uno público. */
@@ -108,21 +106,19 @@ export function seguroMedico(mundo: Mundo, ingresos: number): number {
   return seguro * (mundo.datos.trabajo.empleo?.ventajas.includes('seguro') || mundo.datos.ejercito.actual ? 0.1 : mundo.datos.trabajo.empleo?.jornada === 'completa' ? 0.4 : 1) * (edadDe(mundo, protagonista(mundo)) >= 65 ? 0.6 : 1);
 }
 
-/** Gastos de un año con tu casa, tu nivel de vida y tu familia actuales. */
-export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.datos.dinero.vivienda, nivelVida = mundo.datos.dinero.nivel): Linea[] {
+/** Gastos fijos de un año: tu casa, tu familia y lo que debes. Lo demás se paga al hacerlo, y si no haces nada el dinero se queda (D-224). */
+export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.datos.dinero.vivienda): Linea[] {
   const { prestamos, efectivo } = mundo.datos.dinero;
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
-  const nivel = NIVELES_VIDA[nivelVida];
   const lineas: Linea[] = [];
   const gasto = (concepto: string, importe: number) => { if (importe >= 1) lineas.push({ concepto, importe: -Math.round(importe) }); };
   const pareja = conviviente(mundo), suyo = pareja ? netoDe(mundo, pareja) : 0;
   // Con pareja, cada uno pone según lo que hayáis acordado.
   const segunGana = ingresos + suyo > 0 ? ingresos / (ingresos + suyo) : 0.5, { gastos } = mundo.datos.romance.acuerdo;
   const parte = !pareja ? 1 : gastos === 'tuyos' ? 1 : gastos === 'mitad' ? (ingresos > 0 || efectivo > 0 ? 0.5 : segunGana) : segunGana;
-  // Con muchos ahorros también se gasta más, casi sin darse cuenta.
-  const desahogo = Math.min(Math.max(0, efectivo) * 0.12, Math.max(0, efectivo + valorInversiones(mundo) - renta(mundo, 40_000)) * { ajustado: 0.003, normal: 0.025, holgado: 0.045 }[nivelVida]);
-  // Hay quien ahorra sin darse cuenta y a quien se le va de las manos.
-  const personal = (aqui(mundo, GASTOS.personal) * nivel.personal + Math.max(0, ingresos - renta(mundo, 14_000)) * nivel.tiron + desahogo) * (1 - porRasgos(mundo, yo.id, 'ahorro') * 1.5);
+  // Hay quien lleva la casa con cuatro cosas y a quien se le va de las manos.
+  // Con poco dinero se vive con menos; con mucho no se gasta más sin querer.
+  const entero = aqui(mundo, GASTOS.persona) * (pareja ? 2 * parte : 1) * (1 - porRasgos(mundo, yo.id, 'ahorro') * 1.5), diario = Math.min(entero, Math.max(entero * 0.3, ingresos * 0.45));
   const dentro = enPrision(mundo) || !!enFilas(mundo);
   const enFamilia = vivienda === 'familia' && (edad < 18 || padresVivos(mundo).length > 0);
   // Dentro no se paga alquiler ni comida; una casa propia sigue costando.
@@ -130,13 +126,11 @@ export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.d
     const casa = vivienda === 'propia' ? hogar(mundo) : null;
     if (casa) gasto('Gastos de la casa', costeCasa(mundo, casa) * parte);
   } else if (enFamilia) {
-    if (edad >= 18 && ingresos > renta(mundo, 13_000)) gasto('Ayuda en casa', aqui(mundo, GASTOS.ayudaEnCasa));
-    gasto('Nivel de vida', Math.min(personal + ingresos * 0.12, ingresos * 0.6));
+    if (edad >= 18 && ingresos > 0) gasto('Ayuda en casa', Math.min(aqui(mundo, GASTOS.ayudaEnCasa), ingresos * 0.12));
   } else {
     const casa = vivienda === 'propia' ? hogar(mundo) : null, suya = vivienda === 'pareja' && pareja ? mundo.datos.riqueza[pareja]?.casa : null;
-    if (vivienda === 'alquiler' || vivienda === 'compartido') gasto('Alquiler', costeVivienda(mundo, vivienda, nivelVida) * parte);
-    else gasto('Gastos de la casa', (casa ? costeCasa(mundo, casa) : suya ? costeCasa(mundo, suya) : aqui(mundo, 1200)) * parte * (vivienda === 'pareja' ? 1.5 : 1));
-    gasto('Nivel de vida', personal);
+    if (vivienda === 'alquiler' || vivienda === 'compartido') gasto('Alquiler', costeVivienda(mundo, vivienda) * parte);
+    gasto('Gastos de la casa', (casa ? costeCasa(mundo, casa) : suya ? costeCasa(mundo, suya) : vivienda === 'compartido' ? 0 : aqui(mundo, GASTOS.casa)) * parte + diario);
     gasto('Seguro médico', seguroMedico(mundo, ingresos));
   }
   let hijos = 0, pension = 0;
@@ -145,7 +139,7 @@ export function gastosAnuales(mundo: Mundo, ingresos: number, vivienda = mundo.d
     const vive = mundo.datos.descendencia.custodia[h.id] ?? 'tu', solo = otro && otro !== pareja && !mundo.personas[otro]?.fallecimiento;
     // Quien no vive con el menor pasa una pensión.
     const reparto = solo ? { tu: 0.65, compartida: 0.5, otro: 0.4 }[vive] : otro && otro === pareja ? parte : 1;
-    const cuesta = aqui(mundo, costeHijo(edadDe(mundo, h))) * (nivelVida === 'ajustado' ? 0.8 : nivelVida === 'holgado' ? 1.4 : 1) * 0.8 ** i * reparto * (1 + porLey(mundo, paisDe(mundo).id, 'hijos'));
+    const cuesta = aqui(mundo, costeHijo(edadDe(mundo, h))) * 0.8 ** i * reparto * (1 + porLey(mundo, paisDe(mundo).id, 'hijos'));
     if (solo && vive === 'otro') pension += cuesta; else hijos += cuesta;
   }
   gasto('Hijos', hijos);
@@ -177,10 +171,10 @@ const protegido = (mundo: Mundo) => {
 };
 
 /** Cómo quedaría el año si nada cambia. */
-export function prevision(mundo: Mundo, vivienda?: TipoVivienda, nivel?: NivelVida): { lineas: Linea[]; total: number } {
+export function prevision(mundo: Mundo, vivienda?: TipoVivienda): { lineas: Linea[]; total: number } {
   const ingreso = ingresoPrevisto(mundo), otras = [...lineasViviendas(mundo), ...lineasBienes(mundo), ...lineasEmpresas(mundo), ...lineasAutonomo(mundo), ...lineasReales(mundo)];
   const neto = (ingreso?.neto ?? 0) + otras.reduce((n, l) => n + Math.max(0, l.importe), 0);
-  const lineas = [...(ingreso && ingreso.neto > 0 ? [{ concepto: ingreso.concepto, importe: ingreso.neto }] : []), ...otras, ...(vivienda ? [] : ayudas(mundo, neto)), ...gastosAnuales(mundo, neto, vivienda, nivel)];
+  const lineas = [...(ingreso && ingreso.neto > 0 ? [{ concepto: ingreso.concepto, importe: ingreso.neto }] : []), ...otras, ...(vivienda ? [] : ayudas(mundo, neto)), ...gastosAnuales(mundo, neto, vivienda)];
   return { lineas, total: lineas.reduce((n, l) => n + l.importe, 0) };
 }
 
@@ -218,9 +212,6 @@ export function motivoNoPagarAlquiler(mundo: Mundo, alquiler: number, tipo: Tipo
   const ingresos = (ingresoPrevisto(mundo)?.neto ?? 0) + (pareja ? netoDe(mundo, pareja) : 0) + (ayudas({ ...mundo, datos: { ...mundo.datos, dinero: { ...mundo.datos.dinero, vivienda: tipo } } }, ingresoPrevisto(mundo)?.neto ?? 0)[0]?.importe ?? 0);
   return ingresos * 0.55 < alquiler && efectivo < alquiler * 1.5 ? 'Con tus ingresos y ahorros no te alquilan nada así' : null;
 }
-
-export const motivoNoNivel = (mundo: Mundo, nivel: NivelVida): string | null =>
-  general(mundo) ?? (nivel !== 'ajustado' && mundo.datos.dinero.efectivo < 0 ? 'En números rojos no puedes permitírtelo' : null);
 
 /** Quien tiene mucho más de lo que pide no necesita enseñar una nómina. */
 const conRespaldo = (mundo: Mundo, importe = 0) => patrimonioNeto(mundo) > Math.max(renta(mundo, 120_000), importe * 4);
@@ -269,7 +260,7 @@ function mover({ mundo }: Contexto, concepto: string, importe: number) {
 }
 
 /** Lo que se repite todos los años ya está en las cuentas: no hace falta apuntarlo uno a uno. */
-const RUTINA = new Set(['Nivel de vida', 'Alquiler', 'Hijos', 'Pensión de tus hijos', 'Gastos de la casa', 'Seguro médico', 'Cuotas de préstamos', 'Sueldo', 'Pensión', 'Prestación por desempleo', 'Contrato predoctoral', 'Vehículos', 'Hipoteca', 'Ayuda en casa', 'Alquileres cobrados']);
+const RUTINA = new Set(['Alquiler', 'Hijos', 'Pensión de tus hijos', 'Gastos de la casa', 'Seguro médico', 'Cuotas de préstamos', 'Sueldo', 'Pensión', 'Prestación por desempleo', 'Contrato predoctoral', 'Vehículos', 'Hipoteca', 'Ayuda en casa', 'Alquileres cobrados']);
 /** Lo que cobras cada año: de ahí sale cuánto gastas. */
 const LABORAL = new Set(['Tus empresas', 'Dividendos', 'Tu trabajo por cuenta propia', 'Alquileres cobrados', 'Sueldo', 'Pensión', 'Prestación por desempleo', 'Contrato predoctoral']);
 
@@ -341,10 +332,6 @@ function apuros(ctx: Contexto) {
   if (debe(12_000) || (debe(4000) && deuda > renta(mundo, 30_000))) {
     return declararQuiebra(ctx, deuda);
   }
-  if (debe(1000) && d.nivel !== 'ajustado') {
-    d.nivel = 'ajustado';
-    anotar('Estás en números rojos y has tenido que apretarte el cinturón.', -4);
-  }
 }
 
 export const dinero: Sistema = {
@@ -352,7 +339,7 @@ export const dinero: Sistema = {
   propio: true,
 
   iniciar: ({ mundo }) => void (mundo.datos.dinero = {
-    efectivo: 0, prestamos: [], vivienda: 'familia', nivel: 'normal', movimientos: [], cuentas: null, historial: [], registro: [], credito: CREDITO_INICIAL, insolvencia: null,
+    efectivo: 0, prestamos: [], vivienda: 'familia', movimientos: [], cuentas: null, historial: [], registro: [], credito: CREDITO_INICIAL, insolvencia: null,
   }),
 
   anual(ctx) {
@@ -387,7 +374,7 @@ export const dinero: Sistema = {
     // Los céntimos de la última cuota no dejan deuda viva.
     d.prestamos = d.prestamos.filter((p) => p.pendiente > 10);
     if (edad >= 18) {
-      const animo = (d.efectivo < 0 ? -4 : 0) + (d.vivienda === 'familia' && edad < 24 ? 0 : NIVELES_VIDA[d.nivel].animo) + (d.vivienda === 'familia' && edad > 28 && padresVivos(mundo).length ? -1 : 0);
+      const animo = (d.efectivo < 0 ? -4 : 0) + (d.vivienda === 'familia' && edad > 28 && padresVivos(mundo).length ? -1 : 0);
       if (animo) ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: animo });
       apuros(ctx);
     }
@@ -409,12 +396,6 @@ export const dinero: Sistema = {
       // Tu familia lo paga mientras seas joven y pueda permitírselo.
       if (edad <= 27 && mundo.datos.trabajo.empleo?.jornada !== 'completa' && familia > renta(mundo, 21_000) + importe * 3.2) return;
       mover(ctx, concepto, -importe);
-    },
-
-    'hogar.nivel'({ mundo }, { nivel }) {
-      const motivo = motivoNoNivel(mundo, nivel);
-      if (motivo) throw new Error(motivo);
-      mundo.datos.dinero.nivel = nivel;
     },
 
     'hogar.mudar'(ctx, { vivienda }) {

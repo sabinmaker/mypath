@@ -36,7 +36,7 @@ import { DondeTrabajas } from './DondeTrabajas';
 import { TuArte } from './Obra';
 import { tusArtes } from '../../sistemas/obras';
 import { hayRealeza } from '../../sistemas/realeza';
-import { Deportes } from './Deportes';
+import { Deportes, TratosEquipo } from './Deportes';
 import { AvisoPendiente, LoUltimo } from './LoUltimo';
 import { Negocios } from './patrimonio/Negocios';
 import { BuscarEnSector, Condiciones, DetalleOficio, EnElTrabajo, FilaOferta, JORNADA, probable } from './Empleo';
@@ -130,8 +130,9 @@ function Trabajo({ mundo, ...a }: Props) {
           <Casos mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Faenas mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Espectaculo mundo={mundo} alCambiar={a.alCambiar} />
+          {esProfesional(mundo) && <TratosEquipo mundo={mundo} alCambiar={a.alCambiar} />}
           <EnElTrabajo mundo={mundo} alCambiar={a.alCambiar} />
-          <div className="peticiones">
+          {!esProfesional(mundo) && <div className="peticiones">
             <div>
               <button className="boton" disabled={!!motivoNoProyecto(mundo)} onClick={a.alProyecto}>Asumir un proyecto</button>
               <p>{motivoNoProyecto(mundo) ?? `Gasta ${energiaProyecto(mundo)} de energía. Mejora tu rendimiento y puede traer sorpresas.`}</p>
@@ -145,9 +146,9 @@ function Trabajo({ mundo, ...a }: Props) {
                 </div>
               );
             })}
-          </div>
+          </div>}
           </Plegable>
-          <Plegable titulo="Condiciones y ambiente"><Condiciones mundo={mundo} e={e} />{!aparte && !oficio.oposicion && e.jornada !== 'verano' && <DondeTrabajas mundo={mundo} alCambiar={a.alCambiar} />}</Plegable>
+          <Plegable titulo="Condiciones y ambiente">{esProfesional(mundo) ? <p className="tranquilo">Entrenas y compites con el calendario de tu deporte.</p> : <Condiciones mundo={mundo} e={e} />}{!aparte && !oficio.oposicion && e.jornada !== 'verano' && <DondeTrabajas mundo={mundo} alCambiar={a.alCambiar} />}</Plegable>
           {oficio.puestos.length > 1 && (
             <Plegable titulo="Tu carrera" nota={`${e.puesto + 1} de ${oficio.puestos.length}`}>
               <ol className="escalera">

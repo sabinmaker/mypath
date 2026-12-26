@@ -136,6 +136,8 @@ function salir(ctx: Contexto, texto: string, felicidad: number) {
 function recuento(ctx: Contexto, tipo: 'local' | 'general') {
   const { mundo, azar } = ctx, d = datos(mundo), yo = protagonista(mundo), x = d.candidatura, p = tuPartido(mundo);
   if (yo.fallecimiento || !p) return;
+  // Con una incapacidad reconocida este mismo año, la candidatura se retira.
+  if (x && mundo.datos.trabajo.jubilacion?.incapacidad) { d.candidatura = null; return; }
   if (x && CARGOS[x.puesto]!.urnas === tipo) {
     d.candidatura = null;
     const gana = azar.ocurre(conSuerte(mundo, probabilidadGanar(mundo, x.puesto, x.campana), 0.05)), cargo = enPuesto(mundo, x.puesto).toLowerCase(), sigue = d.cargo?.puesto === x.puesto;

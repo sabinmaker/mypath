@@ -176,7 +176,7 @@ function Pruebas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => v
   return (
     <section>
       <h2>{yaEn ? 'Cambiar de cantera' : joven ? 'Pruebas para entrar en una cantera' : 'Pruebas con clubes profesionales'}</h2>
-      <p className="tranquilo">{yaEn ? 'Haz una prueba con otro club. Si te cogen, te cambias; si no, sigues donde estás.' : joven ? 'Los clubes se fijan en lo que puedes llegar a ser. Con 18 años deciden si sigues.' : 'Miran tu nivel de hoy. Si convences, te ofrecen contrato.'} <Gasta mundo={mundo} r={costePrueba} /></p>
+      <p className="tranquilo">{yaEn ? 'Haz una prueba con otro club. Si te cogen, te cambias; si no, sigues donde estás.' : joven ? 'Los clubes se fijan en lo que puedes llegar a ser. Con 18 años deciden si sigues, y antes si destacas mucho.' : 'Miran tu nivel de hoy. Si convences, te ofrecen contrato.'} <Gasta mundo={mundo} r={costePrueba} /></p>
       {no && <p className="tranquilo">{no}</p>}
       <ul className="listado">
         {lista.map(({ club, posibilidad: p }) => (
@@ -187,16 +187,27 @@ function Pruebas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => v
   );
 }
 
-function Equipo({ mundo, alCambiar, alAbrirPersona }: Props) {
+/** Lo que hace un deportista en su trabajo: hablar con quien entrena, con el equipo y con su representante. */
+export function TratosEquipo({ mundo, alCambiar }: Omit<Props, 'alAbrirPersona'>) {
+  const enEquipo = !!mundo.datos.atleta.equipo;
+  return (
+    <div className="ajuste">
+      <h3>{enEquipo ? 'Con tu equipo' : 'Con tu gente'}</h3>
+      <ul className="listado">
+        {TRATOS.filter((t) => enEquipo || !t.solo).map((t) => { const no = motivoNoTrato(mundo, t.id); return <li key={t.id}><span><strong>{t.nombre}</strong><small>{t.detalle}</small>{no && <small className="falta">{no}</small>}</span><span className="cifra">{t.energia > 0 && <small>{t.energia} de energía</small>}</span><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.enElEquipo(mundo, t.id))} aria-label={t.nombre}>Hacerlo</button></li>; })}
+      </ul>
+    </div>
+  );
+}
+
+function Equipo({ mundo, alAbrirPersona }: Props) {
   if (!esProfesional(mundo)) return null;
   const enEquipo = !!mundo.datos.atleta.equipo, gente = conPapel(mundo, 'jefe', 'trabajo');
   return (
     <section>
       <h2>{enEquipo ? 'Tu vestuario' : 'Quién trabaja contigo'}</h2>
       <div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div>
-      <ul className="listado">
-        {TRATOS.filter((t) => enEquipo || !t.solo).map((t) => { const no = motivoNoTrato(mundo, t.id); return <li key={t.id}><span><strong>{t.nombre}</strong><small>{t.detalle}</small>{no && <small className="falta">{no}</small>}</span><span className="cifra">{t.energia > 0 && <small>{t.energia} de energía</small>}</span><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.enElEquipo(mundo, t.id))} aria-label={t.nombre}>Hacerlo</button></li>; })}
-      </ul>
+      <p className="tranquilo">Lo que puedes hacer con esta gente está en «Trabajo».</p>
     </section>
   );
 }

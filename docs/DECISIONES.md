@@ -908,6 +908,24 @@ Pedido por el usuario. Cada cuenta cambia en proporción a la gente que tiene, e
 ### D-223. Ir al médico no gasta energía
 Pedido por el usuario: si surge una operación y no te queda energía, tienes que poder hacerla. Consultas, pruebas, seguimientos, operaciones y rehabilitación no gastan. Siguen costando dinero y con su límite al año. La terapia y la cirugía estética, que no son urgentes, sí gastan.
 
+### D-224. Gastos reales, sin nivel de vida
+Pedido por el usuario: se quita «Cómo vives» y el gasto «Nivel de vida», que se llevaba hasta el 60 % del sueldo. Ahora se paga lo que haces y lo que tienes: alquiler, casa, hijos, mascotas, coche, deudas. El gasto de la casa se estima por personas (1.800 € de casa y 6.000 € por persona adulta al año, según el país; con pareja se reparte): lo que se gasta de media en España sin vivienda, vehículos, ropa, viajes ni ocio, que se pagan al hacerlos. No cambia por cobrar más; con muy poco dinero se vive con menos. Quien no gasta en nada más acumula bastante: en vidas corrientes que no gastan en ocio, la mediana a los 65 pasa de 414.000 a 1.130.000 €. Con los padres solo se ayuda en casa: desde los 18, si se cobra, y como mucho el 12 %.
+
+### D-225. Más cuadros: lotería y fin de temporada
+Ganar la lotería (200 € o más, o los premios de los acontecimientos) y acabar una temporada salen en su cuadro. El de la temporada enseña el puesto y lo que has hecho; si hay título, sale el del título. Vale para profesionales, aficionados y equipos del centro.
+
+### D-226. Un solo nivel por deporte
+Si has empezado un deporte, la afición enseña ese mismo nivel. Jugar por gusto lo sube despacio y solo hasta 40; entrenar y tener equipo, más deprisa y hasta tu límite. Quien solo lo tenía como afición empieza el deporte con lo que ya sabía.
+
+### D-227. Equipos de hombres o de mujeres
+En los deportes de equipo tus compañeros son de tu sexo; quien entrena puede ser cualquiera. En los individuales, quien trabaja contigo también. En una partida empezada se corrige al pasar el año.
+
+### D-228. Profesional desde los 16
+Con nivel de profesional se puede firmar con 16 o 17 años si la ley del país deja trabajar. En combate, motor y ciclismo, a los 18. Los menores solo fichan en su país y siguen viviendo en casa: a los 18 se van a la ciudad de su club.
+
+### D-229. Opciones de deportista
+En «Trabajo», un profesional del deporte ve las de su equipo (minutos, consejo, cena, representante, patrocinio) y las vacaciones. No hay horario, propuestas, ascensos ni proyectos, ni acontecimientos de oficina.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

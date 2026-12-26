@@ -169,7 +169,7 @@ export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja:
   const menores = hijosDe(mundo, yo.id).filter((h) => !h.fallecimiento && edadDe(mundo, h) < 18 && h.ciudadId === yo.ciudadId);
   const seQuedan: string[] = [], acompanan: string[] = viene ? [pareja.id] : [];
   for (const h of menores) {
-    const el = h.progenitores.find((x) => x !== yo.id), cuida = el && !persona(mundo, el).fallecimiento && !(viene && el === pareja.id) && mundo.datos.descendencia.custodia[h.id] !== 'tu';
+    const el = h.progenitores.find((x) => x !== yo.id), cuida = el && !persona(mundo, el).fallecimiento && persona(mundo, el).ciudadId === h.ciudadId && !(viene && el === pareja.id) && mundo.datos.descendencia.custodia[h.id] !== 'tu';
     (cuida ? seQuedan : acompanan).push(h.id);
   }
   const suya = mundo.datos.viviendas.tuyas.some((v) => v.ciudadId === ciudadId && v.uso === 'vacia');

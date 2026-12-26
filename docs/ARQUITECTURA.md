@@ -118,7 +118,7 @@ Sistemas que describen a una persona:
 | `ocupaciones` | Estudios y trabajo de todos los demás, y el paro del país |
 | `estudios` | Curso, notas y titulaciones del protagonista |
 | `trabajo` | Empleo, ofertas, paro, cotización y jubilación del protagonista |
-| `dinero` | La cuenta, vivienda, nivel de vida, préstamos, historial de pagos, movimientos importantes y cuentas de cada año |
+| `dinero` | La cuenta, vivienda, préstamos, historial de pagos, movimientos importantes y cuentas de cada año |
 | `mercado` | Si la economía crece, se frena o está en crisis; vivienda, intereses y las empresas de la bolsa |
 | `viviendas` | Casas del protagonista, hipotecas, reformas, alquileres y ofertas |
 | `bienes` | Vehículos, carnés y objetos de valor, con su estado |

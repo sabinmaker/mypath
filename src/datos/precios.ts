@@ -4,18 +4,11 @@
  */
 export const SALARIO_MINIMO = 17_094;
 
-export type NivelVida = 'ajustado' | 'normal' | 'holgado';
-export const NIVELES_VIDA: Record<NivelVida, { nombre: string; detalle: string; personal: number; tiron: number; casa: number; animo: number }> = {
-  ajustado: { nombre: 'Ajustado', detalle: 'Pocas salidas y pocos caprichos.', personal: 0.55, tiron: 0.08, casa: 0.82, animo: -1.5 },
-  normal: { nombre: 'Normal', detalle: 'Alguna salida y algún capricho.', personal: 1, tiron: 0.64, casa: 1, animo: 0 },
-  holgado: { nombre: 'Holgado', detalle: 'Restaurantes, viajes y pocas renuncias.', personal: 1.9, tiron: 0.74, casa: 1.25, animo: 1.5 },
-};
-
 export type TipoVivienda = 'familia' | 'compartido' | 'alquiler' | 'propia' | 'pareja';
 export const NOMBRE_VIVIENDA: Record<TipoVivienda, string> = { familia: 'Casa de tu familia', compartido: 'Habitación en piso compartido', alquiler: 'Piso de alquiler', pareja: 'Casa de tu pareja', propia: 'Tu casa' };
 
-/** Gastos anuales de una persona adulta: solo lo que tú eliges con tu nivel de vida. La comida, los recibos y el transporte no se cobran (D-51). Quien gana más también gasta más: `tiron` es la parte de lo que pasa de 14.000 € que se va en vivir mejor. */
-export const GASTOS = { personal: 8600, ayudaEnCasa: 2100 };
+/** Lo que cuesta al año llevar una casa, según cuántas personas adultas viven en ella: unos 500 € al mes cada una, lo que se gasta de media en España sin contar vivienda, vehículos, ropa, viajes ni ocio, que se pagan al hacerlos. No sube por ganar más (D-224). Los hijos y las mascotas van aparte. */
+export const GASTOS = { casa: 1800, persona: 6000, ayudaEnCasa: 2100 };
 /** Coste anual de un hijo según su edad. Con hermanos se comparte mucho: cada uno cuesta un 20 % menos que el anterior. */
 export const costeHijo = (edad: number) => (edad < 3 ? 2900 : edad < 12 ? 2300 : edad < 18 ? 2900 : 3300);
 export const INGRESO_MINIMO = 8_800;

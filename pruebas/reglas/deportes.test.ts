@@ -88,7 +88,7 @@ describe('tu carrera', () => {
         const e = x.datos.atleta.equipo;
         if (e?.tipo !== 'pro') return;
         const c = x.datos.deportes.clubes[e.clubId]!, yo = protagonista(x);
-        expect(yo.ciudadId).toBe(c.ciudadId);
+        if (!e.menor) expect(yo.ciudadId).toBe(c.ciudadId); // Quien firma siendo menor sigue en casa.
         expect(x.datos.trabajo.empleo?.empresa).toBe(c.nombre);
         expect(c.plantilla.filter((j) => j.id === 'tu').length).toBe(1);
         expect(ligaDeClub(x, c.id)).toBeTruthy();

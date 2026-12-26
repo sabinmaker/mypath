@@ -44,6 +44,9 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 @keyframes cumplir { from { transform: translateY(38%); clip-path: inset(0 0 100% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
 .placa { --linea: oklch(1 0 0 / .24); background: var(--hondo); color: #fff; padding: 20px 28px 24px; transition: background-color 700ms; }
 .placa h1, .placa h2 { font-size: clamp(1.6rem, 2.5vw, 2.35rem); font-weight: 800; font-stretch: 108%; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.titular { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.titular h1 { flex: 1 1 0; min-width: min-content; overflow-wrap: break-word; }
+.titular .efectivo { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 750; white-space: nowrap; }
 .placa p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 5px; color: oklch(.89 .035 var(--h)); }
 .medidores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 28px; margin-top: 18px; }
 .escena .medidores:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -640,6 +643,8 @@ dialog p { margin-bottom: 14px; }
 @media (max-width: 1300px) and (min-width: 901px) { .menu svg { display: none; } }
 @media (max-width: 1780px) and (min-width: 901px) { .menu .enlace > span:first-of-type { display: none; } .menu .corto { display: inline; } }
 @media (max-width: 1340px) and (min-width: 901px) {
+  .titular .efectivo { font-size: 1.05rem; }
+  .titular { column-gap: 10px; }
   .juego, .crear { grid-template-columns: 340px minmax(0, 1fr); }
   .contenido, .crear form { padding-inline: 24px; }
   .barra { padding-inline: 12px; }

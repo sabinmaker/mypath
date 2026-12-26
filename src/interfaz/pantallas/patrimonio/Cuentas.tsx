@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { NIVELES_VIDA, type NivelVida } from '../../../datos/precios';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
-import { vivirComo } from '../../../sistemas';
-import { conviviente, deudaTotal, loQueTienes, motivoNoNivel, padresVivos, patrimonioNeto, prevision, type Linea } from '../../../sistemas/dinero';
+import { conviviente, deudaTotal, loQueTienes, patrimonioNeto, prevision, type Linea } from '../../../sistemas/dinero';
 import { edadCuentas } from '../../../sistemas/lugar';
 import { COYUNTURAS } from '../../../sistemas/mercado';
 import { netoDe } from '../../../sistemas/ocupaciones';
@@ -12,8 +10,6 @@ import { GraficoAnual } from '../../GraficoSaldo';
 import { Opciones } from '../../Opciones';
 import type { SitioDinero } from '../Patrimonio';
 import type { PropsPatrimonio } from './piezas';
-import { Estampa } from '../../Estampa';
-import { DE_VIDA } from '../../estampas/tablas';
 
 type Ritmo = 'anio' | 'mes';
 function Tabla({ mundo, lineas, total, texto, ritmo }: { mundo: Mundo; lineas: Linea[]; total: number; texto: string; ritmo: Ritmo }) {
@@ -30,7 +26,7 @@ function Tabla({ mundo, lineas, total, texto, ritmo }: { mundo: Mundo; lineas: L
 
 export function Cuentas({ mundo, alCambiar, irA }: PropsPatrimonio & { irA: (p: SitioDinero) => void }) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), desde = edadCuentas(mundo), viva = !yo.fallecimiento;
-  const { efectivo, vivienda, nivel, cuentas, historial, registro } = mundo.datos.dinero;
+  const { efectivo, cuentas, historial, registro } = mundo.datos.dinero;
   const [ritmo, setRitmo] = useState<Ritmo>('anio'), [todos, setTodos] = useState(false);
   const tienes = loQueTienes(mundo), neto = patrimonioNeto(mundo), hayMas = Object.values(tienes).some(Boolean), deuda = deudaTotal(mundo), pareja = conviviente(mundo), previsto = prevision(mundo);
   const { tuyas } = mundo.datos.empresas, { cartera } = mundo.datos.inversiones, ganan = tuyas.reduce((n, e) => n + (e.historial.at(-1)?.beneficio ?? 0), 0), dif = Object.values(cartera).reduce((n, p) => n + p.valor - p.coste, 0);
@@ -78,23 +74,6 @@ export function Cuentas({ mundo, alCambiar, irA }: PropsPatrimonio & { irA: (p: 
         </section>
       )}
 
-      {viva && edad >= 18 && (
-        <section>
-          <h2>Cómo vives</h2>
-          <div className="elecciones">
-            {(Object.keys(NIVELES_VIDA) as NivelVida[]).map((n) => {
-              const no = n === nivel ? null : motivoNoNivel(mundo, n), { total } = prevision(mundo, vivienda, n);
-              return (
-                <button key={n} aria-pressed={n === nivel} disabled={!!no} onClick={() => n !== nivel && alCambiar(vivirComo(mundo, n))}>
-                  <Estampa de={DE_VIDA[n]!} /><strong>{NIVELES_VIDA[n].nombre}</strong><small>{no ?? NIVELES_VIDA[n].detalle}</small>
-                  <b>{total >= 0 ? `Ahorras ${enMoneda(mundo, total)}` : `Pierdes ${enMoneda(mundo, -total)}`} al año</b>
-                </button>
-              );
-            })}
-          </div>
-          {vivienda === 'familia' && padresVivos(mundo).length > 0 && <p className="tranquilo antes">En casa de tu familia, casi nada corre de tu cuenta.</p>}
-        </section>
-      )}
     </>
   );
 }

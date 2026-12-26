@@ -6,6 +6,7 @@ import { protagonista } from '../motor/consultas';
 import type { Azar } from '../motor/azar';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { azarDe } from './aparte';
+import { esProfesional } from './atleta';
 import { tuProfesion } from './autonomo';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { nombrePuesto } from './ocupaciones';
@@ -21,7 +22,8 @@ const datos = (mundo: Mundo) => (mundo.datos.casos ??= { vistos: {}, hechos: 0, 
 export function oficioDeCaso(mundo: Mundo, propio: boolean): { oficio: string; nombre: string } | null {
   const yo = protagonista(mundo), e = mundo.datos.trabajo.empleo;
   if (yo.fallecimiento) return null;
-  if (!propio) return e && e.jornada !== 'verano' ? { oficio: e.oficio, nombre: nombrePuesto(e.oficio, e.puesto, yo) } : null;
+  // Los de deporte son para quien entrena o arbitra, no para quien juega.
+  if (!propio) return e && !esProfesional(mundo) && e.jornada !== 'verano' ? { oficio: e.oficio, nombre: nombrePuesto(e.oficio, e.puesto, yo) } : null;
   const tuya = tuProfesion(mundo), oficio = tuya?.ficha.oficios.find((o) => casosDe(o).length);
   return tuya && oficio && oficio !== e?.oficio ? { oficio, nombre: segunGenero(tuya.ficha.nombre, yo.sexo) } : null;
 }

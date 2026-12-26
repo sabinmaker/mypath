@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.48.0: gastos reales sin nivel de vida, dinero en la portada, cuadros de lotería y de fin de temporada, un solo nivel por deporte, profesionales desde los 16, equipos sin mezclar y opciones propias de deportista (D-224 a D-229).
 - 0.47.0: energía según la edad y la salud, mascotas, redes sociales y médico sin gastar energía, seguidores que suben o bajan cada año y cuánto tiempo lleváis de amistad o de pareja (D-218 a D-223).
 - 0.46.0: mudarse sin gastar energía, apartado de idiomas e idioma según el trabajo y características de cada persona en su ficha (D-214 a D-217).
 - 0.45.0: seguidores comprados en redes, cambiar de cantera, mascotas en Familia, cuadro de la competición académica y mudarse sin trabajo ni idioma (D-209 a D-213).

@@ -54,7 +54,7 @@ export function ventaMetro(ciudadId: string, anio: number): number {
 /** Lo que gasta al mes una persona sola que vive de alquiler, sin lujos. */
 export function costeVida(ciudadId: string, anio: number): number {
   const c = ciudadPorId(ciudadId);
-  return redondo((GASTOS.personal / 12) * cesta(paisEnAnio(c.paisId, anio)) * factorCiudad(c) + alquilerMetro(ciudadId, anio) * 45);
+  return redondo(((GASTOS.casa + GASTOS.persona) / 12) * cesta(paisEnAnio(c.paisId, anio)) * factorCiudad(c) + alquilerMetro(ciudadId, anio) * 45);
 }
 /** Lo que cobra al mes alguien con un sueldo corriente. */
 export const sueldoHabitual = (ciudadId: string, anio: number) => { const c = ciudadPorId(ciudadId); return redondo((sueldoEn(paisEnAnio(c.paisId, anio), MEDIO) * factorSueldo(c)) / 12); };

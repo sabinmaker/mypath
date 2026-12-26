@@ -6,6 +6,7 @@ import { oficioPorId, type Turno } from '../datos/oficios';
 import { ciudadPorId } from '../datos/paises';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { esProfesional } from './atleta';
 import { caracterDe, soltura } from './caracter';
 import { ambienteDe, aTuCargo, encajaConHijos, experienciaEn, vacacionesDe } from './condiciones';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
@@ -49,6 +50,7 @@ const requisito = (mundo: Mundo, id: AccionTrabajo): Requisitos => { const a = a
 export function motivoNoAccion(mundo: Mundo, id: AccionTrabajo): string | null {
   const e = mundo.datos.trabajo.empleo;
   if (!e || e.jornada === 'verano') return 'No tienes trabajo';
+  if (esProfesional(mundo) && id !== 'vacaciones' && id !== 'permiso') return 'Lo tuyo se decide compitiendo';
   if (id === 'consejo' && !jefeDe(mundo)) return 'Ahora mismo nadie manda por encima de ti';
   if (id === 'equipo' && !conPapel(mundo, 'trabajo').length) return 'No tienes compañeros';
   if (id === 'formar' && !aTuCargo(mundo).length) return 'No tienes a nadie a tu cargo';
@@ -118,7 +120,7 @@ function accion(ctx: Contexto, id: AccionTrabajo) {
       break;
   }
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: bien ? { consejo: 1, idea: 4, condiciones: 5, equipo: 3, formar: 3, vacaciones: 5, permiso: 3 }[id] * rinde : id === 'vacaciones' ? 0 : -2 });
-  const texto = azar.elegir(bien || !a.mal ? a.bien : a.mal);
+  const texto = azar.elegir(esProfesional(mundo) ? (bien ? id === 'vacaciones' ? ['Dos semanas sin entrenar. El tercer día ya estabas corriendo por la playa, pero sin que nadie te cronometrara.', 'Has cogido tus vacaciones. Has comido lo que no debías y ha merecido la pena.'] : ['Te han dejado faltar unos días a los entrenamientos. Has visto a los tuyos y has vuelto con otra cara.'] : ['Te han dicho que ahora no, que hay competición por delante.']) : bien || !a.mal ? a.bien : a.mal);
   ctx.emitir('diario.anotar', { texto, menor: true, ...(con ? { personas: [con] } : jefe && texto.includes('{persona}') ? { personas: [jefe] } : {}) });
   if (id === 'vacaciones' && bien) ctx.emitir('actividad.hecha', { clave: 'trabajo:vacaciones', momentos: ['descanso'] });
   else if (id !== 'permiso' && id !== 'vacaciones') ctx.emitir('actividad.hecha', { clave: `trabajo:${id}`, momentos: ['trabajo'] });

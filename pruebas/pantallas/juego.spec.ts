@@ -308,8 +308,6 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await ir(page, 'Dinero');
   await foto('17-patrimonio');
   await sinDesbordes(page);
-  await page.getByRole('button', { name: /^Ajustado/ }).click();
-  await expect(page.getByRole('button', { name: /^Ajustado/ })).toHaveAttribute('aria-pressed', 'true');
   await envejecer(page).click();
   await ir(page, 'Dinero');
   await expect(page.getByRole('heading', { name: 'El último año' })).toBeVisible();
@@ -2306,4 +2304,23 @@ test('el diario se queda plegado o abierto, como lo dejes', async ({ page }) => 
   await diario.click();
   await ir(page, 'Gente'); await ir(page, 'Perfil');
   await expect(diario).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('el dinero sale junto al nombre, sin «Cómo vives», y un deportista tiene sus propias opciones', async ({ page }, info) => {
+  await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v17.json', 'utf8'));
+  await page.reload();
+  await continuar(page);
+  await libre(page);
+  await expect(page.locator('.titular .efectivo')).toBeVisible();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-048-1-dinero.png` });
+  await ir(page, 'Trabajo');
+  await expect(page.getByRole('heading', { name: 'Con tu equipo' })).toBeVisible();
+  await expect(page.getByText('Hablar de tu horario')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Un caso para ti' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Asumir un proyecto' })).toHaveCount(0);
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-048-2-trabajo.png`, fullPage: true });
+  await ir(page, 'Patrimonio');
+  await expect(page.getByRole('heading', { name: 'Cómo vives' })).toHaveCount(0);
 });

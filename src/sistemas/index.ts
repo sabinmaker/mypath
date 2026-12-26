@@ -64,7 +64,7 @@ import { mascotas, type Via as ViaMascota } from './mascotas';
 import type { Cuidado as CuidadoMascota, Especie } from '../datos/mascotas';
 import { ocio } from './ocio';
 import type { PlanViaje } from './viajes';
-import type { NivelVida, TipoVivienda } from '../datos/precios';
+import type { TipoVivienda } from '../datos/precios';
 import { epoca } from './epoca';
 import { cuna } from './cuna';
 import { veraneo } from './veraneo';
@@ -283,7 +283,6 @@ export const presentarse = (mundo: Mundo, puesto: number): Mundo => motor.enviar
 export const retirarCandidatura = (mundo: Mundo): Mundo => motor.enviar(mundo, 'politica.retirarse', {});
 export const dimitirCargo = (mundo: Mundo): Mundo => motor.enviar(mundo, 'politica.dimitir', {});
 export const mudarse = (mundo: Mundo, vivienda: TipoVivienda): Mundo => motor.enviar(mundo, 'hogar.mudar', { vivienda });
-export const vivirComo = (mundo: Mundo, nivel: NivelVida): Mundo => motor.enviar(mundo, 'hogar.nivel', { nivel });
 export const pedirPrestamo = (mundo: Mundo, importe: number, plazo = 5): Mundo => motor.enviar(mundo, 'dinero.prestamo', { importe, plazo });
 export const amortizarPrestamo = (mundo: Mundo, id: number, importe: number): Mundo => motor.enviar(mundo, 'dinero.amortizar', { id, importe });
 export const moverDinero = (mundo: Mundo, que: 'dar' | 'prestar' | 'pedir', personaId: string, importe: number): Mundo => motor.enviar(mundo, `dinero.${que}`, { personaId, importe });

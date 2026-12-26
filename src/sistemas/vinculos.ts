@@ -324,7 +324,7 @@ export function cambiarCompanero(ctx: Contexto, clase: string[]): Persona {
 }
 
 /** Presenta al protagonista a alguien nuevo de su edad. */
-export function presentar(ctx: Contexto, cercania: number, /** Alguien libre que te gusta y a quien le gustas. */ flechazo = false): Persona {
+export function presentar(ctx: Contexto, cercania: number, /** Alguien libre que te gusta y a quien le gustas. */ flechazo = false, sexo?: Sexo): Persona {
   const { mundo, azar } = ctx;
   const yo = protagonista(mundo);
   const edad = edadDe(mundo, yo);
@@ -332,13 +332,13 @@ export function presentar(ctx: Contexto, cercania: number, /** Alguien libre que
   let suya = edad + azar.entero(-margen, margen);
   suya = edad >= 18 ? Math.max(18, suya) : Math.min(17, Math.max(3, suya));
   // A menudo no es alguien nuevo del todo: ya os habíais cruzado antes.
-  const conocidos = !flechazo && azar.ocurre(0.2) ? yaExisten(mundo, { edad: [suya - Math.min(2, margen), suya + Math.min(2, margen)], soloPasado: true, peso: (_, _p, _t, v) => (v.enemistad ? 0 : 1 + v.maxima / 30) }) : [];
+  const conocidos = !flechazo && azar.ocurre(0.2) ? yaExisten(mundo, { edad: [suya - Math.min(2, margen), suya + Math.min(2, margen)], soloPasado: true, peso: (_, p, _t, v) => (v.enemistad || (sexo && p.sexo !== sexo) ? 0 : 1 + v.maxima / 30) }) : [];
   if (conocidos.length) {
     const { id } = azar.elegirPorPeso(conocidos), v = reencontrar(ctx, id, undefined, Math.min(CASI_AMIGO, Math.max(20, cercania)));
     v.cercania = Math.min(v.cercania, CASI_AMIGO);
     return persona(mundo, id);
   }
-  const gusto = flechazo && caracterDe(mundo, yo.id).atraccion, nuevo = crearDesconocido(ctx, yo, Math.min(95, suya), gusto === 'hombres' ? 'hombre' : gusto === 'mujeres' ? 'mujer' : sortearSexo(ctx));
+  const gusto = flechazo && caracterDe(mundo, yo.id).atraccion, nuevo = crearDesconocido(ctx, yo, Math.min(95, suya), gusto === 'hombres' ? 'hombre' : gusto === 'mujeres' ? 'mujer' : sexo ?? sortearSexo(ctx));
   if (flechazo && !atrae(mundo, nuevo.id, yo)) caracterDe(mundo, nuevo.id).atraccion = yo.sexo === 'hombre' ? 'hombres' : 'mujeres';
   // Sin hablar bien el idioma cuesta más hacer amigos.
   const v = unir(ctx, nuevo.id, cercania + sintonia(mundo, nuevo.id) * 9 - (100 - dominioAqui(mundo)) * 0.12);

@@ -75,8 +75,8 @@ export function comprobarLote(desde: number) {
     for (const v of tuyas) if ((v.hipoteca && !(v.hipoteca.pendiente > 0)) || (v.con && v.con !== conviviente(m) && v.con !== parejaLejos(m) && m.datos.romance.separados?.con !== v.con && ![m.datos.sucesos.pendiente, ...m.datos.sucesos.cola].some((x) => x?.origen === 'herencias')) || !(valorCasa(m, v) > 0)) falla('casa con datos imposibles');
     const { atleta: at, deportes: dep } = m.datos;
     if (at.equipo?.clubId && !hayClub(m, at.equipo.clubId)) falla('juega en un club que no existe');
-    if (at.equipo?.tipo === 'pro' && (clubPorId(m, at.equipo.clubId).ciudadId !== yo.ciudadId || empleo?.empresa !== clubPorId(m, at.equipo.clubId).nombre)) falla('su club y su vida no coinciden');
-    if (esProfesional(m) && (e < 18 || !['futbolista', 'deportista'].includes(empleo?.oficio ?? ''))) falla('deportista profesional sin serlo');
+    if (at.equipo?.tipo === 'pro' && ((!at.equipo.menor && clubPorId(m, at.equipo.clubId).ciudadId !== yo.ciudadId) || empleo?.empresa !== clubPorId(m, at.equipo.clubId).nombre)) falla('su club y su vida no coinciden');
+    if (esProfesional(m) && (e < 16 || !['futbolista', 'deportista'].includes(empleo?.oficio ?? ''))) falla('deportista profesional sin serlo');
     if (![at.nivel, at.fatiga, ...Object.values(at.fisico)].every((n) => n >= 0 && n <= 100)) falla('nivel deportivo imposible');
     if (!m.datos.sucesos.pendiente && dep.tuyos.pendientes.length) falla('encuentro sin resolver');
     if (Object.values(dep.clubes).filter((c) => c.plantilla.some((j) => j.id === 'tu')).length > 1) falla('juega en dos clubes');
@@ -148,18 +148,19 @@ export function comprobarLote(desde: number) {
     // La riqueza mediana de un hogar español ronda los 143.000 € y sube con la edad.
     // Con las mismas 65 vidas en España, 0.27.0 y 0.28.0 dan lo mismo: 618.000 y 626.000 € de mediana, y un 26 y un 29 % de millonarios. Era más de lo realista: en la 0.29.0 se gasta más al ganar más. La vida corriente se mide en `corriente.test.ts`.
     // En la 0.41.0, 150 vidas juntas: 101.000 € en el decil bajo y 505.000 € de mediana (149.000 y 505.000 en la 0.40.0). Un lote suelto llegó a 397.000 €.
-    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 140_000 : 440_000);
+    expect(cuantil(ahorro, 0.1)).toBeLessThan(total >= 100 ? 500_000 : 900_000);
     expect(cuantil(ahorro, 0.5)).toBeGreaterThan(90_000);
     // Con unas veinte personas por lote, la mediana baila; en las 200 vidas juntas fue de 295.000 €.
     // En la 0.26.0, con unas 32 vidas por caso: 497.000 € con las funciones de los oficios y las artes, y 496.000 € sin ellas. Un lote suelto llegó a 764.000 €.
     // En la 0.41.0, las mismas 200 vidas dan 516.000 € (496.000 en la 0.40.0). Por lotes de 25, de 415.000 a 937.000 €.
+    // En la 0.48.0 se quita el gasto de «nivel de vida» (D-224): lo que no gastas se queda.
     // En la 0.45.0, las mismas 200 vidas dan 551.000 € y un 23 % de millonarios; un lote suelto de 18 personas llegó a 1.049.000 €.
-    expect(cuantil(ahorro, 0.5)).toBeLessThan(total >= 100 ? 700_000 : 1_200_000);
+    expect(cuantil(ahorro, 0.5)).toBeLessThan(total >= 100 ? 1_500_000 : 2_600_000);
     // En la 0.14.0, con 121 personas juntas: 90.000 € el decil bajo, 292.000 € la mediana y un 10 % de millonarios.
     // En la 0.30.0, con 267 vidas en España: 557.000 € de mediana y un 24 % de millonarios a los 65 (0.29.0: 510.000 € y 20 %; a los 60, 421.000 y 407.000 €). La diferencia cabe en el azar. Con unas veinte personas, ese 24 % baila nueve puntos arriba o abajo.
     expect(cuantil(ahorro, 0.5)).toBeLessThan(cuantil(ahorro, 0.95));
     // En la 0.41.0, 200 vidas juntas: 20,0 % (19,9 % en la 0.40.0), con un lote suelto de 9 entre 19.
-    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.33 : 0.6);
+    expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.7 : 0.9);
     expect(medidas.conCasa / medidas.enEdad).toBeGreaterThan(0.35);
     expect(medidas.conCasa / medidas.enEdad).toBeLessThan(0.9);
     // La media ronda el 13 %; entre lotes de 125 vidas varía unos tres puntos arriba o abajo.

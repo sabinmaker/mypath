@@ -6,7 +6,7 @@ import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { caracterDe, descubierto, describirTalento, potencialEn } from '../../sistemas/caracter';
 import { costeEnergia, vecesHecho } from '../../sistemas/energia';
-import { costeOcio, motivoNoAficion, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
+import { costeOcio, esDeporteTuyo, motivoNoAficion, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { Medidor, palabra } from '../Medidor';
 import { CasaPorDentro } from '../escenas/CasaPorDentro';
@@ -51,7 +51,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   const [grupo, setGrupo] = useState<FichaAficion['grupo']>('Cuerpo');
   const grupos = ['Cuerpo', 'Arte', 'Mente', 'Casa', 'Aire libre'] as const;
   // Cuánto falta para descubrirlo no se dice: lo rápido que se nota ya sería una pista.
-  const talento = ({ don, id }: FichaAficion) => (descubierto(c, don) ? `${describirTalento(c.talentos[don])}. Puedes llegar a ${potencialEn(c, don, id)}` : 'Sigue practicando para saber si tienes talento');
+  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel que en «Deporte». Allí se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : descubierto(c, don) ? `${describirTalento(c.talentos[don])}. Puedes llegar a ${potencialEn(c, don, id)}` : 'Sigue practicando para saber si tienes talento');
   return (
     <>
       {tuyas.length > 0 && (
@@ -64,7 +64,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
               return (
                 <div key={a.id} className="con-estampa">
                   <Estampa de={DE_AFICION[a.id]!} />
-                  <Medidor nombre={a.nombre} valor={nivel} tope={descubierto(c, a.don) ? potencialEn(c, a.don, a.id) : undefined} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
+                  <Medidor nombre={a.nombre} valor={nivel} tope={descubierto(c, a.don) && esDeporteTuyo(mundo, a.id) === 'no' ? potencialEn(c, a.don, a.id) : undefined} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
                   {logro && <p>{logro.anio}: {segunGenero(a.logros[[25, 50, 75].indexOf(logro.nivel)]!, yo.sexo).replace('{ciudad}', 'tu ciudad')}</p>}
                   <p>{talento(a)}</p>
                   {!yo.fallecimiento && <button className="boton" disabled={!!motivo} onClick={() => alPracticar(a.id)} aria-label={`Practicar ${a.nombre.toLowerCase()}`}>{motivo && vecesHecho(mundo, `aficion:${a.id}`) >= VECES.aficion! ? 'Por este año, ya está bien' : propio(motivo) ?? (vecesHecho(mundo, `aficion:${a.id}`) ? 'Dedicarle más tiempo' : 'Dedicarle tiempo')}<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, a.id))} /></button>}

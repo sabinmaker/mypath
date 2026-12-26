@@ -3,6 +3,8 @@ import { FICHAS_RED } from '../datos/redes';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { deportePorId } from '../datos/deportes/deportes';
+import { PREMIOS } from '../datos/loteria';
+import { totalPremios } from '../sistemas/loteria';
 import { DELITOS } from '../datos/justicia';
 import { REGIMENES } from '../datos/familia';
 import { nombreNivel } from '../datos/lugares/escuelas';
@@ -105,6 +107,21 @@ const titulos: Mira = (a, m) => {
   if (!nuevos.length) return null;
   const suyo = equipoEscolar(m) ?? equipoEscolar(a), club = suyo ? camisetaDe(m, suyo.centro) : m.datos.atleta.equipo?.clubId ? clubPorId(m, m.datos.atleta.equipo.clubId) : undefined;
   return { tema: 'Deporte', titulo: nuevos[0]!.texto, frase: nuevos.length > 1 ? 'Temporada redonda: habéis levantado más de un título.' : 'Otro para la vitrina.', lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: [...nuevos.slice(1, 4).map((x) => ['También', x.texto] as [string, string]), ['Títulos en tu carrera', String(m.datos.atleta.palmares.length)]] };
+};
+
+/** Cómo acaba la temporada, al terminar el año. Si hay título, ya lo cuenta su cuadro. */
+const temporada: Mira = (a, m) => {
+  const f = m.datos.atleta.fin, antes = a.datos.atleta.fin;
+  if (!f || antes?.anio === f.anio || titulos(a, m)) return null;
+  const suyo = equipoEscolar(a) ?? equipoEscolar(m), e = a.datos.atleta.equipo ?? m.datos.atleta.equipo, club = suyo ? camisetaDe(m, suyo.centro) : e?.clubId ? clubPorId(m, e.clubId) : undefined;
+  return { tema: 'Deporte', titulo: f.titulo, frase: f.texto, lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: f.datos };
+};
+/** Un premio de lotería de los que cambian el mes, o la vida. */
+const loteria: Mira = (a, m) => {
+  const juega = m.datos.loteria, compra = juega.ganado > a.datos.loteria.ganado && juega.ultimo ? juega.ultimo.premios.map((n, i) => ({ n, ...PREMIOS[i]! })).filter((x) => x.n && x.importe >= 200) : [];
+  if (compra.length) return { tema: 'Dinero', titulo: '¡Te ha tocado la lotería!', frase: compra[0]!.importe >= 10_000 ? 'Has mirado el boleto siete veces. Es tu número.' : 'No te cambia la vida, pero alegra el día.', lugar: 'salon', gente: [yo(m)], datos: [...compra.slice(0, 3).map((x): [string, string] => [x.nombre, x.n > 1 ? `${x.n} boletos` : enMoneda(m, x.importe)]), ['Has ganado', enMoneda(m, totalPremios(juega.ultimo!.premios))], ['Ahora tienes', enMoneda(m, m.datos.dinero.efectivo)]] };
+  const cobrado = (x: Mundo) => x.datos.dinero.registro.filter((r) => r.concepto === 'Lotería' && r.anio >= a.anio), n = cobrado(m).slice(cobrado(a).length)[0];
+  return !!n && { tema: 'Dinero', titulo: '¡Te ha tocado la lotería!', frase: n.importe > 50_000 ? 'Tu número. El primer premio.' : 'Ha caído una pedrea en tu décimo.', lugar: 'salon', gente: [yo(m)], datos: [['Has ganado', enMoneda(m, n.importe)], ['Ahora tienes', enMoneda(m, m.datos.dinero.efectivo)]] };
 };
 
 /** Con tu país: el debut y cada torneo que juegas. */
@@ -248,7 +265,7 @@ const academica: Mira = (a, m) => {
   return { tema: 'Educación', titulo: f.titulo, frase: x.texto, lugar: x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'escenario' : 'aula', gente: [yo(m)], datos: [['Competición', x.nombre], [x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'Resultado' : 'Has llegado a', f.puesto]] };
 };
 
-const MIRADAS: Mira[] = [condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

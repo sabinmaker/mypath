@@ -4,7 +4,9 @@ import type { Mundo } from '../motor/tipos';
 import { felicidadDe } from '../sistemas/animo';
 import { energiaDe } from '../sistemas/energia';
 import { estresDe } from '../sistemas/estres';
+import { edadCuentas } from '../sistemas/lugar';
 import { saludDe } from '../sistemas/salud';
+import { enMoneda } from '../sistemas/textos';
 import { etiqueta, vinculoCon } from '../sistemas/vinculos';
 import type { Cambios, Clave } from './cambios';
 import { luz } from './luz';
@@ -27,7 +29,7 @@ export function Escena({ mundo, id, cambios }: { mundo: Mundo; id: string; cambi
       </div>
       {sumas && <Pildoras mundo={mundo} cambios={sumas} />}
       <div className="placa">
-        {soyYo ? <h1>{nombreCompleto(p)}</h1> : <h2 id="ficha">{nombreCompleto(p)}</h2>}
+        {soyYo ? <div className="titular"><h1>{nombreCompleto(p)}</h1>{!p.fallecimiento && edad >= edadCuentas(mundo) && <b className="efectivo"><span className="oculto">Dinero que tienes: </span>{enMoneda(mundo, mundo.datos.dinero.efectivo)}</b>}</div> : <h2 id="ficha">{nombreCompleto(p)}</h2>}
         <p>{soyYo
           ? <>{textoEdad(mundo, p)}{!p.fallecimiento && `, en ${ciudadPorId(p.ciudadId).nombre}`}</>
           : `${mayuscula(etiqueta(mundo, id))}, ${textoEdad(mundo, p).toLowerCase()}`}</p>

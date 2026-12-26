@@ -7,7 +7,8 @@ import { OFICIOS, oficioPorId, SECTORES } from '../datos/oficios';
 import { DE_OFICIO, DE_TRABAJAR } from '../datos/crecimiento';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import { apuntarHito } from './pasado';
-import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import type { Contexto, Mundo, Sexo, Sistema } from '../motor/tipos';
+import { esProfesional } from './atleta';
 import { felicidadDe } from './animo';
 import { aparienciaDe } from './apariencia';
 import { caracterDe, porRasgos, soltura } from './caracter';
@@ -224,7 +225,7 @@ export function contactoEn(mundo: Mundo, sector: Sector): string | null {
 export const energiaProyecto = (mundo: Mundo) => costeEnergia(mundo, PROYECTO);
 export function motivoNoProyecto(mundo: Mundo): string | null {
   const { empleo } = mundo.datos.trabajo;
-  return !empleo ? 'No tienes trabajo' : empleo.jornada === 'verano' ? 'Es un trabajo de paso' : motivoNoHacer(mundo, PROYECTO);
+  return !empleo ? 'No tienes trabajo' : esProfesional(mundo) ? 'Lo tuyo se decide compitiendo' : empleo.jornada === 'verano' ? 'Es un trabajo de paso' : motivoNoHacer(mundo, PROYECTO);
 }
 
 /** Lo que te preguntan en esa entrevista. Siempre lo mismo, por muchas veces que se abra. */
@@ -334,13 +335,15 @@ function entrar(ctx: Contexto, oferta: Entrada, fijo: boolean, rendimiento = 50)
   datos.paro = null;
   const edad = edadDe(mundo, protagonista(mundo));
   // En un equipo deportivo se comparte vestuario con gente de tu edad.
-  const compite = COMPITEN.has(oficio), deEquipo = () => ({ papel: 'trabajo' as const, edad: compite ? azar.entero(19, 33) : Math.round(limitar(edad + azar.entero(-8, 14), 18, 64)) });
+  const compite = COMPITEN.has(oficio), deEquipo = () => ({ papel: 'trabajo' as const, ...vestuario(mundo, oficio), edad: compite ? azar.entero(19, 33) : Math.round(limitar(edad + azar.entero(-8, 14), 18, 64)) });
   renovarEntorno(ctx, 'trabajo', [{ papel: 'jefe', edad: azar.entero(32, 62) }, ...(jornada === 'completa' && azar.ocurre(0.5) ? [{ papel: 'directivo' as const, edad: azar.entero(40, 64) }] : []), ...(jornada === 'completa' && CON_CLIENTES.has(ficha.sector) && azar.ocurre(0.6) ? [{ papel: 'cliente' as const, edad: azar.entero(25, 70) }] : []), deEquipo(), ...Array.from({ length: azar.entero(EQUIPO[jornada][0], EQUIPO[jornada][1]) - 1 }, deEquipo)]);
   emplear(ctx, datos.empleo);
   ctx.emitir('trabajo.empieza', { empresa });
 }
 
 const COMPITEN = new Set(['futbolista', 'deportista']);
+/** Los equipos son de hombres o de mujeres. En un deporte individual, quien trabaja contigo puede ser cualquiera (D-227). */
+const vestuario = (mundo: Mundo, oficio: string): { sexo?: Sexo } => (COMPITEN.has(oficio) && mundo.datos.atleta.equipo ? { sexo: protagonista(mundo).sexo } : {});
 /** Aquí nadie despide ni renueva: deciden las normas, el mando o las urnas. */
 const firme = (o: Oficio) => !!o.oposicion || !!o.aparte;
 /** Donde se trata siempre con los mismos clientes. */
@@ -363,7 +366,7 @@ function cubrir(ctx: Contexto, papel: 'trabajo' | 'jefe'): string {
     apuntarHito(mundo, id, `Se hizo cargo del equipo en ${e.empresa}`);
     return `${persona(mundo, id).nombre}, del equipo, ocupa ahora su puesto`;
   }
-  const nuevo = llegar(ctx, { papel, edad: papel === 'jefe' ? azar.entero(36, 60) : compite ? azar.entero(18, 31) : Math.round(limitar(edad + azar.entero(-10, 12), 18, 62)) });
+  const nuevo = llegar(ctx, { papel, ...(papel === 'trabajo' && vestuario(mundo, e.oficio)), edad: papel === 'jefe' ? azar.entero(36, 60) : compite ? azar.entero(18, 31) : Math.round(limitar(edad + azar.entero(-10, 12), 18, 62)) });
   emplear(ctx, e);
   return `${nuevo.nombre} ocupa ahora su puesto`;
 }
@@ -497,12 +500,14 @@ function anioDeTrabajo(ctx: Contexto, e: MiEmpleo) {
     salir(ctx);
     return ctx.emitir('diario.anotar', { texto: `Se ha acabado tu trabajo de verano como ${nombrePuesto(o.id, 0, yo).toLowerCase()}. Has ganado ${enMoneda(mundo, cobra)}.`, menor: true });
   }
+  const { sexo } = vestuario(mundo, e.oficio);
+  if (sexo) for (const id of conPapel(mundo, 'trabajo')) if (persona(mundo, id).sexo !== sexo) { dejarDeCoincidir(ctx, id); cubrir(ctx, 'trabajo'); }
   const equipo = conPapel(mundo, 'trabajo').length, [minimo, maximo] = EQUIPO[e.jornada];
   // Lo que el cuerpo ya no aguanta.
   if (o.hasta && edadDe(mundo, yo) >= o.hasta && !o.aparte) return despedir(ctx, `A los ${edadDe(mundo, yo)} años el cuerpo ya no te sigue, y has dejado de trabajar como ${nombrePuesto(o.id, e.puesto, yo).toLowerCase()}.`);
   if (!conPapel(mundo, 'jefe').length) cubrir(ctx, 'jefe');
   if (equipo < minimo - 1 || (equipo < maximo && rachaParo(mundo) < 1.3 && azar.ocurre(CONTRATAN))) {
-    const nuevo = llegar(ctx, { papel: 'trabajo', edad: COMPITEN.has(e.oficio) ? azar.entero(18, 32) : Math.round(limitar(edadDe(mundo, yo) + azar.entero(-12, 10), 18, 62)) });
+    const nuevo = llegar(ctx, { papel: 'trabajo', ...vestuario(mundo, e.oficio), edad: COMPITEN.has(e.oficio) ? azar.entero(18, 32) : Math.round(limitar(edadDe(mundo, yo) + azar.entero(-12, 10), 18, 62)) });
     emplear(ctx, e);
     ctx.emitir('diario.anotar', { texto: 'Ha llegado {persona} al equipo.', tipo: 'amistad', personas: [nuevo.id], menor: true });
   }

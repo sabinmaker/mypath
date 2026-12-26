@@ -65,14 +65,14 @@ describe('atributos, rasgos y talentos', () => {
   });
 
   it('el potencial pone el límite: con la misma práctica no se llega igual de lejos', () => {
-    const futbol = (talento: number) => { const m = dedicar(deNinez(5, { talentos: { deporte: talento }, atributos: { disciplina: 70 } }), 'futbol', 30); return { m, nivel: nivelAficion(m, 'futbol'), techo: potencialEn(yo(m), 'deporte', 'futbol') }; };
+    const futbol = (talento: number) => { const m = dedicar(deNinez(5, { talentos: { deporte: talento }, atributos: { disciplina: 70 } }), 'padel', 30); return { m, nivel: nivelAficion(m, 'padel'), techo: potencialEn(yo(m), 'deporte', 'padel') }; };
     const crack = futbol(97), normal = futbol(45);
     expect(crack.techo).toBeGreaterThan(84);
     expect(normal.techo).toBeLessThan(70);
     expect(normal.nivel).toBeLessThanOrEqual(normal.techo);
     expect(normal.nivel).toBeGreaterThan(40);
     expect(crack.nivel).toBeGreaterThan(normal.nivel + 15);
-    expect(experienciaEn(yo(crack.m), 'futbol')).toBeGreaterThan(80);
+    expect(experienciaEn(yo(crack.m), 'padel')).toBeGreaterThan(80);
     // El mismo talento no da el mismo techo en todo ni a todo el mundo.
     const c = yo(crack.m);
     expect(new Set(AFICIONES.filter((a) => a.don === 'deporte').map((a) => potencialEn(c, 'deporte', a.id))).size).toBeGreaterThan(2);

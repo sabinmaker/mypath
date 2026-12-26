@@ -173,7 +173,7 @@ function enSituacion(mundo: Mundo, s: Situacion): boolean {
     case 'enfermo': return baja >= 0.3;
     case 'colegio': return !!curso && !curso.adulto && ['primaria', 'eso', 'bach'].includes(curso.etapa);
     case 'superior': return curso?.etapa === 'titulo';
-    case 'trabaja': return !!empleo && empleo.jornada !== 'verano';
+    case 'trabaja': return !!empleo && empleo.jornada !== 'verano' && !esProfesional(mundo);
     case 'mandas': return aTuCargo(mundo).length > 0;
     case 'prestigioso': return prestigioDe(mundo) >= 45;
     case 'autonomo': return !!mundo.datos.autonomo.actual;

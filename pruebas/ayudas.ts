@@ -23,8 +23,8 @@ import type { Mundo, OpcionesVida } from '../src/motor/tipos';
 import * as juego from '../src/sistemas';
 import { DESCANSOS } from '../src/datos/descanso';
 import { motivoNoDescansar } from '../src/sistemas/descanso';
-import { adoptarMascota, cuidarMascota, dejarAdiccion, irAlMedico, tratarse, conocerGente, decidir, descansar, envejecer, esforzarse, gestionarTrabajo, matricular, mudarse, nuevaVida, pedirPrestamo, vivirComo } from '../src/sistemas';
-import { importesPrestamo, motivoNoMudar, motivoNoNivel, motivoNoPrestamo, prevision } from '../src/sistemas/dinero';
+import { adoptarMascota, cuidarMascota, dejarAdiccion, irAlMedico, tratarse, conocerGente, decidir, descansar, envejecer, esforzarse, gestionarTrabajo, matricular, mudarse, nuevaVida, pedirPrestamo } from '../src/sistemas';
+import { importesPrestamo, motivoNoMudar, motivoNoPrestamo, prevision } from '../src/sistemas/dinero';
 import { opcionesEstudio } from '../src/sistemas/estudios';
 import { ACCIONES_TRABAJO } from '../src/datos/carrera';
 import { ACCIONES_MILITARES } from '../src/datos/ejercito';
@@ -146,12 +146,6 @@ function ganarseLaVida(m: Mundo, semilla: number, turno: number, soloEmpleo = fa
   else if (!motivoNoPedir(m, 'aumento')) m = gestionarTrabajo(m, 'aumento');
   for (const v of ['alquiler', 'compartido'] as const) {
     if (m.datos.dinero.vivienda === 'familia' && edad >= 23 && !m.datos.estudios.curso && !motivoNoMudar(m, v) && prevision(m, v).total > 0) m = mudarse(m, v);
-  }
-  if (edad >= 18) {
-    const { efectivo, nivel, vivienda } = m.datos.dinero;
-    const total = prevision(m, vivienda, 'normal').total;
-    const quiere = total < 0 && efectivo < 6000 ? 'ajustado' : efectivo > 25_000 && prevision(m, vivienda, 'holgado').total > 2000 ? 'holgado' : 'normal';
-    if (quiere !== nivel && !motivoNoNivel(m, quiere)) m = vivirComo(m, quiere);
   }
   const prestado = importesPrestamo(m)[1]!;
   if (semilla % 5 === 0 && edad === 35 && !motivoNoPrestamo(m, prestado)) m = pedirPrestamo(m, prestado);

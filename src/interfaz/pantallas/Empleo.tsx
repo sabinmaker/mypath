@@ -7,6 +7,7 @@ import type { Mundo } from '../../motor/tipos';
 import { buscarSector, enElTrabajo, solicitar } from '../../sistemas';
 import { ACCIONES_TRABAJO, motivoNoAccion, prestigioDe, probabilidadAccion } from '../../sistemas/carrera';
 import { ambienteDe, causasSatisfaccion, describirAmbiente, describirCarga, describirFirmeza, describirSolidez, experienciaEn, experienciaPedida, fichaOficio, satisfaccionDe, vacacionesDe } from '../../sistemas/condiciones';
+import { esProfesional } from '../../sistemas/atleta';
 import { costeEnergia } from '../../sistemas/energia';
 import { paisDe } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
@@ -57,9 +58,9 @@ export function Condiciones({ mundo, e }: { mundo: Mundo; e: MiEmpleo }) {
 export function EnElTrabajo({ mundo, alCambiar }: Props) {
   return (
     <div className="ajuste">
-      <h3>Qué puedes hacer en el trabajo</h3>
+      <h3>{esProfesional(mundo) ? 'Descansar' : 'Qué puedes hacer en el trabajo'}</h3>
       <div className="elecciones dobles">
-        {ACCIONES_TRABAJO.map(({ id }) => {
+        {ACCIONES_TRABAJO.filter(({ id }) => !esProfesional(mundo) || id === 'vacaciones' || id === 'permiso').map(({ id }) => {
           const a = accionTrabajoPorId(id), no = motivoNoAccion(mundo, id), energia = costeEnergia(mundo, a);
           return <button key={id} disabled={!!no} onClick={() => alCambiar(enElTrabajo(mundo, id))}><Estampa de={DE_ACCION_TRABAJO[id]!} /><strong>{a.nombre}</strong><small>{no ?? [a.detalle, ...(energia ? [`Energía: ${energia}`] : []), ...(a.prueba || a.mal ? [probable(probabilidadAccion(mundo, id))] : [])].join('. ')}</small></button>;
         })}

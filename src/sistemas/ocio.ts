@@ -4,6 +4,8 @@ import { AFICIONES, aficionPorId, MEJORA, OFICIO_DE, type FichaAficion } from '.
 import { profesionPorId } from '../datos/autonomo';
 import { DESASTRE, EN_GRUPO, esGrupo, GRUPOS, MOMENTO_CATEGORIA, PLANES, planPorId, REDONDO, type FichaPlan } from '../datos/planes';
 import { COSTE, ILUSION } from '../datos/energia';
+import { DEPORTES } from '../datos/deportes/deportes';
+import { nivelDeporte, segunEdad, TOPE_JUGANDO } from './atleta';
 import type { Momento } from '../datos/sucesos/fichas';
 import { ATRIBUTO_DE, HABILIDADES, RASGOS, type Atributo, type Habilidad } from '../datos/caracter';
 import { edadDe, persona, protagonista } from '../motor/consultas';
@@ -122,8 +124,19 @@ const soloCompanero = (mundo: Mundo, id: string) => ['clase', 'trabajo'].include
 export const companiaDe = (mundo: Mundo): string[] => conQuien(mundo).filter((id) => !soloCompanero(mundo, id));
 
 const esHabilidad = (id: string): id is Habilidad => (HABILIDADES as readonly string[]).includes(id);
-export const nivelAficion = (mundo: Mundo, id: string): number =>
+/** El deporte que es esa misma afición. Las artes marciales mixtas juntan muchas, así que no cuentan. */
+const deporteDe = (id: string) => DEPORTES.find((d) => d.id !== 'mma' && d.aficiones.includes(id))?.id;
+/** Lo que has aprendido solo como afición. */
+export const soloAficion = (mundo: Mundo, id: string): number =>
   (esHabilidad(id) ? caracterDe(mundo, mundo.protagonistaId).habilidades[id] : mundo.datos.ocio.niveles[id]) ?? 0;
+
+/** Si has empezado el deporte, el nivel es el del deporte: hay uno solo (D-226). */
+export function nivelAficion(mundo: Mundo, id: string): number {
+  const d = deporteDe(id), suyo = soloAficion(mundo, id);
+  return d && mundo.datos.atleta.tecnica[d] ? nivelDeporte(mundo, d) : d && !esHabilidad(id) ? segunEdad(mundo, suyo) : suyo;
+}
+/** Una afición que también es un deporte: jugando por gusto se sube despacio y no se llega tan alto. */
+export const esDeporteTuyo = (mundo: Mundo, id: string): 'no' | 'jugando' | 'entrenando' => { const d = deporteDe(id); return !d ? 'no' : mundo.datos.atleta.tecnica[d] ? 'entrenando' : esHabilidad(id) ? 'no' : 'jugando'; };
 
 /** Paga, gasta la energía y devuelve cuánto ilusiona: menos cuantas más cosas llevas este año y cuanto más lo repites. */
 export function gastar(ctx: Contexto, r: Requisitos, concepto: string): { ilusion: number; repetido: number } {
@@ -146,9 +159,11 @@ function conocer(ctx: Contexto, probabilidad: number, texto: string) {
 /** Lo que se aprende depende del talento, de la constancia y de cómo te encuentres. */
 function mejorar(ctx: Contexto, a: FichaAficion, repetido: number): number {
   const { mundo } = ctx, { niveles } = mundo.datos.ocio, primera = repetido === 1;
-  niveles[a.id] = practicarAlgo(ctx, a.id, a.don, niveles[a.id] ?? 0, repetido);
+  const antes = niveles[a.id] ?? 0, como = esDeporteTuyo(mundo, a.id), nuevo = practicarAlgo(ctx, a.id, a.don, antes, repetido * (como === 'no' ? 1 : 0.5));
+  // Lo que ya se tenía no se pierde, pero jugando no se pasa del tope.
+  niveles[a.id] = como === 'no' ? nuevo : Math.max(antes, Math.min(nuevo, TOPE_JUGANDO));
   ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { [ATRIBUTO_DE[a.don]]: 0.4 * repetido }, habilidad: [a.don, 1.6 * repetido], ...(primera && { pista: 1 }) });
-  return niveles[a.id]!;
+  return nivelAficion(mundo, a.id);
 }
 /** Lo que haces con el cuerpo te pone en forma; lo demás, según de qué trate. */
 const DE_PASO: Record<FichaAficion['grupo'], Partial<Record<Atributo, number>>> = {
@@ -306,5 +321,5 @@ function hito(ctx: Contexto, a: FichaAficion, nivel: number): boolean {
 }
 
 /** Aficiones a las que has dedicado algún año, de más a menos nivel. */
-export const tusAficiones = (mundo: Mundo) => AFICIONES.filter((a) => nivelAficion(mundo, a.id) >= 1).sort((a, b) => nivelAficion(mundo, b.id) - nivelAficion(mundo, a.id));
+export const tusAficiones = (mundo: Mundo) => AFICIONES.filter((a) => soloAficion(mundo, a.id) >= 1).sort((a, b) => nivelAficion(mundo, b.id) - nivelAficion(mundo, a.id));
 export { AFICIONES, PLANES };

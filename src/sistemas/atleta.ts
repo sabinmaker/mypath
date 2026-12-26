@@ -12,10 +12,10 @@ import { atleticoEn, atleticoParaEdad, caracterDe, potencialEn, propio, velocida
 import { alineacion, asegurarLigas, cerrarAnio, clubPorId, entrarEn, fuerzaDe, hayClub, jugarEncuentro, ligaDeClub, minutosDe, pesosDe, puestoEn, rankingDe, salirDe, tocarCircuito, tocarClub, tocarDivision, TU, tuPuesto, type Club, type Encuentro } from './deportes';
 import { REPETIDO } from '../datos/energia';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
-import { loQueLlega, paisDe, renta, sueldoEn } from './lugar';
+import { edadTrabajar, loQueLlega, paisDe, renta, sueldoEn } from './lugar';
 import { nombreLocal } from './nombres';
 import { enMoneda, segunGenero } from './textos';
-import { nivelAficion } from './ocio';
+import { nivelAficion, soloAficion } from './ocio';
 import { parejaActual } from './parentesco';
 import { planMudanza, type ModoPareja } from './residencia';
 import { reputacionDe } from './reputacion';
@@ -41,6 +41,8 @@ export interface Equipo {
   confianza: number;
   debut?: true;
   escolar?: Escolar;
+  /** Firmaste siendo menor: sigues en casa hasta los 18. */
+  menor?: true;
   /** Estás cedido: este es el club al que vuelves. */
   vuelve?: { clubId: string; hasta: number; sueldo: number };
 }
@@ -69,6 +71,8 @@ declare module '../motor/tipos' {
       titulos: string[]; rondas: [string, string][]; combates: Combate[]; cuadros: Record<string, string[]>;
       debut?: true; primeraMayor?: true;
       encuentro: { fase: 'antes' | 'durante'; ventaja: number; momento: string; dicho: string[] } | null;
+      /** Cómo acabó la última temporada, para contarlo. */
+      fin?: { anio: number; titulo: string; texto: string; datos: [string, string][] };
       /** La última vez que te presentaste a un deporte y lo que te dijeron. */
       acceso?: { anio: number; deporte: DeporteId; sale: 'no' | 'otra' | 'si'; pedida?: number };
       /** El año en que no te aceptaron en cada deporte. */
@@ -126,6 +130,10 @@ function combinar(mundo: Mundo, tecnica: (h: string) => number, fisico: (x: stri
 }
 const madurez = (edad: number) => limitar(0.4 + edad * 0.0262, 0.45, 1);
 const nivelSinEdad = (mundo: Mundo) => { const at = datos(mundo), t = at.tecnica[at.deporte!] ?? {}; return combinar(mundo, (h) => t[h] ?? 0, (x) => at.fisico[x] ?? 0); };
+/** El nivel que tienes en un deporte que ya has empezado, aunque ahora entrenes otro. Es el mismo en todas partes (D-226). */
+export const nivelDeporte = (mundo: Mundo, id: DeporteId): number => (datos(mundo).deporte === id ? datos(mundo).nivel : dec(nivelEn(mundo, id) * madurez(anioDe(mundo))));
+/** Lo que se nota la edad en el deporte. */
+export const segunEdad = (mundo: Mundo, n: number) => dec(n * madurez(anioDe(mundo)));
 /** El nivel al que podrías llegar si todo fuera bien. */
 export const nivelPosible = (mundo: Mundo) => Math.round(combinar(mundo, (h) => techoTecnica(mundo, datos(mundo).deporte!, h), (x) => techoFisico(mundo, x)));
 export const recalcular = (mundo: Mundo) => { const at = datos(mundo); at.nivel = dec(nivelSinEdad(mundo) * madurez(anioDe(mundo))); if (at.equipo?.tipo === 'pro' || at.individual?.circuito === 'mayor') at.mejor = Math.max(at.mejor, at.nivel); };
@@ -156,6 +164,8 @@ function prepararCuerpo(mundo: Mundo) {
   const at = datos(mundo), c = caracterDe(mundo, mundo.protagonistaId);
   if (!FISICO.every(([x]) => x in at.fisico)) at.fisico = Object.fromEntries(FISICO.map(([x]) => [x, dec(limitar(8 + c.atributos.fisico * 0.45 + perfilFisico(c, x), 4, techoFisico(mundo, x) * 0.75))]));
 }
+/** Hasta dónde se llega jugando sin entrenar. */
+export const TOPE_JUGANDO = 40;
 /** Lo que más trabaja cada afición. */
 const TRABAJA: Record<string, string> = { gimnasio: 'fuerza', correr: 'resistencia', natacion: 'resistencia', ciclismo: 'resistencia', baile: 'agilidad', yoga: 'agilidad', senderismo: 'condicion', boxeo: 'velocidad' };
 /** Lo que se trae de haberlo practicado como afición. En las artes marciales mixtas suma cada arte por separado. */
@@ -167,12 +177,22 @@ function prepararTecnica(mundo: Mundo, id: DeporteId) {
   at.perfil = true;
   const t = at.tecnica[id]!;
   for (const [h] of f.tecnica) {
-    const deAntes = id === 'mma' ? Math.min(100, f.aficiones.reduce((n, a) => n + nivelAficion(mundo, a) * (DE_ARTES[a]?.[h] ?? 0), 0) * 0.6) : Math.max(...f.aficiones.map((a) => nivelAficion(mundo, a)));
+    const deAntes = id === 'mma' ? Math.min(100, f.aficiones.reduce((n, a) => n + nivelAficion(mundo, a) * (DE_ARTES[a]?.[h] ?? 0), 0) * 0.6) : Math.max(...f.aficiones.map((a) => soloAficion(mundo, a)));
     t[h] = dec(Math.max(t[h] ?? 0, deAntes ? Math.min(techoTecnica(mundo, id, h), 6 + deAntes * 0.55 + perfil[h]! * 0.6) : 0));
   }
 }
 
+/** Se empieza el deporte con el nivel que ya se tenía como afición. */
+function traerAficion(mundo: Mundo, id: DeporteId, traes: number) {
+  const t = datos(mundo).tecnica[id]!;
+  for (let i = 0; i < 80 && nivelSinEdad(mundo) < traes; i++) { let sube = false; for (const h of Object.keys(t)) { const n = Math.min(techoTecnica(mundo, id, h), t[h]! + 1); if (n > t[h]!) { t[h] = n; sube = true; } } if (!sube) break; }
+}
+
 // ───────── Qué se puede hacer ─────────
+/** Desde qué edad se firma como profesional. Con 16 años ya se puede si se es muy bueno, salvo en combate, motor y ciclismo. */
+export const edadPro = (mundo: Mundo, id: DeporteId) => Math.max(edadTrabajar(mundo), ['boxeo', 'mma', 'automovilismo', 'motociclismo', 'ciclismo'].includes(id) ? 18 : 16);
+/** Todavía menor, pero con nivel para que un club te haga contrato. */
+const precoz = (mundo: Mundo) => { const { deporte } = datos(mundo), edad = anioDe(mundo); return !!deporte && edad < 18 && edad >= edadPro(mundo, deporte) && enCompeticion(mundo) >= nivelContrato(mundo); };
 /** No puedes competir por una sanción de dopaje. */
 export function sancionado(mundo: Mundo): string | null {
   const s = datos(mundo).dopaje?.sancion, yo = protagonista(mundo);
@@ -243,7 +263,7 @@ export interface Prueba { club: Club; tipo: 'cantera' | 'pro'; posibilidad: numb
 export function pruebasPosibles(mundo: Mundo): Prueba[] {
   const at = datos(mundo), edad = anioDe(mundo);
   if (!at.deporte || deportePorId(at.deporte).formato !== 'equipo' || edad < 9 || edad > 34 || at.equipo?.tipo === 'pro') return [];
-  const joven = edad < 18, tu = joven ? nivelPosible(mundo) * 0.6 + nivelSinEdad(mundo) * 0.4 : enCompeticion(mundo), pide = joven ? 16 : 6;
+  const joven = edad < 18 && !precoz(mundo), tu = joven ? nivelPosible(mundo) * 0.6 + nivelSinEdad(mundo) * 0.4 : enCompeticion(mundo), pide = joven ? 16 : 6;
   const clubes = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.paisId === protagonista(mundo).paisId && l.nivel < 3).flatMap((l) => l.equipos.filter((x) => x !== at.equipo?.clubId).map((x) => clubPorId(mundo, x)));
   const { ciudadId } = protagonista(mundo);
   return clubes.map((club) => { const falta = fuerzaDe(club) - pide - tu; return { club, tipo: joven ? 'cantera' as const : 'pro' as const, posibilidad: limitar(logistica(-falta / (joven ? 4 : 3)) * 0.88, 0.01, 0.88), orden: Math.abs(falta + 1) - (club.ciudadId === ciudadId ? 8 : 0) }; })
@@ -258,7 +278,7 @@ export function motivoNoProfesional(mundo: Mundo): string | null {
   const at = datos(mundo), edad = anioDe(mundo);
   if (!at.deporte) return 'Elige antes un deporte';
   const f = deportePorId(at.deporte), pide = nivelPara(at.deporte);
-  return sinCompetir(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : edad < 18 ? 'A partir de los 18 años' : edad > f.tope - (at.historia.length ? 2 : 6) ? 'Ya es tarde para empezar como profesional' : at.retirado?.deporte === at.deporte ? 'Ya te retiraste de este deporte' : !at.individual ? 'Antes tienes que competir como aficionado' : at.individual.circuito !== 'aficionado' ? 'Ya compites como profesional'
+  return sinCompetir(mundo) ?? (mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : edad < edadPro(mundo, at.deporte) ? `A partir de los ${edadPro(mundo, at.deporte)} años` : edad > f.tope - (at.historia.length ? 2 : 6) ? 'Ya es tarde para empezar como profesional' : at.retirado?.deporte === at.deporte ? 'Ya te retiraste de este deporte' : !at.individual ? 'Antes tienes que competir como aficionado' : at.individual.circuito !== 'aficionado' ? 'Ya compites como profesional'
     : enCompeticion(mundo) < pide ? `Te falta nivel: tienes ${enCompeticion(mundo)} y piden ${pide}` : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null);
 }
 
@@ -300,8 +320,8 @@ const esTuEmpleo = (mundo: Mundo) => { const e = mundo.datos.trabajo.empleo, at 
 /** Ofertas para la próxima temporada. */
 function buscarOfertas(ctx: Contexto, cuantas: number) {
   const { mundo, azar } = ctx, at = datos(mundo), edad = anioDe(mundo), nivel = enCompeticion(mundo), f = deportePorId(at.deporte!), pais = protagonista(mundo).paisId;
-  if (sancionado(mundo) || edad < 18 || edad > f.tope - 1 || at.retirado?.deporte === at.deporte || (!esProfesional(mundo) && nivel < nivelContrato(mundo))) return;
-  const posibles = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.nivel < 3).flatMap((l) => l.equipos).filter((x) => x !== at.equipo?.clubId && !at.ofertas.some((o) => o.clubId === x)).map((x) => { const club = clubPorId(mundo, x), dif = fuerzaDe(club) - nivel; return { club, peso: dif > 8 || dif < -20 ? 0 : Math.exp(-Math.abs(dif + 1) / 3.5) * (club.paisId === pais ? 2.2 : nivel > 58 ? 0.8 : 0.12) }; }).filter((x) => x.peso > 0.004);
+  if (sancionado(mundo) || edad < edadPro(mundo, at.deporte!) || edad > f.tope - 1 || at.retirado?.deporte === at.deporte || (!esProfesional(mundo) && nivel < nivelContrato(mundo))) return;
+  const posibles = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.nivel < 3).flatMap((l) => l.equipos).filter((x) => x !== at.equipo?.clubId && !at.ofertas.some((o) => o.clubId === x)).map((x) => { const club = clubPorId(mundo, x), dif = fuerzaDe(club) - nivel; return { club, peso: (edad < 18 && club.paisId !== pais) || dif > 8 || dif < -20 ? 0 : Math.exp(-Math.abs(dif + 1) / 3.5) * (club.paisId === pais ? 2.2 : nivel > 58 ? 0.8 : 0.12) }; }).filter((x) => x.peso > 0.004);
   for (let i = 0; i < cuantas && posibles.length; i++) {
     const x = azar.elegirPorPeso(posibles);
     posibles.splice(posibles.indexOf(x), 1);
@@ -338,12 +358,12 @@ function firmar(ctx: Contexto, o: OfertaClub, pareja: ModoPareja) {
   }
   const vuelve = o.tipo === 'cesion' && antes ? { clubId: antes.clubId, hasta: antes.hasta!, sueldo: antes.sueldo } : undefined;
   if (antes?.tipo === 'pro' || antes?.tipo === 'amateur') salirDe(mundo, antes.clubId);
-  at.equipo = { clubId: club.id, tipo: 'pro', desde: mundo.anio, hasta: o.hasta, sueldo: o.sueldo, confianza: 52, ...(vuelve && { vuelve }) };
+  at.equipo = { clubId: club.id, tipo: 'pro', desde: mundo.anio, hasta: o.hasta, sueldo: o.sueldo, confianza: 52, ...(anioDe(mundo) < 18 && { menor: true as const }), ...(vuelve && { vuelve }) };
   at.ofertas = [];
   at.temporada = null;
   entrarEn(mundo, club.id, empezado(mundo));
   recalcular(mundo);
-  const oficio = oficioDe(deporte), puesto = puestoOficio(at.nivel), lejos = !!club.ciudadId && club.ciudadId !== yo.ciudadId, primera = !at.historia.length;
+  const oficio = oficioDe(deporte), puesto = puestoOficio(at.nivel), lejos = !at.equipo.menor && !!club.ciudadId && club.ciudadId !== yo.ciudadId, primera = !at.historia.length;
   ctx.emitir('diario.anotar', { texto: `${vuelve ? `${clubPorId(mundo, vuelve.clubId).nombre} te cede a` : primera ? 'Has firmado tu primer contrato profesional con' : 'Has fichado por'} ${club.nombre}${vuelve ? ' durante un año' : ` hasta ${o.hasta}`}: ${enMoneda(mundo, o.sueldo)} al año.${primera ? ' En casa han enmarcado una copia.' : ''}`, importante: true });
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: vuelve ? 1 : primera ? 14 : 7 });
   ctx.emitir('reputacion.cambia', { puntos: primera ? 4 : 1 });
@@ -353,7 +373,7 @@ function firmar(ctx: Contexto, o: OfertaClub, pareja: ModoPareja) {
 /** Antes de irte a otra ciudad hay que hablarlo en casa. */
 function decidirMudanza(ctx: Contexto, o: OfertaClub) {
   const { mundo } = ctx, at = datos(mundo), club = clubPorId(mundo, o.clubId), yo = protagonista(mundo), p = parejaActual(mundo, yo.id);
-  if (!club.ciudadId || club.ciudadId === yo.ciudadId || !p) return firmar(ctx, o, 'juntos');
+  if (!club.ciudadId || club.ciudadId === yo.ciudadId || !p || anioDe(mundo) < 18) return firmar(ctx, o, 'juntos');
   const plan = planMudanza(mundo, club.ciudadId, 'trabajo', true), otro = persona(mundo, plan.pareja!.id), ciudad = ciudadPorId(club.ciudadId).nombre, viven = otro.ciudadId === club.ciudadId;
   if (viven) return firmar(ctx, o, 'distancia');
   at.enMano = o;
@@ -465,6 +485,8 @@ function resolver(ctx: Contexto) {
 const PREMIO: Partial<Record<DeporteId, number>> = { tenis: 1, golf: 0.9, automovilismo: 0.8, motociclismo: 0.35, ciclismo: 0.2, atletismo: 0.07, invierno: 0.07, natacion: 0.05 };
 export const premioDe = (id: DeporteId, pts: number) => Math.round((120 * pts ** 1.25 * (PREMIO[id] ?? 0.1)) / 100) * 100;
 
+const contar = (mundo: Mundo, titulo: string, texto: string, de: [string, string][]) => void (datos(mundo).fin = { anio: mundo.anio, titulo, texto, datos: de });
+
 function cerrarTemporada(ctx: Contexto) {
   const { mundo, azar } = ctx, at = datos(mundo), yo = protagonista(mundo), d = mundo.datos.deportes, edad = anioDe(mundo);
   if (!at.deporte || (!at.equipo && !at.individual) || at.cerrada === mundo.anio || yo.fallecimiento) return;
@@ -480,6 +502,7 @@ function cerrarTemporada(ctx: Contexto) {
       at.historia.push({ anio: mundo.anio, deporte: f.id, club: club.nombre, clubId: club.id, liga: l.nombre, puesto, partidos, cifras, nivel: Math.round(at.nivel), titulos: [...at.titulos] });
       rendido = (enCompeticion(mundo) - fuerzaDe(club)) / 3 + (minutos - 0.45) * 14;
       const suyas = f.cifras!.map((c, i) => (cifras[i] ? `${String(cifras[i]).replace('.', ',')} ${c.nombre.toLowerCase()}${f.media ? ' por partido' : ''}` : '')).filter(Boolean).join(' y ');
+      contar(mundo, `${club.nombre}: ${puesto}.º`, l.campeon === e.clubId ? `Habéis ganado ${l.nombre}.` : puesto <= 3 ? 'Habéis estado arriba hasta el final.' : puesto > l.tabla.length - 3 ? 'Una temporada para olvidar.' : 'Se acabó la temporada.', [['Competición', l.nombre], ['Puesto', `${puesto}.º de ${l.tabla.length}`], ['Partidos que has jugado', `${partidos} de ${jugados}`], ...f.cifras!.map((c, i): [string, string] => [f.media ? `${c.nombre} por partido` : c.nombre, String(cifras[i] ?? 0).replace('.', ',')]), ['Tu nivel', String(Math.round(at.nivel))]]);
       if (e.tipo === 'pro') anotar(`Fin de temporada en ${club.nombre}: ${puesto}.º en ${l.nombre}. Has jugado ${partidos} de ${jugados} partidos${suyas ? `, con ${suyas}` : ''}.`, l.campeon === e.clubId || at.titulos.length > 0);
       else anotar(`Tu equipo, ${club.nombre}, ha terminado ${puesto}.º en la liga regional. ${puesto <= 3 ? 'Lo habéis celebrado como si fuera la Champions.' : 'Lo mejor ha sido el bar de después.'}`);
       e.debut = true;
@@ -491,6 +514,7 @@ function cerrarTemporada(ctx: Contexto) {
   else if (at.individual!.circuito === 'aficionado') {
     const puesto = Math.max(1, Math.round(24 * (1 - logistica((at.nivel * (edad < 18 ? 1.5 : 1) - 30) / 8)) + azar.normal(2)));
     if (f.formato === 'combate') at.record.antes += puesto <= 6 ? 3 : 1;
+    contar(mundo, puesto === 1 ? 'Campeonato ganado' : `Has quedado ${puesto}.º`, 'Se acabó la temporada.', [['Competición', `Campeonato de aficionados de ${f.nombre.toLowerCase()}`], ['Puesto', `${puesto}.º`], ['Tu nivel', String(Math.round(at.nivel))]]);
     anotar(puesto === 1 ? `Has ganado el campeonato de aficionados de ${f.nombre.toLowerCase()} de tu zona. La medalla pesa más de lo que parece.` : `Has quedado ${puesto}.º en el campeonato de aficionados de ${f.nombre.toLowerCase()}.`, puesto === 1);
     if (puesto === 1) at.palmares.push({ anio: mundo.anio, texto: 'Campeonato de aficionados' });
   } else if (f.formato === 'combate') {
@@ -499,6 +523,7 @@ function cerrarTemporada(ctx: Contexto) {
     if (bolsa) ctx.emitir('dinero.mueve', { concepto: 'Bolsas de combate', importe: Math.round(bolsa * 0.9) });
     // La UFC premia cada noche las mejores actuaciones.
     if (f.id === 'mma' && at.individual!.circuito === 'mayor') { if (ganados && azar.ocurre(0.1)) { at.titulos.push('Actuación de la noche de la UFC'); ctx.emitir('dinero.mueve', { concepto: 'Premio de la UFC', importe: 100_000 }); } }
+    contar(mundo, `${ganados} de ${at.combates.length} combates ganados`, 'Se acabó el año en el ring.', [...(puesto ? [['Ranking', `${puesto}.º`] as [string, string]] : []), ['Récord', `${at.record.g} victorias, ${at.record.d} derrotas y ${at.record.e} nulos`], ['Bolsas', enMoneda(mundo, Math.round(bolsa * 0.9))]]);
     anotar(`Has cerrado el año con ${ganados} de ${at.combates.length} combates ganados${puesto ? ` y en el puesto ${puesto} del ranking` : ''}. Tu récord es de ${at.record.g} victorias, ${at.record.d} derrotas y ${at.record.e} nulos.`);
     at.historia.push({ anio: mundo.anio, deporte: f.id, club: f.id === 'mma' && at.individual!.circuito === 'mayor' ? 'UFC' : 'Boxeo profesional', liga: `Peso ${at.peso.toLowerCase()}`, puesto, partidos: at.combates.length, cifras: [ganados], nivel: Math.round(at.nivel), titulos: [...at.titulos] });
     if (f.id === 'mma' && at.individual!.circuito !== 'mayor') at.historia.at(-1)!.club = 'Veladas nacionales';
@@ -506,6 +531,7 @@ function cerrarTemporada(ctx: Contexto) {
   } else {
     const c = d.circuitos[f.id]!, mio = c.lista.find((x) => x.id === TU)!, puesto = tuPuesto(c), premio = premioDe(f.id, mio.pts);
     if (premio) ctx.emitir('dinero.mueve', { concepto: 'Premios deportivos', importe: premio });
+    contar(mundo, `Número ${puesto} del mundo`, 'Se acabó la temporada.', [['Competición', `Circuito profesional de ${f.nombre.toLowerCase()}`], ['Puntos', mio.pts.toLocaleString('es-ES')], ['Premios', enMoneda(mundo, premio)], ['Tu nivel', String(Math.round(at.nivel))]]);
     anotar(`Terminas el año en el puesto ${puesto} del mundo, con ${mio.pts.toLocaleString('es-ES')} puntos y ${enMoneda(mundo, premio)} en premios.`, puesto <= 10);
     at.historia.push({ anio: mundo.anio, deporte: f.id, club: 'Circuito profesional', liga: f.nombre, puesto, partidos: at.rondas.length, cifras: [mio.pts], nivel: Math.round(at.nivel), titulos: [...at.titulos] });
     rendido = (c.lista.length / 2 - puesto) / 8;
@@ -520,14 +546,14 @@ function cerrarTemporada(ctx: Contexto) {
     ctx.emitir('reputacion.cambia', { puntos: Math.min(9, 3 * at.titulos.length) });
     anotar(`Para la vitrina: ${at.titulos.join(', ')}.`, true);
   }
-  if (!pro) { if (e?.tipo === 'amateur' && azar.ocurre(0.3)) { const x = presentar(ctx, 24); anotar(`En el equipo has hecho buenas migas con ${x.nombre}.`); } }
+  if (!pro) { if (e?.tipo === 'amateur' && azar.ocurre(0.3)) { const x = presentar(ctx, 24, false, yo.sexo); anotar(`En el equipo has hecho buenas migas con ${x.nombre}.`); } }
   if (pro && f.formato !== 'equipo') ctx.emitir('trabajo.rinde', { puntos: limitar(52 + rendido * 2, 8, 98) - (mundo.datos.trabajo.empleo?.rendimiento ?? 50) });
 
   // El cuerpo pasa factura: más cuanto más cansado, más mayor y más castigado.
   const reciente = mundo.datos.atencion.lesiones.some((x) => mundo.anio - x.anio <= 2);
   if (!lesionQueLimita(mundo) && azar.ocurre(0.075 * f.riesgo * (pro ? 1 : 0.5) * (1 + at.fatiga / 90) * (edad >= 31 ? 1.35 : 1) * (reciente ? 1.5 : 1))) ctx.emitir('salud.accidente', { lugar: 'deporte' });
   if (pro) porDelante(ctx, rendido);
-  else if (edad >= 18 && f.formato === 'equipo' && enCompeticion(mundo) >= 42 && azar.ocurre(0.35)) { at.ofertas = []; buscarOfertas(ctx, 1); if (at.ofertas.length) anotar(`Un ojeador te ha visto jugar. ${clubPorId(mundo, at.ofertas[0]!.clubId).nombre} te ofrece un contrato.`, true); }
+  else if (edad >= edadPro(mundo, f.id) && f.formato === 'equipo' && enCompeticion(mundo) >= 42 && azar.ocurre(0.35)) { at.ofertas = []; buscarOfertas(ctx, 1); if (at.ofertas.length) anotar(`Un ojeador te ha visto jugar. ${clubPorId(mundo, at.ofertas[0]!.clubId).nombre} te ofrece un contrato.`, true); }
 }
 
 /** Lo que viene después: renovaciones, ofertas, cambios de entrenador y la edad. */
@@ -682,8 +708,11 @@ export const atleta: Sistema = {
     'actividad.hecha'({ mundo }, { clave }) {
       const at = datos(mundo), id = clave.startsWith('aficion:') ? clave.slice(8) : null;
       if (id && TRABAJA[id]) { prepararCuerpo(mundo); practicarFisico(mundo, 0.6 * REPETIDO[Math.min(vecesHecho(mundo, clave), REPETIDO.length) - 1]!, TRABAJA[id]); }
-      if (!id || !at.deporte || !deportePorId(at.deporte).aficiones.includes(id)) return;
-      practicarTecnica(mundo, at.deporte, 0.5, at.deporte === 'mma' ? DE_ARTES[id] : undefined);
+      if (!id) return;
+      // La afición sube el mismo nivel que el deporte, pero más despacio y sin llegar tan lejos como entrenando.
+      const parte = 0.35 * REPETIDO[Math.min(vecesHecho(mundo, clave), REPETIDO.length) - 1]!;
+      for (const x of Object.keys(at.tecnica) as DeporteId[]) if (deportePorId(x).aficiones.includes(id) && (x === 'mma' || nivelEn(mundo, x) < TOPE_JUGANDO)) practicarTecnica(mundo, x, parte, x === 'mma' ? DE_ARTES[id] : undefined);
+      if (!at.deporte || !deportePorId(at.deporte).aficiones.includes(id)) return;
       at.entrenos += 1;
       recalcular(mundo);
     },
@@ -710,7 +739,7 @@ export const atleta: Sistema = {
       if (f.formato === 'equipo') at.equipo = { clubId: '', tipo: 'base', desde: mundo.anio, hasta: null, sueldo: 0, confianza: 50, escolar };
       else at.individual = { circuito: 'aficionado', desde: mundo.anio, escolar };
       ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 5 });
-      for (const id of conPapel(mundo, 'clase').slice(0, 3)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: 2 });
+      for (const id of conPapel(mundo, 'clase').filter((x) => f.formato !== 'equipo' || persona(mundo, x).sexo === yo.sexo).slice(0, 3)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: 2 });
       ctx.emitir('diario.anotar', { texto: `Has entrado en el equipo de ${nombre} de tu centro, ${t.nombre}. La camiseta te está grande, pero lleva tu número.${becaDeportiva(mundo) ? ' Y te pagan la matrícula mientras juegues.' : ''}`, importante: true });
     },
     'estudios.centro': (ctx) => revisarEscolar(ctx),
@@ -879,7 +908,7 @@ function unirse(ctx: Contexto) {
     const l = mundo.datos.deportes.ligas[`${f.id}-${yo.paisId}-3`]!, club = l.equipos.map((x) => clubPorId(mundo, x)).find((c) => c.ciudadId === yo.ciudadId) ?? clubPorId(mundo, azar.elegir(l.equipos));
     at.equipo = { clubId: club.id, tipo: 'amateur', desde: mundo.anio, hasta: null, sueldo: 0, confianza: 50 };
     entrarEn(mundo, club.id, empezado(mundo));
-    const x = presentar(ctx, 22);
+    const x = presentar(ctx, 22, false, yo.sexo);
     ctx.emitir('diario.anotar', { texto: `Juegas en ${club.nombre}, en la liga regional. {persona} te ha enseñado dónde se deja la ropa y quién invita después.`, personas: [x.id], tipo: 'amistad' });
   }
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 4 });
@@ -902,7 +931,9 @@ function cambiarDeporte(ctx: Contexto, deporte: DeporteId, posicion?: number, pe
   Object.assign(at, { deporte, desde: mundo.anio, seguidos: 0, posicion: f.posiciones ? limitar(Math.round(posicion ?? 0), 0, f.posiciones.length - 1) : 0, peso: pesos.length ? (pesos.includes(peso ?? '') ? peso! : pesos[Math.floor(pesos.length / 2)]!) : '', ofertas: [], debut: undefined, primeraMayor: undefined });
   delete at.debut; delete at.primeraMayor;
   if (antes !== deporte) at.record = { g: 0, d: 0, e: 0, antes: 0 };
+  const nueva = !at.tecnica[deporte], traes = deporte === 'mma' ? 0 : soloAficion(mundo, f.aficiones[0]!);
   prepararTecnica(mundo, deporte);
+  if (nueva) traerAficion(mundo, deporte, Math.min(traes, TOPE_JUGANDO));
   recalcular(mundo);
   asegurarLigas(mundo, deporte, protagonista(mundo).paisId);
   ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 1.5 });
@@ -922,10 +953,11 @@ function cursoEscolar(ctx: Contexto) {
   if (gana) {
     at.palmares.push({ anio: mundo.anio, texto: `${torneo[0]!.toUpperCase()}${torneo.slice(1)} de ${deporte}` });
     ctx.emitir('reputacion.cambia', { puntos: exige ? 1 : 0.4 });
-    for (const id of conPapel(mundo, 'clase').slice(0, 4)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: 3 });
+    for (const id of conPapel(mundo, 'clase').filter((x) => f.formato !== 'equipo' || persona(mundo, x).sexo === protagonista(mundo).sexo).slice(0, 4)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: 3 });
   }
   ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: gana ? 6 : puesto <= 3 ? 3 : 1 });
   const cola = gana ? 'El trofeo está en la vitrina de la entrada, al lado de la fotocopiadora.' : puesto <= 3 ? 'Os han aplaudido en el pasillo.' : puesto >= 8 ? 'El autobús de vuelta iba muy callado.' : 'Ni fu ni fa, pero lo habéis pasado bien.';
+  contar(mundo, gana ? `Habéis ganado el ${torneo}` : `${puesto}.º en el ${torneo}`, `Se acabó la temporada con ${centro}.`, [['Deporte', f.nombre], ['Puesto', `${puesto}.º de 10`], ['Tu nivel', String(Math.round(at.nivel))]]);
   ctx.emitir('diario.anotar', { texto: `Con el equipo de ${deporte} de tu centro has ${gana ? 'ganado' : `quedado ${puesto}.º en`} el ${torneo}. ${f.formato === 'equipo' || gana ? cola : puesto <= 3 ? 'Te han aplaudido en el pasillo.' : 'El año que viene, más.'}`, importante: gana });
   // En la universidad hay quien viene a mirar.
   if (etapa === 'universidad' && exige && f.formato === 'equipo' && azar.ocurre(0.1 * exige)) {
@@ -951,6 +983,14 @@ function seguirEnEquipo(ctx: Contexto, e: Equipo) {
     return anotar(`Has cumplido la edad y ya no puedes seguir en el equipo infantil de ${f.nombre.toLowerCase()}. Toca buscar uno de mayores.`);
   }
   if (e.tipo === 'amateur' && edad > f.tope + 4) { soltar(mundo); return anotar('Has dejado el equipo de aficionados. Ahora vas a verlos y opinas desde la barandilla.'); }
+  // Con 16 o 17 años solo se firma si ya se está al nivel de los mayores.
+  if (e.tipo === 'cantera' && precoz(mundo)) {
+    const club = clubPorId(mundo, e.clubId), nivel = enCompeticion(mundo);
+    if (nivel < fuerzaDe(club) - 9) return;
+    at.ofertas = [{ id: `k${mundo.anio}`, tipo: 'fichaje', clubId: club.id, hasta: mundo.anio + 3, sueldo: sueldoPro(mundo, club, Math.min(nivel, 60)) }];
+    ctx.emitir('decision.plantear', { origen: 'deporte', sucesoId: 'cantera', espera: true, texto: `Con ${edad} años, ${club.nombre} no quiere esperar a que cumplas los 18: contrato profesional hasta ${mundo.anio + 3} por ${enMoneda(mundo, at.ofertas[0]!.sueldo)} al año. Puedes contestar en el apartado de deporte cuando quieras.`, opciones: [{ id: 'pensar', texto: 'Leerlo con calma' }] });
+    return anotar(`${club.nombre} te ofrece tu primer contrato profesional con ${edad} años.`);
+  }
   if (e.tipo === 'cantera' && edad >= 18) {
     const club = clubPorId(mundo, e.clubId), nivel = enCompeticion(mundo);
     at.equipo = null;
@@ -961,6 +1001,12 @@ function seguirEnEquipo(ctx: Contexto, e: Equipo) {
       return anotar(`${club.nombre} te ofrece tu primer contrato profesional.`);
     }
     return anotar(`Has terminado en la cantera de ${club.nombre} y no siguen contigo. Te han dado la mano y una carpeta con tus informes.`);
+  }
+  // Quien fichó siendo menor se va a vivir a la ciudad de su club al cumplir los 18.
+  if (e.tipo === 'pro' && e.menor && edad >= 18) {
+    delete e.menor;
+    const suyo = clubPorId(mundo, e.clubId);
+    if (e.hasta! >= mundo.anio && suyo.ciudadId && suyo.ciudadId !== protagonista(mundo).ciudadId) return ctx.emitir('residencia.fichar', { ciudadId: suyo.ciudadId, pareja: 'siPuede', oferta: { oficio: oficioDe(f.id), puesto: puestoOficio(at.nivel), empresa: suyo.nombre, sueldo: e.sueldo } });
   }
   if (e.tipo !== 'pro' || e.hasta! >= mundo.anio) return;
   const club = clubPorId(mundo, e.clubId);

@@ -33,7 +33,7 @@ const base = adulto();
 
 it('1, 2 y 10. Ahorrar desde cero, hipoteca, y mudarse de país sin cambiar el número', () => {
   let m = empleo(adulto(5, 28, 0), 30_000);
-  m.datos.dinero.vivienda = 'compartido'; m.datos.dinero.nivel = 'ajustado';
+  m.datos.dinero.vivienda = 'compartido';
   const { lineas, total } = prevision(m);
   expect(total).toBeGreaterThan(0);
   expect(lineas.find((l) => l.concepto === 'Sueldo')!.importe).toBe(30_000);
