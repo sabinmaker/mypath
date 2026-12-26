@@ -188,7 +188,7 @@ Petición del usuario. Nadie se hace amigo por el paso del tiempo ni por un suce
 Elegidos al construirlo; el usuario puede cambiarlos.
 
 - **Permisos:** quien es de una zona común vive en ella sin pedirlos. Los demás pueden ir con trabajo, estudios (hasta los 35 años), pareja, ahorros o por su cuenta (D-213). A los 5 años llega la residencia permanente.
-- **Mudarse** cuesta dinero y energía, más cuanto más lejos. La pareja puede negarse si la relación no es fuerte.
+- **Mudarse** cuesta dinero, más cuanto más lejos, y no gasta energía (D-214). La pareja puede negarse si la relación no es fuerte.
 - **Buscar trabajo fuera** se puede hacer hasta 3 veces al año, antes de mudarse.
 - **Menores:** no pueden mudarse por su cuenta hasta los 18 años.
 - **La familia en la que naces no se elige.** Limita las actividades que se pueden permitir en casa, y puede mejorar o empeorar con los años.
@@ -876,12 +876,27 @@ Pedido por el usuario. Las tuyas se ven y se cuidan en Gente, en Familia. En Act
 Pedido por el usuario, que llama así a los cuadros de los momentos importantes. Al participar sale un cuadro con la competición y hasta dónde llegas: primer, segundo o tercer puesto, semifinales, segunda o primera ronda. Las opciones de ganar son las de antes.
 
 ### D-213. Mudarse sin trabajo y sin idioma
-Pedido por el usuario. No tener trabajo o no hablar el idioma ya no impide irse a ningún país, ni buscar trabajo allí desde aquí. Quien se va por su cuenta busca al llegar y, mientras, gasta lo que tenga. Quedarse sin trabajo tampoco obliga a volver. Siguen contando: tener 18 años, el dinero y la energía de la mudanza, una al año, salud, antecedentes graves (salvo con pareja de allí o libre circulación) y los países de los que no dejan salir. No hablar el idioma hace más difícil encontrar trabajo, y los puestos con título piden hablarlo bien.
+Pedido por el usuario. No tener trabajo o no hablar el idioma ya no impide irse a ningún país, ni buscar trabajo allí desde aquí. Quien se va por su cuenta busca al llegar y, mientras, gasta lo que tenga. Quedarse sin trabajo tampoco obliga a volver. Siguen contando: tener 18 años, el dinero de la mudanza, una al año, salud, antecedentes graves (salvo con pareja de allí o libre circulación) y los países de los que no dejan salir. No hablar el idioma hace más difícil encontrar trabajo, y los puestos con título piden hablarlo bien.
+
+### D-214. Mudarse no gasta energía
+Pedido por el usuario. Ni la pide ni la gasta. Buscar trabajo fuera antes de irse sí la sigue gastando.
+
+### D-215. Apartado de idiomas
+Pedido por el usuario. En Actividades hay un edificio de Idiomas donde se estudia cualquiera de los que se hablan en el juego: por tu cuenta, gratis y más despacio, o con un curso de pago, dos veces al año. Sustituye a los cursos de idiomas de «Cursos sueltos», a la afición de idiomas y al selector de Lugar.
+
+### D-216. El idioma cuenta según el trabajo
+Pedido por el usuario. Cada trabajo mira lo mejor de tres cosas: el idioma del país, el inglés en la medida en que sirve en ese sector y si apenas hace falta hablar. En informática y ciencia basta el inglés; en derecho o la atención al público pesa el idioma del país; en el campo, la obra, las fábricas o la limpieza se puede empezar sin él. El inglés sirve más donde es oficial o se usa en las empresas (Pakistán, India, Filipinas) y donde casi todos lo hablan (Países Bajos, los nórdicos). Los valores están en `src/datos/idiomas.ts`.
+
+### D-217. Cómo es cada persona, con números
+Pedido por el usuario. La ficha de cualquier persona enseña de 0 a 100 su apariencia, inteligencia, sentido del humor, carisma, disciplina y forma física. La apariencia se ve siempre; lo demás, desde 25 de cercanía o si es de tu familia, igual que su carácter. El sentido del humor no se guarda: sale del carácter, los rasgos y un toque propio de cada persona.
 
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
-Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y energía al cumplir años (P-11).
+Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08), energía al cumplir años (P-11) y nombres de las capacidades (P-12).
+
+### P-12. Nombres y explicación de las capacidades
+**Estado:** guardado para la versión de las caras nuevas, sin aplicar. Al usuario le parecen iguales «Intelecto» e «Ingenio». Pasarían a llamarse «Conocimientos» e «Inventiva», y cada capacidad diría debajo para qué sirve y cómo se sube. Solo cambian los textos.
 
 ### P-11. Energía al 100 % al empezar el año
 **Estado:** guardado para la versión de las caras nuevas, sin aplicar. El usuario agotó la energía con 13 años y a los 14 empezó con 70. Quiere empezar cada año con el 100 %. Hoy la energía inicial sale de `recuperacion()` en `src/sistemas/energia.ts`: edad, estudios, trabajo, sueño, salud y si acabaste el año sin fuerzas.

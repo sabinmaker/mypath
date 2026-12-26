@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { accionEstudioPorId } from '../../datos/formacion';
 import type { Mundo } from '../../motor/tipos';
-import { cambiarCentro, cursoDeIdioma, estudiarMas, hacerCurso, repetirAcceso } from '../../sistemas';
+import { cambiarCentro, estudiarMas, hacerCurso, repetirAcceso } from '../../sistemas';
 import { motivoNoAcceso, opcionesCentro } from '../../sistemas/estudios';
-import { accionesEstudio, costeIdioma, cursosCortos, motivoNoIdioma } from '../../sistemas/formacion';
+import { accionesEstudio, cursosCortos } from '../../sistemas/formacion';
 import { escuelaDe, paisDe } from '../../sistemas/lugar';
 import { causasNota } from '../../sistemas/rendimiento';
-import { dominio } from '../../sistemas/residencia';
 import { enMoneda } from '../../sistemas/textos';
 import { edadDe, protagonista } from '../../motor/consultas';
 import { mayuscula } from '../textos';
@@ -53,18 +52,16 @@ export function EsteCurso({ mundo, alCambiar }: Props) {
   );
 }
 
-/** Cursos cortos e idiomas, a cualquier edad. */
+/** Cursos cortos, a cualquier edad. Los idiomas tienen su sitio en Actividades. */
 export function CursosLibres({ mundo, alCambiar }: Props) {
   const [todos, setTodos] = useState(false), cursos = cursosCortos(mundo), hechos = cursos.filter((c) => mundo.datos.formacion.certificados[c.id]);
   const pendientes = cursos.filter((c) => !mundo.datos.formacion.certificados[c.id]).sort((a, b) => Number(!!a.motivo) - Number(!!b.motivo));
-  const idiomas = [...new Set([paisDe(mundo).idioma, ...Object.keys(mundo.datos.residencia.idiomas), 'inglés'])].filter((i) => dominio(mundo, i) < 98);
   const acceso = mundo.datos.estudios.logros.some((l) => l.id === 'bach') ? motivoNoAcceso(mundo) : undefined;
   const edad = edadDe(mundo, protagonista(mundo));
   return (
     <div>
-      <p className="tranquilo">Se hacen a cualquier edad, sin dejar lo que tengas entre manos.</p>
+      <p className="tranquilo">Se hacen a cualquier edad, sin dejar lo que tengas entre manos. Los idiomas se estudian en Actividades, Idiomas.</p>
       <div className="elecciones">
-        {idiomas.slice(0, 3).map((i) => { const motivo = motivoNoIdioma(mundo, i); return <button key={i} disabled={!!motivo} onClick={() => alCambiar(cursoDeIdioma(mundo, i))}><Estampa de={'bocadillos'} /><strong>Curso de {i}</strong><small>{motivo ?? `Ahora lo hablas al ${Math.round(dominio(mundo, i))} %`}</small><b>{precio(mundo, costeIdioma(mundo), 1)}</b></button>; })}
         {acceso !== undefined && edad >= 17 && <button disabled={!!acceso} onClick={() => alCambiar(repetirAcceso(mundo))}><Estampa de={'examen'} /><strong>{mayuscula(escuelaDe(mundo).acceso)}</strong><small>{acceso ?? 'Presentarte otra vez. Se queda la mejor nota'}</small></button>}
         {pendientes.slice(0, todos ? undefined : 4).map((c) => <button key={c.id} disabled={!!c.motivo} onClick={() => alCambiar(hacerCurso(mundo, c.id))}><Estampa de={DE_CURSO[c.id]!} /><strong>{c.nombre}</strong><small>{c.motivo ?? `Energía: ${c.energia}`}</small><b>{precio(mundo, c.coste, 1)}</b></button>)}
       </div>

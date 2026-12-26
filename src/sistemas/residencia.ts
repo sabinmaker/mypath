@@ -1,8 +1,8 @@
 import { antecedentesDe, motivoAusente } from './ausencia';
 import { ASILO } from '../datos/lugares/normas';
 import { motivoViaje, teAfecta } from './normas';
-import { OFICIOS, SECTORES } from '../datos/oficios';
-import { parecidos } from '../datos/idiomas';
+import { OFICIOS, SECTORES, type Oficio } from '../datos/oficios';
+import { parecidos, sinHablar, sirveIngles } from '../datos/idiomas';
 import { RANGO } from '../datos/titulos';
 import { ciudadPorId, paisEnAnio, paisPorId, type Pais } from '../datos/paises';
 import { MUDANZA, PERMISOS, type Via } from '../datos/residencia';
@@ -90,6 +90,18 @@ export const idiomasDe = (mundo: Mundo) => datos(mundo).idiomas;
 export const dominioAqui = (mundo: Mundo) => dominio(mundo, paisDe(mundo).idioma);
 /** Lo que te falta para hablar como los de aquí, de 0 a 1. */
 export const faltaIdioma = (mundo: Mundo) => 1 - dominioAqui(mundo) / 100;
+/** Cómo te entiendes en un trabajo, de 0 a 100: con el idioma del país, con el inglés donde sirve, o sin hablar apenas. */
+export function entiendesEn(mundo: Mundo, paisId: string, oficio: Pick<Oficio, 'id' | 'sector'>): number {
+  return Math.max(dominio(mundo, paisPorId(paisId).idioma), dominio(mundo, 'inglés') * sirveIngles(paisId, oficio), sinHablar(oficio));
+}
+/** Lo que te resta el idioma en ese trabajo, de 0 a 1. */
+export const faltaIdiomaEn = (mundo: Mundo, oficio: Pick<Oficio, 'id' | 'sector'>) => 1 - entiendesEn(mundo, protagonista(mundo).paisId, oficio) / 100;
+/** Las profesiones con título piden entenderse bien. */
+export function idiomaQuePiden(mundo: Mundo, paisId: string, oficio: Pick<Oficio, 'id' | 'sector'> & { titulos?: string[] | undefined }): string | null {
+  if (!oficio.titulos || entiendesEn(mundo, paisId, oficio) >= PERMISOS.idiomaRegulado) return null;
+  const { idioma } = paisPorId(paisId), vale = sirveIngles(paisId, oficio) * 100;
+  return `Para este puesto piden hablar bien ${idioma}${idioma === 'inglés' || vale < PERMISOS.idiomaRegulado ? '' : vale < 85 ? ' o muy bien inglés' : ' o inglés'}`;
+}
 function aprender(mundo: Mundo, idioma: string, puntos: number) {
   const { idiomas } = datos(mundo), ya = idiomas[idioma] ?? 0;
   const ayuda = Object.keys(idiomas).some((x) => idiomas[x]! >= 80 && parecidos(x, idioma)) ? 1.45 : 1;
@@ -138,7 +150,6 @@ export const conDestino = (pais: Pais, n: number) => `${Math.round(n).toLocaleSt
 export interface PlanMudanza {
   tipo: Distancia;
   coste: number;
-  energia: number;
   vivienda: 'propia' | 'familia' | 'alquiler' | 'compartido';
   /** Tu pareja, si la tienes, y si aceptaría irse. */
   pareja: { id: string; acepta: boolean } | null;
@@ -167,7 +178,6 @@ export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja:
   const vivienda = suya ? 'propia' : padres && solo && edadDe(mundo, yo) < 40 ? 'familia' : !solo || efectivo > mes * 9 || ofertaEn(mundo, ciudadId) ? 'alquiler' : 'compartido';
   const entrada = vivienda === 'alquiler' ? mes * (solo ? 2 : 3) : vivienda === 'compartido' ? mes * 0.8 : 0;
   const coste = redondo(mundial(mundo, MUDANZA.coste[tipo]) * (1 + acompanan.length * MUDANZA.porPersona) + entrada);
-  const energia = MUDANZA.energia[tipo];
   const motivo = general(mundo)
     ?? (ciudadId === yo.ciudadId ? 'Ya vives aquí' : null)
     ?? (mundo.datos.enfermedades.baja >= 0.7 ? 'Tu salud no te lo permite' : null)
@@ -175,10 +185,10 @@ export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja:
     ?? (destino.paisId !== yo.paisId && via !== 'asilo' ? motivoViaje(mundo) : null)
     ?? viasPara(mundo, ciudadId).find((v) => v.via === via)?.motivo
     ?? (viasPara(mundo, ciudadId).some((v) => v.via === via) ? null : 'No puedes instalarte así')
-    ?? motivoNoHacer(mundo, reqMudar(energia, coste));
-  return { tipo, coste, energia, vivienda, pareja, acompanan, seQuedan, motivo };
+    ?? motivoNoHacer(mundo, reqMudar(coste));
+  return { tipo, coste, vivienda, pareja, acompanan, seQuedan, motivo };
 }
-const reqMudar = (energia: number, coste: number): Requisitos => ({ clave: 'mudanza', energia, coste });
+const reqMudar = (coste: number): Requisitos => ({ clave: 'mudanza', coste });
 
 const BUSCAR: Requisitos = { clave: 'fuera', energia: MUDANZA.energiaBuscar, porAnio: MUDANZA.buscarPorAnio };
 export function motivoNoBuscarFuera(mundo: Mundo, ciudadId: string): string | null {
@@ -189,10 +199,17 @@ export function motivoNoBuscarFuera(mundo: Mundo, ciudadId: string): string | nu
     ?? (!libre && pais.leyes.visado === 3 && RANGO[tusTitulos(mundo).nivel] < 2 && experiencia(mundo) < 3 ? 'Piden un título o tres años de experiencia' : null)
     ?? motivoNoHacer(mundo, BUSCAR);
 }
+/** Los trabajos a los que puedes optar en otra ciudad, con más peso cuanto mejor te entiendas en ellos. */
+function oficiosFuera(mundo: Mundo, paisId: string) {
+  const { nivel, titulos } = tusTitulos(mundo), { experiencia: lleva } = mundo.datos.trabajo, edad = edadDe(mundo, protagonista(mundo));
+  return OFICIOS.filter((o) => !o.oposicion && !o.aparte && o.id !== 'exotico' && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edad < o.hasta - 4) && !idiomaQuePiden(mundo, paisId, o))
+    .map((o) => ({ o, peso: encaje(o, nivel, titulos) * (1 + Math.min(8, (lleva[o.id] ?? 0) * 2)) * (0.25 + entiendesEn(mundo, paisId, o) / 100) })).filter((x) => x.peso > 0);
+}
 export function probabilidadFuera(mundo: Mundo, ciudadId: string): number {
   const ciudad = ciudadPorId(ciudadId), pais = paisEn(mundo, ciudadId), libre = pais.id === protagonista(mundo).paisId || libreEn(mundo, pais.id);
+  const posibles = oficiosFuera(mundo, pais.id), entiendes = posibles.reduce((n, x) => n + x.peso * entiendesEn(mundo, pais.id, x.o), 0) / (posibles.reduce((n, x) => n + x.peso, 0) || 1);
   return limitar(0.5 + (RANGO[tusTitulos(mundo).nivel] - 2) * 0.05 + Math.min(0.18, experiencia(mundo) * 0.02) + (oportunidades(ciudad) - 1) * 0.5
-    - (pais.paro - 6) / 100 + (marchaDe(mundo, pais.id) - 1) * 0.2 - (1 - dominio(mundo, pais.idioma) / 100) * 0.28 - (libre ? 0 : pais.leyes.visado * 0.06) + (conocidosEn(mundo, ciudadId).length ? 0.08 : 0) - Math.max(0, edadDe(mundo, protagonista(mundo)) - 50) * 0.02, 0.04, 0.9);
+    - (pais.paro - 6) / 100 + (marchaDe(mundo, pais.id) - 1) * 0.2 - (1 - entiendes / 100) * 0.28 - (libre ? 0 : pais.leyes.visado * 0.06) + (conocidosEn(mundo, ciudadId).length ? 0.08 : 0) - Math.max(0, edadDe(mundo, protagonista(mundo)) - 50) * 0.02, 0.04, 0.9);
 }
 
 /** Años que llevas en el país y los que piden para la nacionalidad. */
@@ -368,8 +385,7 @@ export const residencia: Sistema = {
       if (motivo) throw new Error(motivo);
       if (ciudad.propia && !datos(mundo).propias.includes(ciudadId)) datos(mundo).propias.push(ciudadId);
       hacer(ctx, BUSCAR);
-      const { nivel, titulos } = tusTitulos(mundo), t = mundo.datos.trabajo, regulado = dominio(mundo, pais.idioma) >= PERMISOS.idiomaRegulado;
-      const posibles = OFICIOS.filter((o) => !o.oposicion && !o.aparte && o.id !== 'exotico' && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edadDe(mundo, protagonista(mundo)) < o.hasta - 4) && (regulado || !o.titulos)).map((o) => ({ o, peso: encaje(o, nivel, titulos) * (1 + Math.min(8, (t.experiencia[o.id] ?? 0) * 2)) })).filter((x) => x.peso > 0);
+      const t = mundo.datos.trabajo, posibles = oficiosFuera(mundo, pais.id);
       if (!posibles.length || !azar.ocurre(conSuerte(mundo, probabilidadFuera(mundo, ciudadId)))) {
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -2 });
         return ctx.emitir('diario.anotar', { texto: `Has buscado trabajo en ${ciudad.nombre} desde aquí. Tres entrevistas por videollamada, dos con mala conexión y ninguna oferta.`, menor: true });
@@ -406,7 +422,7 @@ export const residencia: Sistema = {
           return ctx.emitir('diario.anotar', { texto: teAfecta(mundo, 'cerrado') ? 'Has intentado llegar a la frontera y has tenido que volverte a mitad de camino. Has gastado parte de los ahorros y nadie se ha enterado.' : `${paisEn(mundo, ciudadId).nombre} no te ha concedido el asilo. Has gastado parte de los ahorros en el intento, y el año que viene puedes volver a pedirlo.`, importante: true });
         }
       }
-      hacer(ctx, reqMudar(plan.energia, plan.coste));
+      hacer(ctx, reqMudar(plan.coste));
       ctx.emitir('dinero.mueve', { concepto: 'Mudanza', importe: -plan.coste });
       for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
       instalarse(ctx, ciudadId, via, plan);

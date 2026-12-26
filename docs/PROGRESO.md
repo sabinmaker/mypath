@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.46.0: mudarse sin gastar energía, apartado de idiomas e idioma según el trabajo y características de cada persona en su ficha (D-214 a D-217).
 - 0.45.0: seguidores comprados en redes, cambiar de cantera, mascotas en Familia, cuadro de la competición académica y mudarse sin trabajo ni idioma (D-209 a D-213).
 - 0.44.0: dejar de ser amigos, romper a la vista, barras de colores, afinidad hasta 100, insultar y peleas con hermanos y compañeros de clase, también las que buscan ellos, eligiendo golpe y sitio con dibujos, y planes sin la lista de compañeros, y viajes en familia si hay dinero, y mascotas con raza a elegir y protectora, y mejores amigos (D-198 a D-208).
 - 0.43.0: líos de una noche, trío, relación abierta, celos, dinero que no te devuelven y trabajo de baile exótico (D-191 a D-197).

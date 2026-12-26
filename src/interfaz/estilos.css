@@ -407,7 +407,8 @@ dd { margin: 0; font-weight: 650; }
 .por-clase + .por-clase { margin-top: 18px; }
 .por-clase h4 { font-size: 1rem; font-weight: 650; color: var(--texto-2); margin-bottom: 8px; }
 .gasto .precio { margin-left: 5px; }
-.vuestro { margin-top: 0; }
+.medidores:is(.vuestro, .cualidades) { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.medidores.medidores:is(.vuestro, .cualidades) > :nth-child(n) { grid-column: auto; }
 /* Deporte */
 .deportes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 4px; }
 .deportes section > p + .fuerza, .deportes .fuerza + p { margin-top: 12px; }
@@ -461,7 +462,7 @@ h2 .escudo { width: 30px; height: 36px; }
 .pide-puesto { grid-column: 1 / -1; display: grid; gap: 12px; justify-items: start; }
 .premios-de { margin-top: 22px; }
 
-@media (max-width: 560px) { .vuestro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .medidores.vuestro { grid-template-columns: minmax(0, 1fr); } .medidores.cualidades { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .vuestro + .nota { margin-top: 14px; }
 .acuerdos, .organizar { display: grid; gap: 18px; }
 .organizar { margin-bottom: 18px; }
@@ -924,13 +925,13 @@ dialog h3.antes { margin: 18px 0 10px; }
 .contenido .ciudad h2 { margin-bottom: 12px; }
 .calles { position: relative; container-type: inline-size; overflow: hidden; border-radius: 18px; background: #8fc58b; }
 .lejos { position: absolute; inset: 0 0 auto; width: 100%; height: 170px; }
-.manzana { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.manzana { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .manzana button { display: grid; min-width: 0; color: #14293b; font-weight: 700; border-radius: 0; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
 .manzana button::after { content: ''; height: 24px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) center / 100% 2px no-repeat; }
 .solar { position: relative; display: block; aspect-ratio: 160 / 118; transition: transform 260ms var(--salir); transform-origin: 50% 100%; }
 .solar > svg { display: block; width: 100%; height: 100%; }
 .solar > i { position: absolute; top: 2px; right: 10%; width: 14px; height: 14px; border-radius: 50%; background: oklch(.62 .2 30); border: 2px solid #fff; }
-.parque { display: none; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
+.parque { display: grid; align-content: end; padding-top: 26px; background: linear-gradient(#66798a, #66798a) bottom / 100% 24px no-repeat; }
 .parque::after { content: ''; height: 53px; background: repeating-linear-gradient(90deg, #ffffffb8 0 14px, transparent 14px 28px) 50% 40px / 100% 2px no-repeat, linear-gradient(#dbe4ea, #dbe4ea) top / 100% 29px no-repeat; border-top: 3px solid #f5f8fa; box-sizing: border-box; }
 .parque svg { display: block; width: 100%; aspect-ratio: 160 / 110; }
 .acera { display: block; background: #dbe4ea; border-top: 3px solid #f5f8fa; padding: 3px 2px 4px; font-size: .9rem; line-height: 1.25; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -945,13 +946,12 @@ dialog h3.antes { margin: 18px 0 10px; }
 .ciudad.encogida .boton { justify-self: start; margin-left: -18px; }
 .encogida .manzana { background: linear-gradient(#a9d6f0 55%, #8fc58b 55%) top / 100% 50% repeat-y; }
 .encogida .manzana button { padding-top: 6px; background: none; grid-template-columns: minmax(0, 1fr); }
-.encogida .manzana { grid-template-columns: repeat(12, minmax(0, 1fr)); background-size: 100% 100%; }
+.encogida .manzana { grid-template-columns: repeat(13, minmax(0, 1fr)); background-size: 100% 100%; }
 .encogida .manzana button::after { display: none; }
 .encogida .acera { font-size: .8rem; }
 @media (hover: hover) { .manzana button:hover .solar { transform: scale(1.06); } .manzana button:hover .acera { text-decoration: underline; text-underline-offset: 3px; } }
 @container (max-width: 640px) {
   .ciudad:not(.encogida) .manzana, .manzana { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .parque { display: grid; }
 }
 @container (max-width: 460px) {
   .ciudad:not(.encogida) .manzana, .manzana { grid-template-columns: repeat(3, minmax(0, 1fr)); }

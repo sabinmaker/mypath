@@ -12,7 +12,7 @@ import { NOMBRE_VIVIENDA } from '../../datos/precios';
 import { VIAS, type Via } from '../../datos/residencia';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { buscarFuera, emigrar, pedirNacionalidad, estudiarIdioma } from '../../sistemas';
+import { buscarFuera, emigrar, pedirNacionalidad } from '../../sistemas';
 import { conocidosEn, nombreLugar, repartidos } from '../../sistemas/emigracion';
 import { etiqueta } from '../../sistemas/vinculos';
 import { alquilerMetro, costeVida, describirOportunidades, sueldoHabitual } from '../../sistemas/lugar';
@@ -107,6 +107,7 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
 
         {!jubilacion && <div className="ajuste">
           <h3>Trabajo allí</h3>
+          {pais.idioma !== 'inglés' && dominio(mundo, pais.idioma) < 60 && <p className="tranquilo">{dominio(mundo, 'inglés') >= 60 ? `No hablas bien ${pais.idioma}, pero con tu inglés puedes trabajar en informática, ciencia, ingeniería o turismo.` : `Sin hablar bien ${pais.idioma} ni inglés, lo más fácil es el campo, la construcción, las fábricas o la limpieza.`}</p>}
           {tengo
             ? <p className="situacion">{tengo.empresa} te espera como {nombrePuesto(tengo.oficio, tengo.puesto, yo).toLowerCase()}, por {conDestino(pais, tengo.sueldo)} al año. Tienes hasta {tengo.hasta}.</p>
             : <>
@@ -141,7 +142,7 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
 
         {plan && <>
           <Datos datos={[
-            ['Mudarte cuesta', enMoneda(mundo, plan.coste)], ['Energía', String(plan.energia)], ['Vivirás en', { propia: 'Tu casa de allí', familia: 'Casa de tus padres', alquiler: NOMBRE_VIVIENDA.alquiler, compartido: NOMBRE_VIVIENDA.compartido }[plan.vivienda]],
+            ['Mudarte cuesta', enMoneda(mundo, plan.coste)], ['Vivirás en', { propia: 'Tu casa de allí', familia: 'Casa de tus padres', alquiler: NOMBRE_VIVIENDA.alquiler, compartido: NOMBRE_VIVIENDA.compartido }[plan.vivienda]],
             ...(plan.acompanan.length ? [['Va contigo', unir(plan.acompanan.map((x) => persona(mundo, x).nombre))]] as [string, string][] : []),
             ...(plan.seQuedan.length ? [['Se queda aquí', unir(plan.seQuedan.map((x) => persona(mundo, x).nombre))]] as [string, string][] : []),
             ...(deja.length ? [['Dejas atrás', mayuscula(unir(deja))]] as [string, string][] : []),
@@ -169,7 +170,7 @@ export function TuLugar({ mundo, alCambiar }: Props) {
   const [mudando, setMudando] = useState(false);
   const yo = protagonista(mundo), d = mundo.datos.residencia, c = ciudadPorId(yo.ciudadId), pais = paisPorId(yo.paisId), viva = !yo.fallecimiento, edad = edadDe(mundo, yo);
   const { origen, holgura } = mundo.datos.cuna, fuera = !d.nacionalidades.includes(pais.id), idiomas = Object.entries(d.idiomas).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
-  const motivo = motivoNoNacionalidad(mundo), elegibles = idiomas.filter(([, n]) => n < 95).map(([x]) => x);
+  const motivo = motivoNoNacionalidad(mundo), idiomaPendiente = dominio(mundo, pais.idioma) < 95;
   if (mudando && viva) return <Mudarse mundo={mundo} alCambiar={alCambiar} alVolver={() => setMudando(false)} />;
   return (
     <>
@@ -199,11 +200,7 @@ export function TuLugar({ mundo, alCambiar }: Props) {
       <section>
         <h2>Los idiomas que hablas</h2>
         <div className="atributos">{idiomas.map(([x, n]) => <Medidor key={x} nombre={mayuscula(x)} valor={Math.round(n)} texto={nivelIdioma(n)} />)}</div>
-        {viva && elegibles.length > 1 && !libreDeEstudiar(mundo) && (
-          <label className="campo con-quien antes"><span>Al practicar la afición de idiomas, estudias</span>
-            <select value={d.estudia ?? 'inglés'} onChange={(e) => alCambiar(estudiarIdioma(mundo, e.target.value))}>{[...new Set(['inglés', ...elegibles])].map((x) => <option key={x} value={x}>{mayuscula(x)}</option>)}</select>
-          </label>
-        )}
+        {viva && <p className="tranquilo antes">{idiomaPendiente ? `Viviendo aquí aprendes ${pais.idioma} poco a poco. ` : ''}Para estudiar un idioma, ve a Actividades, Idiomas.</p>}
       </section>
       {viva && repartidos(mundo).length > 0 && (
         <section>
@@ -218,5 +215,3 @@ export function TuLugar({ mundo, alCambiar }: Props) {
     </>
   );
 }
-/** Mientras no domines el idioma de donde vives, se estudia ese. */
-const libreDeEstudiar = (mundo: Mundo) => dominio(mundo, paisPorId(protagonista(mundo).paisId).idioma) < 95;

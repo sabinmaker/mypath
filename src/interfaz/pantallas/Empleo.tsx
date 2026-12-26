@@ -11,7 +11,7 @@ import { costeEnergia } from '../../sistemas/energia';
 import { paisDe } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
 import { decimal } from '../../sistemas/textos';
-import { motivoNoBuscarSector, motivoNoSolicitar, probabilidadLlamada, type MiEmpleo, type Oferta } from '../../sistemas/trabajo';
+import { motivoNoBuscarSector, motivoNoSolicitar, notaIdioma, probabilidadLlamada, type MiEmpleo, type Oferta } from '../../sistemas/trabajo';
 import { protagonista } from '../../motor/consultas';
 import { Medidor, palabra } from '../Medidor';
 import { mayuscula } from '../textos';
@@ -70,7 +70,7 @@ export function EnElTrabajo({ mundo, alCambiar }: Props) {
 
 /** Una oferta con todo lo que hay que mirar antes de presentarse. */
 export function FilaOferta({ mundo, o, alMes, alEntrevista, alCambiar, motivo }: Props & { o: Oferta; alMes: string; alEntrevista: () => void; motivo: string | null }) {
-  const yo = protagonista(mundo), oficio = oficioPorId(o.oficio), nombre = nombrePuesto(o.oficio, o.puesto, yo), pide = experienciaPedida(paisDe(mundo), oficio, o.puesto), falta = pide - experienciaEn(mundo, oficio), no = o.llaman ? motivo : motivoNoSolicitar(mundo, o);
+  const yo = protagonista(mundo), oficio = oficioPorId(o.oficio), nombre = nombrePuesto(o.oficio, o.puesto, yo), pide = experienciaPedida(paisDe(mundo), oficio, o.puesto), falta = pide - experienciaEn(mundo, oficio), habla = notaIdioma(mundo, o), no = o.llaman ? motivo : motivoNoSolicitar(mundo, o);
   return (
     <li className="con-dibujo">
       <Estampa de={DE_SECTOR[oficio.sector]} />
@@ -79,6 +79,7 @@ export function FilaOferta({ mundo, o, alMes, alEntrevista, alCambiar, motivo }:
         <small>{o.empresa}. {JORNADA[o.jornada]}{o.jornada === 'verano' ? '' : `, ${horasDe(o)}, ${TURNOS[o.turno].nombre.toLowerCase()}`}. {o.jornada === 'verano' ? '' : o.indefinido ? 'Contrato indefinido.' : 'Empiezas con contrato temporal.'}{o.ventajas.length > 0 && ` ${mayuscula(ventajas(o.ventajas).join(', '))}.`}</small>
         <small>{o.aspirantes} personas la quieren.{!o.llaman && !no && ` Que te llamen: ${probable(probabilidadLlamada(mundo, o)).toLowerCase()}.`}</small>
         {pide > 0 && falta > 0 && <small className="falta">Piden {anios(pide)} de experiencia</small>}
+        {habla && <small className={habla.bien ? 'cumple' : 'falta'}>{habla.texto}</small>}
         {no && no !== motivo && <small className="falta">{no}</small>}
         {o.llaman && <small className="cumple">Quieren conocerte</small>}
       </div>

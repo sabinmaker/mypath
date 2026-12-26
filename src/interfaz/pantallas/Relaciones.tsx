@@ -37,7 +37,7 @@ import { recomendadas } from '../recomendadas';
 import { Tarjeta } from '../Tarjeta';
 import { enAnios, frasesFamilia, mayuscula, nombreRasgo } from '../textos';
 import { TusMascotas } from './actividades/Mascotas';
-import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro } from './Familia';
+import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro, SusCualidades } from './Familia';
 import { Hitos, Pasado } from './Pasado';
 import { Citas } from './Citas';
 import { BotonSeguir } from './CambiarVida';
@@ -233,6 +233,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       )}
       <Recuerdo mundo={mundo} id={id} alCambiar={alCambiar} />
       <EnPareja mundo={mundo} id={id} alCambiar={alCambiar} />
+      <SusCualidades mundo={mundo} id={id} />
       {!p.fallecimiento && <LoVuestro mundo={mundo} id={id} />}
       <div className="plegables">
       {anteriores.length > 0 && (

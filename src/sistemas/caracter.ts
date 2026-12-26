@@ -85,6 +85,13 @@ export function propio(huella: number, clave: string): number {
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 12;
   return ((h >>> 0) / 4294967295) * 2 - 1;
 }
+/** Lo que cada rasgo suma o resta a la hora de hacer reír. */
+const GRACIA: Record<string, number> = { alegre: 12, extrovertido: 9, sociable: 6, optimista: 4, impulsivo: 4, creativo: 4, desordenado: 3, curioso: 2, melancolico: -10, pesimista: -8, rencoroso: -6, desconfiado: -5, timido: -5, introvertido: -3 };
+/** Lo divertida que es una persona, de 0 a 100. No se guarda: sale de su carácter y de un toque propio. */
+export function humorDe(mundo: Mundo, id: string): number {
+  const c = caracterDe(mundo, id), { carisma, social, creatividad } = c.atributos;
+  return Math.round(limitar(carisma * 0.45 + social * 0.25 + creatividad * 0.3 + c.rasgos.reduce((n, r) => n + (GRACIA[r] ?? 0), 0) + propio(c.huella, 'humor') * 16, 3, 99));
+}
 type Suyo = Pick<Caracter, 'talentos' | 'huella'>;
 /** Nivel más alto que esta persona puede alcanzar en una actividad por mucho que practique. */
 export const potencialEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round(limitar(28 + c.talentos[h] * 0.67 + propio(c.huella, actividad) * 8, 20, 100));

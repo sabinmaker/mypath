@@ -24,9 +24,9 @@ import { hijosDe } from './parentesco';
 import { ciudadDe, edadTrabajar, jubilacionDe, oportunidades, paisDe, renta, subsidio, sueldoAqui, sueldoEn } from './lugar';
 import { RANGO } from '../datos/titulos';
 import { SALARIO_MINIMO } from '../datos/precios';
-import { PERMISOS } from '../datos/residencia';
 import { valorFormacion } from './formacion';
-import { dominioAqui, faltaIdioma } from './residencia';
+import { sinHablar } from '../datos/idiomas';
+import { dominioAqui, entiendesEn, faltaIdiomaEn, idiomaQuePiden } from './residencia';
 import { nombreLocal } from './nombres';
 import { EQUIPO } from '../datos/clases';
 import { vacasFlacas } from './mercado';
@@ -213,7 +213,7 @@ export const motivoNoBuscarSector = (mundo: Mundo, sector: Sector): string | nul
 /** Que tu candidatura pase la primera criba. */
 export function probabilidadLlamada(mundo: Mundo, oferta: Oferta): number {
   const o = oficioPorId(oferta.oficio), falta = Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)), edad = edadDe(mundo, protagonista(mundo));
-  return limitar(0.93 - falta * 0.12 - nivelQueFalta(mundo, o) / 45 - (oferta.aspirantes - 10) / 240 + mundo.datos.carrera.prestigio / 420 + valorFormacion(mundo, o) * 0.6 - faltaIdioma(mundo) * 0.15 - Math.max(0, edad - 52) * 0.012 - antecedentesDe(mundo).reduce((n, a) => Math.max(n, a.gravedad * 0.14), 0), 0.04, 0.97);
+  return limitar(0.93 - falta * 0.12 - nivelQueFalta(mundo, o) / 45 - (oferta.aspirantes - 10) / 240 + mundo.datos.carrera.prestigio / 420 + valorFormacion(mundo, o) * 0.6 - faltaIdiomaEn(mundo, o) * 0.15 - Math.max(0, edad - 52) * 0.012 - antecedentesDe(mundo).reduce((n, a) => Math.max(n, a.gravedad * 0.14), 0), 0.04, 0.97);
 }
 /** Conoces a alguien que trabaja en el sector y puede hablar bien de ti. */
 export function contactoEn(mundo: Mundo, sector: Sector): string | null {
@@ -237,12 +237,19 @@ export function probabilidadEntrevista(mundo: Mundo, oferta: Oferta, estilo: Est
   return limitar(
     (oferta.jornada === 'completa' ? 0.25 : 0.4) + mundo.datos.carrera.prestigio / 900 + (contactoEn(mundo, o.sector) ? 0.06 : 0) - Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)) * 0.05 + estiloSuma + (o.titulos ? 0.1 : 0.06) + Math.min(0.22, experiencia * 0.05) + (atributos[o.atributo] - 50) / 260
     + (o.habilidad ? (soltura(c, o.habilidad) - 16) / 420 : 0) + porRasgos(mundo, yo, 'entrevista') + (aparienciaDe(mundo, yo) - 50) / 900 + (atributos.social - 50) / 900
-    - (mundo.datos.ocupaciones.paroPais - 12) / (mundo.datos.ocupaciones.paroPais > 20 ? 90 : 60) - (oferta.puesto > 0 ? 0.08 : 0) + porReputacion(mundo) + (o.sector === 'arte' || o.sector === 'comunicacion' ? porFama(mundo) * 1.2 : 0) + valorFormacion(mundo, o) - faltaIdioma(mundo) * (o.titulos || RANGO[o.nivel] >= 2 ? 0.32 : 0.16) + efectoMundo(mundo, 'empleo') + empleoEnSector(mundo, o.sector), 0.05, 0.93);
+    - (mundo.datos.ocupaciones.paroPais - 12) / (mundo.datos.ocupaciones.paroPais > 20 ? 90 : 60) - (oferta.puesto > 0 ? 0.08 : 0) + porReputacion(mundo) + (o.sector === 'arte' || o.sector === 'comunicacion' ? porFama(mundo) * 1.2 : 0) + valorFormacion(mundo, o) - faltaIdiomaEn(mundo, o) * (o.titulos || RANGO[o.nivel] >= 2 ? 0.32 : 0.16) + efectoMundo(mundo, 'empleo') + empleoEnSector(mundo, o.sector), 0.05, 0.93);
 }
 
-/** Las profesiones con título obligatorio exigen entenderse bien. */
+/** Las profesiones con título obligatorio exigen entenderse bien: en el idioma del país o en inglés, según el trabajo. */
 export const motivoIdioma = (mundo: Mundo, oferta: Pick<Oferta, 'oficio'>): string | null =>
-  oficioPorId(oferta.oficio).titulos && dominioAqui(mundo) < PERMISOS.idiomaRegulado ? `Para este puesto piden hablar bien ${paisDe(mundo).idioma}` : null;
+  idiomaQuePiden(mundo, protagonista(mundo).paisId, oficioPorId(oferta.oficio));
+/** Cómo te las arreglas con el idioma en esa oferta, si no hablas bien el del país. */
+export function notaIdioma(mundo: Mundo, oferta: Pick<Oferta, 'oficio'>): { texto: string; bien: boolean } | null {
+  const o = oficioPorId(oferta.oficio), { idioma, id } = paisDe(mundo), aqui = dominioAqui(mundo), entiendes = entiendesEn(mundo, id, o);
+  if (aqui >= 75 || motivoIdioma(mundo, oferta)) return null;
+  if (entiendes <= aqui || entiendes < 45) return { texto: `No hablar bien ${idioma} te quita posibilidades`, bien: false };
+  return { texto: entiendes > sinHablar(o) ? 'Aquí te sirve tu inglés' : `Se puede hacer sin hablar bien ${idioma}`, bien: true };
+}
 
 /** Oficios para los que podrían llamarte. La experiencia abre puertas en lo que ya sabes hacer. */
 export function posiblesOficios(mundo: Mundo, sector?: Sector): { o: Oficio; peso: number }[] {

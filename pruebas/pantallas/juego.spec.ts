@@ -1427,7 +1427,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await abrirPartida(page, 'colegial');
   await ir(page, 'Actividades');
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
-  await expect(ciudad.getByRole('button')).toHaveCount(14);
+  await expect(ciudad.getByRole('button')).toHaveCount(15);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
   await expect(page.getByRole('heading', { name: 'Casa de tu familia' })).toBeVisible();
   // Quien vive contigo se ve y se puede tocar.
@@ -2198,6 +2198,34 @@ test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page
   await expect(page.getByText(/Este año has comprado 50\.000/)).toBeVisible();
   await page.getByRole('heading', { name: 'Comprar seguidores' }).scrollIntoViewIfNeeded();
   await foto('1-bots');
+  await sinDesbordes(page);
+});
+
+test('la ficha de alguien enseña cómo es, con apariencia, inteligencia y humor', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  let amigo = '';
+  await abrirCon(page, 'con-cosas', (m) => { const id = amistades(m).find((x) => accionesCon(m, x).some((y) => y.id === 'finamistad') && (m.datos.vinculos.con[x]!.cercania ?? 0) >= 0)!; amigo = m.personas[id]!.nombre; m.datos.vinculos.con[id]!.cercania = 80; m.datos.sucesos.pendiente = null; });
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: /^Amigos/ }).first().click();
+  await page.getByRole('button', { name: new RegExp(amigo) }).first().click();
+  const como = page.locator('.cualidades');
+  for (const x of ['Apariencia', 'Inteligencia', 'Humor', 'Carisma', 'Disciplina', 'Físico']) await expect(como.getByText(x, { exact: true })).toBeVisible();
+  await como.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-046-3-como-es.png` });
+  await sinDesbordes(page);
+});
+
+test('los idiomas se estudian en su apartado', async ({ page }, info) => {
+  await abrirCon(page, 'con-cosas', (m) => { m.datos.sucesos.pendiente = null; m.datos.energia.valor = 100; m.datos.energia.veces = {}; m.datos.dinero.efectivo = 9000; delete m.datos.residencia.idiomas['japonés']; });
+  await ir(page, 'Actividades');
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-046-1-ciudad.png`, fullPage: true });
+  await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Idiomas' }).click();
+  await page.getByLabel('Qué idioma').selectOption('japonés');
+  await expect(page.getByText('Se habla en Japón.')).toBeVisible();
+  await page.getByRole('button', { name: 'Estudiar japonés por tu cuenta' }).click(); await cerrarCuadros(page);
+  await page.getByRole('button', { name: 'Hacer un curso de japonés' }).click(); await cerrarCuadros(page);
+  await expect(page.getByText(/Has hecho un curso de japonés/).first()).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-046-2-idiomas.png`, fullPage: true });
   await sinDesbordes(page);
 });
 

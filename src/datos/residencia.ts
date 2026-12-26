@@ -3,7 +3,6 @@ export const MUDANZA = {
   /** Transporte, billetes y papeles, en precios de España. Cada acompañante suma una parte. */
   coste: { mismo: 650, cerca: 1700, lejos: 3300 },
   porPersona: 0.45,
-  energia: { mismo: 15, cerca: 25, lejos: 32 },
   /** Cercanía que hace falta para que tu pareja lo deje todo y se vaya contigo. */
   pareja: { mismo: 48, cerca: 60, lejos: 66 },
   /** Si vuelve a su país, le cuesta mucho menos. */

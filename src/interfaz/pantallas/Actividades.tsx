@@ -14,6 +14,7 @@ import { Ciudad } from '../escenas/Ciudad';
 import { Casino } from './actividades/Casino';
 import { Compras } from './actividades/Compras';
 import { Concursos } from './actividades/Concursos';
+import { Idiomas } from './actividades/Idiomas';
 import { Justicia } from './actividades/Justicia';
 import { Mascotas } from './actividades/Mascotas';
 import { Energia, Fila, Gasto, propio } from './actividades/piezas';
@@ -29,10 +30,10 @@ import type { Descanso } from '../../datos/descanso';
 import { Estampa } from '../Estampa';
 import { DE_AFICION, DE_GRUPO_AFICION } from '../estampas/tablas';
 
-export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
+export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'idiomas' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
 /** Las que mueven dinero y no gastan energía. */
 const DE_DINERO: ParteActividades[] = ['casa', 'inversiones', 'loteria'];
-const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'deporte', 'viajes', 'casino', 'concursos'];
+const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'idiomas', 'deporte', 'viajes', 'casino', 'concursos'];
 export interface AccionesActividades {
   alDescansar: (id: Descanso) => void;
   alPracticar: (id: string) => void;
@@ -44,8 +45,9 @@ type Props = AccionesActividades & { mundo: Mundo };
 function Aficiones({ mundo, alPracticar }: Props) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
   const c = caracterDe(mundo, yo.id), { ocio } = mundo.datos;
-  const tuyas = tusAficiones(mundo);
-  const nuevas = AFICIONES.filter((a) => aparecido('aficion', a.id, mundo.anio) && !tuyas.includes(a) && edad >= a.edad[0] && edad <= a.edad[1]);
+  // Los idiomas tienen su propio apartado.
+  const tuyas = tusAficiones(mundo).filter((a) => a.id !== 'idiomas');
+  const nuevas = AFICIONES.filter((a) => aparecido('aficion', a.id, mundo.anio) && !tuyas.includes(a) && a.id !== 'idiomas' && edad >= a.edad[0] && edad <= a.edad[1]);
   const [grupo, setGrupo] = useState<FichaAficion['grupo']>('Cuerpo');
   const grupos = ['Cuerpo', 'Arte', 'Mente', 'Casa', 'Aire libre'] as const;
   // Cuánto falta para descubrirlo no se dice: lo rápido que se nota ya sería una pista.
@@ -114,7 +116,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

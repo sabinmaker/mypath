@@ -16,7 +16,9 @@ import { enMoneda } from '../../sistemas/textos';
 import { esFamilia, esMiPareja, vinculoCon } from '../../sistemas/vinculos';
 import { Campo, Eleccion } from '../Controles';
 import { Dialogo } from '../Dialogo';
-import { Medidor } from '../Medidor';
+import { Medidor, palabra } from '../Medidor';
+import { aparienciaDe } from '../../sistemas/apariencia';
+import { caracterDe, humorDe } from '../../sistemas/caracter';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 const lista = <K extends string>(x: Record<K, { nombre: string } | string>) => (Object.entries(x) as [K, { nombre: string } | string][]).map(([valor, y]) => ({ valor, nombre: typeof y === 'string' ? y : y.nombre }));
@@ -35,6 +37,31 @@ export function LoVuestro({ mundo, id }: { mundo: Mundo; id: string }) {
         <Medidor nombre="Respeto" valor={n(trato.respeto)} texto={nivel(trato.respeto, ['Perdido', 'Justo', 'Bueno', 'Mucho'])} />
       </div>
       <p className="nota">{trato.roce >= 55 ? 'Hay cosas graves sin perdonar.' : trato.roce >= 25 ? 'Quedan enfados sin resolver.' : trato.roce >= 8 ? 'Queda algún roce pequeño.' : 'No tenéis nada pendiente.'} {bloqueado(mundo, id) ? '' : trato.contacto >= 2 ? 'Os veis muy a menudo.' : trato.contacto >= 0.8 ? 'Os veis de vez en cuando.' : 'Últimamente apenas os buscáis.'}</p>
+    </section>
+  );
+}
+
+/** Sus características, de 0 a 100. La apariencia está a la vista; lo demás se sabe al conocerse un poco. */
+export function SusCualidades({ mundo, id }: { mundo: Mundo; id: string }) {
+  const p = persona(mundo, id), edad = edadDe(mundo, p);
+  if (p.fallecimiento || edad < 4) return null;
+  const { atributos } = caracterDe(mundo, id), laConoces = vinculoCon(mundo, id)!.cercania >= 25 || esFamilia(mundo, id);
+  const dato = (nombre: string, n: number, palabras: [string, string, string, string]) => <Medidor key={nombre} nombre={nombre} valor={Math.round(n)} texto={palabra(n, palabras)} />;
+  const NIVEL: [string, string, string, string] = ['Muy alta', 'Alta', 'Media', 'Baja'], CUANTO: [string, string, string, string] = ['Muchísimo', 'Mucho', 'Lo normal', 'Poco'];
+  return (
+    <section>
+      <h3>Cómo es</h3>
+      <div className="medidores cualidades">
+        {dato('Apariencia', aparienciaDe(mundo, id), NIVEL)}
+        {laConoces && <>
+          {dato('Inteligencia', atributos.inteligencia, NIVEL)}
+          {dato('Humor', humorDe(mundo, id), CUANTO)}
+          {dato('Carisma', atributos.carisma, CUANTO)}
+          {dato('Disciplina', atributos.disciplina, NIVEL)}
+          {dato('Físico', atributos.fisico, NIVEL)}
+        </>}
+      </div>
+      {!laConoces && <p className="nota">Lo demás lo sabrás cuando os conozcáis un poco más.</p>}
     </section>
   );
 }
