@@ -7,7 +7,7 @@ import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { caracterDe, tieneRasgo } from './caracter';
 import { lineasAutonomo } from './autonomo';
 import { conviviente } from './dinero';
-import { fertilidad, madreBiologica, tenerHijo } from './familias';
+import { atrae, fertilidad, madreBiologica, tenerHijo } from './familias';
 import { graveDe } from './enfermedades';
 import { aqui, leyesDe, renta } from './lugar';
 import { elOtro, gemeloDe, hijosDe, parejaActual } from './parentesco';
@@ -40,6 +40,8 @@ declare module '../motor/tipos' {
   interface Eventos {
     'adopcion.solicitar': { edad: EdadAdopcion };
     'adopcion.cancelar': Record<string, never>;
+    /** Lo que puede traer una noche con alguien: un embarazo o una infección, según os cuidéis. */
+    'intimidad.riesgo': { con: string; sin: boolean };
   }
 }
 
@@ -327,7 +329,7 @@ export const descendencia: Sistema = {
         return nota('{persona} y tú habéis buscado un hijo este año. De momento, no ha llegado.', -4, false);
       }
       // Siempre es cosa de los dos: la otra persona puede decir que no.
-      const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : mundo.datos.caracter[id]!.atraccion === 'ambos' || mundo.datos.caracter[id]!.atraccion === (yo.sexo === 'hombre' ? 'hombres' : 'mujeres') ? limitar(0.02 + v.quimica / 220 + (v.cercania - 40) / 200, 0.03, 0.7) : 0;
+      const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : atrae(mundo, id, yo) ? limitar(0.02 + v.quimica / 220 + (v.cercania - 40) / 200, 0.03, 0.7) : 0;
       if (!azar.ocurre(quiere)) {
         if (!pareja) ctx.emitir('vinculo.cambia', { personaId: id, cercania: -3 });
         return nota(pareja ? '{persona} no tenía ganas. Habéis visto una película y se ha dormido en tu hombro.' : 'Le has propuesto a {persona} pasar la noche juntos. Ha preferido que no, y ahí ha quedado.', pareja ? 0 : -2);
@@ -335,8 +337,15 @@ export const descendencia: Sistema = {
       ctx.emitir('vinculo.cambia', { personaId: id, cercania: pareja ? 4 : 6 });
       ctx.emitir('persona.efecto', { personaId: id, felicidad: 3 });
       nota(pareja ? azar.elegir(['{persona} y tú os habéis buscado como al principio.', 'Una noche para {persona} y para ti, con los móviles en otra habitación.']) : aventura ? 'Has pasado la noche con {persona}. Has vuelto a casa con una excusa preparada.' : 'Has pasado la noche con {persona}. Ninguno de los dos tiene prisa por ponerle nombre.', 4);
-      const sin = paso === 'intimidadSin';
-      if (sin && !pareja && azar.ocurre(0.07)) { ctx.emitir('persona.efecto', { personaId: yo.id, salud: -3 }); nota('Un análisis ha confirmado una infección de transmisión sexual. Con tratamiento, se ha quedado en un susto.', -5, false); }
+      ctx.emitir('intimidad.riesgo', { con: id, sin: paso === 'intimidadSin' });
+      if (!pareja && !aventura) ctx.emitir('lio.pasa', { con: id });
+    },
+
+    /** Lo que puede traer una noche. */
+    'intimidad.riesgo'(ctx, { con: id, sin }) {
+      const { mundo, azar } = ctx, yo = protagonista(mundo), otro = persona(mundo, id), pareja = esMiPareja(mundo, id), madre = madreBiologica(yo, otro), fertil = madre && !datos(mundo).embarazo && edadDe(mundo, madre) <= 46 ? fertilidad(edadDe(mundo, madre)) : 0;
+      const nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, tipo: 'amor', personas: [id], menor: false }); ctx.emitir('persona.efecto', { personaId: yo.id, felicidad }); };
+      if (sin && !pareja && azar.ocurre(0.07)) { ctx.emitir('persona.efecto', { personaId: yo.id, salud: -3 }); nota('Un análisis ha confirmado una infección de transmisión sexual. Con tratamiento, se ha quedado en un susto.', -5); }
       if (madre && azar.ocurre(fertil * (sin ? 0.35 : 0.012))) anunciar(ctx, madre, otro, false);
     },
 

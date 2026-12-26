@@ -7,7 +7,7 @@ import { atrae, avanzarPareja, crearSuegros, madreBiologica, puedenCasarse, term
 import { paisPorId } from '../datos/paises';
 import { aqui } from './lugar';
 import { netoDe, rentaFamiliar } from './ocupaciones';
-import { elOtro, esEx, parejaActual } from './parentesco';
+import { elOtro, esEx, fuePadrastro, parejaActual } from './parentesco';
 import { encaje } from './preferencias';
 import { lejosDeTi } from './residencia';
 import { limitar } from './salud';
@@ -29,6 +29,8 @@ declare module '../motor/tipos' {
       separados: { con: string; desde: number } | null;
       /** Una aventura tuya. */
       tuya: { con: string; desde: number } | null;
+      /** Un lío de una noche, o una regla que te has saltado, que tu pareja no sabe. */
+      lio?: { con: string; desde: number };
       /** Una aventura de tu pareja. No se te cuenta: solo se nota. */
       suya: { desde: number; pistas: number } | null;
       bloqueados: string[];
@@ -48,6 +50,8 @@ declare module '../motor/tipos' {
 const libre = (mundo: Mundo) => ({ prometidos: null, boda: null, acuerdo: { gastos: 'proporcional' as const, tareas: 'mitad' as const }, separados: null, tuya: null, suya: null, bloqueados: mundo.datos.romance?.bloqueados ?? [] });
 export const bloqueado = (mundo: Mundo, id: string) => !!mundo.datos.romance?.bloqueados.includes(id);
 export const miPareja = (mundo: Mundo) => { const p = parejaActual(mundo, mundo.protagonistaId); return p && { p, id: elOtro(p, mundo.protagonistaId) }; };
+/** Si vuestra relación es abierta y con quien estás ahora. */
+export const abierta = (mundo: Mundo): boolean => { const a = mundo.datos.acuerdos?.abierta; return !!a && miPareja(mundo)?.id === a.con; };
 const adultos = (mundo: Mundo, id: string) => Math.min(edadDe(mundo, protagonista(mundo)), edadDe(mundo, persona(mundo, id))) >= 18;
 
 // ---------- Lo que se puede hacer ----------
@@ -62,7 +66,7 @@ export function pasosPareja(mundo: Mundo, id: string): string[] {
     if (!otro.progenitores.length && edadDe(mundo, otro) <= 60) pasos.push('suegros');
     pasos.push('intimidad');
     if (!mundo.datos.descendencia.embarazo && madreBiologica(yo, otro) && edadDe(mundo, madreBiologica(yo, otro)!) <= 46) { pasos.push('intimidadSin'); if (p.tipo !== 'noviazgo') pasos.push('hijo'); }
-    if (r.tuya) pasos.push('confesar');
+    if (r.tuya || r.lio) pasos.push('confesar');
     if (p.tipo !== 'noviazgo') pasos.push('separarse');
   }
   return [...pasos, 'romper'];
@@ -71,11 +75,11 @@ export function pasosPareja(mundo: Mundo, id: string): string[] {
 /** Pasos con quien no es tu pareja ni tu familia. */
 export function pasosRomance(mundo: Mundo, id: string): string[] {
   const v = vinculoCon(mundo, id)!, r = mundo.datos.romance, mia = miPareja(mundo), ex = esEx(mundo, id), pasos: string[] = [];
-  const respeta = !esAutoridad(v) && !v.enemistad;
+  const respeta = !esAutoridad(v) && !v.enemistad && !fuePadrastro(mundo, id, mundo.protagonistaId), libres = abierta(mundo);
   if (r.tuya?.con === id) pasos.push('intimidad', ...(mundo.datos.descendencia.embarazo || !madreBiologica(protagonista(mundo), persona(mundo, id)) ? [] : ['intimidadSin']), 'dejaraventura');
   else if (adultos(mundo, id) && respeta && v.cercania >= (ex ? 30 : 45)) {
-    if (mia && !r.separados && !r.tuya) pasos.push('aventura');
-    if (!mia && !conPareja(mundo, id)) pasos.push('intimidad');
+    if (mia && !libres && !r.separados && !r.tuya) pasos.push('aventura');
+    if ((!mia || libres) && !conPareja(mundo, id)) pasos.push('intimidad');
   }
   if (ex && !mia && !conPareja(mundo, id) && v.cercania >= 25 && !v.enemistad) pasos.push('volver');
   if (ex || v.enemistad) pasos.push('bloquear');
@@ -124,6 +128,7 @@ function perdona(mundo: Mundo, id: string, extra: number): number {
 function teDescubre(ctx: Contexto, id: string, extra: number, texto: string) {
   const { mundo, azar } = ctx, mia = miPareja(mundo), v = vinculoCon(mundo, id);
   mundo.datos.romance.tuya = null;
+  delete mundo.datos.romance.lio;
   if (!mia || mia.id !== id || !v) return;
   ctx.emitir('persona.efecto', { personaId: id, felicidad: -16 });
   ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'amor', personas: [id] });
@@ -135,9 +140,9 @@ function teDescubre(ctx: Contexto, id: string, extra: number, texto: string) {
   separarse(ctx, id, '{persona} ha hecho una maleta. Necesita tiempo para saber si puede volver a mirarte igual.');
 }
 /** Tu pareja se entera de lo tuyo con esa persona. Si no la tienes, o es la misma, no pasa nada. */
-export function descubrirAventura(ctx: Contexto, con: string, texto: string) {
+export function descubrirAventura(ctx: Contexto, con: string, texto: string, extra = -0.05) {
   const mia = miPareja(ctx.mundo);
-  if (mia && mia.id !== con) teDescubre(ctx, mia.id, -0.05, texto);
+  if (mia && mia.id !== con) teDescubre(ctx, mia.id, extra, texto);
 }
 function separarse(ctx: Contexto, id: string, texto: string) {
   ctx.mundo.datos.romance.separados = { con: id, desde: ctx.mundo.anio };
@@ -161,6 +166,7 @@ export const romance: Sistema = {
   olvida({ mundo: { datos: { romance: r } } }, id) {
     r.bloqueados = r.bloqueados.filter((x) => x !== id);
     if (r.tuya?.con === id) r.tuya = null;
+    if (r.lio?.con === id) delete r.lio;
   },
 
   anual(ctx) {
@@ -204,6 +210,12 @@ export const romance: Sistema = {
       if (!mundo.personas[r.tuya.con] || persona(mundo, r.tuya.con).fallecimiento) r.tuya = null;
       else if (azar.ocurre(conSuerte(mundo, limitar(0.2 * celos(mundo, id) + (mundo.anio - r.tuya.desde) * 0.05, 0.05, 0.6), -0.15))) return teDescubre(ctx, id, 0, `{persona} lo ha descubierto: sabe lo tuyo con ${persona(mundo, r.tuya.con).nombre}.`);
     }
+    // Lo de una noche se olvida con los años, si antes no lo cuenta nadie.
+    if (r.lio && mundo.anio > r.lio.desde) {
+      const otra = mundo.personas[r.lio.con]?.nombre ?? 'otra persona';
+      if (azar.ocurre(conSuerte(mundo, limitar(0.14 * celos(mundo, id), 0.04, 0.4), -0.15))) return teDescubre(ctx, id, 0.06, `{persona} se ha enterado de lo tuyo de una noche con ${otra}. Se lo ha contado alguien que os vio.`);
+      if (mundo.anio - r.lio.desde >= 5) delete r.lio;
+    }
     if (r.suya) {
       const s = azar.decimal();
       if (s < 0.12) { r.suya = null; nota('{persona} se ha enamorado de otra persona. Te lo ha dicho en la cocina, sin sentarse.'); return terminarPareja(ctx, p, 'ruptura'); }
@@ -212,7 +224,7 @@ export const romance: Sistema = {
       if (s < 0.68) { ctx.emitir('vinculo.cambia', { personaId: id, cercania: -2, suceso: true }); return nota(azar.elegir(PISTAS)); }
       return sospechar(ctx, id);
     }
-    if (azar.ocurre(tentacion(mundo, id))) r.suya = { desde: mundo.anio, pistas: 0 };
+    if (!abierta(mundo) && azar.ocurre(tentacion(mundo, id))) r.suya = { desde: mundo.anio, pistas: 0 };
     else if (v.trato.confianza < 70 && azar.ocurre(0.018 * celos(mundo, yo.id))) sospechar(ctx, id);
   },
 

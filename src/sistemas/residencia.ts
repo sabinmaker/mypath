@@ -378,13 +378,13 @@ export const residencia: Sistema = {
       if (ciudad.propia && !datos(mundo).propias.includes(ciudadId)) datos(mundo).propias.push(ciudadId);
       hacer(ctx, BUSCAR);
       const { nivel, titulos } = tusTitulos(mundo), t = mundo.datos.trabajo, regulado = dominio(mundo, pais.idioma) >= PERMISOS.idiomaRegulado;
-      const posibles = OFICIOS.filter((o) => !o.oposicion && !o.aparte && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edadDe(mundo, protagonista(mundo)) < o.hasta - 4) && (regulado || !o.titulos)).map((o) => ({ o, peso: encaje(o, nivel, titulos) * (1 + Math.min(8, (t.experiencia[o.id] ?? 0) * 2)) })).filter((x) => x.peso > 0);
+      const posibles = OFICIOS.filter((o) => !o.oposicion && !o.aparte && o.id !== 'exotico' && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edadDe(mundo, protagonista(mundo)) < o.hasta - 4) && (regulado || !o.titulos)).map((o) => ({ o, peso: encaje(o, nivel, titulos) * (1 + Math.min(8, (t.experiencia[o.id] ?? 0) * 2)) })).filter((x) => x.peso > 0);
       if (!posibles.length || !azar.ocurre(conSuerte(mundo, probabilidadFuera(mundo, ciudadId)))) {
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -2 });
         return ctx.emitir('diario.anotar', { texto: `Has buscado trabajo en ${ciudad.nombre} desde aquí. Tres entrevistas por videollamada, dos con mala conexión y ninguna oferta.`, menor: true });
       }
       const { o } = azar.elegirPorPeso(posibles), alcanzado = Math.max(0, ...t.historial.filter((h) => h.oficio === o.id).map((h) => h.puesto), t.empleo?.oficio === o.id ? t.empleo.puesto : 0);
-      const puesto = Math.min(alcanzado, o.puestos.length - 1), empresa = `${azar.elegir<string>(SECTORES[o.sector].empresas)} ${nombreLocal(azar, pais)}`;
+      const puesto = Math.min(alcanzado, o.puestos.length - 1), empresa = `${azar.elegir<string>(o.empresas ?? SECTORES[o.sector].empresas)} ${nombreLocal(azar, pais)}`;
       const sueldo = sueldoDe(azar, o, puesto, pais, ciudad);
       datos(mundo).oferta = { ciudadId, oficio: o.id, puesto, empresa, sueldo, hasta: mundo.anio + 1 };
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 4 });

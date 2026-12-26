@@ -809,6 +809,27 @@ Pedido por el usuario. Al terminar el instituto, y otra vez antes de un máster,
 ### D-190. Sin romance con quien fue pareja de tus padres
 Fallo corregido. Quien es o fue pareja de tu padre o tu madre no puede ser tu pareja, ni al revés. También se corrige que una pareja empezara a convivir viviendo en dos ciudades.
 
+### D-191. Lío de una noche
+Pedido por el usuario. Va dentro de las tentaciones de fiesta, con alguien adulto, libre y que se atrae contigo. A la mañana siguiente se decide si sigue, si queda ahí o si se cuenta. Con pareja es una infidelidad: puede descubrirse durante cinco años o confesarse. Se cuenta en una frase, sin detalles.
+
+### D-192. Proponer un trío
+Pedido por el usuario. Solo entre adultos. Si tu pareja acepta, puede uniros, quedar en anécdota o traer algo en los años siguientes: celos, mensajes, sentimientos, repetir o que se sepa. Si lo rechaza, baja la relación, hay discusión y podéis dejarlo. Se puede proponer cada dos años. La tercera persona también puede negarse.
+
+### D-193. Relación abierta
+Pedido por el usuario. Funciona igual que el trío, y tu pareja también puede proponerla, pocas veces. Se elige una regla: contarlo todo, no preguntar o con nadie conocido. Saltársela cuenta como infidelidad. Se puede cerrar cuando quieras.
+
+### D-194. Celos por una amistad
+Pedido por el usuario, «pero que no ocurra siempre». Hace falta una amistad muy cercana que pudiera gustarte. La probabilidad anual ronda el 5 %, sube si tu pareja es desconfiada y baja si es tranquila. Después descansa seis años.
+
+### D-195. Dinero prestado que no vuelve
+Pedido por el usuario. Al vencer un préstamo sin pagar se decide: pedírselo, darle más tiempo una sola vez, perdonarlo, contarlo delante de todos o dejar de hablarle.
+
+### D-196. Bailarín o bailarina exótica
+Pedido por el usuario. Desde los 18 años para cualquiera, y no existe donde las normas prohíben la música, el alcohol o los partidos. Sale en las ofertas o con una prueba. Tiene nombre artístico, público, números de cuatro estilos, noches grandes, despedidas, clientes, compañeros, normas propias y contarlo en casa. Nunca se describe lo que pasa en escena.
+
+### D-197. Sin noches con quien fue pareja de tus padres
+Fallo corregido. Quedaba un hueco de D-190.
+
 ## Pendientes
 
 ### P-10. Secretos e inquilinos

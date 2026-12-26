@@ -58,7 +58,8 @@ it('una amistad abandonada se acaba con una conversación, y solo una vez', () =
   expect(fin.datos.diario.at(-1)!.texto).toMatch(/habéis dejado de ser amig[oa]s/);
   expect(pasar(fin, 'vinculos', new RegExp(`^fin:${id}$`), 5)).toBeNull();
   expect(vinculoCon(decidir(n, 'reprochar'), id)!.enemistad).toBe(true);
-  // Pedir perdón casi nunca basta, pero a veces sí.
+  // Pedir perdón casi nunca basta, pero a veces sí. Con un trato corriente, sin depender de quién haya tocado.
+  Object.assign(vinculoCon(n, id)!.trato, { confianza: 60, roce: 5 }); delete vinculoCon(n, id)!.enemistad;
   const veces = Array.from({ length: 60 }, (_, i) => { const c = structuredClone(n); c.azar += i * 7919; return vinculoCon(decidir(c, 'arreglar'), id)!.fin === undefined; }).filter(Boolean).length;
   expect(veces).toBeGreaterThan(0); expect(veces).toBeLessThan(35);
 });

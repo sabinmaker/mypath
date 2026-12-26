@@ -66,11 +66,15 @@ export interface Oficio {
   experiencia?: number;
   /** Edad a la que el cuerpo dice basta. */
   hasta?: number;
+  /** Edad mínima, si es más que la de trabajar. */
+  desde?: number;
+  /** Dónde se trabaja de esto, si no es en las empresas de su sector. */
+  empresas?: string[];
   /** No se busca en las ofertas: se entra desde su propio apartado. */
   aparte?: 'ejercito' | 'politica' | 'deporte' | 'mision';
 }
 
-type Extra = Partial<Pick<Oficio, 'habilidad' | 'peso' | 'oposicion' | 'parcial' | 'turno' | 'horas' | 'viaja' | 'gusto' | 'exige' | 'experiencia' | 'hasta' | 'aparte'>>;
+type Extra = Partial<Pick<Oficio, 'habilidad' | 'peso' | 'oposicion' | 'parcial' | 'turno' | 'horas' | 'viaja' | 'gusto' | 'exige' | 'experiencia' | 'hasta' | 'desde' | 'empresas' | 'aparte'>>;
 type Letra = 'i' | 'c' | 'd' | 'r' | 'f' | 's';
 const A: Record<Letra, Atributo> = { i: 'inteligencia', c: 'carisma', d: 'disciplina', r: 'creatividad', f: 'fisico', s: 'social' };
 
@@ -216,6 +220,7 @@ export const OFICIOS: Oficio[] = [
   oficio('musico', 'arte', 'sin', 'Músic[o|a] de sesión 17500 > Músic[o|a] profesional 26000 > Solista 45000 > Estrella de la música 140000', 'r', 2, { habilidad: 'musica', exige: 36, turno: 'fines', viaja: true, gusto: 3, peso: 0.35 }),
   oficio('actor', 'arte', 'sin', 'Figurante 17100 > Act[or|riz] de reparto 25500 > Act[or|riz] protagonista 58000 > Estrella de cine 180000', 'c', 2, { habilidad: 'teatro', exige: 36, turno: 'fines', viaja: true, gusto: 3, peso: 0.35 }),
   oficio('bailarin', 'arte', 'sin', 'Bailar[ín|ina] de cuerpo 18000 > Solista de danza 27500 > Primer[|a] bailar[ín|ina] 44000', 'f', 2, { habilidad: 'deporte', exige: 36, hasta: 42, viaja: true, gusto: 3, peso: 0.15 }),
+  oficio('exotico', 'arte', 'sin', 'Bailar[ín|ina] exótic[o|a] 19500 > Bailar[ín|ina] exótic[o|a] principal 30000 > Estrella de la sala 47000', 'f', 2, { habilidad: 'deporte', desde: 18, hasta: 46, turno: 'noches', gusto: 1, peso: 0.12, empresas: ['Sala', 'Club', 'Cabaret'] }),
   oficio('artista', 'arte', 'sin', 'Artista emergente 17100 > Artista con galería 27000 > Artista reconocid[o|a] 62000', 'r', 1, { habilidad: 'dibujo', exige: 38, turno: 'flexible', gusto: 3, peso: 0.25 }),
   oficio('escritor', 'arte', 'sin', 'Escritor[|a] novel 17100 > Novelista 28000 > Autor[|a] de éxito 85000', 'r', 1, { habilidad: 'escritura', exige: 38, turno: 'flexible', gusto: 3, peso: 0.25 }),
   oficio('comico', 'arte', 'sin', 'Cómic[o|a] de sala pequeña 17100 > Humorista 29000 > Presentador[|a] de televisión 78000', 'c', 2, { habilidad: 'teatro', exige: 34, turno: 'fines', viaja: true, gusto: 3, peso: 0.2 }),

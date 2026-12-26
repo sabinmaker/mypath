@@ -52,6 +52,8 @@ const DELICADAS: Record<string, [titulo: string, detalle: string]> = {
   separarse: ['¿Daros un tiempo?', 'Seguiréis siendo pareja, pero cada uno en su casa. Puede arreglar las cosas o terminarlas.'],
   aventura: ['¿Tener una aventura con {n}?', 'Tu pareja puede descubrirlo, y no todas las parejas lo superan.'],
   confesar: ['¿Contárselo a {n}?', 'Le dolerá. Quizá lo perdone y quizá no, pero no lo sabrá por otra persona.'],
+  trio: ['¿Proponerle un trío a {n}?', 'Si acepta, puede uniros más, quedar en una anécdota o traer problemas. Si no le gusta la idea, habrá discusión y podéis dejarlo.'],
+  abrir: ['¿Proponerle a {n} abrir la relación?', 'Si acepta, pondréis una regla y saltársela contará como infidelidad. Si no quiere, habrá discusión y podéis dejarlo.'],
   bloquear: ['¿Bloquear a {n}?', 'No podrá escribirte ni aparecerá en tu vida. Lo puedes deshacer cuando quieras.'],
 };
 const CLASES: [AccionPosible['clase'], string][] = [['charla', 'Conversar'], ['juntos', 'Hacer algo juntos'], ['salir', 'Salir por ahí'], ['detalle', 'Tener un detalle'], ['cumplido', 'Hacerle un cumplido'], ['hijos', 'Como su familia'], ['roce', 'Malas maneras'], ['paso', 'Vuestra relación']];

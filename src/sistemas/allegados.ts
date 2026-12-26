@@ -27,7 +27,7 @@ function azarDe(p: Persona, anio: number) {
   for (const c of `${p.id}${p.nombre}${p.apellidos}${anio}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
   return new Azar({ azar: h | 0 });
 }
-const oficioCorriente = (azar: Azar) => azar.elegirPorPeso(OFICIOS.map((o) => ({ id: o.id, peso: o.peso * (o.oposicion ? 0.35 : o.titulos ? 0.7 : 1) }))).id;
+const oficioCorriente = (azar: Azar) => azar.elegirPorPeso(OFICIOS.filter((o) => o.id !== 'exotico').map((o) => ({ id: o.id, peso: o.peso * (o.oposicion ? 0.35 : o.titulos ? 0.7 : 1) }))).id;
 const comoPersona = (x: Pick<Allegado, 'apellidos' | 'cultura' | 'sexo'>) => x as Persona;
 
 /**

@@ -28,9 +28,11 @@ declare module '../motor/tipos' {
     propuestas: {
       actual: Actual | null;
       /** Lo que has aceptado y todavía no ha acabado. */
-      enCurso: { tipo: 'dinero' | 'alojamiento' | 'negocio'; personaId: string; importe: number; hasta: number; nombre?: string }[];
+      enCurso: { tipo: 'dinero' | 'alojamiento' | 'negocio'; personaId: string; importe: number; hasta: number; nombre?: string; /** Ya le diste una segunda oportunidad. */ otra?: true }[];
       /** Todo lo que te han pedido u ofrecido y lo que contestaste. */
       registro: { tipo: TipoPropuesta; personaId: string; anio: number; acepta: boolean }[];
+      /** Lo que alguien no te ha devuelto, mientras decides qué hacer. */
+      deuda?: { personaId: string; importe: number; otra?: true };
       /** El último año en que pediste dinero a cada persona. */
       pedidos: Record<string, number>;
     };
@@ -192,6 +194,45 @@ function plantear(ctx: Contexto, x: Actual) {
 }
 
 /** Lo que tiene que cumplirse con el tiempo: que te lo devuelvan, que se vaya de tu casa, que el negocio salga bien. */
+/** Tocaba devolverlo y no lo ha hecho: tú dices qué pesa más, el dinero o la amistad. */
+function noDevuelve(ctx: Contexto, { personaId, importe, otra }: { personaId: string; importe: number; otra?: true }) {
+  const { mundo, azar } = ctx, { nombre } = persona(mundo, personaId), cuanto = enMoneda(mundo, importe);
+  mundo.datos.propuestas.deuda = { personaId, importe, ...(otra && { otra }) };
+  ctx.emitir('decision.plantear', {
+    origen: 'prestamo', sucesoId: `deuda:${personaId}`, personaId, espera: true,
+    texto: otra ? `${nombre} tampoco te ha devuelto esta vez los ${cuanto}. Dice que el mes que viene, seguro.` : azar.elegir([`${nombre} te debe ${cuanto} y acaba de subir fotos de sus vacaciones.`, `Ha pasado la fecha y ${nombre} no te ha devuelto los ${cuanto}. Te has cruzado con sus zapatillas nuevas, y con ${nombre} dentro.`, `${nombre} tenía que devolverte ${cuanto}. Hoy te ha pedido que pagues tú el café.`]),
+    opciones: [
+      { id: 'reclamar', texto: 'Pedírselo a la cara', detalle: 'Puede incomodarle, y puede funcionar' }, ...(otra ? [] : [{ id: 'plazo', texto: 'Darle más tiempo', detalle: 'Un par de años más' }]),
+      { id: 'perdonar', texto: 'Perdonarle la deuda', detalle: 'No verás el dinero' }, { id: 'contarlo', texto: 'Contarlo delante de todos', detalle: 'Vergüenza asegurada' },
+      ...(esFamilia(mundo, personaId) || esMiPareja(mundo, personaId) ? [] : [{ id: 'cortar', texto: 'No volver a hablarle' }]),
+    ],
+  });
+}
+function resolverDeuda(ctx: Contexto, opcion: string) {
+  const { mundo, azar } = ctx, d = mundo.datos.propuestas, x = d.deuda, v = x && mundo.personas[x.personaId] && vinculoCon(mundo, x.personaId);
+  delete d.deuda;
+  if (!x || !v) return;
+  const { personaId, importe } = x, r = mundo.datos.riqueza[personaId], cuanto = enMoneda(mundo, importe), nota = (texto: string, cercania: number, felicidad: number) => {
+    ctx.emitir('diario.anotar', { texto, tipo: 'dinero', personas: [personaId], importante: true });
+    if (cercania) ctx.emitir('vinculo.cambia', { personaId, cercania, suceso: true });
+    ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad });
+  };
+  const cobrar = (parte: number) => { const n = Math.max(1, Math.round(importe * parte)); if (r) r.ahorros = Math.max(0, r.ahorros - n); ctx.emitir('dinero.mueve', { concepto: 'Préstamos a conocidos', importe: n }); return enMoneda(mundo, n); };
+  const puede = (r?.ahorros ?? 0) >= importe, paga = limitar((puede ? 0.55 : 0.2) + v.cercania / 400 + (tieneRasgo(mundo, personaId, 'responsable') ? 0.15 : 0) - (tieneRasgo(mundo, personaId, 'egoista') ? 0.2 : 0), 0.08, 0.85);
+  switch (opcion) {
+    case 'plazo': d.enCurso.push({ tipo: 'dinero', personaId, importe, hasta: mundo.anio + 2, otra: true }); return nota('Le has dado más tiempo a {persona}. Te lo ha agradecido tanto que casi te sientes mal por esperarlo.', 9, -1);
+    case 'perdonar': tocar(v.trato, { confianza: 8, respeto: 4 }); return nota(`Le has perdonado los ${cuanto} a {persona}. Se le han quitado diez años de encima, y a ti un peso.`, 15, 1);
+    case 'reclamar':
+      if (azar.ocurre(paga)) return nota(`Se lo has pedido a {persona} a la cara. Se ha puesto roj<o|a> y te ha devuelto los ${cobrar(1)} esa misma tarde.`, -1, 4);
+      tocar(v.trato, { roce: 12 });
+      return azar.ocurre(0.45) ? nota(`Se lo has pedido a {persona}. Te ha dado ${cobrar(0.5)} y ha dicho que con eso estáis en paz.`, -6, -2) : nota('Se lo has pedido a {persona}. Te ha dicho que parece mentira que le hables de dinero.', -10, -4);
+    case 'contarlo':
+      ctx.emitir('reputacion.cambia', { puntos: -1 }); tocar(v.trato, { roce: 25, confianza: -15 });
+      return azar.ocurre(Math.min(0.92, paga + 0.25)) ? nota(`Lo has contado delante de todos. {persona} te ha dejado ${cobrar(1)} en la mesa y se ha ido sin despedirse.`, -24, 0) : nota('Lo has contado delante de todos. {persona} ha dicho que era mentira, y la mitad no sabe a quién creer.', -28, -5);
+    case 'cortar': v.distante = true; v.cercania = Math.min(v.cercania, 12); return nota(`Has dejado de hablarte con {persona}. Te ha costado ${cuanto} saber cómo era.`, 0, -5);
+  }
+}
+
 function vencer(ctx: Contexto, x: Mundo['datos']['propuestas']['enCurso'][number]) {
   const { mundo, azar } = ctx, d = mundo.datos.propuestas, p = mundo.personas[x.personaId], v = vinculoCon(mundo, x.personaId);
   d.enCurso = d.enCurso.filter((y) => y !== x);
@@ -205,7 +246,10 @@ function vencer(ctx: Contexto, x: Mundo['datos']['propuestas']['enCurso'][number
   };
   if (x.tipo === 'dinero') {
     const cumple = limitar(0.52 + c.atributos[ATRIBUTO_CONFIANZA] / 220 + v.cercania / 320 - (e?.estado === 'paro' ? 0.25 : 0) - (r?.deudas ? 0.2 : 0), 0.1, 0.96);
-    if (!azar.ocurre(cumple)) return contar(`{persona} no te ha devuelto los ${enMoneda(mundo, x.importe)}, y cambia de tema cada vez que sale el asunto.`, -16, -5, false);
+    if (!azar.ocurre(cumple)) {
+      contar(`{persona} no te ha devuelto los ${enMoneda(mundo, x.importe)}, y cambia de tema cada vez que sale el asunto.`, d.deuda ? -16 : -8, -5, false);
+      return d.deuda ? undefined : noDevuelve(ctx, x);
+    }
     if (r) r.ahorros = Math.max(0, r.ahorros - x.importe);
     ctx.emitir('dinero.mueve', { concepto: 'Préstamos a conocidos', importe: x.importe });
     return contar(`{persona} te ha devuelto los ${enMoneda(mundo, x.importe)} que le prestaste.`, 6, 3, true);
@@ -328,6 +372,7 @@ export const propuestas: Sistema = {
   olvida({ mundo: { datos: { propuestas: d } } }, id) {
     d.enCurso = d.enCurso.filter((x) => x.personaId !== id);
     if (d.actual?.personaId === id) d.actual = null;
+    if (d.deuda?.personaId === id) delete d.deuda;
     delete d.pedidos[id];
   },
 
@@ -389,6 +434,7 @@ export const propuestas: Sistema = {
       decir(azar.elegir(frases), regalo ? 1 : -2);
     },
     'decision.respondida'(ctx, { origen, opcionId }) {
+      if (origen === 'prestamo') return resolverDeuda(ctx, opcionId);
       const d = ctx.mundo.datos.propuestas, x = d.actual;
       if (origen !== 'propuestas' || !x) return;
       d.actual = null;
@@ -404,6 +450,6 @@ export const propuestas: Sistema = {
       ctx.emitir('propuesta.respondida', { personaId: x.personaId, tipo: x.tipo, acepta });
     },
     /** Lo prestado a quien muere no vuelve. */
-    'persona.fallece': ({ mundo: { datos: { propuestas: d } } }, { personaId }) => void (d.enCurso = d.enCurso.filter((x) => x.personaId !== personaId)),
+    'persona.fallece': ({ mundo: { datos: { propuestas: d } } }, { personaId }) => { d.enCurso = d.enCurso.filter((x) => x.personaId !== personaId); if (d.deuda?.personaId === personaId) delete d.deuda; },
   },
 };

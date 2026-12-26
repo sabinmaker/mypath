@@ -27,6 +27,8 @@ export interface Noche {
   lances: string[];
   /** Cuántos quedan por vivir. */
   quedan: number;
+  /** Te has ido con alguien: no vuelves a casa con los demás. */
+  fuera?: true;
 }
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -135,7 +137,7 @@ function vivir(ctx: Contexto) {
 function volver(ctx: Contexto) {
   const { mundo } = ctx, n = mundo.datos.noches.actual!, taxi = aqui(mundo, 18);
   n.paso = 'vuelta';
-  if (!n.copas || !adulta(mundo) || !seMueveRapido(mundo)) return ctx.emitir('noche.termina', {});
+  if (n.fuera || !n.copas || !adulta(mundo) || !seMueveRapido(mundo)) return ctx.emitir('noche.termina', {});
   plantear(ctx, 'vuelta', 'Se acaba la noche. Has venido en tu coche y has bebido.', [
     { id: 'taxi', texto: 'Pedir un taxi', detalle: enMoneda(mundo, taxi), ...falta(mundo, taxi) },
     { id: 'andando', texto: 'Volver andando', detalle: 'Está lejos, pero despeja' },

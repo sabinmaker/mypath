@@ -111,7 +111,7 @@ function trazarPlan({ mundo, azar }: Contexto, p: Persona, { potencial }: Caract
 
 /** Un nombre de empresa del sector. En el servicio público, la Administración. */
 function empresaDe({ azar, mundo }: Contexto, o: Oficio, p: Persona): string {
-  const nombres: string[] = SECTORES[o.sector].empresas;
+  const nombres: string[] = o.empresas ?? SECTORES[o.sector].empresas;
   if (o.aparte && o.aparte !== 'deporte') return o.aparte === 'ejercito' ? 'las Fuerzas Armadas' : 'las instituciones';
   return nombres.length && !o.oposicion ? `${azar.elegir(nombres)} ${nombreLocal(azar, suPais(mundo, p))}` : 'la Administración';
 }

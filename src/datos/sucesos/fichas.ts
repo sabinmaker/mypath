@@ -91,7 +91,7 @@ export interface Efecto {
   /** Concepto e importe en precios de España; negativo si lo pagas tú. */
   dinero?: [string, number];
   rendimiento?: number;
-  romance?: 'empezar' | 'casarse' | 'romper';
+  romance?: 'empezar' | 'casarse' | 'romper' | /** Os vais juntos de la fiesta. */ 'noche';
   /** Empieza o aumenta una dependencia, o la deja. */
   adiccion?: [Adiccion, number];
   supera?: Adiccion;
@@ -99,6 +99,8 @@ export interface Efecto {
   mascota?: Especie;
   /** Presenta a alguien nuevo, con esa cercanía, que pasa a ser `{persona}`. */
   conoce?: number;
+  /** Con `conoce`: alguien sin pareja que te gusta y a quien le gustas. */
+  flechazo?: true;
 }
 
 export interface Resultado extends Efecto {

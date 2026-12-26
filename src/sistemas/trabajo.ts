@@ -254,7 +254,7 @@ export function posiblesOficios(mundo: Mundo, sector?: Sector): { o: Oficio; pes
 /** Hasta dónde has llegado en un oficio. */
 const alcanzado = (mundo: Mundo, id: string) => { const { historial, empleo } = mundo.datos.trabajo; return Math.max(-1, ...historial.filter((h) => h.oficio === id).map((h) => h.puesto), empleo?.oficio === id ? empleo.puesto : -1); };
 /** Una empresa inventada del sector. */
-export const empresaDel = (ctx: Contexto, o: Oficio): string => { const nombres: string[] = SECTORES[o.sector].empresas; return nombres.length ? `${ctx.azar.elegir(nombres)} ${nombreLocal(ctx.azar, paisDe(ctx.mundo))}` : 'Administración General'; };
+export const empresaDel = (ctx: Contexto, o: Oficio): string => { const nombres: string[] = o.empresas ?? SECTORES[o.sector].empresas; return nombres.length ? `${ctx.azar.elegir(nombres)} ${nombreLocal(ctx.azar, paisDe(ctx.mundo))}` : 'Administración General'; };
 
 /** Lo menos que se puede pagar donde vives. */
 /** Lo que se paga de verdad: si una ley ha subido el mínimo, nada queda por debajo. */
@@ -342,7 +342,7 @@ const CON_CLIENTES = new Set<Sector>(['comercio', 'oficina', 'finanzas', 'derech
 function emplear(ctx: Contexto, { empresa, oficio }: MiEmpleo) {
   const { mundo } = ctx, { sector } = oficioPorId(oficio);
   // En un deporte individual, tu gente es quien te prepara y quien lleva tus asuntos.
-  const enDeporte = (papel: string) => (!COMPITEN.has(oficio) ? undefined : papel === 'jefe' ? ['entrenadorDeportivo'] : papel === 'directivo' ? ['representante'] : mundo.datos.atleta.individual ? ['representante', 'entrenador', 'fisioterapeuta', 'deportista'] : [oficio]);
+  const enDeporte = (papel: string) => (oficio === 'exotico' ? { trabajo: ['exotico', 'exotico', 'camarero', 'tecnicoSonido', 'vigilante'], jefe: ['camarero'], directivo: ['camarero'] }[papel] : !COMPITEN.has(oficio) ? undefined : papel === 'jefe' ? ['entrenadorDeportivo'] : papel === 'directivo' ? ['representante'] : mundo.datos.atleta.individual ? ['representante', 'entrenador', 'fisioterapeuta', 'deportista'] : [oficio]);
   for (const papel of ['directivo', 'jefe', 'trabajo'] as const) for (const id of conPapel(mundo, papel)) if (mundo.datos.ocupaciones.de[id]?.empleo?.empresa !== empresa) colocar(ctx, id, { ...(enDeporte(papel) && { oficios: enDeporte(papel)! }), empresa, sector, manda: papel === 'directivo' ? 'dirige' : papel === 'jefe' });
 }
 /** El equipo cambia poco a poco: quien se va, quien llega y quien acaba mandando. */

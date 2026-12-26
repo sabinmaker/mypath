@@ -16,14 +16,16 @@ export const SUCESOS_NOCHE: FichaSuceso[] = [
   ], n({ conoce: 36 })),
   elige('n-ligue', 18, 70, 'Llevas una hora bailando con {persona} y cada vez hay menos distancia.', [
     ['Dejaros llevar', [2, 'Os habéis besado en mitad de la pista. Al día siguiente habéis quedado sin ruido de fondo, y ha seguido gustándote.', { cercania: 26, felicidad: 10, romance: 'empezar' }], [2, 'Ha sido un beso muy bueno y nada más. Os habéis despedido con cariño.', { cercania: 8, felicidad: 5 }]],
+    ['Iros juntos', [3, 'Os habéis ido antes de que encendieran las luces.', { cercania: 8, felicidad: 7, romance: 'noche' }], [1, 'En la puerta ha pedido un taxi para una persona. Buenas noches.', { felicidad: -2 }]],
     ['Proponerle un café otro día', [2, 'Ha dicho que sí antes de que terminaras la frase.', { cercania: 20, felicidad: 7 }], [1, 'El café nunca llega a tener fecha.', { cercania: 2, felicidad: -1 }]],
     ['Despedirte', [1, 'Has preferido irte con buen sabor de boca.', { felicidad: 1 }]],
-  ], n({ conoce: 44, si: 'sinPareja' })),
+  ], n({ conoce: 44, flechazo: true, si: 'sinPareja' })),
   elige('n-tentacion', 18, 70, '{persona} no te quita ojo en toda la noche. Tu pareja no está aquí.', [
     ['Decirle que tienes pareja', [1, 'Se ha disculpado y habéis acabado hablando de vuestras vidas.', { felicidad: 2, caracter: ['leal', 1] }]],
     ['Tontear un poco', [2, 'No ha pasado de ahí, pero has vuelto a casa sin hacer ruido.', { felicidad: 2, deja: 'secreto' }], [1, 'Alguien os ha visto. El lunes lo sabía medio mundo.', { felicidad: -6, reputacion: -3 }]],
+    ['Irte con <él|ella>', [3, 'Has mirado el teléfono, lo has guardado y os habéis ido juntos.', { cercania: 8, felicidad: 4, romance: 'noche' }], [1, 'En el último momento se ha encontrado con unos amigos. Quizá haya sido mejor así.', { felicidad: -1 }]],
     ['Irte a casa', [1, 'Te has metido en la cama a las dos, y te ha parecido un plan buenísimo.', { felicidad: 2 }]],
-  ], n({ conoce: 34, si: 'conPareja' })),
+  ], n({ conoce: 34, flechazo: true, si: 'conPareja' })),
   elige('n-bronca', 18, 60, 'Te han empujado, se te ha caído la bebida encima y encima se ríen.', [
     [{ texto: 'Tomártelo con humor', prueba: { de: 'carisma', dificultad: 44 } }, [1, 'Les has hecho reír de verdad y te han invitado a otra.', { felicidad: 4 }], [1, 'No tenía gracia para nadie. Te has ido con la camisa mojada.', { felicidad: -2 }]],
     ['Encararte', [1, 'Han dado un paso atrás. Tú también, por dentro.', { felicidad: 1, caracter: ['impulsivo', 1] }], [2, 'Ha acabado a empujones. Un labio partido y la noche terminada.', { salud: -5, felicidad: -6 }], [1, 'Ha llegado la policía y te ha tocado acompañarles.', { salud: -3, felicidad: -8, detenido: 'pelea' }]],

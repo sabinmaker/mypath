@@ -30,7 +30,7 @@ const POR_COMPANIA: Partial<Record<NonNullable<FichaSuceso['con']>, Tema>> = {
 };
 const POR_MOMENTO: Partial<Record<NonNullable<DecisionPendiente['momento']>, Tema>> = { trabajo: 'Trabajo', entrevista: 'Trabajo', deporte: 'Deporte', arte: 'Arte', redes: 'Redes y fama', mascota: 'Mascotas', compras: 'Dinero' };
 const POR_ORIGEN: Record<string, Tema> = {
-  misiones: 'Trabajo', destinos: 'Trabajo', armario: 'Familia', campus: 'Educación', plantilla: 'Amor',
+  misiones: 'Trabajo', destinos: 'Trabajo', acuerdos: 'Amor', celos: 'Amor', prestamo: 'Dinero', espectaculo: 'Trabajo', armario: 'Familia', campus: 'Educación', plantilla: 'Amor',
   rivales: 'Amistad', anfitrion: 'De fiesta', podcast: 'Redes y fama', celebraciones: 'Familia', hijos: 'Familia', consulta: 'Amor',
   apuros: 'Dinero', banda: 'La banda', carrera: 'Trabajo', citas: 'Amor', romance: 'Amor', coleccion: 'Dinero', colegio: 'Educación', demandas: 'Justicia', deporte: 'Deporte', seleccion: 'Deporte', dopaje: 'Deporte', descendencia: 'Familia', despedidas: 'Familia', herencias: 'Familia', ejercito: 'Ejército', servicio: 'Ejército',
   emigracion: 'Familia', residencia: 'Un país nuevo', empresas: 'Dinero', oportunidades: 'Dinero', estudios: 'Educación', limites: 'Educación', justicia: 'Justicia', prision: 'Justicia', mascotas: 'Mascotas', obras: 'Arte', ocio: 'Trabajo', politica: 'Política', propuestas: 'Amistad', realeza: 'Palacio', trabajo: 'Trabajo', vecinos: 'Vecinos', vinculos: 'Amistad', salud: 'Salud', vista: 'Salud', noches: 'De fiesta',
@@ -38,6 +38,8 @@ const POR_ORIGEN: Record<string, Tema> = {
 /** El título de lo que plantea cada sistema. Se mira de arriba abajo. */
 const TITULOS: [RegExp, string][] = [
   [/^misiones sospecha/, 'Una pregunta incómoda'], [/^misiones astronauta/, 'En el espacio'], [/^misiones/, 'En plena misión'], [/^destinos/, 'Tu empresa te quiere en otro sitio'], [/^empresas refundar/, 'Volver a empezar'],
+  [/^acuerdos manana/, 'A la mañana siguiente'], [/^acuerdos discusion/, 'Una discusión de las gordas'], [/^acuerdos quien/, 'Falta una persona'], [/^acuerdos norma/, 'Vuestra regla'], [/^acuerdos propone/, 'Quiere abrir la relación'], [/^acuerdos (alguien|dudas|cuentas)/, 'Vuestra relación abierta'], [/^acuerdos/, 'Lo de aquella noche'],
+  [/^celos/, 'Celos por una amistad'], [/^prestamo/, 'No te ha devuelto el dinero'], [/^espectaculo casa/, 'Lo que dicen en casa'], [/^espectaculo/, 'En la sala'],
   [/^armario luego/, 'Una conversación pendiente'], [/^armario volver/, 'Lo que quedó sin arreglar'], [/^armario/, 'Algo que contarte'], [/^campus apuro/, 'No llega para la universidad'], [/^campus/, 'Quiere ir a la universidad'], [/^plantilla salir/, 'Algo más que trabajo'],
   [/^rivales/, 'Tu rival de siempre'], [/^anfitrion/, 'Fiesta en tu casa'], [/^podcast/, 'Lío en tu pódcast'],
   [/^celebraciones despedida/, 'Tu despedida'], [/^celebraciones lance:(beso|tatuaje|anillo|dudas|video|apuesta)/, 'Noche de despedida'], [/^celebraciones secreto/, 'Lo de aquella noche'], [/^celebraciones bienvenida/, 'Alguien nuevo en casa'], [/^celebraciones padrino/, 'Padrino o madrina'], [/^celebraciones/, 'Luna de miel'],

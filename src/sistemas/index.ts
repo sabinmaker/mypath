@@ -119,6 +119,10 @@ import type { TipoConcurso } from '../datos/concursos';
 import { coleccion, type ViaVenta } from './coleccion';
 import { concursos } from './concursos';
 import { realeza } from './realeza';
+import { acuerdos } from './acuerdos';
+import { celos } from './celos';
+import { espectaculo } from './espectaculo';
+import type { AccionEspectaculo, Estilo } from '../datos/espectaculo';
 import { faenas } from './faenas';
 import { casos } from './casos';
 import { partidas, type FinPartida, type JuegoMesa } from './partidas';
@@ -134,7 +138,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -311,6 +315,10 @@ export const estudiarIdioma = (mundo: Mundo, idioma: string): Mundo => motor.env
 
 export const comprarCasa = (mundo: Mundo, compra: Compra): Mundo => motor.enviar(mundo, 'vivienda.comprar', compra);
 export const darFiesta = (mundo: Mundo, tipo: FiestaCasa, comida: Comida, invitados: string[]): Mundo => motor.enviar(mundo, 'fiesta.dar', { tipo, comida, invitados });
+/** El trabajo de bailarín o bailarina exótica: presentarse, elegir nombre artístico y lo que se hace en la sala. */
+export const probarEspectaculo = (mundo: Mundo): Mundo => motor.enviar(mundo, 'espectaculo.probar', {});
+export const nombreArtistico = (mundo: Mundo, nombre: string): Mundo => motor.enviar(mundo, 'espectaculo.nombre', { nombre });
+export const hacerEspectaculo = (mundo: Mundo, que: AccionEspectaculo, estilo?: Estilo): Mundo => motor.enviar(mundo, 'espectaculo.hacer', { que, ...(estilo && { estilo }) });
 export const crearPodcast = (mundo: Mundo, nombre: string, tema: TemaPodcast): Mundo => motor.enviar(mundo, 'podcast.crear', { nombre, tema });
 export const grabarEpisodio = (mundo: Mundo, invitado: string, enfoque: Enfoque): Mundo => motor.enviar(mundo, 'podcast.grabar', { invitado, enfoque });
 export const cerrarPodcast = (mundo: Mundo): Mundo => motor.enviar(mundo, 'podcast.cerrar', {});

@@ -31,6 +31,7 @@ import { Caminos } from './Caminos';
 import { Realeza } from './Realeza';
 import { Faenas } from './Faenas';
 import { Casos } from './Casos';
+import { Espectaculo, PruebaSala } from './Espectaculo';
 import { DondeTrabajas } from './DondeTrabajas';
 import { TuArte } from './Obra';
 import { tusArtes } from '../../sistemas/obras';
@@ -128,6 +129,7 @@ function Trabajo({ mundo, ...a }: Props) {
           </div>
           <Casos mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Faenas mundo={mundo} propio={false} alCambiar={a.alCambiar} />
+          <Espectaculo mundo={mundo} alCambiar={a.alCambiar} />
           <EnElTrabajo mundo={mundo} alCambiar={a.alCambiar} />
           <div className="peticiones">
             <div>
@@ -191,6 +193,7 @@ function Trabajo({ mundo, ...a }: Props) {
             </ul>
           ) : <p className="tranquilo">No quedan ofertas. El año que viene habrá otras.</p>}
           {!jubilacion && edad >= 18 && <BuscarEnSector mundo={mundo} alCambiar={a.alCambiar} />}
+          {!jubilacion && <PruebaSala mundo={mundo} alCambiar={a.alCambiar} />}
         </Plegable>
       )}
       {!jubilacion && cotizados >= 1 && edad >= 40 && (

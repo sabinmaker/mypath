@@ -2068,3 +2068,35 @@ test('lo que te cuenta un hijo, la universidad, la orientación y hablar con tu 
   await foto('6-amigos');
   await sinDesbordes(page);
 });
+
+test('trío, relación abierta, celos y el trabajo en la sala', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-${n}.png`, fullPage: true });
+  let pareja = '';
+  const suya = (m: Mundo) => { const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId))!; return m.personas[p.a === m.protagonistaId ? p.b : p.a]!; };
+  await abrirCon(page, 'con-cosas', (m) => { pareja = suya(m).nombre; m.datos.vinculos.con[suya(m).id]!.cercania = 85; });
+  await ir(page, 'Gente');
+  await page.getByRole('button', { name: new RegExp(pareja) }).first().click();
+  await page.getByRole('button', { name: /^Ver todas/ }).click();
+  await page.getByRole('button', { name: /Relación abierta|abrir la relación/ }).first().click();
+  await expect(page.getByRole('heading', { name: `¿Proponerle a ${pareja} abrir la relación?` })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /Un trío|hacer un trío/ }).first().click();
+  await foto('1-trio');
+  await sinDesbordes(page);
+  await page.getByRole('dialog').getByRole('button', { name: /^(Sí|Proponer|Confirmar|Seguir|Un trío|Proponerle)/ }).first().click();
+  await expect(page.getByRole('heading', { name: /Falta una persona|Una discusión de las gordas/ })).toBeVisible();
+  await foto('2-responde');
+  // La sala.
+  await abrirCon(page, 'con-cosas', (m) => { m.personas[m.protagonistaId]!.nacimiento.anio = m.anio - 28; Object.assign(m.datos.trabajo.empleo!, { oficio: 'exotico', puesto: 0, empresa: 'Sala Aurora', jornada: 'completa' }); });
+  await ir(page, 'Trabajo');
+  await expect(page.getByRole('heading', { name: 'Tu espectáculo' })).toBeVisible();
+  await page.getByLabel('Nombre artístico').fill('Cometa Azul');
+  await page.getByRole('button', { name: 'Cambiar el nombre' }).click();
+  await expect(page.getByText('En los carteles eres')).toContainText('Cometa Azul');
+  await page.getByRole('button', { name: /^Teatral/ }).click();
+  await expect(page.getByText(/Tu número es teatral/)).toBeVisible();
+  await page.getByRole('button', { name: /^Bailar en una noche grande/ }).click();
+  await foto('3-sala');
+  await sinDesbordes(page);
+});

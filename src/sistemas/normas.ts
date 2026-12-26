@@ -17,7 +17,9 @@ export const teAfecta = (mundo: Mundo, n: Norma): boolean => leAfecta(mundo, pro
 export const SIN_ESTUDIOS = 'Aquí las mujeres no pueden seguir estudiando después de primaria';
 /** Quien tenía edad de instituto antes de que existiera la norma sí pudo estudiar. */
 export const sinEstudios = (mundo: Mundo, p: Persona, edadInstituto: number): boolean => leAfecta(mundo, p, 'estudios') && p.nacimiento.anio + edadInstituto >= ESTUDIOS_DESDE;
-export const oficioVetado = (mundo: Mundo, p: Persona, o: Oficio): boolean => leAfecta(mundo, p, 'empleo') && (!SECTORES_ABIERTOS.has(o.sector) || !!o.aparte);
+/** Donde no hay música en público, alcohol ni partidos, tampoco hay salas así. */
+export const sinSalas = (mundo: Mundo, paisId: string): boolean => (['musica', 'alcohol', 'partidos'] as const).some((n) => hayNorma(mundo, paisId, n));
+export const oficioVetado = (mundo: Mundo, p: Persona, o: Oficio): boolean => (!!o.desde && (p.fallecimiento?.edad ?? edadDe(mundo, p)) < o.desde) || (o.id === 'exotico' && sinSalas(mundo, p.paisId)) || leAfecta(mundo, p, 'empleo') && (!SECTORES_ABIERTOS.has(o.sector) || !!o.aparte);
 
 const vive = (p?: Persona) => !!p && !p.fallecimiento;
 /** Tu marido si estás casada y, si no, tu padre o un hermano adulto. */

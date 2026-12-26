@@ -2,6 +2,7 @@ import { motivoNoDoparse } from '../src/sistemas/dopaje';
 import { motivoNoSeleccion } from '../src/sistemas/seleccion';
 import { ARTES } from '../src/datos/obras';
 import { CIRUGIAS } from '../src/datos/identidad';
+import { bailasEnSala, motivoNoProbarSala, motivoNoSala } from '../src/sistemas/espectaculo';
 import { motivoNoFaena, oficiosDeFaena } from '../src/sistemas/faenas';
 import { motivoNoAudicion, motivoNoObra, tituloPropuesto, tusArtes } from '../src/sistemas/obras';
 import { motivoNoBorrar, motivoNoContar, motivoNoNombre, motivoNoOperar as motivoNoEstetica, motivoNoTatuar } from '../src/sistemas/identidad';
@@ -341,6 +342,8 @@ function competir(m: Mundo, semilla: number, turno: number): Mundo {
 export function oficioArteIdentidad(m: Mundo, semilla: number, turno: number): Mundo {
   if (protagonista(m).fallecimiento) return m;
   for (const { oficio } of oficiosDeFaena(m)) { const i = turno % 3; if (!motivoNoFaena(m, oficio, i)) m = resolver(juego.hacerFaena(m, oficio, i)); }
+  if (bailasEnSala(m)) for (const que of ['numero', 'grande', 'despedida', 'publico', 'companeros', 'normas', 'contar'] as const) if (!motivoNoSala(m, que)) m = resolver(juego.hacerEspectaculo(m, que, (['elegante', 'divertido', 'teatral', 'acrobatico'] as const)[turno % 4]!));
+  if (semilla % 5 === 0 && turno % 3 === 0 && !m.datos.trabajo.empleo && !motivoNoProbarSala(m)) m = resolver(juego.probarEspectaculo(m));
   const artes = tusArtes(m), arte = artes[turno % Math.max(1, artes.length)];
   if (arte === 'actor') { if (!motivoNoAudicion(m, turno % 3, turno % 2 === 0)) m = resolver(juego.irAudicion(m, turno % 3, turno % 2 === 0)); }
   else if (arte) { const t = ARTES[arte].tipos.findLast((x) => !motivoNoObra(m, arte, x.id) && x.coste * 8 < m.datos.dinero.efectivo + 1); if (t) m = resolver(juego.crearObra(m, arte, t.id, tituloPropuesto(m, arte), ARTES[arte].generos[turno % ARTES[arte].generos.length]!)); }

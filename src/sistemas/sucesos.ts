@@ -288,6 +288,7 @@ function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string) {
   if (efecto.romance === 'casarse' && pareja) ctx.emitir('pareja.promete', { con: personaId });
   if (efecto.romance === 'romper' && pareja) terminarPareja(ctx, pareja, 'ruptura');
   if (efecto.cercania) ctx.emitir('vinculo.cambia', { personaId, cercania: efecto.cercania, suceso: true });
+  if (efecto.romance === 'noche') ctx.emitir('lio.noche', { con: personaId });
   const suyo = vinculoCon(mundo, personaId);
   if (efecto.colabora) ctx.emitir('redes.junta', { personaId });
   if (efecto.trato && suyo) tocar(suyo.trato, efecto.trato);
@@ -342,7 +343,7 @@ function sortear(ctx: Contexto, vale: (s: FichaSuceso) => boolean, suficientes =
 function suceder(ctx: Contexto, s: FichaSuceso, conocida?: string) {
   const { mundo, azar } = ctx, datos = mundo.datos.sucesos;
   datos.vistos[s.id] = mundo.anio;
-  const personaId = conocida ?? (s.conoce ? presentar(ctx, s.conoce).id : s.con && azar.elegir(companias(mundo, s.con)));
+  const personaId = conocida ?? (s.conoce ? presentar(ctx, s.conoce, s.flechazo).id : s.con && azar.elegir(companias(mundo, s.con)));
   if (!s.opciones) {
     ctx.emitir('diario.anotar', { texto: s.texto, importante: esImportante(s), tipo: tipoDe(s), personas: personaId ? [personaId] : undefined });
     return aplicar(ctx, s, personaId);
