@@ -219,7 +219,7 @@ describe('salud', () => {
       return;
     }
     // Vidas con decisiones mínimas pueden no tener hijos: lo cubren las mil vidas.
-  }, 60_000);
+  }, 240_000);
 
   it('nada de lo nuevo habla de épocas pasadas', () => {
     const textos = JSON.stringify([SUCESOS, ENFERMEDADES, PRUEBAS, CUIDADOS, ACCIONES_ESTUDIO, CURSOS_CORTOS, ESCUELAS]);

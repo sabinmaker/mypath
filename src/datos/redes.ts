@@ -42,7 +42,6 @@ export interface FichaFormato {
   id: FormatoId;
   nombre: string;
   boton: string;
-  energia: number;
   /** Cuánta gente de la que ya te sigue lo ve. */
   alcance: number;
   /** Cuánta gente nueva lo encuentra: 1 es un vídeo de YouTube. */
@@ -76,46 +75,46 @@ export interface FichaRed {
   verifica: { popularidad: number; seguidores: number; anios: number; publicaciones: number };
   respuestas: 'Comentarios' | 'Respuestas';
 }
-const f = (id: FormatoId, nombre: string, boton: string, energia: number, [alcance, descubre, convence, viral]: [number, number, number, number], pago: number, gusta: number, comenta: number, extra: Partial<FichaFormato> = {}): FichaFormato => ({ id, nombre, boton, energia, alcance, descubre, convence, viral, pago, gusta, comenta, ...extra });
+const f = (id: FormatoId, nombre: string, boton: string, [alcance, descubre, convence, viral]: [number, number, number, number], pago: number, gusta: number, comenta: number, extra: Partial<FichaFormato> = {}): FichaFormato => ({ id, nombre, boton, alcance, descubre, convence, viral, pago, gusta, comenta, ...extra });
 const CASI_TODOS: Tema[] = ['vida', 'viajes', 'humor', 'cocina', 'deportes', 'musica', 'arte', 'entretenimiento', 'tecnologia', 'videojuegos', 'educacion'];
 
 export const FICHAS_RED: Record<Red, FichaRed> = {
   youtube: {
     nombre: 'YouTube', publico: 'suscriptores', detalle: 'Vídeos largos. Cuesta arrancar, pero es donde mejor se paga.', color: '#ff0000', respuestas: 'Comentarios',
-    formatos: [f('video', 'Vídeo', 'Publicar vídeo', 7, [0.85, 1, 0.013, 1], 4, 0.06, 0.006, { titulo: true, vistas: true })],
+    formatos: [f('video', 'Vídeo', 'Publicar vídeo', [0.85, 1, 0.013, 1], 4, 0.06, 0.006, { titulo: true, vistas: true })],
     temas: ['entretenimiento', 'videojuegos', 'viajes', 'tecnologia', 'deportes', 'musica', 'humor', 'educacion', 'cocina', 'reacciones', 'vida', 'arte'],
     cobra: { seguidores: 1000, publicaciones: 4, vistas: 10_000 }, verifica: { popularidad: 34, seguidores: 250_000, anios: 2, publicaciones: 14 },
   },
   twitch: {
     nombre: 'Twitch', publico: 'seguidores', detalle: 'Directos. Cuenta más la constancia que un golpe de suerte.', color: '#9146ff', respuestas: 'Comentarios',
-    formatos: [f('directo', 'Directo', 'Hacer un directo', 8, [0.045, 0.028, 0.19, 0.6], 120, 0, 0)],
+    formatos: [f('directo', 'Directo', 'Hacer un directo', [0.045, 0.028, 0.19, 0.6], 120, 0, 0)],
     temas: ['videojuegos', 'entretenimiento', 'deportes', 'musica', 'tecnologia', 'cocina', 'vida'],
     cobra: { seguidores: 500, publicaciones: 4 }, verifica: { popularidad: 30, seguidores: 80_000, anios: 2, publicaciones: 16 },
   },
   instagram: {
     nombre: 'Instagram', publico: 'seguidores', detalle: 'Fotos, stories y reels. A las marcas les encanta.', color: '#d300c5', respuestas: 'Comentarios',
     formatos: [
-      f('foto', 'Fotografía', 'Publicar foto', 2, [0.42, 0.4, 0.008, 0.4], 0.1, 0.13, 0.004),
-      f('story', 'Story', 'Subir story', 1, [0.24, 0.05, 0.003, 0], 0.1, 0.03, 0.001, { vistas: true }),
-      f('reel', 'Reel', 'Publicar reel', 4, [0.75, 1.3, 0.008, 1.4], 0.5, 0.07, 0.003, { vistas: true }),
+      f('foto', 'Fotografía', 'Publicar foto', [0.42, 0.4, 0.008, 0.4], 0.1, 0.13, 0.004),
+      f('story', 'Story', 'Subir story', [0.24, 0.05, 0.003, 0], 0.1, 0.03, 0.001, { vistas: true }),
+      f('reel', 'Reel', 'Publicar reel', [0.75, 1.3, 0.008, 1.4], 0.5, 0.07, 0.003, { vistas: true }),
     ],
     temas: CASI_TODOS, cobra: { seguidores: 10_000, publicaciones: 8 }, verifica: { popularidad: 46, seguidores: 60_000, anios: 1, publicaciones: 12 },
   },
   tiktok: {
     nombre: 'TikTok', publico: 'seguidores', detalle: 'Vídeos cortos. Lo mismo te ven cien personas que un millón.', color: '#fe2c55', respuestas: 'Comentarios',
-    formatos: [f('corto', 'Vídeo corto', 'Publicar vídeo', 4, [0.5, 1.7, 0.007, 2], 0.4, 0.1, 0.004, { vistas: true })],
+    formatos: [f('corto', 'Vídeo corto', 'Publicar vídeo', [0.5, 1.7, 0.007, 2], 0.4, 0.1, 0.004, { vistas: true })],
     temas: [...CASI_TODOS, 'reacciones'], cobra: { seguidores: 10_000, publicaciones: 6, vistas: 100_000 }, verifica: { popularidad: 42, seguidores: 150_000, anios: 1, publicaciones: 12 },
   },
   x: {
     nombre: 'X', publico: 'seguidores', detalle: 'Mensajes cortos. Rápido, barato y con facilidad para liarla.', color: '#0f1419', respuestas: 'Respuestas',
-    formatos: [f('mensaje', 'Mensaje', 'Publicar mensaje', 1, [0.35, 0.45, 0.005, 1.5], 0.3, 0.03, 0.004, { comparte: 0.007 })],
+    formatos: [f('mensaje', 'Mensaje', 'Publicar mensaje', [0.35, 0.45, 0.005, 1.5], 0.3, 0.03, 0.004, { comparte: 0.007 })],
     temas: ['opinion', 'humor', 'deportes', 'tecnologia', 'musica', 'videojuegos', 'vida'], cobra: { seguidores: 5000, publicaciones: 8 }, verifica: { popularidad: 38, seguidores: 25_000, anios: 1, publicaciones: 15 },
   },
   facebook: {
     nombre: 'Facebook', publico: 'seguidores', detalle: 'Mensajes y fotos para gente que te conoce, y para la amiga de tu tía.', color: '#0866ff', respuestas: 'Comentarios',
     formatos: [
-      f('texto', 'Mensaje', 'Publicar mensaje', 1, [0.22, 0.25, 0.005, 0.6], 0.5, 0.05, 0.01),
-      f('imagen', 'Fotografía', 'Publicar foto', 2, [0.3, 0.32, 0.006, 0.6], 0.7, 0.08, 0.01),
+      f('texto', 'Mensaje', 'Publicar mensaje', [0.22, 0.25, 0.005, 0.6], 0.5, 0.05, 0.01),
+      f('imagen', 'Fotografía', 'Publicar foto', [0.3, 0.32, 0.006, 0.6], 0.7, 0.08, 0.01),
     ],
     temas: ['vida', 'cocina', 'viajes', 'humor', 'opinion', 'deportes', 'arte'], cobra: { seguidores: 5000, publicaciones: 8 }, verifica: { popularidad: 44, seguidores: 30_000, anios: 2, publicaciones: 12 },
   },
@@ -126,8 +125,8 @@ export const formatoDe = (red: Red, id: FormatoId): FichaFormato => {
   return x;
 };
 
-/** Publicaciones al año en cada red, y lo que cansan, según lo que te dediques a esto. */
-export const RITMO_REDES = { aficion: { veces: 8, energia: 1 }, ratos: { veces: 11, energia: 0.8 }, completa: { veces: 18, energia: 0.5 } };
+/** Publicaciones al año en cada red según lo que te dediques a esto. */
+export const RITMO_REDES = { aficion: 8, ratos: 11, completa: 18 };
 
 /** Fotografías de perfil: tu cara o un dibujo, sobre un color. */
 export const FOTOS_PERFIL = ['retrato', 'gato', 'perro', 'montana', 'musica', 'mando', 'cocina', 'camara', 'cohete', 'flor', 'fantasma', 'libro'] as const;

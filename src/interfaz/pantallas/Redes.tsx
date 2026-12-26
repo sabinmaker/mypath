@@ -11,7 +11,7 @@ import { enMoneda } from '../../sistemas/textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { Retrato } from '../Retrato';
-import { Gasto, propio } from './actividades/piezas';
+import { propio } from './actividades/piezas';
 import { probable } from './Empleo';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void };
@@ -130,7 +130,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
           <h2>{c.nombre}{c.verificada && <BadgeCheck className="insignia" role="img" aria-label="Cuenta verificada" />}</h2>
           <p>@{c.usuario}</p>
         </div>
-        <p className="gente"><b>{cifra(c.seguidores)}</b> {f.publico}<small>{crece ? `${signo(crece)} este año` : 'Sin cambios este año'}{red === 'twitch' && c.pago > 0 ? `. ${cifra(c.pago)} pagan suscripción` : ''}</small></p>
+        <p className="gente"><b>{cifra(c.seguidores)}</b> {f.publico}<small>{crece || !c.vaiven ? (crece ? `${signo(crece)} este año` : 'Sin cambios este año') : `${signo(c.vaiven)} al pasar el año`}{red === 'twitch' && c.pago > 0 ? `. ${cifra(c.pago)} pagan suscripción` : ''}</small></p>
         {!c.baneada && <button className="boton" onClick={() => setEditando(!editando)} aria-expanded={editando}>{editando ? 'Cerrar' : 'Editar perfil'}</button>}
       </section>
       {editando && <Datos mundo={mundo} red={red} cuenta={c} boton="Guardar cambios" impide={null} alEnviar={(usuario, nombre, foto) => { hacer(editarCuenta(mundo, red, { usuario, nombre, foto })); setEditando(false); }} />}
@@ -160,7 +160,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
               {enModa.length > 0 && <p className="tranquilo">Este año se lleva: {enModa.map((t) => TEMAS[t].nombre.toLowerCase()).join(' y ')}.</p>}
             </div>
             <div className="opciones publicar">
-              <button className="boton principal" disabled={!!motivo}>{ficha.boton}<Gasto mundo={mundo} energia={req.energia ?? 0} /></button>
+              <button className="boton principal" disabled={!!motivo}>{ficha.boton}</button>
               <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${noCobra.length ? 'Esta cuenta todavía no gana dinero.' : 'Lo que ganes se te ingresa al momento.'}`}</p>
             </div>
           </form>
@@ -194,6 +194,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
           <div><dt>Publicaciones</dt><dd>{cifra(c.anio.publicaciones)} este año<small>{cifra(c.total.publicaciones)} en total</small></dd></div>
           <div><dt>{red === 'twitch' ? 'Espectadores' : 'Visualizaciones'}</dt><dd>{cifra(c.anio.vistas)} este año<small>{cifra(c.total.vistas)} en total</small></dd></div>
           <div><dt>Ingresos</dt><dd>{enMoneda(mundo, c.anio.ingresos)} este año<small>{enMoneda(mundo, c.total.ingresos)} en total</small></dd></div>
+          {!!c.vaiven && !c.baneada && <div><dt>Al pasar el año</dt><dd>{signo(c.vaiven)}<small>{c.vaiven > 0 ? 'La cuenta va en auge' : 'La cuenta va a menos'}</small></dd></div>}
           <div><dt>Crecimiento del año pasado</dt><dd>{anterior ? signo(anterior.seguidores - (antes?.seguidores ?? 0)) : 'Es tu primer año'}</dd></div>
         </dl>
         {c.historial.length > 0 && (

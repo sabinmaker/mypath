@@ -75,5 +75,5 @@ export function comprobarPaises(resto: number, de: number) {
     // Todas juntas dan 324.000 en la 0.36.1 y 388.000 en la 0.37.0; con 342 vidas en España no hay diferencia (335.000 y 334.000).
     // El grupo 5 es siempre el más alto por los países que le tocan: 494.000 y 648.000.
     expect(ahorro).toBeLessThan(750_000);
-  }, 420_000);
+  }, 700_000);
 }

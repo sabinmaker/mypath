@@ -87,7 +87,7 @@ export const costeCuidado = (mundo: Mundo, m: Mascota, cuidado: Cuidado): number
   const tamano = Math.min(4, Math.max(0.45, especieDe(m).coste / 600));
   return aqui(mundo, cuidado === 'tratar' ? COSTE_MAL[m.mal?.grave ?? 1]! * Math.max(0.6, Math.min(2, tamano)) : CUIDADOS[cuidado].coste * tamano);
 };
-const reqCuidar = (mundo: Mundo, m: Mascota, cuidado: Cuidado): Requisitos => ({ clave: `mascota:${cuidado}:${m.id}`, energia: CUIDADOS[cuidado].energia, coste: costeCuidado(mundo, m, cuidado), porAnio: 1 });
+const reqCuidar = (mundo: Mundo, m: Mascota, cuidado: Cuidado): Requisitos => ({ clave: `mascota:${cuidado}:${m.id}`, coste: costeCuidado(mundo, m, cuidado), porAnio: 1 });
 /** Lo que se le puede hacer a cada una: no todas pasean, y solo se trata a la que está enferma. */
 export const cuidadosDe = (m: Mascota): Cuidado[] => (['jugar', 'pasear', 'alimentar', 'higiene', 'revision', 'tratar'] as Cuidado[]).filter((c) => (c === 'pasear' ? !!especieDe(m).pasea : c === 'tratar' ? !!m.mal : c !== 'jugar' || especieDe(m).trato > 0));
 export const motivoNoCuidar = (mundo: Mundo, m: Mascota, cuidado: Cuidado) => (cuidadosDe(m).includes(cuidado) ? motivoNoHacer(mundo, reqCuidar(mundo, m, cuidado)) : 'No le hace falta');

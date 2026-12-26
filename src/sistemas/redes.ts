@@ -58,6 +58,8 @@ export interface Cuenta {
   /** El mayor número redondo de seguidores que ya has celebrado. */
   hito: number;
   total: Anio;
+  /** Los seguidores que ganó o perdió sola al pasar el último año. */
+  vaiven?: number;
   /** Este año, y con cuántos seguidores empezó. */
   anio: Anio & { empezo: number };
   historial: (Anio & { anio: number; seguidores: number })[];
@@ -136,7 +138,7 @@ export function probabilidadPermisoRedes(mundo: Mundo): number {
 export const eresCreador = (mundo: Mundo) => tuProfesion(mundo)?.id === 'creador';
 const ritmo = (mundo: Mundo) => { const p = tuProfesion(mundo); return RITMO_REDES[p?.id !== 'creador' ? 'aficion' : soloRatos(mundo) ? 'ratos' : p.dedicacion]; };
 export const requisitosPublicar = (mundo: Mundo, red: Red, formato: FormatoId): Requisitos => ({
-  clave: `redes:${red}${formato === 'story' ? ':story' : ''}`, energia: Math.max(1, Math.round(formatoDe(red, formato).energia * ritmo(mundo).energia)), porAnio: ritmo(mundo).veces, edad: [edadParaRedes(mundo), 130],
+  clave: `redes:${red}${formato === 'story' ? ':story' : ''}`, porAnio: ritmo(mundo), edad: [edadParaRedes(mundo), 130],
 });
 export const cobra = (mundo: Mundo, c: Cuenta) => faltaCobrar(mundo, c).length === 0;
 /** Lo que falta para que esta cuenta gane dinero. */
@@ -254,6 +256,23 @@ function celebrar(ctx: Contexto, c: Cuenta) {
   ctx.emitir('diario.anotar', { texto: `${h[1]} en ${FICHAS_RED[c.red].nombre}. ${h[0] >= 100_000 ? 'Has intentado imaginarlas todas juntas y has tenido que sentarte.' : 'Tu madre asegura que ella fue la primera.'}`, importante: h[0] >= 100_000 });
 }
 
+/**
+ * Lo que cambia una cuenta al pasar el año, en proporción a la gente que tiene. Va en auge si publicas a menudo, gusta y venía creciendo;
+ * decae si la descuidas, si aburre o si lleva muchos años.
+ */
+export function rumbo(mundo: Mundo, c: Cuenta): number {
+  if (c.cerrada) return -0.18;
+  // Al hacer la cuenta ya ha cambiado el año: quien publicó el año que termina está en 1.
+  const parada = mundo.anio - c.ultima;
+  if (parada > 1) return -Math.min(0.17, 0.05 + parada * 0.03);
+  const venia = (c.seguidores - c.anio.empezo) / Math.max(50, c.anio.empezo), tema = c.publicaciones[0]?.tema ?? FICHAS_RED[c.red].temas[0]!;
+  const gusta = (calidad(mundo, c, tema) - 42) / 260, constancia = Math.min(1, c.anio.publicaciones / 8) * 0.12 - 0.05;
+  const tope = Math.max(0, Math.log10(c.seguidores + 1) - 5) * 0.05, vieja = Math.max(0, mundo.anio - c.desde - 8) * 0.008;
+  const n = gusta + constancia + limitar(venia * 0.2, -0.1, 0.12) + limitar(Math.log(c.gancho) * 0.05, -0.05, 0.05) - tope - vieja;
+  // Una cuenta pequeña la va encontrando la gente que te conoce.
+  return c.seguidores < 500 ? limitar(n, 0.15, 0.3) : limitar(n, -0.15, 0.3);
+}
+
 /** Alguien empieza a publicar. */
 function estrenar({ mundo, azar }: Contexto, id: string, datos?: Disponible) {
   const tema = datos?.tema ?? azar.elegir(TEMAS_IDS), red = datos?.red ?? azar.elegir(REDES.filter((r) => r !== 'facebook' && FICHAS_RED[r].temas.includes(tema))), seguidores = datos?.seguidores ?? Math.round(300 * lognormal(azar, 1));
@@ -269,7 +288,7 @@ function sortearDisponibles({ mundo, azar }: Contexto) {
 
 /** Creadores a los que conoces en persona. */
 export const creadoresConocidos = (mundo: Mundo) => Object.keys(mundo.datos.redes.creadores).filter((id) => id !== mundo.protagonistaId && !!vinculoCon(mundo, id) && !persona(mundo, id).fallecimiento && !lejosDeTi(mundo, id));
-const COLABORAR: Requisitos = { clave: 'redes:colaborar', energia: 6, porAnio: 3, edad: [EDAD_REDES_PERMISO, 130] };
+const COLABORAR: Requisitos = { clave: 'redes:colaborar', porAnio: 3, edad: [EDAD_REDES_PERMISO, 130] };
 const suFicha = (mundo: Mundo, con: string | number): Disponible | undefined => (typeof con === 'number' ? mundo.datos.redes.disponibles[con] : mundo.datos.redes.creadores[con]);
 export const motivoNoColaborar = (mundo: Mundo, red: Red) => motivoCuenta(mundo, red) ?? (cuentaDe(mundo, red)!.total.publicaciones < 3 ? 'Antes publica algo tú: tres publicaciones como mínimo' : motivoNoHacer(mundo, COLABORAR));
 /** Las opciones de que te digan que sí. */
@@ -335,14 +354,17 @@ export const redes: Sistema = {
     if (edadDe(mundo, yo) >= EDAD_REDES - 1) sortearDisponibles(ctx);
 
     for (const c of d.cuentas) {
-      const parada = mundo.anio - c.ultima, antes = c.seguidores;
-      // Quien deja de publicar se va olvidando; quien sigue también pierde a alguien por el camino.
-      c.seguidores = Math.round(c.seguidores * (1 - (c.cerrada ? 0.18 : parada > 1 ? 0.13 : 0.03)));
-      if (c.falsos) c.falsos = Math.min(c.seguidores, Math.round(c.falsos * 0.9));
+      const parada = mundo.anio - c.ultima, antes = c.seguidores, r = rumbo(mundo, c), gente = reales(c);
+      // Nunca se queda clavada: aunque sea por poco, sube o baja. Los falsos no traen a nadie y se van borrando.
+      const cambio = Math.round(gente * limitar(r + azar.normal(0.03), r < 0 ? -0.25 : 0, r < 0 ? 0 : 0.35)) || Math.sign(r);
+      if (c.falsos) c.falsos = Math.round(c.falsos * 0.9);
+      c.seguidores = Math.max(0, gente + cambio) + (c.falsos ?? 0);
+      c.vaiven = c.seguidores - antes;
       c.pago = Math.round(c.pago * (parada > 1 ? 0.2 : 0.72));
       const { empezo: _, ...suma } = c.anio;
       c.historial = [...c.historial, { anio: mundo.anio - 1, seguidores: c.seguidores, ...suma }].slice(-20);
       c.anio = { publicaciones: 0, vistas: 0, ingresos: 0, empezo: c.seguidores };
+      if (!c.cerrada) celebrar(ctx, c);
       if (parada === 2 && !c.cerrada && antes >= 5000) ctx.emitir('diario.anotar', { texto: `Llevas más de un año sin publicar en ${FICHAS_RED[c.red].nombre} y se han ido ${mil(antes - c.seguidores)} seguidores. Alguien ha preguntado si estabas bien.`, menor: true });
       const pillan = c.comprados && azar.ocurre(riesgoBots(c));
       delete c.comprados;

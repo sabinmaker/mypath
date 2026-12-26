@@ -1,9 +1,14 @@
 import { expect, it } from 'vitest';
+import { PRUEBAS } from '../../src/datos/atencion';
+import { motivoNoConsulta, motivoNoOperar, motivoNoPrueba, motivoNoRehabilitar } from '../../src/sistemas/atencion';
+import { CUIDADOS } from '../../src/datos/mascotas';
+import { FICHAS_RED, REDES } from '../../src/datos/redes';
+import { requisitosPublicar } from '../../src/sistemas/redes';
 import type { Mundo } from '../../src/motor/tipos';
 import { actuar, decidir, envejecer, nuevaVida } from '../../src/sistemas';
 import { emparejar } from '../../src/sistemas/familias';
 import { parejaActual } from '../../src/sistemas/parentesco';
-import { accionesCon, amistades, agotadas, AMIGO, sinAmistad, vinculoCon } from '../../src/sistemas/vinculos';
+import { accionesCon, amigosDesde, amistades, agotadas, AMIGO, sinAmistad, vinculoCon } from '../../src/sistemas/vinculos';
 import { resolver } from '../ayudas';
 
 const hasta = (semilla: number, edad: number) => { let m = nuevaVida(semilla, 2026, { paisId: 'es' }); for (let i = 0; i < edad; i++) m = resolver(envejecer(resolver(m))); return structuredClone(resolver(m)); };
@@ -75,4 +80,30 @@ it('una pareja descuidada rompe contigo', () => {
   expect(n.datos.sucesos.pendiente!.personaId).toBe(id);
   expect(parejaActual(n, n.protagonistaId)).toBeTruthy();
   expect(parejaActual(decidir(n, 'aceptar'), n.protagonistaId)).toBeNull();
+});
+
+it('se sabe desde cuándo sois amigos, y al retomar una amistad rota la cuenta empieza de nuevo', () => {
+  const pedir = (base: Mundo, id: string) => { for (let i = 0; i < 40; i++) { const x = structuredClone(base); x.azar += i * 7919; x.datos.energia.veces = {}; vinculoCon(x, id)!.cercania = 54; delete vinculoCon(x, id)!.enemistad; const n = actuar(x, id, 'amistad'); if (!sinAmistad(n, id)) return structuredClone(n); } throw new Error('nunca acepta'); };
+  const base = vidas[0]!, id = conocidos(base).find((x) => vinculoCon(base, x)!.maxima < AMIGO)!;
+  expect(amigosDesde(base, id)).toBeNull();
+  const m = pedir(base, id), anio = m.anio;
+  expect(amigosDesde(m, id)).toBe(anio);
+  m.anio += 5; expect(amigosDesde(m, id)).toBe(anio);
+  // En una partida antigua, sin ese dato, sale del diario.
+  const vieja = structuredClone(m); delete vinculoCon(vieja, id)!.amigos; expect(amigosDesde(vieja, id)).toBe(anio);
+  Object.assign(vinculoCon(m, id)!, { cercania: 40, fin: m.anio }); expect(amigosDesde(m, id)).toBeNull();
+  expect(amigosDesde(pedir(m, id), id)).toBe(anio + 5);
+});
+
+it('publicar en las redes y cuidar de una mascota no gastan energía', () => {
+  const m = vidas[0]!;
+  for (const red of REDES) for (const f of FICHAS_RED[red].formatos) expect(requisitosPublicar(m, red, f.id).energia ?? 0).toBe(0);
+  expect(Object.values(CUIDADOS).some((c) => 'energia' in c)).toBe(false);
+});
+
+it('sin nada de energía se puede ir al médico, operarse y hacer rehabilitación', () => {
+  const m = structuredClone(vidas[0]!), sinFuerzas = /energía/;
+  Object.assign(m.datos.energia, { valor: 0, veces: {} }); m.datos.dinero.efectivo = 1_000_000;
+  m.datos.atencion.lesiones = [{ id: 'esguince', falta: 60 } as (typeof m.datos.atencion.lesiones)[number]];
+  for (const motivo of [motivoNoConsulta(m), motivoNoRehabilitar(m, 'esguince'), motivoNoOperar(m, 'esguince'), ...PRUEBAS.map((p) => motivoNoPrueba(m, p.id))]) expect(motivo ?? '').not.toMatch(sinFuerzas);
 });

@@ -71,15 +71,15 @@ export const costePrueba = (mundo: Mundo, id: Prueba) => {
   if (id === 'genetica' && !antecedentes(mundo, mundo.protagonistaId).size) return aqui(mundo, p.coste * partePrivada(mundo));
   return precio(mundo, p.coste);
 };
-const reqPrueba = (mundo: Mundo, id: Prueba): Requisitos => ({ clave: `prueba:${id}`, energia: 3, porAnio: 1, edad: [pruebaPorId(id).edad, 130], coste: costePrueba(mundo, id) });
+const reqPrueba = (mundo: Mundo, id: Prueba): Requisitos => ({ clave: `prueba:${id}`, porAnio: 1, edad: [pruebaPorId(id).edad, 130], coste: costePrueba(mundo, id) });
 export const motivoNoPrueba = (mundo: Mundo, id: Prueba) => (id === 'genetica' && datos(mundo).pruebas.genetica ? 'Ya conoces el resultado' : motivoNoHacer(mundo, reqPrueba(mundo, id)));
 
-const reqConsulta = (mundo: Mundo): Requisitos => ({ clave: 'consulta', energia: 2, porAnio: 3, edad: [EDAD_MEDICO, 130], coste: precio(mundo, 60) });
+const reqConsulta = (mundo: Mundo): Requisitos => ({ clave: 'consulta', porAnio: 3, edad: [EDAD_MEDICO, 130], coste: precio(mundo, 60) });
 export const costeConsulta = (mundo: Mundo) => reqConsulta(mundo).coste!;
 export const motivoNoConsulta = (mundo: Mundo) => motivoNoHacer(mundo, reqConsulta(mundo)) ?? (expediente(mundo, mundo.protagonistaId).activas.some((d) => !d.detectada) ? null : 'No tienes ninguna molestia');
 
 const mia = (mundo: Mundo, id: string) => expediente(mundo, mundo.protagonistaId).activas.find((d) => d.id === id && d.detectada);
-const reqSeguimiento = (mundo: Mundo, id: string): Requisitos => ({ clave: `seguimiento:${id}`, energia: 3, porAnio: 1, edad: [EDAD_MEDICO, 130], coste: precio(mundo, 90) });
+const reqSeguimiento = (mundo: Mundo, id: string): Requisitos => ({ clave: `seguimiento:${id}`, porAnio: 1, edad: [EDAD_MEDICO, 130], coste: precio(mundo, 90) });
 export const costeSeguimiento = (mundo: Mundo) => precio(mundo, 90);
 export function motivoNoSeguimiento(mundo: Mundo, id: string): string | null {
   const d = mia(mundo, id);
@@ -90,7 +90,7 @@ export function costeOperacion(mundo: Mundo, id: string): number {
   const o = enfermedadPorId(id).opera;
   return !o ? 0 : mia(mundo, id)?.via === 'privada' ? aqui(mundo, o.coste * partePrivada(mundo)) : precio(mundo, o.coste);
 }
-const reqOperacion = (mundo: Mundo, id: string): Requisitos => ({ clave: `operacion:${id}`, energia: 15, porAnio: 1, edad: [EDAD_MEDICO, 130], coste: costeOperacion(mundo, id) });
+const reqOperacion = (mundo: Mundo, id: string): Requisitos => ({ clave: `operacion:${id}`, porAnio: 1, edad: [EDAD_MEDICO, 130], coste: costeOperacion(mundo, id) });
 export function motivoNoOperar(mundo: Mundo, id: string): string | null {
   const d = mia(mundo, id), o = enfermedadPorId(id).opera;
   if (!o) return 'No se opera';
@@ -108,7 +108,7 @@ export function probabilidadOperacion(mundo: Mundo, id: string): number {
 
 /** Lo que te impide hacer esfuerzos ahora mismo. */
 export const lesionQueLimita = (mundo: Mundo): Lesion | undefined => datos(mundo).lesiones.filter((l) => l.falta >= 20).sort((a, b) => b.falta - a.falta)[0];
-const reqRehabilitar = (mundo: Mundo, id: string): Requisitos => ({ clave: `rehabilitacion:${id}`, energia: 9, porAnio: 3, edad: [4, 130], coste: precio(mundo, 260) });
+const reqRehabilitar = (mundo: Mundo, id: string): Requisitos => ({ clave: `rehabilitacion:${id}`, porAnio: 3, edad: [4, 130], coste: precio(mundo, 260) });
 export const costeRehabilitar = (mundo: Mundo) => precio(mundo, 260);
 export const motivoNoRehabilitar = (mundo: Mundo, id: string) => (datos(mundo).lesiones.some((l) => l.id === id) ? motivoNoHacer(mundo, reqRehabilitar(mundo, id)) : 'No tienes esa lesión');
 

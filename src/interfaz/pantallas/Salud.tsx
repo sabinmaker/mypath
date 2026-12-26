@@ -139,7 +139,7 @@ function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar 
               <div key={l.id}>
                 <Medidor nombre={mayuscula(enfermedadPorId(l.id).nombre)} valor={Math.max(0, 100 - l.falta)} texto={l.falta >= 60 ? 'Empezando a recuperarte' : l.falta >= 20 ? 'A medio camino' : 'Casi bien'} />
                 <p>{l.falta >= 20 ? 'Hasta que mejores no puedes hacer esfuerzos físicos.' : 'Ya puedes volver a moverte con normalidad.'}</p>
-                <div className="elecciones"><button disabled={!!motivoNoRehabilitar(mundo, l.id)} onClick={() => hacer(rehabilitar(mundo, l.id))}><Estampa de="camilla" /><strong>Ir a rehabilitación</strong><small>{motivoNoRehabilitar(mundo, l.id) ?? 'Te recuperas antes. Ocupa tiempo y energía'}</small><b>{precio(mundo, costeRehabilitar(mundo))}</b></button></div>
+                <div className="elecciones"><button disabled={!!motivoNoRehabilitar(mundo, l.id)} onClick={() => hacer(rehabilitar(mundo, l.id))}><Estampa de="camilla" /><strong>Ir a rehabilitación</strong><small>{motivoNoRehabilitar(mundo, l.id) ?? 'Te recuperas antes'}</small><b>{precio(mundo, costeRehabilitar(mundo))}</b></button></div>
               </div>
             ))}
           </div>

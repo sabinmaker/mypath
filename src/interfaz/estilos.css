@@ -190,6 +190,7 @@ dialog .caminos button { text-align: left; background: var(--hueso); color: var(
 .ficha h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
 .volver { justify-self: start; margin: -8px 0 -6px -18px; }
 .situacion { font-size: 1.12rem; }
+.llevais { margin-top: 8px; font-weight: 600; }
 .lo-ultimo { background: var(--fondo); color: var(--tinta); padding: 18px 22px; border-radius: 16px; font-size: 1.12rem; font-weight: 550; display: grid; gap: 8px; animation: llegar 300ms var(--salir); }
 .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .historia li, .diario li { display: grid; border-top: 1px solid var(--linea); }

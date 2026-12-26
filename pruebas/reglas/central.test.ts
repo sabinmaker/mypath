@@ -69,6 +69,22 @@ describe('energía', () => {
     expect(con((x) => { protagonista(x).nacimiento.anio -= 50; })).toBeLessThan(base);
   });
 
+  it('joven y sano empieza al 100 aunque estudie, trabaje o tenga hijos; con los años, algo menos', () => {
+    const con = (edad: number, cambia: (x: Mundo) => void = () => {}) => {
+      const x = de(30); protagonista(x).nacimiento.anio += 30 - edad;
+      x.datos.enfermedades = { ...x.datos.enfermedades, baja: 0, de: {} }; x.datos.atencion.lesiones = []; x.datos.habitos.grado.sueno = 1; x.datos.habitos.adicciones = {}; x.datos.estres[x.protagonistaId] = 20; x.datos.energia.valor = 50; x.datos.bienestar.cansancio = 0;
+      cambia(x); return recuperacion(x).valor;
+    };
+    for (const edad of [14, 20, 25, 30]) expect(con(edad)).toBe(100);
+    expect(con(45)).toBeLessThan(con(30)); expect(con(70)).toBeLessThan(con(45));
+    const cuidado = (x: Mundo) => { x.datos.habitos.grado.sueno = 2; x.datos.habitos.grado.ejercicio = 2; };
+    expect(con(60, cuidado)).toBeGreaterThan(con(60));
+    // Se puede jugar a cualquier edad, y una enfermedad grave se nota también de joven.
+    for (const edad of [50, 70, 90, 100]) expect(con(edad, (x) => { x.datos.habitos.grado.sueno = 0; x.datos.estres[x.protagonistaId] = 100; })).toBeGreaterThanOrEqual(60);
+    expect(con(25, (x) => { x.datos.enfermedades.baja = 0.9; })).toBeLessThan(75);
+    expect(con(90, (x) => { x.datos.enfermedades.baja = 1; })).toBeGreaterThanOrEqual(35);
+  });
+
   it('descansar devuelve energía una vez al año', () => {
     const m = de(30);
     m.datos.energia.valor = 40;

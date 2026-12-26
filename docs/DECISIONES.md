@@ -890,16 +890,31 @@ Pedido por el usuario. Cada trabajo mira lo mejor de tres cosas: el idioma del p
 ### D-217. Cómo es cada persona, con números
 Pedido por el usuario. La ficha de cualquier persona enseña de 0 a 100 su apariencia, inteligencia, sentido del humor, carisma, disciplina y forma física. La apariencia se ve siempre; lo demás, desde 25 de cercanía o si es de tu familia, igual que su carácter. El sentido del humor no se guarda: sale del carácter, los rasgos y un toque propio de cada persona.
 
+### D-218. La energía depende de la edad y de la salud
+Pedido por el usuario; sustituye a P-11. Sano, se empieza el año con 100 hasta los 30, 92 a los 40, 85 a los 50, 78 a los 60, 70 a los 70 y 65 desde los 80. Estudiar, trabajar, tener hijos o un embarazo no restan nada a quien es joven y está sano; desde los 30 empiezan a notarse y restan 10 como mucho entre todo. Enfermedad, lesión, adicción, dormir poco, estrés y acabar el año agotado restan a cualquier edad. Sin enfermedad grave nunca se empieza por debajo de 60; con ella, nunca por debajo de 35. Descansando se llega a 100 a cualquier edad. Efecto medido: con más energía se hace más por el trabajo, y una vida corriente en España llega a los 65 con unos 414.000 € en vez de unos 306.000 € (39 y 47 vidas).
+
+### D-219. Las mascotas no gastan energía
+Pedido por el usuario. Jugar, pasear, asear, alimentar y llevar al veterinario no gastan; siguen siendo una vez al año por mascota.
+
+### D-220. Cuánto tiempo lleváis
+Pedido por el usuario. La ficha dice desde qué año sois amigos, o desde cuándo estáis juntos si es tu pareja, y cuántos años hace. Si una amistad se rompe y se retoma, cuenta desde que se retoma. En las partidas antiguas la fecha sale del diario y, si no está, del año en que os conocisteis.
+
+### D-221. Las redes sociales no gastan energía
+Pedido por el usuario. Publicar en cualquier red, colaborar con otro creador y grabar el pódcast no gastan. Siguen teniendo su límite de veces al año.
+
+### D-222. Los seguidores suben o bajan al pasar el año
+Pedido por el usuario. Cada cuenta cambia en proporción a la gente que tiene, entre un 25 % menos y un 35 % más, según lo a menudo que publicas, lo que gusta, si venía creciendo, su tamaño y sus años. Una cuenta pequeña y no abandonada siempre gana entre un 15 % y un 35 %. La que se descuida pierde cada año más. Los seguidores falsos no cuentan y se van borrando.
+
+### D-223. Ir al médico no gasta energía
+Pedido por el usuario: si surge una operación y no te queda energía, tienes que poder hacerla. Consultas, pruebas, seguimientos, operaciones y rehabilitación no gastan. Siguen costando dinero y con su límite al año. La terapia y la cirugía estética, que no son urgentes, sí gastan.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
-Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08), energía al cumplir años (P-11) y nombres de las capacidades (P-12).
+Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12).
 
 ### P-12. Nombres y explicación de las capacidades
 **Estado:** guardado para la versión de las caras nuevas, sin aplicar. Al usuario le parecen iguales «Intelecto» e «Ingenio». Pasarían a llamarse «Conocimientos» e «Inventiva», y cada capacidad diría debajo para qué sirve y cómo se sube. Solo cambian los textos.
-
-### P-11. Energía al 100 % al empezar el año
-**Estado:** guardado para la versión de las caras nuevas, sin aplicar. El usuario agotó la energía con 13 años y a los 14 empezó con 70. Quiere empezar cada año con el 100 %. Hoy la energía inicial sale de `recuperacion()` en `src/sistemas/energia.ts`: edad, estudios, trabajo, sueño, salud y si acabaste el año sin fuerzas.
 
 ### P-10. Secretos e inquilinos
 **Estado:** los secretos, aplazados por el usuario a una versión más lejana. Los inquilinos, explicados y sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.

@@ -96,7 +96,8 @@ describe('pareja', () => {
   });
 
   it('se reparten gastos y tareas, y se nota', () => {
-    const m = suelto(visto.conviven!), pasar = (x: Mundo) => resolver(envejecer(x));
+    const m = suelto(visto.conviven!); yo(m).nacimiento.anio -= 18; // De joven, el día a día no cansa.
+    const pasar = (x: Mundo) => resolver(envejecer(x));
     const d = acordarConvivencia(m, { tareas: 'tuyas' });
     expect(d.datos.romance.acuerdo).toMatchObject({ tareas: 'tuyas', gastos: m.datos.romance.acuerdo.gastos });
     if (!yo(pasar(d)).fallecimiento && conviviente(pasar(d))) expect(pasar(d).datos.energia.motivos).not.toEqual(pasar(acordarConvivencia(m, { tareas: 'suyas' })).datos.energia.motivos);

@@ -46,6 +46,7 @@ function hacerseAmigos(ctx: Contexto, e: Empresa, t: Trabajador) {
   v.cercania = Math.max(AMIGO + 1, Math.round(t.trato ?? 0));
   v.maxima = Math.max(v.maxima, v.cercania);
   v.conoces ??= { donde: e.nombre };
+  v.amigos = ctx.mundo.anio;
   t.id = id;
   ctx.emitir('diario.anotar', { texto: `{persona} trabaja para ti en ${e.nombre}, y desde hace tiempo es también alguien a quien llamarías un domingo.`, tipo: 'amistad', personas: [id], importante: true });
 }

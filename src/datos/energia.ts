@@ -4,9 +4,18 @@
  */
 export const ENERGIA = {
   /** Lo que recupera alguien sano y descansado, según la edad. Entre dos edades se calcula en línea recta. */
-  porEdad: [[0, 100], [35, 100], [50, 92], [65, 80], [80, 60], [100, 42]] as [edad: number, energia: number][],
-  /** Por mal que vaya todo, el año empieza al menos con esto. */
-  minimo: 15,
+  porEdad: [[0, 100], [30, 100], [40, 92], [50, 85], [60, 78], [70, 70], [80, 65]] as [edad: number, energia: number][],
+  /** Por mal que vaya todo, el año empieza al menos con esto. Con una enfermedad grave puede bajar más. */
+  minimo: 60,
+  minimoGrave: 35,
+  /** Desde esta baja (de 0 a 1) o por debajo de `saludSinEsfuerzo`, la enfermedad es grave; desde `bajaQueSeNota`, ya no estás sano. */
+  bajaGrave: 0.5,
+  bajaQueSeNota: 0.15,
+  /** El día a día no cansa a quien es joven y está sano. Empieza a notarse a la primera edad y del todo a la segunda. */
+  empiezaANotarse: [30, 40] as const,
+  /** De lo que ocupa el día a día, la parte que se nota, y lo máximo que resta entre todo. */
+  parteDelDia: 0.25,
+  topeDelDia: 10,
   /** Lo que ocupa tu día a día. */
   jornadaCompleta: -25,
   mediaJornada: -12,
@@ -23,15 +32,15 @@ export const ENERGIA = {
   casaTuya: -6,
   casaSuya: 4,
   /** El descanso y los hábitos. */
-  sueno: [-15, 0, 8] as const,
-  ejercicio: [-6, 4, 6] as const,
+  sueno: [-8, 0, 4] as const,
+  ejercicio: [-3, 3, 4] as const,
   adiccionFuerte: -8,
   /** Lo que resta como mucho cada cosa. */
-  estres: -12,
+  estres: -8,
   enfermedad: -40,
   /** Quien termina el año por debajo de `agotado` arrastra el cansancio al siguiente. */
   agotado: 10,
-  arrastre: -10,
+  arrastre: -5,
   /** Con la edad o con mala salud, el esfuerzo físico cansa más: hasta este tanto por uno añadido. */
   extraFisico: 0.8,
   /** Con esta baja (de 0 a 1) el cuerpo no permite actividades físicas. */

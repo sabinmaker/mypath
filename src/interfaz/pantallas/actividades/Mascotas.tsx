@@ -14,7 +14,7 @@ import { Medidor, palabra } from '../../Medidor';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
 import { dibujoMascota, VISTA_MASCOTA } from '../../escenas/mascotas';
-import { Fila, Gasto, gratis, propio } from './piezas';
+import { Fila, gratis, propio } from './piezas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} bulto={BULTO.mascota} />;
@@ -58,7 +58,7 @@ function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: (
         <div className="opciones cuidados">
           {cuidadosDe(m).map((c) => {
             const motivo = motivoNoCuidar(mundo, m, c), coste = costeCuidado(mundo, m, c), hecho = vecesHecho(mundo, `mascota:${c}:${m.id}`) > 0, falta = propio(motivo);
-            return <button key={c} className={`boton ${c === 'tratar' ? 'principal' : ''}`} disabled={!!motivo} onClick={() => alCambiar(cuidarMascota(mundo, m.id, c))} aria-label={`${CUIDADOS[c].nombre}: ${m.nombre}`}>{CUIDADOS[c].nombre}<small className="gasto">{hecho ? 'Hecho este año' : falta ?? <>{coste > 0 && <span className="precio">{enMoneda(mundo, coste)}</span>}<Gasto mundo={mundo} energia={CUIDADOS[c].energia} /></>}</small></button>;
+            return <button key={c} className={`boton ${c === 'tratar' ? 'principal' : ''}`} disabled={!!motivo} onClick={() => alCambiar(cuidarMascota(mundo, m.id, c))} aria-label={`${CUIDADOS[c].nombre}: ${m.nombre}`}>{CUIDADOS[c].nombre}<small className="gasto">{hecho ? 'Hecho este año' : falta ?? <span className="precio">{coste > 0 ? enMoneda(mundo, coste) : 'Gratis'}</span>}</small></button>;
           })}
           <button className="boton suave" onClick={() => setNuevo(m.nombre)} aria-label={`Cambiar el nombre a ${m.nombre}`}><Pencil aria-hidden size={17} />Cambiar nombre</button>
           <button className="boton suave" onClick={alCeder} aria-label={`Buscar otra familia para ${m.nombre}`}>Buscarle otra familia</button>

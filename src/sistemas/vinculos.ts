@@ -60,6 +60,8 @@ export interface Vinculo {
   distante?: true;
   /** El año en que dejasteis de ser amigos. */
   fin?: number;
+  /** Desde qué año sois amigos. Falta en las partidas antiguas: ver `amigosDesde`. */
+  amigos?: number;
   /** Desde qué año sois mejores amigos. */
   mejor?: number;
   /** De qué la conoces mientras coincidís a diario. */
@@ -195,6 +197,13 @@ export function sinAmistad(mundo: Mundo, id: string): boolean {
   return !!v && v.cercania < AMIGO && !AUTORIDAD.has(v.papel) && !persona(mundo, id).fallecimiento && grupoDe(mundo, id) === 'amistad';
 }
 
+/** Desde qué año sois amigos, o `null` si no lo sois. En las partidas antiguas se busca en el diario y, si no está, vale el año en que os conocisteis. */
+export function amigosDesde(mundo: Mundo, id: string): number | null {
+  const v = vinculoCon(mundo, id);
+  if (!v || v.cercania < AMIGO || v.distante || v.enemistad || AUTORIDAD.has(v.papel) || persona(mundo, id).fallecimiento || esMiPareja(mundo, id) || grupoDe(mundo, id) !== 'amistad') return null;
+  return v.amigos ?? mundo.datos.diario.findLast((e) => e.personas?.includes(id) && /ya sois amig|seáis amig.*ha dicho que sí/.test(e.texto))?.anio ?? v.desde;
+}
+
 /** Lo que cunde cada rato que pasas con alguien: depende de tu carácter y de tu mano con la gente. */
 const alEstrechar = (mundo: Mundo) => { const { atributos, talentos } = caracterDe(mundo, mundo.protagonistaId); return limitar(1 + porRasgos(mundo, mundo.protagonistaId, 'amistad') + (atributos.social - 45) / 250 + (talentos.social - 50) / 400, 0.5, 1.6); };
 /** Como `cambiar`, y cuenta en el diario si con eso os hacéis amigos. */
@@ -213,13 +222,14 @@ const alMenos = (v: Vinculo, era: number, puntos = BUEN_RATO) => { if (era < AMI
 function cambiar(mundo: Mundo, id: string, puntos: number, tope = 100) {
   const v = vinculoCon(mundo, id);
   if (!v) return;
+  const nueva = v.cercania < AMIGO && (v.maxima < AMIGO || v.fin !== undefined);
   notar(v.trato, puntos);
   // Cuanto más unidos, más cuesta seguir subiendo, pero sin atascarse al final.
   v.cercania = redondear(limitar(v.cercania + (puntos > 0 ? puntos * Math.max(FRENO, 1.25 - v.cercania / 110) : puntos), 0, Math.max(tope, v.cercania)));
   v.maxima = Math.max(v.maxima, v.cercania);
   const familia = grupoDe(mundo, id) !== 'amistad';
   if (puntos < 0 && v.cercania < 15 && !familia) v.enemistad = true;
-  if (v.cercania >= AMIGO) delete v.fin;
+  if (v.cercania >= AMIGO) { if (nueva && !familia) v.amigos = mundo.anio; delete v.fin; }
   if (v.cercania >= 25 && (puntos > 0 || !v.fin)) { delete v.enemistad; delete v.distante; }
 }
 
@@ -602,6 +612,7 @@ function darPaso(ctx: Contexto, paso: string, otro: Persona, objeto?: number) {
         cambiar(mundo, otro.id, -2);
         return contar(azar.elegir(['Le has pedido a {persona} que seáis amigos. Ha dicho que apenas os conocéis.', 'Le has pedido a {persona} que seáis amigos y ha cambiado de tema. Quizá más adelante.']), -3, false);
       }
+      if (v.maxima < AMIGO || v.fin !== undefined) v.amigos = mundo.anio;
       delete v.distante;
       delete v.fin;
       // Dar el paso acerca: a unos más que a otros, pero a todos.

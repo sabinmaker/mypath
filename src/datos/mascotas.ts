@@ -85,13 +85,13 @@ export const PERSONALIDADES: Record<Personalidad, { apego: number; lio: number; 
 };
 export const TRAVESURAS = ['{mascota} se ha comido medio sofá. La otra mitad la ha dejado para mañana.', '{mascota} ha tirado un jarrón y ha mirado a otro lado.', '{mascota} se ha escapado dos horas. Ha vuelto con cara de no haber hecho nada.', '{mascota} ha encontrado la comida de Navidad antes que los invitados.'];
 
-export const CUIDADOS: Record<Cuidado, { nombre: string; detalle: string; energia: number; /** Euros de España. */ coste: number; salud: number; bienestar: number; carino: number; textos: string[] }> = {
-  jugar: { nombre: 'Jugar y pasar tiempo', detalle: 'Lo que más os une', energia: 3, coste: 0, salud: 0, bienestar: 9, carino: 9, textos: ['Has pasado más tiempo con {mascota}. Ya te reconoce por los pasos.', '{mascota} y tú habéis inventado un juego. Las reglas solo las entiende ella.'] },
-  pasear: { nombre: 'Dar buenos paseos', detalle: 'Le sienta bien, y a ti también', energia: 4, coste: 0, salud: 5, bienestar: 10, carino: 6, textos: ['{mascota} y tú os habéis aficionado a los paseos largos.', 'Has descubierto medio barrio detrás de {mascota}.'] },
-  alimentar: { nombre: 'Mejorar su alimentación', detalle: 'Vivirá más y mejor', energia: 1, coste: 90, salud: 7, bienestar: 4, carino: 1, textos: ['Has cambiado la comida de {mascota} por una mejor. Lo ha notado antes que tú la factura.'] },
-  higiene: { nombre: 'Aseo e higiene', detalle: 'Baño, limpieza y uñas', energia: 2, coste: 25, salud: 4, bienestar: 5, carino: 0, textos: ['Has aseado a {mascota}. Has terminado tú con más agua encima.', 'Todo limpio en el rincón de {mascota}. Durará un par de horas.'] },
-  revision: { nombre: 'Revisión en el veterinario', detalle: 'Previene y detecta a tiempo', energia: 2, coste: 65, salud: 6, bienestar: -2, carino: -1, textos: ['{mascota} ha pasado su revisión. El veterinario ha necesitado ayuda y una toalla.'] },
-  tratar: { nombre: 'Tratamiento veterinario', detalle: 'Para curar lo que tiene', energia: 3, coste: 0, salud: 0, bienestar: 0, carino: 2, textos: [] },
+export const CUIDADOS: Record<Cuidado, { nombre: string; detalle: string; /** Euros de España. */ coste: number; salud: number; bienestar: number; carino: number; textos: string[] }> = {
+  jugar: { nombre: 'Jugar y pasar tiempo', detalle: 'Lo que más os une', coste: 0, salud: 0, bienestar: 9, carino: 9, textos: ['Has pasado más tiempo con {mascota}. Ya te reconoce por los pasos.', '{mascota} y tú habéis inventado un juego. Las reglas solo las entiende ella.'] },
+  pasear: { nombre: 'Dar buenos paseos', detalle: 'Le sienta bien, y a ti también', coste: 0, salud: 5, bienestar: 10, carino: 6, textos: ['{mascota} y tú os habéis aficionado a los paseos largos.', 'Has descubierto medio barrio detrás de {mascota}.'] },
+  alimentar: { nombre: 'Mejorar su alimentación', detalle: 'Vivirá más y mejor', coste: 90, salud: 7, bienestar: 4, carino: 1, textos: ['Has cambiado la comida de {mascota} por una mejor. Lo ha notado antes que tú la factura.'] },
+  higiene: { nombre: 'Aseo e higiene', detalle: 'Baño, limpieza y uñas', coste: 25, salud: 4, bienestar: 5, carino: 0, textos: ['Has aseado a {mascota}. Has terminado tú con más agua encima.', 'Todo limpio en el rincón de {mascota}. Durará un par de horas.'] },
+  revision: { nombre: 'Revisión en el veterinario', detalle: 'Previene y detecta a tiempo', coste: 65, salud: 6, bienestar: -2, carino: -1, textos: ['{mascota} ha pasado su revisión. El veterinario ha necesitado ayuda y una toalla.'] },
+  tratar: { nombre: 'Tratamiento veterinario', detalle: 'Para curar lo que tiene', coste: 0, salud: 0, bienestar: 0, carino: 2, textos: [] },
 };
 /** `grave`, de 1 a 3: lo que cuesta curarlo y lo que puede pasar si no se cura. */
 export const MALES: { nombre: string; grave: 1 | 2 | 3; peso: number; desde?: number }[] = [

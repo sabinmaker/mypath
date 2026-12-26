@@ -109,7 +109,14 @@ export function recuperacion(mundo: Mundo): { valor: number; motivos: [string, n
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
   const { trabajo: { empleo, esfuerzo }, estudios, habitos: { grado, adicciones }, enfermedades: { baja }, autonomo: { actual: porCuenta } } = mundo.datos;
   const motivos: [string, number][] = [['A tu edad', Math.round(porEdad(edad))]];
-  const suma = (texto: string, puntos: number) => { if (Math.round(puntos)) motivos.push([texto, Math.round(puntos)]); };
+  const lesion = lesionQueLimita(mundo), enganchado = edad >= 14 && Object.values(adicciones).some((x) => x! >= 40);
+  const sano = baja < ENERGIA.bajaQueSeNota && !lesion && !enganchado, [desde, hasta] = ENERGIA.empiezaANotarse;
+  /** Cuánto se nota lo cotidiano, de 0 a 1: nada si eres joven y estás sano. */
+  const seNota = sano ? limitar((edad - desde) / (hasta - desde), 0, 1) : 1;
+  let total = motivos[0]![1];
+  const cuenta = (texto: string, puntos: number) => { total += puntos; if (Math.round(puntos)) motivos.push([texto, Math.round(puntos)]); };
+  const dia: [string, number][] = [];
+  const suma = (texto: string, puntos: number) => void (puntos && dia.push([texto, puntos]));
   if (empleo?.jornada === 'completa') suma('Trabajas a jornada completa', ENERGIA.jornadaCompleta);
   else if (empleo) suma('Trabajas unas horas', ENERGIA.mediaJornada);
   if (empleo?.jornada === 'completa' && seMueveRapido(mundo)) suma('Vas y vienes en tu vehículo', ENERGIA.vehiculoPropio);
@@ -130,20 +137,23 @@ export function recuperacion(mundo: Mundo): { valor: number; motivos: [string, n
   if (pequenos.length) suma('Tienes hijos pequeños', ENERGIA.hijosPequenos * (pequenos.includes('tu') ? 1 : 0.5));
   if (mundo.datos.descendencia.embarazo?.madre === yo.id) suma('Estás embarazada', ENERGIA.embarazo);
   if (conviviente(mundo)) { const { tareas } = mundo.datos.romance.acuerdo; suma(tareas === 'tuyas' ? 'Llevas tú la casa' : 'Tu pareja lleva la casa', tareas === 'tuyas' ? ENERGIA.casaTuya : tareas === 'suyas' ? ENERGIA.casaSuya : 0); }
+  const ocupa = dia.reduce((n, [, x]) => n + x, 0) * ENERGIA.parteDelDia, ajuste = ENERGIA.parteDelDia * seNota * Math.min(1, ENERGIA.topeDelDia / Math.max(1, -ocupa));
+  for (const [texto, x] of dia) cuenta(texto, x * ajuste);
   if (edad >= 14) {
-    suma(grado.sueno === 0 ? 'Duermes poco' : 'Duermes bien', ENERGIA.sueno[grado.sueno]);
-    suma(grado.ejercicio === 0 ? 'No te mueves' : 'Haces ejercicio', ENERGIA.ejercicio[grado.ejercicio]);
-    if (Object.values(adicciones).some((x) => x! >= 40)) suma('Una adicción te agota', ENERGIA.adiccionFuerte);
-    suma('Vives con estrés', exposicion(mundo, yo.id, 'estres') * ENERGIA.estres);
+    cuenta(grado.sueno === 0 ? 'Duermes poco' : 'Duermes bien', ENERGIA.sueno[grado.sueno]);
+    cuenta(grado.ejercicio === 0 ? 'No te mueves' : 'Haces ejercicio', ENERGIA.ejercicio[grado.ejercicio] * (grado.ejercicio ? 1 : seNota));
+    if (enganchado) cuenta('Una adicción te agota', ENERGIA.adiccionFuerte);
+    cuenta('Vives con estrés', exposicion(mundo, yo.id, 'estres') * ENERGIA.estres);
   }
-  if (edad >= 14) { const { fisico } = caracterDe(mundo, yo.id).atributos; suma(fisico >= 50 ? 'Estás en forma' : 'Estás en baja forma', limitar((fisico - 50) * 0.12, -4, 5)); }
-  suma('Tu salud pide reposo', baja * ENERGIA.enfermedad);
-  suma('Te recuperas de una lesión', -Math.min(10, (lesionQueLimita(mundo)?.falta ?? 0) * 0.14));
-  suma('Cansancio emocional', -Math.max(0, mundo.datos.bienestar.cansancio - 50) * 0.18);
-  suma(genDe(mundo.datos.salud[yo.id], 'resistencia') > 0 ? 'Tienes aguante de familia' : 'Te cansas con facilidad', genDe(mundo.datos.salud[yo.id], 'resistencia') * 1.5);
-  suma('Lo que pasa en el mundo', efectoMundo(mundo, 'energia'));
-  if (mundo.datos.energia.valor < ENERGIA.agotado) suma('Terminaste el año sin fuerzas', ENERGIA.arrastre);
-  return { valor: Math.round(limitar(motivos.reduce((n, [, p]) => n + p, 0), ENERGIA.minimo, 100)), motivos };
+  if (edad >= 14) { const { fisico } = caracterDe(mundo, yo.id).atributos; cuenta(fisico >= 50 ? 'Estás en forma' : 'Estás en baja forma', limitar((fisico - 50) * 0.08, -3 * seNota, 2)); }
+  cuenta('Tu salud pide reposo', baja * ENERGIA.enfermedad);
+  cuenta('Te recuperas de una lesión', -Math.min(10, (lesion?.falta ?? 0) * 0.14));
+  cuenta('Cansancio emocional', -Math.max(0, mundo.datos.bienestar.cansancio - 50) * 0.1);
+  cuenta(genDe(mundo.datos.salud[yo.id], 'resistencia') > 0 ? 'Tienes aguante de familia' : 'Te cansas con facilidad', genDe(mundo.datos.salud[yo.id], 'resistencia') * 1.5 * seNota);
+  cuenta('Lo que pasa en el mundo', efectoMundo(mundo, 'energia') * seNota);
+  if (mundo.datos.energia.valor < ENERGIA.agotado) cuenta('Terminaste el año sin fuerzas', ENERGIA.arrastre);
+  const grave = baja >= ENERGIA.bajaGrave || saludDe(mundo, yo.id) < ENERGIA.saludSinEsfuerzo;
+  return { valor: Math.round(limitar(total, grave ? ENERGIA.minimoGrave : ENERGIA.minimo, 100)), motivos };
 }
 
 export const energia: Sistema = {

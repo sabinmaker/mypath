@@ -44,7 +44,7 @@ export function famososDelAnio(mundo: Mundo): Conocido[] {
 export const invitadosTuyos = (mundo: Mundo): string[] => Object.keys(mundo.datos.vinculos.con).filter((id) => { const p = mundo.personas[id]; return p && !p.fallecimiento && edadDe(mundo, p) >= 14 && vinculoCon(mundo, id)!.cercania >= 35 && !vinculoCon(mundo, id)!.enemistad && (esFamilia(mundo, id) || esMiPareja(mundo, id) || amistades(mundo).includes(id)); })
   .sort((a, b) => popularidadDe(mundo, b) - popularidadDe(mundo, a) || vinculoCon(mundo, b)!.cercania - vinculoCon(mundo, a)!.cercania).slice(0, 8);
 const yaVino = (mundo: Mundo, id: string) => { const d = mundo.datos.podcast; return !!d && d.anio === mundo.anio && d.invitados.includes(id); };
-export const requisitosEpisodio: Requisitos = { clave: 'podcast', energia: 6, porAnio: 4, edad: [DESDE_PODCAST, 130] };
+export const requisitosEpisodio: Requisitos = { clave: 'podcast', porAnio: 4, edad: [DESDE_PODCAST, 130] };
 export const motivoNoCrear = (mundo: Mundo): string | null => motivoNoHacer(mundo, { clave: 'podcast:crear', energia: 0, porAnio: 1, edad: [DESDE_PODCAST, 130], coste: costePodcast(mundo) }) ?? (teAfecta(mundo, 'internet') ? 'Aquí no hay acceso a internet' : null);
 export function motivoNoGrabar(mundo: Mundo, invitado: string): string | null {
   if (!tuPodcast(mundo)) return 'Todavía no tienes un programa';

@@ -16,11 +16,11 @@ import { lejosDeTi } from '../../sistemas/residencia';
 import { enfermedadDe } from '../../sistemas/enfermedades';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
 import { familiaDe, type Familiar } from '../../sistemas/allegados';
-import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, procedencia } from '../../sistemas/parentesco';
+import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, procedencia, parejaActual } from '../../sistemas/parentesco';
 import { bloqueado as loTienesBloqueado } from '../../sistemas/romance';
 import { enMoneda } from '../../sistemas/textos';
 import {
-  accionesCon, agotadas, casiMejor, MEJORES, mejoresAmigos, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, PASOS_FINALES, type AccionPosible, type Cuadrilla,
+  accionesCon, agotadas, amigosDesde, casiMejor, MEJORES, mejoresAmigos, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, PASOS_FINALES, type AccionPosible, type Cuadrilla,
   esAutoridad,
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
@@ -125,6 +125,18 @@ function situacion(mundo: Mundo, id: string): string[] {
   return frases;
 }
 
+/** Cuánto lleváis de pareja o de amistad: «Sois amigos desde 2031, hace 4 años». */
+function cuantoLlevais(mundo: Mundo, id: string): string | null {
+  const yo = protagonista(mundo), p = persona(mundo, id);
+  if (yo.fallecimiento || p.fallecimiento) return null;
+  const hace = (anio: number) => { const n = mundo.anio - anio; return n < 1 ? 'desde este año' : `desde ${anio}, hace ${n} ${n === 1 ? 'año' : 'años'}`; };
+  if (esMiPareja(mundo, id)) return `Estáis juntos ${hace(parejaActual(mundo, yo.id)!.desde)}`.replace('juntos', yo.sexo === 'mujer' && p.sexo === 'mujer' ? 'juntas' : 'juntos');
+  const desde = amigosDesde(mundo, id), v = vinculoCon(mundo, id)!;
+  if (desde === null) return null;
+  const amigos = yo.sexo === 'mujer' && p.sexo === 'mujer' ? 'amigas' : 'amigos';
+  return `Sois ${amigos} ${hace(desde)}${v.mejor !== undefined && v.cercania >= MEJORES.pierde ? `, y mejores ${amigos} desde ${v.mejor}` : ''}`;
+}
+
 const LAZO = { amistad: 'Buena amistad', rivalidad: 'No se soportan', distancia: 'No se hablan' };
 /** Alguien de su entorno. Si también lo conoces tú, se puede abrir su ficha. */
 function Suya({ mundo, id, nombre, texto, alElegir }: { mundo: Mundo; id?: string; nombre: string; texto: string; alElegir: (id: string) => void }) {
@@ -166,7 +178,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
   const pedir = dinero && <BotonIcono id="dinero" nombre="Pedirle dinero" clase="roce" onClick={() => setExtra('dinero')} />;
   const variosCumplidos = cumplidos.length > 0 && acciones.length > mejores.length;
-  const orientacion = orientacionDe(mundo, id);
+  const orientacion = orientacionDe(mundo, id), llevais = cuantoLlevais(mundo, id);
   const cercania = Math.round(v.cercania), conocidos = deQueOsConoceis(mundo, id, v), hitos = hitosDe(mundo, id);
   const { pareja, hijos } = familiaDe(mundo, id);
   const PAREJA = { noviazgo: ['Su novio', 'Su novia'], convivencia: ['Su pareja', 'Su pareja'], matrimonio: ['Su marido', 'Su mujer'] };
@@ -192,6 +204,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       <button className="boton suave volver" onClick={alVolver}><ArrowLeft aria-hidden size={19} />Volver</button>
       {viene && <p className="procede">{mayuscula(viene.frase)}.</p>}
       {situacion(mundo, id).length > 0 && <p className="situacion">{situacion(mundo, id).join('. ')}.</p>}
+      {llevais && <p className="llevais">{llevais}.</p>}
       {conocidos && <p className="nota">{conocidos}.</p>}
       {casiMejor(mundo, id) && mejoresAmigos(mundo).length >= MEJORES.maximo && <p className="nota">Ya tienes dos mejores amigos, {mejoresAmigos(mundo).map((x) => persona(mundo, x).nombre).join(' y ')}. No caben más.</p>}
       <ConQuienVive mundo={mundo} id={id} />

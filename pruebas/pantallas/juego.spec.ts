@@ -2204,10 +2204,12 @@ test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page
 test('la ficha de alguien enseña cómo es, con apariencia, inteligencia y humor', async ({ page }, info) => {
   await page.removeLocatorHandler(page.locator('dialog.cuadro'));
   let amigo = '';
-  await abrirCon(page, 'con-cosas', (m) => { const id = amistades(m).find((x) => accionesCon(m, x).some((y) => y.id === 'finamistad') && (m.datos.vinculos.con[x]!.cercania ?? 0) >= 0)!; amigo = m.personas[id]!.nombre; m.datos.vinculos.con[id]!.cercania = 80; m.datos.sucesos.pendiente = null; });
+  await abrirCon(page, 'con-cosas', (m) => { const id = amistades(m).find((x) => accionesCon(m, x).some((y) => y.id === 'finamistad') && (m.datos.vinculos.con[x]!.cercania ?? 0) >= 0)!; amigo = m.personas[id]!.nombre; Object.assign(m.datos.vinculos.con[id]!, { cercania: 80, amigos: m.anio - 7 }); delete m.datos.vinculos.con[id]!.mejor; m.datos.sucesos.pendiente = null; });
   await ir(page, 'Gente');
   await page.getByRole('button', { name: /^Amigos/ }).first().click();
   await page.getByRole('button', { name: new RegExp(amigo) }).first().click();
+  await expect(page.getByText(/^Sois amig[oa]s desde \d{4}, hace 7 años\.$/)).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-047-1-desde.png` });
   const como = page.locator('.cualidades');
   for (const x of ['Apariencia', 'Inteligencia', 'Humor', 'Carisma', 'Disciplina', 'Físico']) await expect(como.getByText(x, { exact: true })).toBeVisible();
   await como.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);

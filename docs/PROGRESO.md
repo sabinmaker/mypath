@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.47.0: energía según la edad y la salud, mascotas, redes sociales y médico sin gastar energía, seguidores que suben o bajan cada año y cuánto tiempo lleváis de amistad o de pareja (D-218 a D-223).
 - 0.46.0: mudarse sin gastar energía, apartado de idiomas e idioma según el trabajo y características de cada persona en su ficha (D-214 a D-217).
 - 0.45.0: seguidores comprados en redes, cambiar de cantera, mascotas en Familia, cuadro de la competición académica y mudarse sin trabajo ni idioma (D-209 a D-213).
 - 0.44.0: dejar de ser amigos, romper a la vista, barras de colores, afinidad hasta 100, insultar y peleas con hermanos y compañeros de clase, también las que buscan ellos, eligiendo golpe y sitio con dibujos, y planes sin la lista de compañeros, y viajes en familia si hay dinero, y mascotas con raza a elegir y protectora, y mejores amigos (D-198 a D-208).
@@ -19,7 +20,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** lo que pida el usuario. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y energía al 100 % cada año (P-11). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** lo que pida el usuario. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 

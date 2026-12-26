@@ -159,6 +159,18 @@ describe('redes sociales', () => {
     });
   });
 
+  it('al pasar el año los seguidores suben o bajan según cómo vaya la cuenta, en proporción', () => {
+    const pasa = (seguidores: number, f: (c: NonNullable<ReturnType<typeof cuentaDe>>, m: Mundo) => void = () => {}) => {
+      const m = con(llena(abrir(adulta, 'youtube'), 'youtube', seguidores), (n) => { const c = cuentaDe(n, 'youtube')!; c.ultima = n.anio; c.gancho = 1; f(c, n); });
+      return cuentaDe(envejecer(resolver(m)), 'youtube')!.seguidores - seguidores;
+    };
+    const nueva = pasa(21); expect(nueva).toBeGreaterThanOrEqual(2); expect(nueva).toBeLessThanOrEqual(8);
+    const auge = pasa(400_000, (c, n) => { c.anio.publicaciones = 8; c.anio.empezo = 250_000; Object.assign(n.datos.caracter[n.protagonistaId]!.atributos, { creatividad: 85, carisma: 85, inteligencia: 75 }); });
+    expect(auge).toBeGreaterThan(10_000); expect(auge).toBeLessThanOrEqual(140_000);
+    expect(pasa(400_000, (c) => { c.ultima -= 3; })).toBeLessThan(-20_000);
+    expect(pasa(400_000, (c) => { c.cerrada = true; })).toBeLessThan(-30_000);
+  });
+
   it('cada tema tiene títulos limpios y está en alguna red', () => {
     for (const [id, t] of Object.entries(TEMAS)) { expect(t.titulos).toHaveLength(4); expect(REDES.some((r) => FICHAS_RED[r].temas.includes(id as never))).toBe(true); }
   });
