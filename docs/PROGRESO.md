@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.51.2: las redes sociales se abren solo desde su edificio en Actividades; sin pestaña arriba.
 - 0.51.1: nadie acaba en prisión por algo que no ha decidido, y cada detención dice de dónde viene. El menú dice solo «Este año»; el año queda en el título.
 - 0.51.0: idiomas más lentos y según su dificultad, y barra de estado en casas y vehículos, también al comprarlos; barra de dinero en cada persona.
 - 0.50.0: diez cruceros con cinco tipos de camarote; en los planes caros y los viajes, quien no puede pagarlo lo dice y puedes pagar su parte; viajes con toda la familia. También, el año a la vista en la pantalla principal, las redes en «Qué hacer» y el pódcast junto a las plataformas, con su logotipo.

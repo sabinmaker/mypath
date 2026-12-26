@@ -50,7 +50,7 @@ function PorTuCuenta({ mundo, alCambiar }: Props) {
     return (
       <section>
         <h2 className="con-mini"><Estampa de={DE_PROFESION[tuya.ficha.id]!} />{nombreProfesion(mundo, tuya.ficha)}</h2>
-        <p className="situacion">Desde {tuya.desde}. Vives de lo que publicas: hazlo en el apartado Redes sociales. Lo que ganas se te ingresa con cada publicación.</p>
+        <p className="situacion">Desde {tuya.desde}. Vives de lo que publicas: hazlo en Actividades, en «Redes». Lo que ganas se te ingresa con cada publicación.</p>
         <dl className="datos">
           <div><dt>Este año</dt><dd>{enMoneda(mundo, este)}</dd></div>
           <div><dt>El año pasado</dt><dd>{h ? enMoneda(mundo, h.neto) : 'Acabas de empezar'}</dd></div>

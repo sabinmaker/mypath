@@ -27,7 +27,6 @@ import { Inicio, type Paso } from './pantallas/Inicio';
 import { Noticias } from './pantallas/Noticias';
 import { Patrimonio, type Parte as PartePatrimonio, type SitioDinero } from './pantallas/Patrimonio';
 import { Perfil, type PartePerfil } from './pantallas/Perfil';
-import { Redes } from './pantallas/Redes';
 import { Relaciones } from './pantallas/Relaciones';
 import { TuSalud } from './pantallas/Salud';
 import { Resumen } from './pantallas/Resumen';
@@ -35,12 +34,12 @@ import { Final } from './pantallas/Final';
 import { TusBienes } from './pantallas/TusBienes';
 import { VidaProfesional } from './pantallas/VidaProfesional';
 
-type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 'redes' | 'noticias' | 'profesional' | 'patrimonio' | 'cosas';
+type Apartado = 'anio' | 'perfil' | 'salud' | 'relaciones' | 'actividades' | 'noticias' | 'profesional' | 'patrimonio' | 'cosas';
 /** El menú: seis sitios, y dentro de cada uno, sus apartados. Al entrar se abre el primero. */
 const MENU: { nombre: string; corto?: string; Icono: typeof Sun; dentro: [Apartado, string][] }[] = [
   { nombre: 'Este año', Icono: Sun, dentro: [['anio', 'Tu año'], ['noticias', 'Noticias']] },
   { nombre: 'Gente', Icono: Users, dentro: [['relaciones', 'Gente']] },
-  { nombre: 'Actividades', Icono: Compass, dentro: [['actividades', 'Qué hacer'], ['redes', 'Redes sociales']] },
+  { nombre: 'Actividades', Icono: Compass, dentro: [['actividades', 'Qué hacer']] },
   { nombre: 'Trabajo y dinero', corto: 'Trabajo', Icono: BriefcaseBusiness, dentro: [['profesional', 'Trabajo y estudios'], ['patrimonio', 'Dinero']] },
   { nombre: 'Patrimonio', Icono: Gem, dentro: [['cosas', 'Patrimonio']] },
   { nombre: 'Tú', Icono: UserRound, dentro: [['perfil', 'Quién eres'], ['salud', 'Salud']] },
@@ -225,7 +224,7 @@ export function App() {
           setDesenlace(diario.length > mundo.datos.diario.length ? { texto: diario.at(-1)!.texto, entradas: diario.length } : null);
           cambiar(nuevo);
         }} />
-        {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'redes' && apartado !== 'salud' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}
+        {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'salud' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}
         <Red lugar={`${apartado}|${elegida}|${mundo.anio}`} alVolver={apartado === 'anio' ? undefined : () => ir('anio')}>
         {apartado === 'perfil' ? <Perfil mundo={mundo} inicio={partePerfil} alCambiar={cambiar} alSeguir={seguir} />
           : apartado === 'relaciones' ? (
@@ -241,7 +240,6 @@ export function App() {
             <TuSalud key={visita} mundo={mundo} alDejar={(a, m) => cambiar(dejarAdiccion(mundo, a, m))} alRevisar={(p) => cambiar(irAlMedico(mundo, p))}
               alTratar={(id, via) => cambiar(tratarse(mundo, id, via))} alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
-          : apartado === 'redes' ? <Redes key={mundo.protagonistaId} mundo={mundo} alCambiar={cambiar} alAbrirPersona={(id) => ir('relaciones', id)} />
           : apartado === 'noticias' ? <Noticias mundo={mundo} />
           : apartado === 'profesional' ? (
             <VidaProfesional key={visita} mundo={mundo} empresas={empresas} alMatricular={(id, privado) => cambiar(matricular(mundo, id, privado))} alAbandonar={() => cambiar(abandonarEstudios(mundo))}

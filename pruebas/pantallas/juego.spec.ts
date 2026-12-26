@@ -1094,6 +1094,7 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await abrirPartida(page, 'v21');
   while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
   await ir(page, 'Redes sociales');
+  await expect(page.locator('nav.dentro')).toHaveCount(0);
   const redes = page.getByRole('group', { name: 'Plataformas' });
   await expect(redes.getByRole('button')).toHaveCount(7);
   await expect.poll(() => redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);

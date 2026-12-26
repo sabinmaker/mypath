@@ -942,7 +942,7 @@ Es la única sección con colores y letra propios, iguales en claro y en oscuro.
 Quien vive del deporte lo tiene todo en «Trabajo»: contrato, sueldo, nivel y liga arriba, y plegados el entrenamiento, el vestuario, la selección, las competiciones y lo demás. «Deporte», en Actividades, queda para quien aún no es profesional.
 
 ### D-235. Redes y pódcast
-Por petición del usuario, las redes se abren desde dos sitios: su pestaña y un edificio en «Qué hacer». El pódcast es una plataforma más, junto a las redes, con un logotipo dibujado para el juego.
+Por petición del usuario, las redes se abren desde su edificio en la ciudad de Actividades. La pestaña «Redes sociales» que había arriba se quitó, también por petición suya. El pódcast es una plataforma más, junto a las redes, con un logotipo dibujado para el juego.
 
 ### D-236. Quien no puede pagarlo
 Por petición del usuario. En los planes de 90 € o más por persona (precio de España) y en todos los viajes, cada acompañante mira lo que gana y lo que tiene ahorrado; si no le llega, no va y sale una decisión: pagar su parte, invitar a todo el mundo, ir sin esa persona o dejarlo. A quien depende de su casa se lo pagan en casa. Si marcas «Invito yo», no se pregunta. Los viajes admiten «toda tu familia» (padres, hermanos y demás), no solo pareja e hijos.
