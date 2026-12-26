@@ -926,6 +926,21 @@ Con nivel de profesional se puede firmar con 16 o 17 años si la ley del país d
 ### D-229. Opciones de deportista
 En «Trabajo», un profesional del deporte ve las de su equipo (minutos, consejo, cena, representante, patrocinio) y las vacaciones. No hay horario, propuestas, ascensos ni proyectos, ni acontecimientos de oficina.
 
+### D-230. De dónde sale la fama
+La fama de un deportista profesional depende de cuánto se sigue su deporte, de la liga y el club (o el ranking) y de su nivel. La de los demás sale de su oficio público, de sus obras o de sus seguidores. Sin nada de eso se puede ser popular entre los tuyos, pero no pasar de 34: nunca se llega a famoso.
+
+### D-231. La barra de fama
+Es dorada, con una ⭐ pedida por el usuario, y solo sale desde 40 de fama, debajo de las demás barras. También en la ficha de los demás. La primera vez que te reconocen y la primera vez que eres famoso sale un cuadro.
+
+### D-232. Citas con gente famosa
+Se abren con 40 de fama. Son personajes inventados con oficios públicos. A alguien mucho más famoso que tú le gustas menos.
+
+### D-233. Citas con su propio aspecto
+Es la única sección con colores y letra propios, iguales en claro y en oscuro. El perfil enseña apariencia, humor, forma de ser, gustos y si encajáis, antes de decidir.
+
+### D-234. Trabajo y deporte juntos
+Quien vive del deporte lo tiene todo en «Trabajo»: contrato, sueldo, nivel y liga arriba, y plegados el entrenamiento, el vestuario, la selección, las competiciones y lo demás. «Deporte», en Actividades, queda para quien aún no es profesional.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

@@ -27,6 +27,7 @@ import { idCurso, nombreEstudio } from '../sistemas/estudios';
 import { escuelaDe } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
 import { hijosDe } from '../sistemas/parentesco';
+import { motivosFama, popularidadDe } from '../sistemas/popularidad';
 import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
@@ -110,6 +111,16 @@ const titulos: Mira = (a, m) => {
 };
 
 /** Cómo acaba la temporada, al terminar el año. Si hay título, ya lo cuenta su cuadro. */
+/** La primera vez que te reconocen y la primera vez que eres famoso de verdad. */
+const fama: Mira = (a, m) => {
+  const { hito } = m.datos.popularidad, n = popularidadDe(m);
+  if (hito <= a.datos.popularidad.hito || protagonista(m).fallecimiento) return null;
+  const de = motivosFama(m, yo(m)).sort((x, y) => y[1] - x[1]).map(([t]) => t.toLowerCase());
+  return {
+    tema: 'Redes y fama', titulo: hito === 2 ? 'Ya eres famos@'.replace('@', protagonista(m).sexo === 'hombre' ? 'o' : 'a') : 'Te reconocen por la calle', frase: hito === 2 ? 'Salir a por el pan te lleva el doble de tiempo.' : 'Te han pedido una foto. Has mirado detrás de ti por si era a otra persona.', lugar: 'escenario', gente: [yo(m)],
+    datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'Citas con gente famosa'] as [string, string]] : [])],
+  };
+};
 const temporada: Mira = (a, m) => {
   const f = m.datos.atleta.fin, antes = a.datos.atleta.fin;
   if (!f || antes?.anio === f.anio || titulos(a, m)) return null;
@@ -265,7 +276,7 @@ const academica: Mira = (a, m) => {
   return { tema: 'Educación', titulo: f.titulo, frase: x.texto, lugar: x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'escenario' : 'aula', gente: [yo(m)], datos: [['Competición', x.nombre], [x.puesto === 'oro' || x.puesto === 'plata' || x.puesto === 'bronce' ? 'Resultado' : 'Has llegado a', f.puesto]] };
 };
 
-const MIRADAS: Mira[] = [loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

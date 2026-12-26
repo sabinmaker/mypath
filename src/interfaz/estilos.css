@@ -663,7 +663,7 @@ dialog p { margin-bottom: 14px; }
   .recogido .plato .foto { height: 100%; }
   .recogido .placa { flex: 1; align-self: center; padding-block: 8px; }
   .recogido .placa h1 { font-size: 1.3rem; }
-  .recogido .medidores { display: none; }
+  .recogido .medidores:not(.contenido *, dialog *) { display: none; }
   .contenido { overflow: visible; padding: 26px 18px 24px; }
   .este-anio, .perfil, .lista, .resumen { gap: 32px; }
   .dentro { gap: 0; margin: -8px 0 22px; }
@@ -1444,3 +1444,66 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .mano:has(.cartas-poker) h3 { margin-bottom: 20px; }
 .situacion + h3 { margin-top: 20px; }
 .relacion { margin-top: 14px; }
+
+/* La fama: dorada y con estrella */
+.fama { grid-column: 1 / -1; }
+.fama .medidor > span::before { content: '⭐' / ''; margin-right: 6px; font-size: .92em; }
+.fama .medidor > div { height: 8px; border-radius: 4px; }
+.fama .medidor i, .fama .medidor i[data-nivel] { background: linear-gradient(90deg, oklch(.74 .15 75), oklch(.88 .16 92)); border-radius: 4px; }
+.escena .medidores:has(> .fama:nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
+.escena .medidor { min-width: 0; }
+@media (max-width: 1340px) and (min-width: 901px) { .escena .medidores { column-gap: 20px; } .escena .medidor { column-gap: 6px; } .escena .medidor b { font-size: .8rem; } }
+
+/* Citas: una velada, con su propia luz */
+.citas, dialog:has(> .perfil-cita) {
+  --texto: oklch(.97 .015 20); --texto-2: oklch(.87 .045 15); --linea: oklch(1 0 0 / .18); --hueso: oklch(1 0 0 / .13); --hondo: oklch(.62 .2 12); --hondo-2: oklch(.56 .2 12); --vivo: oklch(.8 .12 20);
+  color: var(--texto);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='none' stroke='%23ffd6dc' stroke-opacity='.13' stroke-width='1.6'%3E%3Cpath d='M58 62c-16-13-26-20-26-32 0-8 6-14 13-14 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 6 13 14 0 12-10 19-26 32Z'/%3E%3Cpath transform='translate(150 96) rotate(16) scale(1.5)' d='M58 62c-16-13-26-20-26-32 0-8 6-14 13-14 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 6 13 14 0 12-10 19-26 32Z'/%3E%3Cpath transform='translate(6 130) rotate(-14) scale(.7)' d='M58 62c-16-13-26-20-26-32 0-8 6-14 13-14 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 6 13 14 0 12-10 19-26 32Z'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 100% 0, oklch(.47 .16 18), transparent 62%), oklch(.29 .09 5);
+}
+.citas { padding: 24px 26px 28px; border-radius: 26px; }
+.citas h2, .citas h3, dialog:has(> .perfil-cita) h2, .perfil-cita h3 { font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: 0; color: var(--texto); }
+.citas h2 { display: flex; align-items: center; gap: 10px; font-size: 1.75rem; }
+.citas h2 svg, .afin svg, .citas .principal svg, .perfil-cita .principal svg { fill: currentColor; }
+.citas h2 svg, .afin svg { color: oklch(.76 .15 15); }
+.citas h3 { font-size: 1.35rem; margin: 26px 0 0; }
+.citas .nota { margin-top: 10px; }
+.citas .lo-ultimo { background: oklch(1 0 0 / .1); color: var(--texto); }
+.citas .boton.principal, .perfil-cita .boton.principal { background: oklch(.55 .2 12); color: #fff; }
+.citas .boton:disabled, .perfil-cita .boton:disabled { background: oklch(1 0 0 / .1); color: oklch(.86 .03 15); opacity: 1; }
+.citas .boton.dorado:enabled { background: oklch(.86 .13 88); color: oklch(.27 .07 60); }
+.citas .candidatos { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 18px; }
+.citas .candidatos li { display: grid; grid-template: 1fr auto / minmax(0, 1fr); gap: 10px; }
+.ver-perfil { position: relative; display: flex; flex-direction: column; background: oklch(.2 .06 5); width: 100%; text-align: left; border-radius: 22px; overflow: hidden; color: #fff; }
+.citas .ver-perfil > .retrato { flex: none; width: 100%; max-width: none; aspect-ratio: 1; border-radius: 0; transition: transform 420ms var(--salir); }
+.ver-perfil .quien { display: block; flex: 1; padding: 12px 16px 14px; background: oklch(.2 .06 5); min-height: 104px; }
+.ver-perfil .quien strong { display: block; font: italic 700 1.3rem/1.2 'Palatino Linotype', Palatino, Georgia, serif; }
+.citas .ver-perfil .quien small { color: oklch(.88 .035 15); margin-top: 3px; }
+.con-fama { display: block; width: 100%; padding: 5px 16px; background: oklch(.86 .13 88); color: oklch(.27 .07 60); font-weight: 650; font-size: .88rem; }
+.citas .candidatos .opciones { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.citas .candidatos .boton { padding-inline: 8px; gap: 6px; white-space: nowrap; }
+@media (hover: hover) { .ver-perfil:hover > .retrato { transform: scale(1.03); } .citas .boton.principal:hover:enabled, .perfil-cita .boton.principal:hover:enabled { background: oklch(.5 .2 12); } }
+.citas :focus-visible, .perfil-cita :focus-visible { outline-color: #fff; }
+.perfil-cita { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.perfil-cita p, .perfil-cita h3 { margin: 0; }
+.perfil-cita h3 { font-size: 1.2rem; margin-top: 8px; }
+.perfil-cita > .retrato { width: 100%; aspect-ratio: 5 / 4; border-radius: 20px; }
+.perfil-cita .afin { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.perfil-cita .medidores.cualidades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+.perfil-cita .acciones { position: sticky; bottom: -28px; margin: 6px -28px -28px; padding: 14px 28px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: oklch(.25 .08 5); }
+@media (max-width: 460px) { .perfil-cita .medidores.cualidades { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .citas { padding: 20px 16px 22px; margin-inline: -8px; } .citas .candidatos { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 16px 12px; } .citas .candidatos .opciones { grid-template-columns: 1fr; } .ver-perfil .quien { padding: 10px 12px 12px; min-height: 128px; } }
+@media (prefers-reduced-motion: reduce) { .ver-perfil > .retrato { transition: none; } }
+
+/* El trabajo de quien vive del deporte */
+.plegable > div > * { min-width: 0; }
+.sin-rotulo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.sin-rotulo > section { min-width: 0; }
+.sin-rotulo > section > h2:first-child { display: none; }
+.ficha-atleta { display: flex; gap: 26px; align-items: center; }
+.ficha-atleta > div:last-child { flex: 1; min-width: 0; }
+.ficha-atleta .colores { display: flex; align-items: center; gap: 12px; flex: none; }
+.ficha-atleta .tu-juego { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; }
+.ficha-atleta .situacion .club { vertical-align: middle; }
+@media (max-width: 700px) { .ficha-atleta { flex-direction: column; align-items: flex-start; gap: 14px; } .ficha-atleta > div:last-child { flex: none; width: 100%; } }

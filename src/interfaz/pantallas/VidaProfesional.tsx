@@ -36,7 +36,7 @@ import { DondeTrabajas } from './DondeTrabajas';
 import { TuArte } from './Obra';
 import { tusArtes } from '../../sistemas/obras';
 import { hayRealeza } from '../../sistemas/realeza';
-import { Deportes, TratosEquipo } from './Deportes';
+import { DespuesDeCompetir, OfertasClub, TrabajoDeportivo } from './Deportes';
 import { AvisoPendiente, LoUltimo } from './LoUltimo';
 import { Negocios } from './patrimonio/Negocios';
 import { BuscarEnSector, Condiciones, DetalleOficio, EnElTrabajo, FilaOferta, JORNADA, probable } from './Empleo';
@@ -107,21 +107,9 @@ function Trabajo({ mundo, ...a }: Props) {
   const oficio = e && oficioPorId(e.oficio), desde = edadTrabajar(mundo);
   const pension = pensionEstimada(mundo);
   const puedeJubilarse = !jubilacion && !yo.fallecimiento && (edad >= edadJubilacion(mundo) || (edad >= edadJubilacion(mundo) - 4 && cotizados >= 35)), aparte = oficio?.aparte, activa = e && motivoNoActiva(mundo) === null, media = e && !motivoNoJornada(mundo), minimo = laboralDe(paisDe(mundo)).minimo;
-
-  return (
+  const deportista = esProfesional(mundo);
+  const hacer = e && (
     <>
-      <Novedades mundo={mundo} de="trabajo" />
-      {e && oficio ? (
-        <section>
-          <h2 className="con-mini"><Estampa de={DE_SECTOR[oficio.sector]} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
-          <p className="situacion">{e.empresa}, desde {e.desde}. {oficio.oposicion ? 'Plaza fija' : e.fijo ? 'Contrato indefinido' : 'Contrato temporal'}, {JORNADA[e.jornada].toLowerCase()}.</p>
-          <dl className="datos">
-            <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
-            <div><dt>Te llega al mes</dt><dd>{alMes(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
-            <div><dt>Años cotizados</dt><dd>{decimal(cotizados)}</dd></div>
-          </dl>
-        <div className="plegables">
-          <Plegable titulo="Qué hacer este año" abierto>
           <div className="ajuste">
             <h3>Cuánto te esfuerzas</h3>
             <Opciones nombre="Esfuerzo en el trabajo" valor={esfuerzo} opciones={ESFUERZOS} alElegir={(v) => a.alEsforzarse('trabajo', v)} />
@@ -130,9 +118,8 @@ function Trabajo({ mundo, ...a }: Props) {
           <Casos mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Faenas mundo={mundo} propio={false} alCambiar={a.alCambiar} />
           <Espectaculo mundo={mundo} alCambiar={a.alCambiar} />
-          {esProfesional(mundo) && <TratosEquipo mundo={mundo} alCambiar={a.alCambiar} />}
           <EnElTrabajo mundo={mundo} alCambiar={a.alCambiar} />
-          {!esProfesional(mundo) && <div className="peticiones">
+          {!deportista && <div className="peticiones">
             <div>
               <button className="boton" disabled={!!motivoNoProyecto(mundo)} onClick={a.alProyecto}>Asumir un proyecto</button>
               <p>{motivoNoProyecto(mundo) ?? `Gasta ${energiaProyecto(mundo)} de energía. Mejora tu rendimiento y puede traer sorpresas.`}</p>
@@ -147,9 +134,9 @@ function Trabajo({ mundo, ...a }: Props) {
               );
             })}
           </div>}
-          </Plegable>
-          <Plegable titulo="Condiciones y ambiente">{esProfesional(mundo) ? <p className="tranquilo">Entrenas y compites con el calendario de tu deporte.</p> : <Condiciones mundo={mundo} e={e} />}{!aparte && !oficio.oposicion && e.jornada !== 'verano' && <DondeTrabajas mundo={mundo} alCambiar={a.alCambiar} />}</Plegable>
-          {oficio.puestos.length > 1 && (
+    </>
+  );
+  const carrera = e && oficio && oficio.puestos.length > 1 && (
             <Plegable titulo="Tu carrera" nota={`${e.puesto + 1} de ${oficio.puestos.length}`}>
               <ol className="escalera">
                 {oficio.puestos.map((p, i) => (
@@ -157,32 +144,11 @@ function Trabajo({ mundo, ...a }: Props) {
                 ))}
               </ol>
             </Plegable>
-          )}
-        </div>
-          {aparte && <p className="tranquilo">{aparte === 'mision' ? 'Tus misiones están en «Otros caminos», en «Astronauta y espía».' : aparte === 'ejercito' ? 'Ascensos, destinos y misiones están en «Otros caminos», en el apartado del ejército.' : aparte === 'deporte' ? (esProfesional(mundo) ? 'Tu contrato, tus ofertas y la retirada están en «Deporte». Aquí se asciende con resultados.' : 'En el deporte se asciende con resultados, no pidiéndolo.') : 'Elecciones, campañas y dimisión están en «Otros caminos», en el apartado de política.'}</p>}
-          <div className="opciones">
-            {media && <button className="boton" onClick={() => a.alGestionar(e.jornada === 'parcial' ? 'jornadaCompleta' : 'mediaJornada')}>{e.jornada === 'parcial' ? 'Volver a jornada completa' : 'Pasar a media jornada'}</button>}
-            {activa && <button className="boton" onClick={() => setConfirmar('jubilarseActiva')}>Jubilarte y seguir unas horas</button>}
-            {puedeJubilarse && <button className="boton" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('jubilarse')}>Jubilarte</button>}
-            {(!aparte || (aparte === 'deporte' && !esProfesional(mundo))) && <button className="boton delicado" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('dimitir')}>Dimitir</button>}
-          </div>
-        </section>
-      ) : (
-        <section>
-          <h2>{jubilacion ? `${jubilacion.incapacidad ? 'Tienes la incapacidad desde' : 'Te jubilaste en'} ${jubilacion.desde}` : edad < desde ? 'Todavía no puedes trabajar' : 'Sin trabajo'}</h2>
-          <p className="situacion">{jubilacion ? `Cobras una pensión de ${enMoneda(mundo, pensionCobrada(mundo))} al año.${jubilacion.incapacidad || edad >= TOPE_ACTIVO ? '' : ' Si te apetece, aún puedes trabajar unas horas.'}`
-            : edad < desde ? `La edad mínima son los ${desde} años. Mientras tanto, puedes explorar oficios.`
-            : paro ? `Te quedan ${paro.meses} meses de paro.` : cotizados > 0 ? 'No tienes derecho a paro ahora mismo.' : 'Aún no has trabajado nunca.'}</p>
-        </section>
-      )}
-      <div className="plegables">
-      {equipo.length > 0 && (
-        <Plegable titulo="Tu equipo" nota={equipo.length}>
-          <div className="filas">{equipo.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={a.alAbrirPersona} fila />)}</div>
-        </Plegable>
-      )}
+          );
+  const otros = (
+    <>
       {edad >= desde && !jubilacion?.incapacidad && (!jubilacion || edad < TOPE_ACTIVO) && !yo.fallecimiento && (
-        <Plegable titulo="Ofertas de este año" nota={ofertas.length} abierto={!e}>
+        <Plegable titulo={deportista ? 'Otros trabajos' : 'Ofertas de este año'} nota={ofertas.length} abierto={!e}>
           <p className="tranquilo">
             {jubilacion && 'Solo media jornada. '}{motivo ? `${motivo}.` : `Te ${ENTREVISTAS_POR_ANIO - entrevistas === 1 ? 'queda una entrevista' : `quedan ${ENTREVISTAS_POR_ANIO - entrevistas} entrevistas`} y ${SOLICITUDES_POR_ANIO - solicitudes} candidaturas este año.`} Paro en el país: {decimal(mundo.datos.ocupaciones.paroPais)} %.
           </p>
@@ -211,7 +177,58 @@ function Trabajo({ mundo, ...a }: Props) {
           </ol>
         </Plegable>
       )}
+    </>
+  );
+
+  return (
+    <>
+      <Novedades mundo={mundo} de="trabajo" />
+      {!deportista && <OfertasClub mundo={mundo} alCambiar={a.alCambiar} alAbrirPersona={a.alAbrirPersona} />}
+      {deportista && e ? (
+        <TrabajoDeportivo mundo={mundo} alCambiar={a.alCambiar} alAbrirPersona={a.alAbrirPersona} puesto={nombrePuesto(e.oficio, e.puesto, yo)} jornada={JORNADA[e.jornada]} sueldo={e.sueldo * FRACCION[e.jornada]} cotizados={decimal(cotizados)} hacer={hacer} carrera={carrera} otros={otros} />
+      ) : <>
+      {e && oficio ? (
+        <section>
+          <h2 className="con-mini"><Estampa de={DE_SECTOR[oficio.sector]} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
+          <p className="situacion">{e.empresa}, desde {e.desde}. {oficio.oposicion ? 'Plaza fija' : e.fijo ? 'Contrato indefinido' : 'Contrato temporal'}, {JORNADA[e.jornada].toLowerCase()}.</p>
+          <dl className="datos">
+            <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
+            <div><dt>Te llega al mes</dt><dd>{alMes(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
+            <div><dt>Años cotizados</dt><dd>{decimal(cotizados)}</dd></div>
+          </dl>
+        <div className="plegables">
+          <Plegable titulo="Qué hacer este año" abierto>
+          {hacer}
+          </Plegable>
+          <Plegable titulo="Condiciones y ambiente"><Condiciones mundo={mundo} e={e} />{!aparte && !oficio.oposicion && e.jornada !== 'verano' && <DondeTrabajas mundo={mundo} alCambiar={a.alCambiar} />}</Plegable>
+          {carrera}
+        </div>
+          {aparte && <p className="tranquilo">{aparte === 'mision' ? 'Tus misiones están en «Otros caminos», en «Astronauta y espía».' : aparte === 'ejercito' ? 'Ascensos, destinos y misiones están en «Otros caminos», en el apartado del ejército.' : aparte === 'deporte' ? 'En el deporte se asciende con resultados, no pidiéndolo.' : 'Elecciones, campañas y dimisión están en «Otros caminos», en el apartado de política.'}</p>}
+          <div className="opciones">
+            {media && <button className="boton" onClick={() => a.alGestionar(e.jornada === 'parcial' ? 'jornadaCompleta' : 'mediaJornada')}>{e.jornada === 'parcial' ? 'Volver a jornada completa' : 'Pasar a media jornada'}</button>}
+            {activa && <button className="boton" onClick={() => setConfirmar('jubilarseActiva')}>Jubilarte y seguir unas horas</button>}
+            {puedeJubilarse && <button className="boton" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('jubilarse')}>Jubilarte</button>}
+            {(!aparte || aparte === 'deporte') && <button className="boton delicado" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setConfirmar('dimitir')}>Dimitir</button>}
+          </div>
+        </section>
+      ) : (
+        <section>
+          <h2>{jubilacion ? `${jubilacion.incapacidad ? 'Tienes la incapacidad desde' : 'Te jubilaste en'} ${jubilacion.desde}` : edad < desde ? 'Todavía no puedes trabajar' : 'Sin trabajo'}</h2>
+          <p className="situacion">{jubilacion ? `Cobras una pensión de ${enMoneda(mundo, pensionCobrada(mundo))} al año.${jubilacion.incapacidad || edad >= TOPE_ACTIVO ? '' : ' Si te apetece, aún puedes trabajar unas horas.'}`
+            : edad < desde ? `La edad mínima son los ${desde} años. Mientras tanto, puedes explorar oficios.`
+            : paro ? `Te quedan ${paro.meses} meses de paro.` : cotizados > 0 ? 'No tienes derecho a paro ahora mismo.' : 'Aún no has trabajado nunca.'}</p>
+        </section>
+      )}
+      <DespuesDeCompetir mundo={mundo} alCambiar={a.alCambiar} />
+      <div className="plegables">
+      {equipo.length > 0 && (
+        <Plegable titulo="Tu equipo" nota={equipo.length}>
+          <div className="filas">{equipo.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={a.alAbrirPersona} fila />)}</div>
+        </Plegable>
+      )}
+      {otros}
       </div>
+      </>}
       {mirando && <Entrevista mundo={mundo} oferta={mirando} alCerrar={() => setMirando(null)} alElegir={(estilo, respuestas) => { setMirando(null); a.alEntrevistarse(mirando.id, estilo, respuestas); }} />}
       {confirmar && (
         <Dialogo titulo={confirmar === 'dimitir' ? '¿Dejar tu trabajo?' : confirmar === 'jubilarseActiva' ? '¿Jubilarte y seguir unas horas?' : '¿Jubilarte ahora?'} alCerrar={() => setConfirmar(null)}>
@@ -370,13 +387,13 @@ function Explorar({ mundo }: { mundo: Mundo }) {
 }
 
 export function VidaProfesional({ empresas = false, ...props }: Props & { /** Abrir por las empresas. */ empresas?: boolean }) {
-  const { mundo } = props, { atleta } = mundo.datos, deportista = esProfesional(mundo) || atleta.historia.length > 0 || atleta.ofertas.length > 0;
-  const [elegida, setParte] = useState<'trabajo' | 'deporte' | 'arte' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (empresas ? 'empresas' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
-  const hayCorona = hayRealeza(mundo), hayArte = tusArtes(mundo).length > 0, parte = (elegida === 'arte' && !hayArte) || (elegida === 'deporte' && !deportista) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
+  const { mundo } = props;
+  const [elegida, setParte] = useState<'trabajo' | 'arte' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (empresas ? 'empresas' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
+  const hayCorona = hayRealeza(mundo), hayArte = tusArtes(mundo).length > 0, parte = (elegida === 'arte' && !hayArte) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
   return (
     <div className="perfil">
-      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(deportista ? [['deporte', 'Deporte'] as ['deporte', string]] : []), ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
-      {parte === 'trabajo' ? <Trabajo {...props} /> : parte === 'deporte' ? <Deportes mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
+      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
+      {parte === 'trabajo' ? <Trabajo {...props} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
     </div>
   );
 }

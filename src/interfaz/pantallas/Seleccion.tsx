@@ -15,6 +15,14 @@ import { Equipacion } from '../Equipacion';
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 const METAL = { 1: 'Oro', 2: 'Plata', 3: 'Bronce' } as const;
 
+/** Cómo se llama el apartado de tu selección, si tu deporte la tiene. */
+export function tituloSeleccion(mundo: Mundo): string | null {
+  const { deporte, seleccion } = mundo.datos.atleta, pais = seleccion?.pais ?? tusSelecciones(mundo)[0];
+  return !deporte || !conSeleccion(deporte) || !pais ? null : seleccion?.pais ? `Selección de ${nombreSeleccion(pais, deporte)}` : 'Tu selección';
+}
+/** Igual, para el dopaje. */
+export const tituloDopaje = (mundo: Mundo): string | null => (sancionado(mundo) ? 'Tu sanción' : seOfreceDopaje(mundo) && edadDe(mundo, protagonista(mundo)) >= 18 ? 'Doparte' : null);
+
 /** Tu país: si te llaman, lo que has jugado con él y lo que viene. */
 export function Seleccion({ mundo, alCambiar }: Props) {
   const at = mundo.datos.atleta, deporte = at.deporte;

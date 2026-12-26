@@ -215,7 +215,7 @@ export const hacerCurso = (mundo: Mundo, id: string): Mundo => motor.enviar(mund
 export const cursoDeIdioma = (mundo: Mundo, idioma: string): Mundo => motor.enviar(mundo, 'formacion.idioma', { idioma });
 export const cambiarCentro = (mundo: Mundo, tipo: TipoCentro): Mundo => motor.enviar(mundo, 'estudios.centro', { tipo });
 export const perfilCitas = (mundo: Mundo, perfil: Perfil | null): Mundo => motor.enviar(mundo, 'citas.perfil', { perfil });
-export const buscarCitas = (mundo: Mundo): Mundo => motor.enviar(mundo, 'citas.buscar', {});
+export const buscarCitas = (mundo: Mundo, famosos = false): Mundo => motor.enviar(mundo, 'citas.buscar', { famosos });
 export const responderCita = (mundo: Mundo, personaId: string, gusta: boolean): Mundo => motor.enviar(mundo, 'citas.responder', { personaId, gusta });
 export const quedarCita = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'citas.quedar', { personaId });
 export const citaACiegas = (mundo: Mundo): Mundo => motor.enviar(mundo, 'citas.ciegas', {});

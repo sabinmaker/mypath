@@ -6,6 +6,11 @@ export const palabraEstres = (valor: number) => palabra(valor, ['Al límite', 'A
 /** El color de una barra: verde arriba, luego amarillo, naranja y rojo abajo. Con `alReves`, lo malo es que esté alta. */
 export const colorNivel = (valor: number, alReves = false) => palabra(alReves ? 100 - valor : valor, ['verde', 'amarillo', 'naranja', 'rojo']);
 
+/** La fama, en dorado y con su estrella. Solo la tiene quien es conocido. */
+export function MedidorFama({ valor, texto, suma = 0 }: { valor: number; texto: string; suma?: number }) {
+  return <div className="fama"><Medidor nombre="Fama" valor={valor} texto={texto} suma={suma} /></div>;
+}
+
 /** `tope` marca hasta dónde puede llegar; `suma`, lo que acaba de subir o bajar. */
 export function Medidor({ nombre, valor, texto, tope, suma = 0, alReves = false }: { nombre: string; valor: number; texto: string; tope?: number; suma?: number; alReves?: boolean }) {
   return (

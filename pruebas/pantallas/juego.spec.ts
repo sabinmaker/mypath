@@ -1022,18 +1022,22 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   await page.reload();
   await continuar(page);
   await libre(page);
+  // Quien vive del deporte lo tiene todo en Trabajo; en Actividades solo se le lleva allí.
   await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click();
+  await page.getByRole('button', { name: 'Ir a tu trabajo' }).click();
+  await desplegar(page, 'Entrenamiento');
   await expect(page.getByRole('heading', { name: 'Entrenamiento físico' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tu vestuario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Tu vestuario/ })).toBeVisible();
   await sinDesbordes(page);
   await foto('70-deporte');
   // Cada habilidad se entrena por separado, gratis y una vez al año.
   const entrenar = page.getByRole('button', { name: /^Entrenar / }), una = entrenar.first();
   if (await una.isEnabled()) { await una.click(); await libre(page); await expect(una).toBeDisabled(); await expect(una).toHaveText('Hecho'); }
-  await page.getByText(/^Ver cómo se dan en/).click();
+  await desplegar(page, 'Premios que puedes ganar');
+  await expect(page.getByText(/^Ver cómo se dan en/)).toBeVisible();
   await sinDesbordes(page);
-  await page.getByRole('button', { name: 'Competiciones' }).click();
+  await desplegar(page, 'Competiciones');
   for (const que of ['NBA', 'Copas y Europa', 'Tenis', 'Boxeo', 'Premios', 'Premier League']) { await page.getByRole('button', { name: que, exact: true }).click(); await sinDesbordes(page); }
   await page.locator('.tabla button.club').first().click();
   await expect(page.getByRole('columnheader', { name: 'Jugador' })).toBeVisible();
@@ -1048,7 +1052,7 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
 test('la selección y el dopaje: torneo, lo jugado con tu país, control y sanción', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true }); };
   const abrir = async (partida: string) => { await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync(`pruebas/partidas/${partida}.json`, 'utf8')); await page.reload(); await continuar(page); };
-  const deporte = async () => { await cerrarCuadros(page); await libre(page); await cerrarCuadros(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click(); };
+  const deporte = async () => { await cerrarCuadros(page); await libre(page); await cerrarCuadros(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click(); const pro = page.getByRole('button', { name: 'Ir a tu trabajo' }); if (await pro.count()) { await pro.click(); for (const x of [/^Selección de/, /^Entrenamiento/, /^Doparte/, /^Tu sanción/, /^Tu historial/]) { const b = page.locator('.plegable > h2 > button').filter({ hasText: x }); if (await b.count() && await b.getAttribute('aria-expanded') === 'false') await b.click(); } } };
   await abrir('seleccion');
   await expect(decision(page).getByText('Vas convocado con tu país')).toBeVisible();
   await sinDesbordes(page);
@@ -1269,6 +1273,13 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Ver quién hay' }).click();
   await expect(page.locator('.candidatos li')).toHaveCount(4);
   await foto('3-citas');
+  await page.getByRole('button', { name: /^Ver el perfil de / }).first().click();
+  await expect(page.getByRole('dialog').getByRole('meter', { name: 'Apariencia' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('meter', { name: 'Humor' })).toBeVisible();
+  await sinDesbordes(page);
+  await foto('3-perfil');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Gente famosa' })).toHaveCount(0);
   await sinDesbordes(page);
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: /^Me gusta / }).first().click();
   const quedar = page.getByRole('button', { name: /^Quedar con / });
@@ -2315,7 +2326,9 @@ test('el dinero sale junto al nombre, sin «Cómo vives», y un deportista tiene
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-048-1-dinero.png` });
   await ir(page, 'Trabajo');
+  await desplegar(page, 'Tu vestuario');
   await expect(page.getByRole('heading', { name: 'Con tu equipo' })).toBeVisible();
+  await desplegar(page, 'Qué hacer este año');
   await expect(page.getByText('Hablar de tu horario')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Un caso para ti' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Asumir un proyecto' })).toHaveCount(0);
@@ -2323,4 +2336,22 @@ test('el dinero sale junto al nombre, sin «Cómo vives», y un deportista tiene
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-048-2-trabajo.png`, fullPage: true });
   await ir(page, 'Patrimonio');
   await expect(page.getByRole('heading', { name: 'Cómo vives' })).toHaveCount(0);
+});
+
+test('con fama salen la barra dorada y las citas con gente famosa', async ({ page }, info) => {
+  await abrirCon(page, 'solteria', (m) => { m.datos.popularidad.de[m.protagonistaId] = 66; m.datos.popularidad.hito = 2; });
+  await libre(page);
+  await expect(page.locator('.escena').getByRole('meter', { name: 'Fama' })).toHaveAttribute('aria-valuenow', '66');
+  await sinDesbordes(page);
+  await ir(page, 'Gente');
+  await gente(page, 'Amigos');
+  await page.getByRole('button', { name: 'Apuntarte a la aplicación' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Gente famosa' }).click();
+  await expect(page.locator('.candidatos .con-fama')).toHaveCount(4);
+  await page.getByRole('button', { name: /^Ver el perfil de / }).first().click();
+  await expect(page.getByRole('dialog').getByRole('meter', { name: 'Fama' })).toBeVisible();
+  await sinDesbordes(page);
+  await reveladas(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-049-famoso.png` });
 });

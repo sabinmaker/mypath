@@ -25,7 +25,7 @@ import {
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
 import { puedeDejarte } from '../../sistemas/propuestas';
-import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
+import { describirPopularidad, popularidadDe, tieneFama } from '../../sistemas/popularidad';
 import { FICHAS_RED, TEMAS } from '../../datos/redes';
 import { lazosDe } from '../../sistemas/sociedad';
 import { complexionDe, enMetros, estatura } from '../../sistemas/aspecto';
@@ -108,7 +108,7 @@ function situacion(mundo: Mundo, id: string): string[] {
   const frases: string[] = [parto && parto.id !== mundo.protagonistaId ? `${mayuscula(palabraGemelo(p))} de ${parto.nombre}` : null, enfermedadDe(mundo, id), trabajo && e?.estado === 'trabaja' && e.empresa && !e.propio ? `${trabajo} en ${e.empresa}` : trabajo].filter((x) => x !== null);
   const canal = mundo.datos.redes.creadores[id], fama = popularidadDe(mundo, id);
   if (canal) frases.push(`Publica en ${FICHAS_RED[canal.red].nombre} sobre ${TEMAS[canal.tema].nombre.toLowerCase()}: ${canal.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} ${FICHAS_RED[canal.red].publico}${canal.verificada ? ', con cuenta verificada' : ''}`);
-  if (fama >= 18) frases.push(`Popularidad: ${fama} de 100, ${describirPopularidad(fama).toLowerCase()}`);
+  if (fama >= 18 && !tieneFama(mundo, id)) frases.push(`Popularidad: ${fama} de 100, ${describirPopularidad(fama).toLowerCase()}`);
   const casa = dondeVive(mundo, id), ahijados = ahijadosDe(mundo, id), suyos = padrinosDe(mundo, id).filter((x) => mundo.personas[x] && !mundo.personas[x]!.fallecimiento), nombres = (l: string[]) => l.map((x) => (x === mundo.protagonistaId ? 'ti' : persona(mundo, x).nombre)).join(' y ');
   if (casa) frases.push(casa);
   const rival = rivalDe(mundo, id);

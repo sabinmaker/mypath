@@ -5,12 +5,13 @@ import { felicidadDe } from '../sistemas/animo';
 import { energiaDe } from '../sistemas/energia';
 import { estresDe } from '../sistemas/estres';
 import { edadCuentas } from '../sistemas/lugar';
+import { describirPopularidad, popularidadDe, tieneFama } from '../sistemas/popularidad';
 import { saludDe } from '../sistemas/salud';
 import { enMoneda } from '../sistemas/textos';
 import { etiqueta, vinculoCon } from '../sistemas/vinculos';
 import type { Cambios, Clave } from './cambios';
 import { luz } from './luz';
-import { Medidor, palabra, palabraEstres } from './Medidor';
+import { Medidor, MedidorFama, palabra, palabraEstres } from './Medidor';
 import { Pildoras } from './Pildoras';
 import { Foto } from './Retrato';
 import { mayuscula, textoEdad } from './textos';
@@ -20,6 +21,7 @@ export function Escena({ mundo, id, cambios }: { mundo: Mundo; id: string; cambi
   const p = persona(mundo, id), edad = edadDe(mundo, p), soyYo = id === mundo.protagonistaId;
   const cercania = Math.round(vinculoCon(mundo, id)?.cercania ?? 0);
   const salud = saludDe(mundo, id), felicidad = felicidadDe(mundo, id), energia = energiaDe(mundo), estres = estresDe(mundo, id);
+  const fama = tieneFama(mundo, id) ? <MedidorFama valor={popularidadDe(mundo, id)} texto={describirPopularidad(popularidadDe(mundo, id))} /> : null;
   const sumas = cambios?.quien === id ? cambios : null, suma = (c: Clave) => sumas?.lista.find((x) => x.clave === c)?.suma ?? 0;
   return (
     <header key={id} className={`escena ${p.fallecimiento ? 'ausente' : ''}`} style={luz(edad)}>
@@ -39,10 +41,12 @@ export function Escena({ mundo, id, cambios }: { mundo: Mundo; id: string; cambi
             <Medidor nombre="Felicidad" suma={suma('felicidad')} valor={felicidad} texto={palabra(felicidad, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} />
             <Medidor nombre="Energía" suma={suma('energia')} valor={energia} texto={palabra(energia, ['Plena', 'Buena', 'Poca', 'Casi nada'])} />
             <Medidor nombre="Estrés" suma={suma('estres')} valor={estres} texto={palabraEstres(estres)} alReves />
+            {fama}
           </div>
         ) : (
           <div className="medidores">
             <Medidor nombre="Afinidad" suma={suma('afinidad')} valor={cercania} texto={vinculoCon(mundo, id)?.enemistad ? 'No os podéis ver' : palabra(cercania, ['Inseparables', 'Buena', 'Fría', 'Muy fría'])} />
+            {fama}
           </div>
         ))}
       </div>

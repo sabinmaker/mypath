@@ -51,7 +51,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   const [grupo, setGrupo] = useState<FichaAficion['grupo']>('Cuerpo');
   const grupos = ['Cuerpo', 'Arte', 'Mente', 'Casa', 'Aire libre'] as const;
   // Cuánto falta para descubrirlo no se dice: lo rápido que se nota ya sería una pista.
-  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel que en «Deporte». Allí se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : descubierto(c, don) ? `${describirTalento(c.talentos[don])}. Puedes llegar a ${potencialEn(c, don, id)}` : 'Sigue practicando para saber si tienes talento');
+  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : descubierto(c, don) ? `${describirTalento(c.talentos[don])}. Puedes llegar a ${potencialEn(c, don, id)}` : 'Sigue practicando para saber si tienes talento');
   return (
     <>
       {tuyas.length > 0 && (
@@ -116,7 +116,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

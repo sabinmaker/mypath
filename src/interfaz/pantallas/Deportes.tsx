@@ -1,7 +1,7 @@
 import { tuCentro } from '../../sistemas/escolares';
 import { EquiposCentro } from './EquiposCentro';
-import { Dopaje, GanadoresSelecciones, Seleccion } from './Seleccion';
-import { useState } from 'react';
+import { Dopaje, GanadoresSelecciones, Seleccion, tituloDopaje, tituloSeleccion } from './Seleccion';
+import { useState, type ReactNode } from 'react';
 import { deportePorId, FISICO, type DeporteId } from '../../datos/deportes/deportes';
 import { ciudadPorId, paisPorId } from '../../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
@@ -22,6 +22,7 @@ import { Dialogo } from '../Dialogo';
 import { Equipacion, Escudo } from '../Equipacion';
 import { Medidor } from '../Medidor';
 import { Opciones } from '../Opciones';
+import { Plegable } from '../Plegable';
 import { Tarjeta } from '../Tarjeta';
 import { Estampa } from '../Estampa';
 import { DE_DEPORTE } from '../estampas/tablas';
@@ -90,7 +91,7 @@ function Entrenar({ mundo, alCambiar }: Props) {
   );
 }
 
-function Ofertas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => void }) {
+export function Ofertas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => void }) {
   const { ofertas, equipo } = mundo.datos.atleta;
   if (!ofertas.length) return null;
   const lista = [...ofertas].sort((a, b) => (b.clubId ? fuerzaDe(clubPorId(mundo, b.clubId)) : 100) - (a.clubId ? fuerzaDe(clubPorId(mundo, a.clubId)) : 100));
@@ -207,18 +208,17 @@ function Equipo({ mundo, alAbrirPersona }: Props) {
     <section>
       <h2>{enEquipo ? 'Tu vestuario' : 'Quién trabaja contigo'}</h2>
       <div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div>
-      <p className="tranquilo">Lo que puedes hacer con esta gente está en «Trabajo».</p>
     </section>
   );
 }
 
 /** Los premios individuales de tu deporte, con lo que mira quien los da. */
-function Premios({ mundo }: { mundo: Mundo }) {
+function Premios({ mundo, abierto = false }: { mundo: Mundo; abierto?: boolean }) {
   const f = deportePorId(mundo.datos.atleta.deporte!), sexo = mundo.datos.deportes.sexo;
   return (
     <section>
       <h2>Premios que puedes ganar</h2>
-      <details><summary>Ver cómo se dan en {f.nombre.toLowerCase()}</summary><dl className="explicados">{premiosDe(f.id, f.formato === 'equipo').map((id) => <div key={id}><dt>{nombrePremio(id, sexo)}</dt><dd>{PREMIOS[id][2]}</dd></div>)}</dl></details>
+      <details open={abierto}><summary>Ver cómo se dan en {f.nombre.toLowerCase()}</summary><dl className="explicados">{premiosDe(f.id, f.formato === 'equipo').map((id) => <div key={id}><dt>{nombrePremio(id, sexo)}</dt><dd>{PREMIOS[id][2]}</dd></div>)}</dl></details>
     </section>
   );
 }
@@ -240,21 +240,26 @@ function Historial({ mundo }: { mundo: Mundo }) {
   );
 }
 
-function Carrera(p: Props & { alVer: (id: string) => void }) {
-  const { mundo, alCambiar } = p, at = mundo.datos.atleta, [cambiando, setCambiando] = useState(false), [dejar, setDejar] = useState<'equipo' | 'retirada' | 'deporte' | null>(null), muerto = !!protagonista(mundo).fallecimiento;
-  const despues = (at.retirado || at.historia.length > 0) && !esProfesional(mundo) && !muerto;
-  if (edadDe(mundo, protagonista(mundo)) < 5) return <p className="tranquilo">A partir de los 5 años podrás apuntarte a un deporte.</p>;
-  const tras = despues && (
+/** A qué se dedica quien ha colgado las botas. */
+export function DespuesDeCompetir({ mundo, alCambiar }: Omit<Props, 'alAbrirPersona'>) {
+  const at = mundo.datos.atleta;
+  if (!(at.retirado || at.historia.length > 0) || esProfesional(mundo) || protagonista(mundo).fallecimiento) return null;
+  return (
     <section>
       <h2>Después de competir</h2>
       <ul className="listado">
         {([['entrenador', 'Hacerte entrenador', 'Empiezas de segundo y subes si los resultados acompañan'], ['comentarista', 'Comentar partidos', 'Un canal deportivo busca a gente que haya estado dentro']] as const).map(([id, n, d]) => { const no = motivoNoDespues(mundo, id); return <li key={id}><span><strong>{n}</strong><small>{d}</small>{no && <small className="falta">{no}</small>}</span><span /><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.trasLaCarrera(mundo, id))} aria-label={n}>Empezar</button></li>; })}
       </ul>
-      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio desde «Trabajo y estudios», en «Montar empresa», o cambiar del todo de profesión.</p>
+      <p className="tranquilo antes">También puedes ser representante, montar un gimnasio en «Montar empresa» o cambiar del todo de profesión.</p>
     </section>
   );
-  if (!at.deporte) return <>{!muerto && <EnTuCentro {...p} />}{!muerto && <Elegir mundo={mundo} alCambiar={alCambiar} />}{tras}<Historial mundo={mundo} /></>;
-  const f = deportePorId(at.deporte), pro = esProfesional(mundo), compite = !!at.equipo || !!at.individual;
+}
+
+function Carrera(p: Props & { alVer: (id: string) => void }) {
+  const { mundo, alCambiar } = p, at = mundo.datos.atleta, [cambiando, setCambiando] = useState(false), [dejar, setDejar] = useState<'equipo' | 'deporte' | null>(null), muerto = !!protagonista(mundo).fallecimiento;
+  if (edadDe(mundo, protagonista(mundo)) < 5) return <p className="tranquilo">A partir de los 5 años podrás apuntarte a un deporte.</p>;
+  if (!at.deporte) return <>{!muerto && <EnTuCentro {...p} />}{!muerto && <Elegir mundo={mundo} alCambiar={alCambiar} />}<Historial mundo={mundo} /></>;
+  const f = deportePorId(at.deporte), compite = !!at.equipo || !!at.individual;
   return (
     <>
       <section>
@@ -270,8 +275,6 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
         {!compite && <EnTuCentro {...p} />}
         <Entrenar {...p} />
         <Pruebas {...p} />
-        <Equipo {...p} />
-        {tras}
       </>}
       <Seleccion {...p} />
       <Dopaje {...p} />
@@ -280,15 +283,14 @@ function Carrera(p: Props & { alVer: (id: string) => void }) {
       {!muerto && (cambiando ? <Elegir mundo={mundo} alCambiar={alCambiar} alCerrar={() => setCambiando(false)} /> : (
         <div className="opciones">
           {!compite && <button className="boton" onClick={() => setCambiando(true)}>Cambiar de deporte</button>}
-          {compite && !pro && <button className="boton" onClick={() => setDejar('equipo')}>Dejar de competir</button>}
-          {pro && <button className="boton delicado" onClick={() => setDejar('retirada')}>Retirarte</button>}
+          {compite && <button className="boton" onClick={() => setDejar('equipo')}>Dejar de competir</button>}
           {!compite && <button className="boton suave" onClick={() => setDejar('deporte')}>Dejar el deporte</button>}
         </div>
       ))}
       {dejar && (
-        <Dialogo titulo={dejar === 'retirada' ? '¿Retirarte?' : '¿Dejarlo?'} alCerrar={() => setDejar(null)}>
-          <p>{dejar === 'retirada' ? `Dejarás tu contrato y no podrás volver a ser profesional en ${f.nombre.toLowerCase()}.` : dejar === 'deporte' ? 'Perderás forma con el tiempo. Lo que has aprendido no se borra de golpe.' : 'Podrás volver a apuntarte cuando quieras.'}</p>
-          <div className="acciones"><button className="boton principal" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => { alCambiar(juego.dejarDeporte(mundo, dejar)); setDejar(null); }}>{dejar === 'retirada' ? 'Retirarte' : 'Dejarlo'}</button><button className="boton suave" onClick={() => setDejar(null)}>Cancelar</button></div>
+        <Dialogo titulo="¿Dejarlo?" alCerrar={() => setDejar(null)}>
+          <p>{dejar === 'deporte' ? 'Perderás forma con el tiempo. Lo que has aprendido no se borra de golpe.' : 'Podrás volver a apuntarte cuando quieras.'}</p>
+          <div className="acciones"><button className="boton principal" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => { alCambiar(juego.dejarDeporte(mundo, dejar)); setDejar(null); }}>Dejarlo</button><button className="boton suave" onClick={() => setDejar(null)}>Cancelar</button></div>
         </Dialogo>
       )}
     </>
@@ -385,8 +387,77 @@ function FichaClub({ mundo, id, alCerrar, alAbrirPersona }: { mundo: Mundo; id: 
   );
 }
 
-export function Deportes(p: Props) {
+/** Tu trabajo cuando vives del deporte: el puesto y el contrato, cómo te va y todo lo que se hace en él. */
+export function TrabajoDeportivo({ puesto, jornada, sueldo, cotizados, hacer, carrera, otros, ...p }: Props & { puesto: string; jornada: string; sueldo: number; cotizados: string; /** Lo que se hace en el trabajo. */ hacer: ReactNode; carrera: ReactNode; /** Lo que tiene cualquier trabajo: otras ofertas, jubilación, dónde has estado. */ otros: ReactNode }) {
+  const { mundo, alCambiar } = p, at = mundo.datos.atleta, f = deportePorId(at.deporte!), yo = protagonista(mundo), e = at.equipo, solo = at.individual;
+  const [club, setClub] = useState<string | null>(null), [retirarse, setRetirarse] = useState(false), alVer = setClub;
+  const mio = e?.clubId ? clubPorId(mundo, e.clubId) : null, liga = ligaDeClub(mundo, e?.clubId ?? null), quedo = liga && e ? puestoEn(liga, e.clubId) : 0, m = at.temporada?.minutos;
+  const circuito = f.formato === 'combate' ? mundo.datos.deportes.divisiones[`${f.id}-${at.peso}`] : mundo.datos.deportes.circuitos[f.id], ranking = solo?.circuito === 'mayor' ? tuPuesto(circuito) : 0;
+  const donde = f.id === 'mma' ? (solo?.circuito === 'mayor' ? 'UFC' : 'Veladas nacionales') : f.id === 'boxeo' ? 'Boxeo profesional' : 'Circuito profesional';
+  const seleccion = tituloSeleccion(mundo), dopaje = tituloDopaje(mundo), pruebas = pruebasPosibles(mundo).length > 0;
+  return (
+    <>
+      <section className="ficha-atleta">
+        {mio && <div className="colores"><Escudo club={mio} grande /><Equipacion club={mio} /></div>}
+        <div>
+          <h2>{puesto}</h2>
+          <p className="situacion">{mio ? <NombreClub club={mio} alVer={alVer} /> : donde}, desde {e?.desde ?? solo!.desde}. {jornada}.</p>
+          <p className="tu-juego"><Estampa de={DE_DEPORTE[f.id]!} mini /><span><b>{f.nombre}</b>{f.posiciones && `, ${segunGenero(f.posiciones[at.posicion]!.nombre, yo.sexo).toLowerCase()}`}{at.peso && `, peso ${at.peso.toLowerCase()}`}. {describirNivel(at.nivel)}.</span></p>
+          <Fuerza valor={at.nivel} nombre="tu juego" />
+          {at.merma > 0 && <p className="tranquilo">Una lesión te resta ahora mismo {n1(at.merma)} puntos de nivel. Los recuperarás al curarte.</p>}
+        </div>
+      </section>
+      <dl className="datos">
+        <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, sueldo)}<small>{enMoneda(mundo, sueldo / 12)} al mes</small></dd></div>
+        {e && <div><dt>Contrato</dt><dd>{e.vuelve ? `Cedid${yo.sexo === 'hombre' ? 'o' : 'a'} hasta ${e.hasta}` : `Hasta ${e.hasta}`}{e.hasta === mundo.anio && <small>Termina este año</small>}</dd></div>}
+        {e && <div><dt>Tu papel</dt><dd>{m === undefined ? 'Por ver' : m > 0.75 ? 'Titular' : m > 0.35 ? 'Rotación' : 'Suplente'}<small>{e.confianza >= 65 ? 'Tu entrenador confía en ti' : e.confianza >= 40 ? 'Te están valorando' : 'Tu entrenador tiene dudas'}</small></dd></div>}
+        {liga && <div><dt>{liga.nombre}</dt><dd>{quedo ? `${quedo}.º el último año` : 'Aún sin clasificación'}</dd></div>}
+        {ranking > 0 && <div><dt>Ranking</dt><dd>{ranking}.º de {circuito!.lista.length}</dd></div>}
+        {f.formato === 'combate' && <div><dt>Récord</dt><dd>{at.record.g}-{at.record.d}-{at.record.e}<small>Victorias, derrotas y nulos</small></dd></div>}
+        <div><dt>Años cotizados</dt><dd>{cotizados}</dd></div>
+      </dl>
+      {solo?.circuito === 'local' && <p className="tranquilo antes">{f.id === 'mma' ? 'La UFC se fija en quien pasa de 65 de nivel, suma al menos seis victorias y casi no pierde.' : 'Con nivel 60 y seis victorias entrarás en el ranking mundial.'}</p>}
+      <Ofertas {...p} alVer={alVer} />
+      <div className="plegables">
+        <Plegable titulo="Entrenamiento" recuerda="entreno"><div className="sin-rotulo"><Entrenar {...p} /></div></Plegable>
+        <Plegable titulo={e ? 'Tu vestuario' : 'Quién trabaja contigo'} nota={conPapel(mundo, 'jefe', 'trabajo').length} recuerda="vestuario"><TratosEquipo mundo={mundo} alCambiar={alCambiar} /><div className="sin-rotulo"><Equipo {...p} /></div></Plegable>
+        <Plegable titulo="Qué hacer este año">{hacer}</Plegable>
+        {seleccion && <Plegable titulo={seleccion}><div className="sin-rotulo"><Seleccion mundo={mundo} alCambiar={alCambiar} /></div></Plegable>}
+        <Plegable titulo="Competiciones"><Mundial {...p} alVer={alVer} /></Plegable>
+        {pruebas && <Plegable titulo="Pruebas con otros clubes"><div className="sin-rotulo"><Pruebas {...p} alVer={alVer} /></div></Plegable>}
+        {dopaje && <Plegable titulo={dopaje}><div className="sin-rotulo"><Dopaje mundo={mundo} alCambiar={alCambiar} /></div></Plegable>}
+        <Plegable titulo="Premios que puedes ganar"><div className="sin-rotulo"><Premios mundo={mundo} abierto /></div></Plegable>
+        {at.historia.length + at.palmares.length > 0 && <Plegable titulo="Tu historial" nota={at.palmares.length ? (at.palmares.length === 1 ? 'Un título' : `${at.palmares.length} títulos`) : undefined}><div className="sin-rotulo"><Historial mundo={mundo} /></div></Plegable>}
+        {carrera}
+        {otros}
+      </div>
+      <div className="opciones"><button className="boton delicado" onClick={() => setRetirarse(true)}>Retirarte</button></div>
+      {retirarse && (
+        <Dialogo titulo="¿Retirarte?" alCerrar={() => setRetirarse(false)}>
+          <p>Dejarás tu contrato y no podrás volver a ser profesional en {f.nombre.toLowerCase()}.</p>
+          <div className="acciones"><button className="boton principal" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => { setRetirarse(false); alCambiar(juego.dejarDeporte(mundo, 'retirada')); }}>Retirarte</button><button className="boton suave" onClick={() => setRetirarse(false)}>Cancelar</button></div>
+        </Dialogo>
+      )}
+      {club && hayClub(mundo, club) && <FichaClub mundo={mundo} id={club} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}
+    </>
+  );
+}
+
+/** Las ofertas de clubes para quien todavía no vive del deporte. */
+export function OfertasClub(p: Props) {
+  const [club, setClub] = useState<string | null>(null);
+  return <><Ofertas {...p} alVer={setClub} />{club && hayClub(p.mundo, club) && <FichaClub mundo={p.mundo} id={club} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}</>;
+}
+
+export function Deportes({ alTrabajo, ...p }: Props & { /** Cuando vives de esto, está todo en «Trabajo». */ alTrabajo: () => void }) {
   const [ver, setVer] = useState<'carrera' | 'mundo'>('carrera'), [club, setClub] = useState<string | null>(null);
+  if (esProfesional(p.mundo)) return (
+    <section>
+      <h2>Vives del deporte</h2>
+      <p className="situacion">Tu contrato, el entrenamiento, el vestuario y las competiciones están en «Trabajo y estudios».</p>
+      <button className="boton principal" onClick={alTrabajo}>Ir a tu trabajo</button>
+    </section>
+  );
   return (
     <div className="deportes">
       <Opciones nombre="Partes del deporte" valor={ver} opciones={[['carrera', 'Tu deporte'], ['mundo', 'Competiciones']]} alElegir={setVer} />

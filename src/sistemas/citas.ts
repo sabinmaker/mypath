@@ -8,7 +8,9 @@ import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { atrae, crearDesconocido, emparejar } from './familias';
 import { aqui } from './lugar';
 import { hayNorma, teAfecta } from './normas';
+import { consagrar } from './ocupaciones';
 import { parejaActual } from './parentesco';
+import { popularidadDe, tieneFama } from './popularidad';
 import { sortearSexo } from './personas';
 import { encaje } from './preferencias';
 import { lejosDeTi } from './residencia';
@@ -36,7 +38,7 @@ declare module '../motor/tipos' {
   }
   interface Eventos {
     'citas.perfil': { perfil: Perfil | null };
-    'citas.buscar': Record<string, never>;
+    'citas.buscar': { /** Solo gente famosa. */ famosos?: boolean };
     'citas.responder': { personaId: string; gusta: boolean };
     'citas.quedar': { personaId: string };
     'citas.ciegas': Record<string, never>;
@@ -54,6 +56,10 @@ function general(mundo: Mundo): string | null {
 export const motivoNoApp = (mundo: Mundo): string | null => general(mundo) ?? (teAfecta(mundo, 'internet') ? 'Aquí no hay acceso a internet' : null);
 const BUSCAR: Requisitos = { clave: 'citas:buscar', energia: 3, porAnio: Infinity };
 export const motivoNoBuscarCita = (mundo: Mundo): string | null => motivoNoApp(mundo) ?? (mundo.datos.citas.perfil ? motivoNoHacer(mundo, BUSCAR) : 'Primero, apúntate a la aplicación');
+/** La gente famosa solo se deja ver ante quien también tiene fama. */
+export const motivoNoFamosos = (mundo: Mundo): string | null => (tieneFama(mundo) ? motivoNoBuscarCita(mundo) : 'Se abre cuando tengas fama');
+/** De qué son famosos: oficio, fama y hasta qué edad. */
+const FAMOSOS: [oficio: string, fama: [number, number], hasta: number][] = [['actor', [58, 90], 99], ['musico', [56, 90], 99], ['comico', [46, 62], 99], ['futbolista', [55, 88], 35], ['deportista', [48, 80], 36]];
 const QUEDAR = (id: string): Requisitos => ({ clave: `citas:${id}`, porAnio: 3 });
 export const motivoNoCita = (mundo: Mundo, id: string): string | null =>
   general(mundo) ?? (conPareja(mundo, id) ? 'Ahora tiene pareja' : lejosDeTi(mundo, id) ? 'Vive demasiado lejos' : estaPreso(mundo, id) ? 'Ahora mismo no puede' : motivoNoHacer(mundo, QUEDAR(id)));
@@ -62,17 +68,22 @@ export const celestinos = (mundo: Mundo) => amistades(mundo).filter((id) => vinc
 export const motivoNoCiegas = (mundo: Mundo): string | null => general(mundo) ?? (celestinos(mundo).length ? motivoNoHacer(mundo, CIEGAS) : 'Hace falta una amistad que te la prepare');
 
 /** Alguien libre a quien podrías gustar. No forma parte de tu vida hasta que os conocéis. */
-function alguien(ctx: Contexto, de: number, a: number): Persona {
+function alguien(ctx: Contexto, de: number, a: number, famoso = false): Persona {
   const { mundo, azar } = ctx, yo = protagonista(mundo), { atraccion } = caracterDe(mundo, yo.id);
   const sexo: Sexo = atraccion === 'ambos' ? sortearSexo(ctx) : atraccion === 'hombres' ? 'hombre' : 'mujer', edad = azar.entero(Math.max(18, de), Math.max(18, de, a));
   const p = crearDesconocido(ctx, yo, edad, sexo, true);
   if (!atrae(mundo, p.id, yo)) caracterDe(mundo, p.id).atraccion = yo.sexo === 'hombre' ? 'hombres' : 'mujeres';
+  if (famoso) {
+    const [oficio, [min, max]] = azar.elegir(FAMOSOS.filter((f) => edad <= f[2]));
+    consagrar(ctx, p.id, oficio);
+    mundo.datos.popularidad.de[p.id] = azar.entero(min, max);
+  }
   return p;
 }
 /** Lo probable que es que también le gustes. */
 export function probabilidadGustar(mundo: Mundo, id: string): number {
   const yo = protagonista(mundo), { perfil } = mundo.datos.citas, dif = Math.abs(edadDe(mundo, yo) - edadDe(mundo, persona(mundo, id)));
-  return limitar(0.42 + (aparienciaDe(mundo, yo.id) - 50) / 160 + encaje(mundo, yo.id, id) / 220 + (perfil?.foto === 'favorecida' ? 0.12 : 0) - Math.max(0, dif - 6) * 0.02 - Math.max(0, aparienciaDe(mundo, id) - aparienciaDe(mundo, yo.id) - 15) / 150, 0.08, 0.9);
+  return limitar(0.42 + (aparienciaDe(mundo, yo.id) - 50) / 160 + encaje(mundo, yo.id, id) / 220 + (perfil?.foto === 'favorecida' ? 0.12 : 0) + popularidadDe(mundo) / 500 - Math.max(0, popularidadDe(mundo, id) - popularidadDe(mundo) - 10) / 150 - Math.max(0, dif - 6) * 0.02 - Math.max(0, aparienciaDe(mundo, id) - aparienciaDe(mundo, yo.id) - 15) / 150, 0.08, 0.9);
 }
 function limpiar(ctx: Contexto) {
   const d = ctx.mundo.datos.citas, sobran = d.ven;
@@ -129,13 +140,13 @@ export const citas: Sistema = {
       mundo.datos.citas.aviso = perfil ? 'Ya estás dentro. Mira quién hay.' : null;
     },
 
-    'citas.buscar'(ctx) {
-      const { mundo } = ctx, d = mundo.datos.citas, motivo = motivoNoBuscarCita(mundo);
+    'citas.buscar'(ctx, { famosos = false }) {
+      const { mundo } = ctx, d = mundo.datos.citas, motivo = famosos ? motivoNoFamosos(mundo) : motivoNoBuscarCita(mundo);
       if (motivo) throw new Error(motivo);
       hacer(ctx, BUSCAR);
       limpiar(ctx);
       d.aviso = null;
-      d.ven = Array.from({ length: POR_VEZ }, () => alguien(ctx, d.perfil!.de, d.perfil!.a).id);
+      d.ven = Array.from({ length: POR_VEZ }, () => alguien(ctx, d.perfil!.de, d.perfil!.a, famosos).id);
     },
 
     'citas.responder'(ctx, { personaId: id, gusta }) {

@@ -170,6 +170,16 @@ export function dedicar(ctx: Contexto, id: string, oficio: string) {
   else colocar(ctx, id, { empresa: empresaDe(ctx, oficioPorId(oficio), p), oficios: [oficio] });
 }
 
+/** Alguien que ha llegado a lo más alto de un oficio: una actriz conocida, un futbolista de primera. */
+export function consagrar(ctx: Contexto, id: string, oficio: string) {
+  dedicar(ctx, id, oficio);
+  const p = persona(ctx.mundo, id), e = ctx.mundo.datos.ocupaciones.de[id]?.empleo;
+  if (e?.estado !== 'trabaja' || e.oficio !== oficio) return;
+  const o = oficioPorId(oficio);
+  e.puesto = o.puestos.length - 1;
+  e.sueldo = sueldoDe(ctx.azar, o, e.puesto, suPais(ctx.mundo, p), suCiudad(p));
+}
+
 /** Da a unos padres los estudios y el trabajo que encajan con lo que entra en su casa, en miles y en sueldos de España. */
 export function ajustarHogar(ctx: Contexto, ids: string[], [min, max]: [number, number], sinTrabajo: boolean) {
   const { mundo, azar } = ctx, { de } = mundo.datos.ocupaciones, k = paisDe(mundo).sueldos * 1000;
