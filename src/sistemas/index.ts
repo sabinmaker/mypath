@@ -336,7 +336,8 @@ export const comprarSinPreguntar = (mundo: Mundo, compra: Compra): Mundo => {
 export const venderCasa = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.vender', { id });
 export const reformarCasa = (mundo: Mundo, id: number, reforma: Reforma): Mundo => motor.enviar(mundo, 'vivienda.reformar', { id, reforma });
 export const alquilarCasa = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'vivienda.alquilar', { ofertaId });
-export const usarCasa = (mundo: Mundo, id: number, uso: Uso): Mundo => motor.enviar(mundo, 'vivienda.usar', { id, uso });
+export const usarCasa = (mundo: Mundo, id: number, uso: Uso, renta?: number): Mundo => motor.enviar(mundo, 'vivienda.usar', { id, uso, ...(renta !== undefined && { renta }) });
+export const cambiarRenta = (mundo: Mundo, id: number, renta: number): Mundo => motor.enviar(mundo, 'vivienda.renta', { id, renta });
 export const cancelarHipoteca = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.amortizar', { id });
 export const examinarse = (mundo: Mundo, carnet: Carnet, respuestas?: number[], faltas?: number): Mundo => motor.enviar(mundo, 'carnet.examen', { carnet, ...(respuestas && { respuestas }), ...(faltas !== undefined && { faltas }) });
 export const acabarPartida = (mundo: Mundo, juego: JuegoMesa, con: string, fin: FinPartida, puntos?: number): Mundo => motor.enviar(mundo, 'partida.acaba', { juego, con, fin, ...(puntos !== undefined && { puntos }) });

@@ -212,11 +212,13 @@ const PROYECTO: Requisitos = { clave: 'proyecto', energia: COSTE.proyecto };
 export function motivoNoSolicitar(mundo: Mundo, oferta: Oferta): string | null {
   const { solicitudes } = mundo.datos.trabajo, comun = motivoNoTrabajar(mundo);
   if (comun) return comun;
-  return leFalta(mundo, oferta) ?? (SECTORES_VIGILADOS.has(oficioPorId(oferta.oficio).sector) ? motivoAntecedentes(mundo) : null) ?? motivoIdioma(mundo, oferta) ?? (oferta.llaman ? 'Ya te han llamado' : solicitudes >= SOLICITUDES_POR_ANIO ? 'Este año ya has enviado todas las candidaturas que podías' : motivoNoHacer(mundo, SOLICITUD));
+  return noEsParaTi(mundo, oferta) ?? (oferta.llaman ? 'Ya te han llamado' : solicitudes >= SOLICITUDES_POR_ANIO ? 'Este año ya has enviado todas las candidaturas que podías' : motivoNoHacer(mundo, SOLICITUD));
 }
 /** Estudias en clase, con horario. Una oposición se prepara a tu ritmo. */
 export const enClase = (mundo: Mundo): boolean => { const c = mundo.datos.estudios.curso; return !!c && c.etapa !== 'oposicion' && c.etapa !== 'infantil'; };
 /** Lo que te impide optar a esa oferta por mucho que quieras: la edad, los estudios o el horario de clase. */
+/** Lo que, siendo como eres hoy, te cierra esa puerta. */
+export const noEsParaTi = (mundo: Mundo, oferta: Oferta): string | null => leFalta(mundo, oferta) ?? (SECTORES_VIGILADOS.has(oficioPorId(oferta.oficio).sector) ? motivoAntecedentes(mundo) : null) ?? motivoIdioma(mundo, oferta);
 export function leFalta(mundo: Mundo, oferta: Pick<Oferta, 'oficio' | 'jornada'>): string | null {
   const o = oficioPorId(oferta.oficio), { nivel, titulos } = tusTitulos(mundo);
   if (!cumpleRequisitos(o, nivel, titulos, paisDe(mundo))) return `Te falta estudiar: ${o.titulos ? o.titulos.map((t) => tituloPorId(t).nombre).join(' o ') : nombreNivel(escuelaDe(mundo), o.nivel)}`;

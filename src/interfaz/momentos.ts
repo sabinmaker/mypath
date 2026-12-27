@@ -5,6 +5,7 @@ import { GRUPOS_CLASE } from '../datos/colegio';
 import { FRUTOS } from '../datos/frutos';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
+import { facilidadAlquiler, rentaDe } from '../sistemas/viviendas';
 import { deportePorId } from '../datos/deportes/deportes';
 import { PREMIOS } from '../datos/loteria';
 import { totalPremios } from '../sistemas/loteria';
@@ -201,6 +202,14 @@ const casa: Mira = (a, m) => {
     datos: [['Vivienda', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', `${ciudadPorId(v.ciudadId).nombre}, ${ZONAS[v.zona].nombre}`], ['Construida', m.anio > v.construida ? `Hace ${m.anio - v.construida} ${m.anio - v.construida === 1 ? 'año' : 'años'}` : 'Este año'], ...(v.heredada ? [] : [['Precio', enMoneda(m, v.compra)] as [string, string]]), ...(v.con && m.personas[v.con] ? [['A medias con', m.personas[v.con]!.nombre] as [string, string]] : []), ['Hipoteca', v.hipoteca ? `${enMoneda(m, v.hipoteca.cuota)} al año` : 'No tiene']],
   };
 };
+/** Poner una casa en alquiler o cambiarle el precio. */
+const alquiler: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const v = m.datos.viviendas.tuyas.find((x) => { const y = a.datos.viviendas.tuyas.find((z) => z.id === x.id); return x.uso === 'alquilada' && y && (y.uso !== 'alquilada' || y.renta !== x.renta); });
+  if (!v) return null;
+  const antes = a.datos.viviendas.tuyas.find((x) => x.id === v.id)!, nueva = antes.uso !== 'alquilada', renta = rentaDe(m, v);
+  return { tema: 'Dinero', titulo: nueva ? 'Casa en alquiler' : renta > rentaDe(a, antes) ? 'Subes el alquiler' : 'Bajas el alquiler', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'portal', gente: [yo(m)], datos: [['Casa', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', ciudadPorId(v.ciudadId).nombre], ['Precio', `${enMoneda(m, renta / 12)} al mes`], ['Alquilarla', facilidadAlquiler(m, v, renta)]] };
+};
 const coche: Mira = (a, m) => {
   const v = m.datos.bienes.vehiculos.find((x) => !a.datos.bienes.vehiculos.some((y) => y.id === x.id || medioDe(y.modelo) === medioDe(x.modelo)));
   if (!v) return null;
@@ -325,7 +334,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreDecorado> = {

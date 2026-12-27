@@ -11,7 +11,7 @@ import { motivoNoDelito, victimasPosibles } from '../src/sistemas/justicia';
 import { DEPORTES, FISICO } from '../src/datos/deportes/deportes';
 import { motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoTrato, motivoNoUnirse, pruebasPosibles, TRATOS } from '../src/sistemas/atleta';
 import { FICHAS_RED, REDES } from '../src/datos/redes';
-import { creadoresConocidos, cuentaDe, motivoNoAbrir as motivoNoAbrirCuenta, motivoNoColaborar, motivoNoPublicar, motivoNoVerificar, usuariosPropuestos } from '../src/sistemas/redes';
+import { creadoresConocidos, cuentaDe, motivoNoAbrir as motivoNoAbrirCuenta, motivoNoColaborar, motivoNoPublicar, motivoNoMonetizar, motivoNoVerificar, usuariosPropuestos } from '../src/sistemas/redes';
 import { CUIDADOS, PRUEBAS } from '../src/datos/atencion';
 import { ACCIONES_ESTUDIO, CURSOS_CORTOS } from '../src/datos/formacion';
 import { costeOperacion, costePrueba, motivoNoCobertura, motivoNoConsulta, motivoNoOperar, motivoNoPrueba, motivoNoRehabilitar, motivoNoSeguimiento } from '../src/sistemas/atencion';
@@ -44,7 +44,7 @@ import { aQuienRegalar, motivoNoExamen, motivoNoObjeto, motivoNoVehiculo } from 
 import { mandas, cuentasEmpresa, motivoNoComprarEmpresa, motivoNoAbrir, motivoNoAmpliar, ofertaEmpresa, posiblesSocios } from '../src/sistemas/empresas';
 import { motivoNoTestar } from '../src/sistemas/herencias';
 import { motivoNoInvertir, motivoNoVender } from '../src/sistemas/inversiones';
-import { costeReforma, hogar, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoVenderCasa } from '../src/sistemas/viviendas';
+import { costeReforma, hogar, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoRenta, motivoNoVenderCasa, rangoAlquiler } from '../src/sistemas/viviendas';
 import { AFICIONES } from '../src/datos/aficiones';
 import { IDS_ESPECIE } from '../src/datos/mascotas';
 import { GRUPOS, PLANES } from '../src/datos/planes';
@@ -55,7 +55,7 @@ import type { Adiccion } from '../src/datos/habitos';
 import { expediente, motivoNoRevision, motivoNoTratar } from '../src/sistemas/enfermedades';
 import { motivoNoDejar } from '../src/sistemas/habitos';
 import { cuidadosDe, motivoNoAdoptar, motivoNoCuidar } from '../src/sistemas/mascotas';
-import { conQuien, motivoNoAficion, motivoNoPlan } from '../src/sistemas/ocio';
+import { conQuien, frutosDe, motivoNoAficion, motivoNoFruto, motivoNoPlan } from '../src/sistemas/ocio';
 import { motivoNoAdoptar as motivoNoAdoptarHijo } from '../src/sistemas/descendencia';
 import { motivoNoBoda } from '../src/sistemas/romance';
 import { accionesCon, motivoNoBuscar } from '../src/sistemas/vinculos';
@@ -173,6 +173,7 @@ export function administrar(m: Mundo, semilla: number, turno: number): Mundo {
     }
   }
   for (const v of m.datos.viviendas.tuyas) {
+    if (turno % 5 === 2 && !motivoNoRenta(m, v)) { const r = rangoAlquiler(m, v); m = resolver(juego.cambiarRenta(m, v.id, [r.minimo, r.habitual, r.maximo][semilla % 3]!)); }
     if (!motivoNoReformar(m, v, 'repaso') && costeReforma(m, v, 'repaso') < libre() * 0.3) m = reformarCasa(m, v.id, 'repaso');
     else if (v.uso === 'vacia') m = !hogar(m) && !motivoNoUsar(m, v, 'hogar') ? usarCasa(m, v.id, 'hogar') : turno % 2 && !motivoNoUsar(m, v, 'alquilada') ? usarCasa(m, v.id, 'alquilada') : !motivoNoVenderCasa(m, v) ? venderCasa(m, v.id) : m;
   }
@@ -242,7 +243,8 @@ function publicarAlgo(m: Mundo, semilla: number, turno: number): Mundo {
   }
   const con = creadoresConocidos(m)[0] ?? 0;
   if (turno % 3 === 0 && !motivoNoColaborar(m, red) && (typeof con === 'string' || redes.disponibles.length)) m = resolver(juego.colaborar(m, red, con, f.temas[0]!));
-  if (!motivoNoVerificar(m, red)) m = juego.pedirVerificacion(m, red);
+  if (turno % 4 === 1 && !motivoNoVerificar(m, red)) m = juego.pedirVerificacion(m, red);
+  if (!motivoNoMonetizar(m, red)) m = juego.pedirMonetizacion(m, red);
   return !seria && turno % 37 === 0 && !cuentaDe(m, red)!.cerrada ? juego.abandonarCuenta(m, red) : m;
 }
 
@@ -300,6 +302,7 @@ function disfrutar(m: Mundo, semilla: number, turno: number, modo: ReturnType<ty
   }
   const fija = AFICIONES[semilla % AFICIONES.length]!.id;
   if (!motivoNoAficion(m, fija)) m = practicar(m, fija);
+  for (const x of frutosDe(m, fija).ya) if (!motivoNoFruto(m, fija, x.id)) m = resolver(juego.aprovecharAficion(m, fija, x.id));
   const plan = PLANES[turno % PLANES.length]!.id, gente = conQuien(m);
   const quien = turno % 2 ? (turno % 3 ? gente[turno % gente.length] : Object.keys(GRUPOS)[turno % 4]) ?? null : null, pago = turno % 7 === 0 && !!quien;
   if (!motivoNoPlan(m, plan, quien, pago)) m = hacerPlan(m, plan, quien, pago);

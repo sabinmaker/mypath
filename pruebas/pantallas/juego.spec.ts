@@ -6,7 +6,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import { accionesCon, amistades } from '../../src/sistemas/vinculos';
 import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { equipoDe } from '../../src/sistemas/plantilla';
-import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
+import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -283,7 +283,6 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await entrevista.first().click();
   await expect(page.getByRole('heading', { name: /^Entrevista/ })).toBeVisible();
   await foto('14-entrevista');
-  await page.getByRole('button', { name: /Prepararla a fondo/ }).click();
   for (let i = 1; i <= 3; i++) { await expect(page.getByText(`Pregunta ${i} de 3`)).toBeVisible(); await page.getByRole('dialog').locator('.elecciones button').first().click(); }
   await expect(page.locator('.lo-ultimo').or(decision(page)).first()).toBeVisible();
   await libre(page);
@@ -497,6 +496,7 @@ test('patrimonio', async ({ page }, info) => {
   // Cada cosa está en un solo sitio.
   await expect(partes.getByRole('button')).toHaveText(['Cuentas', 'Préstamos', 'Subastas', 'Herencia']);
   await abrir('Herencia', '30-herencia');
+  await ayuntamiento(page, 'Testamento');
   await page.getByRole('button', { name: 'Hacer testamento' }).click();
   await page.getByRole('combobox', { name: 'Añadir a alguien' }).selectOption('ong');
   await page.getByRole('button', { name: 'A partes iguales' }).click();
@@ -1094,7 +1094,6 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await abrirPartida(page, 'v21');
   while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
   await ir(page, 'Redes sociales');
-  await expect(page.locator('nav.dentro')).toHaveCount(0);
   const redes = page.getByRole('group', { name: 'Plataformas' });
   await expect(redes.getByRole('button')).toHaveCount(7);
   await expect.poll(() => redes.locator('img').evaluateAll((x) => x.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
@@ -1319,9 +1318,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Vender', exact: true }).click();
   await libre(page);
 
-  await ir(page, 'Actividades');
-  await page.getByRole('button', { name: 'Compras', exact: true }).click();
-  await page.getByRole('button', { name: 'Coches y motos' }).click();
+  await ayuntamiento(page, 'Carnets');
   const examen = page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled'));
   if (await examen.count()) {
     await examen.first().click();
@@ -1510,12 +1507,15 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await ir(page, 'Perfil');
   await desplegar(page, 'Imagen');
   await page.getByRole('group', { name: 'Quién te gusta' }).getByRole('button', { name: 'Las mujeres', exact: true }).click();
-  await page.getByRole('button', { name: 'Cambiar de nombre' }).click();
+  await ayuntamiento(page, 'Nombre');
+  await page.getByRole('button', { name: 'Cambiar de nombre' }).first().click();
   const dialogo = page.getByRole('dialog');
   await dialogo.getByLabel('Nombre').fill('Noa');
   await foto('4-nombre');
   await dialogo.getByRole('button', { name: 'Cambiar de nombre' }).click();
   await expect(page.locator('.placa h1')).toContainText('Noa');
+  await ir(page, 'Perfil');
+  await desplegar(page, 'Imagen');
   await page.getByRole('button', { name: /^Tatuarte por/ }).click();
   await libre(page);
   await expect(page.getByRole('button', { name: /^Borrar el tatuaje/ })).toBeVisible();
@@ -1998,8 +1998,7 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await dialogo.getByRole('button', { name: 'Rendirte' }).click();
   await libre(page);
 
-  await page.getByRole('button', { name: 'Compras', exact: true }).click();
-  await page.getByRole('button', { name: 'Coches y motos' }).click();
+  await ayuntamiento(page, 'Carnets');
   await page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled')).last().click();
   for (let i = 1; i <= 3; i++) {
     const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
@@ -2382,14 +2381,16 @@ test('con fama salen la barra dorada y las citas con gente famosa', async ({ pag
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-049-famoso.png` });
 });
 
-test('las redes se abren también desde la ciudad, y el pódcast está entre las plataformas', async ({ page }, info) => {
+test('las redes tienen su pestaña, y el pódcast está entre las plataformas', async ({ page }, info) => {
   const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-0491-${n}.png`, fullPage: true });
   await abrirCon(page, 'solteria', () => {});
   await libre(page);
   await ir(page, 'Actividades');
   await sinDesbordes(page);
   await foto('1-ciudad');
-  await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Redes', exact: true }).click();
+  // Las redes tienen su pestaña; en la ciudad ya no hay edificio.
+  await expect(page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Redes', exact: true })).toHaveCount(0);
+  await ir(page, 'Redes sociales');
   await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: /^Pódcast/ }).click();
   await page.getByRole('button', { name: 'Crear el pódcast' }).click();
   await cerrarCuadros(page);

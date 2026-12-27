@@ -7,6 +7,7 @@ import { edadDe, persona, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import { actuar, envejecer, moverDinero, nuevaVida, quedar, seguirCon } from '../../src/sistemas';
 import { patrimonioNeto } from '../../src/sistemas/dinero';
+import { deudaHipotecas } from '../../src/sistemas/viviendas';
 import { motivoNoSeguir, sucesores } from '../../src/sistemas/linaje';
 import { hijosDe } from '../../src/sistemas/parentesco';
 import { motivoNoDinero } from '../../src/sistemas/propuestas';
@@ -106,7 +107,7 @@ it('se puede seguir con un hijo sin morir, y quien dejas sigue con lo suyo', () 
       if (empleo?.estado === 'trabaja') expect(empleo.oficio).toBeTruthy();
       // Nadie hereda de quien está vivo, y lo que tenía sigue siendo suyo.
       expect(n.datos.herencias.dejado ?? []).toEqual([]);
-      if (tenia > 0) expect(suya.ahorros).toBeLessThanOrEqual(Math.max(tenia, 0) + 1 + m.datos.dinero.prestamos.reduce((x, p) => x + p.pendiente, 0));
+      if (tenia > 0) expect(suya.ahorros).toBeLessThanOrEqual(Math.max(tenia, 0) + 1 + m.datos.dinero.prestamos.reduce((x, p) => x + p.pendiente, 0) + deudaHipotecas(m));
       expect(vinculoCon(n, yo.id)!.cercania).toBe(vinculoCon(m, hijo.id)!.cercania);
       expect(n.datos.diario.at(-1)!.texto).toMatch(/^A partir de aquí, la historia es la tuya/);
       expect(c!.titulo).toBe(`Ahora eres ${hijo.nombre}`);

@@ -7,7 +7,7 @@ import { costeEnergia } from '../../sistemas/energia';
 import { ciudadDe } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
 import { enMoneda } from '../../sistemas/textos';
-import { BUSCAR_OFICIO, FRACCION, leFalta, motivoNoBuscarOficio, oficiosBuscables, razonesOferta, type Jornada, type Oferta } from '../../sistemas/trabajo';
+import { BUSCAR_OFICIO, FRACCION, motivoNoBuscarOficio, noEsParaTi, oficiosBuscables, razonesOferta, type Jornada, type Oferta } from '../../sistemas/trabajo';
 import { BuscarEnSector, FilaOferta } from './Empleo';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
@@ -22,7 +22,7 @@ export function Ofertas({ mundo, motivo, alCambiar, alEntrevista, alEstudiar }: 
   // Si ya no queda nada de ese sector, el filtro no puede dejar la lista vacía sin que se vea por qué.
   const elegido = sector !== 'todos' && sectores.includes(sector) ? sector : 'todos';
   const vistas = ofertas.filter((o) => (elegido === 'todos' || oficioPorId(o.oficio).sector === elegido) && (jornada === 'todas' || o.jornada === jornada)).sort((a, b) => Number(!!b.llaman) - Number(!!a.llaman) || (orden === 'sueldo' ? alMes(b) - alMes(a) : Number(!!b.nueva) - Number(!!a.nueva)));
-  const pega = (o: Oferta) => !!leFalta(mundo, o) || razonesOferta(mundo, o).some((r) => r.clave), encajas = vistas.filter((o) => o.llaman || !pega(o)), falta = vistas.filter((o) => !o.llaman && pega(o));
+  const pega = (o: Oferta) => !!noEsParaTi(mundo, o) || razonesOferta(mundo, o).some((r) => r.clave), encajas = vistas.filter((o) => o.llaman || !pega(o)), falta = vistas.filter((o) => !o.llaman && pega(o));
   const lista = (titulo: string, de: Oferta[]) => de.length > 0 && (
     <div className="ajuste grupo-ofertas">
       <h3>{titulo}</h3>

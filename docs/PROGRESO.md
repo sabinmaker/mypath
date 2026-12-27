@@ -1,6 +1,6 @@
 # Progreso
 
-Última actualización: 26 de diciembre de 2026.
+Última actualización: 27 de diciembre de 2026.
 
 ## Estado actual
 
@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.53.0: ayuntamiento y hospital, nacionalidad, ofertas ordenadas y buscar un trabajo concreto, elegir entre estudiar y trabajar, citas con pareja, regalos a elegir, dar dinero, monetización y verificación, aficiones con recompensa, tu grupo del patio y precio del alquiler (D-248 a D-256).
 - 0.52.0: la fama trae seguidores aunque no publiques, cada red paga a su manera, promociones de marcas, sin tendencias a la vista y seguidores según la forma de ser; cada publicación sale en su cuadro (D-243 a D-247).
 - 0.51.2: las redes sociales se abren solo desde su edificio en Actividades; sin pestaña arriba.
 - 0.51.1: nadie acaba en prisión por algo que no ha decidido, y cada detención dice de dónde viene. El menú dice solo «Este año»; el año queda en el título.
@@ -27,7 +28,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** lo que pida el usuario. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** los 46 puntos de `docs/LISTA_46.md`, por versiones. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 

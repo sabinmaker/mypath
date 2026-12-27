@@ -6,6 +6,8 @@ import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { ciudadPorId } from '../datos/paises';
 import { porLey } from './legislacion';
+import { hacer, vecesHecho, type Requisitos } from './energia';
+import { limitar } from './salud';
 import { conviviente, motivoNoPagarAlquiler, puedePedir, type Linea } from './dinero';
 import { alquilerMetro, aqui, obra, redondo, ventaMetro } from './lugar';
 import { enMoneda } from './textos';
@@ -30,6 +32,10 @@ export interface Vivienda extends Edificio {
   uso: Uso;
   /** Años que has vivido en ella. */
   vivida: number;
+  /** Lo que pides de alquiler al año. Sin precio propio, va con el mercado. */
+  renta?: number;
+  /** Quien vive en ella de alquiler, o `null` si aún no ha entrado nadie. */
+  inquilino?: { desde: number } | null;
   heredada?: true;
 }
 export interface OfertaCasa extends Edificio { id: number; precio: number }
@@ -49,7 +55,10 @@ declare module '../motor/tipos' {
     'vivienda.alquilar': { ofertaId: number };
     'vivienda.vender': { id: number };
     'vivienda.reformar': { id: number; reforma: Reforma };
-    'vivienda.usar': { id: number; uso: Uso };
+    /** `renta`: lo que pides al año si la alquilas. */
+    'vivienda.usar': { id: number; uso: Uso; renta?: number };
+    /** Cambiar lo que pides de alquiler, una vez al año. */
+    'vivienda.renta': { id: number; renta: number };
     'vivienda.amortizar': { id: number };
   }
 }
@@ -81,7 +90,20 @@ export function alquilerCasa(mundo: Mundo, e: Edificio): number {
   const grande = e.metros > 90 ? (90 / e.metros) ** 0.35 : 1;
   return Math.round(alquilerMetro(e.ciudadId, mundo.anio) * (1 + porLey(mundo, ciudadPorId(e.ciudadId).paisId, 'alquiler')) * e.metros * 12 * ZONAS[e.zona].factor * CASAS[e.tipo].factor * (0.78 + e.estado * 0.0028) * grande * (0.6 + 0.4 * mundo.datos.mercado.vivienda) / 60) * 60;
 }
-const ESPERADO = 0.92;
+/** Entre qué precios puedes ponerla, al año. Si una ley limita los alquileres, el máximo baja. */
+export function rangoAlquiler(mundo: Mundo, e: Edificio): { minimo: number; habitual: number; maximo: number; ley: boolean } {
+  const habitual = alquilerCasa(mundo, e), limite = porLey(mundo, ciudadPorId(e.ciudadId).paisId, 'alquiler'), mes = (n: number) => Math.round(n / 60) * 60;
+  return { minimo: mes(habitual * 0.6), habitual, maximo: mes(habitual * Math.max(1.1, 1.6 + Math.min(0, limite) * 3)), ley: limite < 0 };
+}
+/** Lo que pides por una casa tuya, al año. */
+export const rentaDe = (mundo: Mundo, v: Vivienda) => { const { minimo, maximo } = rangoAlquiler(mundo, v); return v.renta === undefined ? alquilerCasa(mundo, v) : limitar(v.renta, minimo, maximo); };
+const caro = (mundo: Mundo, v: Edificio, renta: number) => renta / Math.max(1, alquilerCasa(mundo, v));
+export type Facilidad = 'Muy fácil' | 'Normal' | 'Difícil';
+export const facilidadAlquiler = (mundo: Mundo, v: Edificio, renta: number): Facilidad => { const r = caro(mundo, v, renta); return r <= 0.9 ? 'Muy fácil' : r <= 1.12 ? 'Normal' : 'Difícil'; };
+/** La parte del año que suele estar ocupada: cuanto más cara, más meses vacía. */
+const ocupacion = (r: number) => limitar(r <= 0.9 ? 0.96 : r <= 1.12 ? 0.96 - (r - 0.9) * 0.4 : 0.87 - (r - 1.12) * 1.05, 0.3, 0.96);
+/** Lo que cobrarías en un año normal a ese precio. */
+export const cobroPrevisto = (mundo: Mundo, v: Edificio, renta: number) => Math.round(renta * ocupacion(caro(mundo, v, renta)));
 
 export const cuotaHipoteca = (importe: number, plazo: number, interes: number) => Math.round((importe * interes) / (1 - (1 + interes) ** -plazo));
 
@@ -92,7 +114,7 @@ export function lineasViviendas(mundo: Mundo): Linea[] {
     const mia = tuParte(v);
     if (v.hipoteca) hipoteca += Math.min(v.hipoteca.cuota, v.hipoteca.pendiente * (1 + v.hipoteca.interes)) * mia;
     if (v.uso !== 'hogar') gastos += costeCasa(mundo, v) * mia;
-    if (v.uso === 'alquilada') rentas += alquilerCasa(mundo, v) * ESPERADO * mia;
+    if (v.uso === 'alquilada') rentas += cobroPrevisto(mundo, v, rentaDe(mundo, v)) * mia;
   }
   return [{ concepto: 'Alquileres cobrados', importe: Math.round(rentas) }, { concepto: 'Hipoteca', importe: -Math.round(hipoteca) }, { concepto: 'Gastos de otras casas', importe: -Math.round(gastos) }].filter((l) => l.importe);
 }
@@ -185,6 +207,8 @@ export function motivoNoReformar(mundo: Mundo, v: Vivienda, r: Reforma): string 
   const comun = general(mundo), coste = costeReforma(mundo, v, r);
   return comun ?? (mundo.datos.dinero.efectivo < coste ? `Cuesta ${enMoneda(mundo, coste)}` : null);
 }
+const RENTA = (id: number): Requisitos => ({ clave: `renta:${id}`, porAnio: 1 });
+export const motivoNoRenta = (mundo: Mundo, v: Vivienda): string | null => general(mundo) ?? (v.uso !== 'alquilada' ? 'No la tienes alquilada' : vecesHecho(mundo, `renta:${v.id}`) ? 'Este año ya has cambiado el precio' : null);
 export function motivoNoUsar(mundo: Mundo, v: Vivienda, uso: Uso): string | null {
   if (v.uso === uso) return 'Ya está así';
   const comun = general(mundo);
@@ -231,17 +255,32 @@ function pasarAnio(ctx: Contexto, v: Vivienda) {
   // Lo que hereda un menor se lo mantiene su familia.
   if (v.uso !== 'hogar' && edadDe(mundo, protagonista(mundo)) >= 18) ctx.emitir('dinero.mueve', { concepto: 'Gastos de otras casas', importe: -coste * mia });
   if (v.uso === 'alquilada') {
-    let cobra = alquilerCasa(mundo, v);
-    if (azar.ocurre(0.03)) {
+    const renta = rentaDe(mundo, v), r = caro(mundo, v, renta), casa = `${describirCasa(v).replace(/^./, (c) => c.toLowerCase())}`;
+    let vacia = 0;
+    if (v.inquilino !== null && azar.ocurre(r <= 0.9 ? 0.05 : r <= 1.12 ? 0.13 : Math.min(0.6, 0.3 + (r - 1.12)))) {
+      ctx.emitir('diario.anotar', { texto: r > 1.12 ? `Tu inquilino se ha ido: ha encontrado algo parecido y más barato que tu ${casa}.` : `Tu inquilino se ha ido de tu ${casa}. Lo ha dejado todo limpio y una planta.`, tipo: 'dinero', menor: true });
+      v.inquilino = null;
+    }
+    if (v.inquilino === null) {
+      // Barata se alquila enseguida; cara, tarda, y hay años en que no la quiere nadie.
+      if (azar.ocurre(r <= 1.12 ? 1 : limitar(1.05 - (r - 1.12) * 1.5, 0.3, 1))) {
+        vacia = r <= 0.9 ? azar.entero(0, 1) : r <= 1.12 ? azar.entero(1, 3) : azar.entero(3, 7);
+        v.inquilino = { desde: mundo.anio };
+        if (vacia >= 3) ctx.emitir('diario.anotar', { texto: `Tu ${casa} ha estado ${vacia} meses sin nadie hasta encontrar inquilino.`, tipo: 'dinero', menor: true });
+      } else {
+        vacia = 12;
+        ctx.emitir('diario.anotar', { texto: `Nadie ha alquilado tu ${casa} en todo el año. Piden verla, preguntan el precio y se acuerdan de otra cita.`, tipo: 'dinero' });
+      }
+    }
+    let cobra = renta * (1 - vacia / 12);
+    if (vacia < 12 && azar.ocurre(0.03)) {
+      v.inquilino = null;
       cobra *= 0.35;
       v.estado = Math.max(10, v.estado - 8);
       ctx.emitir('diario.anotar', { texto: 'Tu inquilino ha dejado de pagar en primavera y se ha ido en invierno, dejándote una lavadora y un sofá roto.', tipo: 'dinero' });
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -5 });
-    } else if (azar.ocurre(0.09)) {
-      cobra *= 0.6;
-      ctx.emitir('diario.anotar', { texto: 'Tu piso en alquiler ha estado varios meses vacío entre un inquilino y otro.', tipo: 'dinero', menor: true });
     }
-    ctx.emitir('dinero.mueve', { concepto: 'Alquileres cobrados', importe: cobra * mia });
+    if (cobra) ctx.emitir('dinero.mueve', { concepto: 'Alquileres cobrados', importe: Math.round(cobra * mia) });
   }
   v.estado = Math.max(5, v.estado - (v.uso === 'alquilada' && azar.ocurre(0.4) ? 2 : 1));
   if (v.uso !== 'hogar') return;
@@ -352,7 +391,16 @@ export const viviendas: Sistema = {
       ctx.emitir('diario.anotar', { texto: reforma === 'integral' ? 'Has hecho una reforma integral. Iba a durar dos meses y ha durado seis, pero parece otra casa.' : 'Has pintado y arreglado la casa. Huele a nuevo y falta un enchufe por poner.', menor: reforma === 'repaso', tipo: 'dinero' });
     },
 
-    'vivienda.usar'(ctx, { id, uso }) {
+    'vivienda.renta'(ctx, { id, renta }) {
+      const { mundo, azar } = ctx, v = suya(mundo, id), motivo = motivoNoRenta(mundo, v), antes = rentaDe(mundo, v), { minimo, maximo } = rangoAlquiler(mundo, v);
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, RENTA(id));
+      v.renta = limitar(renta, minimo, maximo);
+      const sube = v.renta / Math.max(1, antes) - 1, seVa = v.inquilino !== null && sube > 0.06 && azar.ocurre(limitar((sube - 0.04) * 2.4, 0, 0.9));
+      if (seVa) v.inquilino = null;
+      ctx.emitir('diario.anotar', { texto: `Has ${sube >= 0 ? 'subido' : 'bajado'} el alquiler de tu ${describirCasa(v).replace(/^./, (c) => c.toLowerCase())} a ${enMoneda(mundo, v.renta / 12)} al mes.${seVa ? ' Tu inquilino ha hecho cuentas y se va.' : sube > 0.06 ? ' Tu inquilino ha protestado, pero se queda.' : sube < -0.06 ? ' Tu inquilino te ha mandado un mensaje con muchas exclamaciones.' : ''}`, tipo: 'dinero', menor: !seVa });
+    },
+    'vivienda.usar'(ctx, { id, uso, renta }) {
       const { mundo } = ctx, v = suya(mundo, id);
       const motivo = motivoNoUsar(mundo, v, uso);
       if (motivo) throw new Error(motivo);
@@ -361,6 +409,11 @@ export const viviendas: Sistema = {
         ctx.emitir('dinero.mueve', { concepto: 'Entrada y mudanza', importe: -aqui(mundo, 300) });
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 4 });
       } else v.uso = uso;
+      if (uso === 'alquilada') {
+        const { minimo, maximo } = rangoAlquiler(mundo, v);
+        v.inquilino = null;
+        if (renta === undefined) delete v.renta; else v.renta = limitar(renta, minimo, maximo);
+      }
       ctx.emitir('diario.anotar', { texto: uso === 'hogar' ? `Te has mudado a una casa tuya: ${describirCasa(v).replace(/^./, (c) => c.toLowerCase())}.` : uso === 'alquilada' ? 'Has puesto una casa en alquiler. Has hecho las fotos en el único día de sol del mes.' : 'Has retirado una casa del alquiler.', menor: uso !== 'hogar', tipo: 'dinero' });
     },
 

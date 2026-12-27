@@ -49,7 +49,7 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
         <Dibujo vista={VISTA_EDIFICIO} s={dibujo} bulto={BULTO.edificio} />
         {extra.nota && <i />}
       </span>
-      <span className="acera">{nombre}</span>
+      <span className="acera" data-largo={nombre.length > 11 || undefined}>{nombre}</span>
     </button>
   );
   const edificio = ([id, nombre]: [ParteActividades, string]) => sitio(id, EDIFICIOS[id], nombre, () => alElegir(id), { pulsado: elegida === id, nota: aviso[id] });

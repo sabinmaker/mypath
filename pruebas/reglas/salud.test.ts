@@ -27,6 +27,7 @@ function adulto(semilla = 3, edad = 30, efectivo = 20_000): Mundo {
   m.datos.sucesos.pendiente = null;
   m.datos.dinero.efectivo = efectivo;
   m.datos.enfermedades.de[m.protagonistaId] = { activas: [], pasadas: [], secuelas: [] };
+  m.datos.atencion.lesiones = [];
   return m;
 }
 const enfermo = (id: string, detectada: boolean, m = adulto()) => {

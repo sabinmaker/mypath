@@ -19,7 +19,7 @@ const hasta = (m: Mundo, edad: number) => { while (m.anio - protagonista(m).naci
 const con = (m: Mundo, f: (m: Mundo) => void) => { const n = structuredClone(m); f(n); return n; };
 const abrir = (m: Mundo, red: Red) => abrirCuenta(m, red, 'ana.prueba', 'Ana', CARA);
 const formato = (red: Red) => FICHAS_RED[red].formatos.at(-1)!.id;
-const llena = (m: Mundo, red: Red, seguidores: number) => con(m, (n) => { const c = cuentaDe(n, red)!; c.seguidores = seguidores; c.anio.empezo = seguidores; c.total = { publicaciones: 40, vistas: 5_000_000, ingresos: 0 }; c.desde = n.anio - 5; n.datos.energia.valor = 100; });
+const llena = (m: Mundo, red: Red, seguidores: number) => con(m, (n) => { const c = cuentaDe(n, red)!; c.monetiza = true; c.seguidores = seguidores; c.anio.empezo = seguidores; c.total = { publicaciones: 40, vistas: 5_000_000, ingresos: 0 }; c.desde = n.anio - 5; n.datos.energia.valor = 100; });
 
 describe('redes sociales', () => {
   let adulta: Mundo;

@@ -9,7 +9,7 @@ import { momentosDe } from '../../src/interfaz/momentos';
 import { edadDe, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import { comprarObjeto, comprarVehiculo, cuidarObjeto, cuidarVehiculo, decidir, envejecer, guardarObjeto, nuevaVida, pasearVehiculo, adoptarMascota, nombrarMascota } from '../../src/sistemas';
-import { alVenderObjeto, alVenderVehiculo, conQuienPasear, examenTeorico, motivoNoExamen, motivoNoPaseo, motivoNoVehiculo, tiendasDe, valorObjeto } from '../../src/sistemas/bienes';
+import { alVenderObjeto, alVenderVehiculo, conQuienPasear, examenTeorico, motivoNoExamen, motivoNoPaseo, motivoNoVehiculo, sabeLlevarlo, tiendasDe, valorObjeto } from '../../src/sistemas/bienes';
 
 const libre = (m: Mundo): Mundo => { while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
 function adulto(semilla: number, edad: number, efectivo = 200_000_000): Mundo {
@@ -59,11 +59,12 @@ it('la segunda mano se renueva entera, y lo que no está expuesto no se puede co
   expect(() => comprarVehiculo(base, otro.id, null, 'terceros')).toThrow('Este año');
 });
 
-it('cada cosa pide su carné y tiene su sitio', () => {
+it('sin carné se puede comprar pero no usar, y cada cosa tiene su sitio', () => {
   const m = structuredClone(base); m.datos.bienes.carnets = ['B'];
   const conCarnet = (medio: Medio) => tiendasDe(m).find((t) => t.medio === medio)!.modelos.find((id) => vehiculoPorId(id).carnet)!;
-  expect(motivoNoVehiculo(m, conCarnet('agua'), 1)).toMatch(/Te falta el carné de barco/i);
-  expect(motivoNoVehiculo(m, conCarnet('aire'), 1)).toMatch(/Te falta la licencia/i);
+  for (const medio of ['agua', 'aire'] as Medio[]) { expect(motivoNoVehiculo(m, conCarnet(medio), 1)).toBeNull(); expect(sabeLlevarlo(m, vehiculoPorId(conCarnet(medio)))).toBe(false); }
+  const n = comprarVehiculo(m, conCarnet('agua'), null, 'terceros'), v = n.datos.bienes.vehiculos.at(-1)!;
+  expect(motivoNoPaseo(n, v, null)).toMatch(/carn|licencia/i);
   for (const c of ['barco', 'avion', 'helicoptero'] as Carnet[]) { expect(examenTeorico(m, c)).toHaveLength(3); expect(motivoNoExamen(m, c)).toBeNull(); }
   expect(examenTeorico(m, 'barco')[0]!.texto).not.toBe(examenTeorico(m, 'avion')[0]!.texto);
   // Los sitios se cuentan por separado: el puerto lleno no quita plaza en el garaje.

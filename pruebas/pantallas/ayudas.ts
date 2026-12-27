@@ -74,14 +74,22 @@ export const reveladas = (p: Page) => p.evaluate(() => new Promise<void>((si) =>
 
 const SITIOS: Record<string, [RegExp, string?]> = {
   'Este año': [/^(Este año|Tu vida)$/], Noticias: [/^(Este año|Tu vida)$/, 'Noticias'], Gente: [/^Gente$/], Actividades: [/^Actividades$/], 'Redes sociales': [/^Actividades$/],
-  Trabajo: [/^Trabajo y dinero$/], Dinero: [/^Trabajo y dinero$/, 'Dinero'], Patrimonio: [/^Patrimonio$/], Perfil: [/^Tú$/], Salud: [/^Tú$/, 'Salud'],
+  Trabajo: [/^Trabajo y dinero$/], Dinero: [/^Trabajo y dinero$/, 'Dinero'], Patrimonio: [/^Patrimonio$/], Perfil: [/^Tú$/], Salud: [/^Actividades$/],
 };
 /** Va a un apartado: primero al sitio del menú y después, si hace falta, a lo de dentro. */
 export async function ir(p: Page, nombre: keyof typeof SITIOS) {
   const [sitio, dentro] = SITIOS[nombre]!;
   await p.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: sitio }).click();
-  if (nombre === 'Redes sociales') await p.locator('.actividades').getByRole('button', { name: 'Redes', exact: true }).click();
+  if (nombre === 'Redes sociales') await p.locator('nav.dentro').getByRole('button', { name: 'Redes sociales', exact: true }).click();
+  if (nombre === 'Salud') await p.locator('main').getByRole('button', { name: /^Hospital/ }).first().click();
   if (dentro) await p.locator('nav.dentro').getByRole('button', { name: dentro, exact: true }).click();
+}
+
+/** Va a una ventanilla del ayuntamiento. */
+export async function ayuntamiento(p: Page, ventanilla: string) {
+  await ir(p, 'Actividades');
+  await p.locator('main').getByRole('button', { name: /^Ayuntamiento/ }).first().click();
+  await p.locator('main').getByRole('button', { name: ventanilla, exact: true }).click();
 }
 
 /** Abre una sección plegada si no lo está ya. */

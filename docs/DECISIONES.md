@@ -980,6 +980,33 @@ Ya no se enseña qué tema está de moda. Sigue ayudando, pero menos que antes.
 ### D-246. Los seguidores dependen de tu forma de ser
 Cuentan los rasgos, el carisma y el trato con la gente, y cada red encaja mejor con unos rasgos. En las estadísticas se dice si encajas o no.
 
+### D-248. Trabajo y estudios chocan
+Con clases presenciales solo se puede trabajar a media jornada o en verano. Si coinciden las dos cosas, el juego obliga a elegir; seguir con ambas es posible, con mucho más estrés y peores notas. No se añade estudiar a distancia ni de noche (lo descartó el usuario).
+
+### D-249. Ofertas de trabajo ordenadas por lo que te falta
+Primero las que encajan y después las demás, diciendo qué falta. Se puede buscar un trabajo concreto y dejar el currículum. La entrevista va directa a las preguntas.
+
+### D-250. El ayuntamiento y el hospital
+El ayuntamiento reúne nacionalidad, carnets, nombre, boda, divorcio y testamento. La boda y el divorcio siguen también en Gente, por petición del usuario. La salud pasa de «Tú» al hospital. Las redes vuelven a su pestaña y dejan de tener edificio.
+
+### D-251. Nacionalidad por vías
+Años de residencia, matrimonio, padres o abuelos, o inversión donde el país lo permite. Se enseña lo que falta en cada país. El examen es corto.
+
+### D-252. Un coche sin carnet
+Se puede comprar, pero no usar. Tampoco lo conduce la pareja.
+
+### D-253. Regalos
+Desaparece el regalo genérico: se da algo tuyo o se compra en el momento, y cuentan los gustos de quien lo recibe.
+
+### D-254. Redes: público que te sigue, monetización e insignia
+Quien ya tiene público en una red empieza la siguiente con parte de él. Cada tema pide unas cualidades y se dicen. La monetización se solicita y se puede rechazar, con los requisitos a la vista. En la verificación no se dice qué falta. Las cuentas que ya cobraban siguen cobrando.
+
+### D-255. Aficiones con recompensa y sin tope a la vista
+No se enseña hasta dónde se puede llegar; solo si se te da bien y si llevas tiempo sin mejorar. Cada afición abre cosas que hacer según el nivel (`src/datos/frutos.ts`), una vez al año cada una.
+
+### D-256. El precio del alquiler lo pones tú
+Entre un mínimo y un máximo que salen de la casa, la ciudad y el mercado. Pedir mucho da más dinero algún año y muchos meses vacía. Una ley de alquileres baja el máximo. El precio se cambia una vez al año. Los inquilinos siguen sin nombre (P-10).
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
