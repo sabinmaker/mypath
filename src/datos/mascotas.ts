@@ -102,3 +102,17 @@ export const MALES: { nombre: string; grave: 1 | 2 | 3; peso: number; desde?: nu
 export const COSTE_MAL = [0, 110, 360, 950];
 
 export const NOMBRES_MASCOTA = ['Luna', 'Coco', 'Nala', 'Max', 'Simba', 'Kira', 'Thor', 'Lola', 'Rocky', 'Mía', 'Toby', 'Nube', 'Churro', 'Canela', 'Pipa', 'Zeus', 'Lenteja', 'Trufa', 'Bruno', 'Gala', 'Pancho', 'Miga', 'Olivia', 'Turrón', 'Chispa', 'Noa', 'Golfo', 'Croqueta', 'Brasa', 'Pixel', 'Mochi', 'Tango', 'Ginebra', 'Bizcocho', 'Ulises', 'Perla', 'Garbanzo', 'Dora', 'Kiwi', 'Romeo'];
+
+/** Lo listo que suele ser cada animal, de 0 a 100. */
+const LISTO: Partial<Record<Especie, number>> = { perro: 62, gato: 60, loro: 84, cerdito: 80, caballo: 66, huron: 58, lemur: 64, capibara: 48, conejo: 42, cobaya: 34, hamster: 28, pajaro: 48, gallina: 36, fenec: 56, petauro: 46, chinchilla: 42 };
+/** Razas que se salen de lo normal: [lo listas que son, lo movidas]. */
+const DE_RAZA: Record<string, [number, number]> = {
+  'Border collie': [96, 74], Caniche: [92, 52], 'Pastor alemán': [90, 46], 'Pastor belga': [91, 72], 'Golden retriever': [88, 48], Labrador: [87, 60], Dóberman: [87, 50], 'Pastor australiano': [88, 72], Corgi: [82, 56], Papillón: [84, 58], Rottweiler: [84, 34], 'Perro de agua': [82, 60],
+  Husky: [66, 90], 'Jack Russell': [74, 94], Beagle: [50, 78], Dálmata: [62, 80], Bóxer: [62, 84], Chihuahua: [52, 76], 'Bodeguero andaluz': [76, 86], 'Setter irlandés': [66, 82], 'Fox terrier': [66, 88], 'Bull terrier': [48, 80], 'Shiba inu': [58, 66], Podenco: [68, 72],
+  'Bulldog inglés': [34, 16], 'Bulldog francés': [44, 40], 'Basset hound': [36, 18], Mastín: [46, 14], 'Chow chow': [38, 24], 'San Bernardo': [52, 18], Terranova: [68, 16], 'Shih tzu': [42, 30], Carlino: [42, 46], Galgo: [54, 26], 'Gran danés': [56, 28],
+  Siamés: [82, 72], Bengalí: [84, 92], Abisinio: [84, 80], Persa: [44, 12], Ragdoll: [56, 14], 'Maine coon': [76, 40], Esfinge: [78, 70], 'Británico de pelo corto': [56, 18], 'Azul ruso': [72, 26], Naranja: [40, 88], Yaco: [96, 40], Cacatúa: [86, 82], Árabe: [80, 70], Frisón: [66, 26],
+};
+export const natural = (especie: Especie, raza: string): { listo: number; loco: number } => {
+  const [listo, loco] = DE_RAZA[raza] ?? [LISTO[especie] ?? 20, ESPECIES[especie].trato >= 0.4 ? 44 : 22];
+  return { listo, loco };
+};

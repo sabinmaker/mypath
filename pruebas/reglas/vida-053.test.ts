@@ -4,7 +4,7 @@ import { AFICIONES } from '../../src/datos/aficiones';
 import { ACCIONES } from '../../src/datos/acciones';
 import { FRUTOS } from '../../src/datos/frutos';
 import { CUENTA_EN, TEMAS_IDS } from '../../src/datos/redes';
-import { DECORADOS } from '../../src/interfaz/escenas/decorados';
+import { LUGARES } from '../../src/dibujos/lugares.mjs';
 import { momentosDe } from '../../src/interfaz/momentos';
 import { deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
@@ -30,7 +30,7 @@ it('cada afición lleva a algo: los frutos están completos y se consiguen con n
     const f = FRUTOS[a.id]!;
     expect(f.length, a.id).toBeGreaterThanOrEqual(2);
     expect(new Set(f.map((x) => x.id)).size, a.id).toBe(f.length);
-    for (const x of f) { expect(DECORADOS[x.lugar as keyof typeof DECORADOS], `${a.id} ${x.lugar}`).toBeTruthy(); expect(x.bien + x.mal).not.toMatch(/undefined/); }
+    for (const x of f) { expect(LUGARES as string[], a.id).toContain(x.lugar); expect(x.bien + x.mal).not.toMatch(/undefined/); }
   }
   const m = abrir(); m.datos.ocio.anios.dibujo = 6; caracterDe(m, m.protagonistaId).habilidades.dibujo = 5;
   expect(motivoNoFruto(m, 'dibujo', 'exposicion')).toBe('Todavía te falta práctica');

@@ -4,7 +4,7 @@ import { soloVehiculo } from './coches';
 import { en, l, o, p, r, serie } from './formas';
 
 const banderines = (y: number, n = 14) => l(`M0 ${y}Q40 ${y + 7} 80 ${y}T160 ${y}`, '#ffffffb0', 0.8) + serie(n, (i) => { const x = 4 + i * 11.6, u = (x % 80) / 80, alto = y + (x < 80 ? 1 : -1) * 14 * u * (1 - u); return p(`M${x} ${alto}h7l-3.500 7Z`, ['#e2574c', '#f0c04f', '#4a8fc7', '#3fae6a'][i % 4]!); });
-const dentro = (modelo: string | undefined, e: number, x = 80, y = 88) => (modelo ? en(x - 80 * e, y - 86 * e, e, soloVehiculo(modelo)) : '');
+const dentro = (modelo: string | undefined, e: number, x = 80, y = 88) => (modelo ? en(x - 80 * e, y - 75 * e, e / 2, soloVehiculo(modelo)) : '');
 
 export function escaparate(id: IdTienda | 'usados', modelo?: string): string {
   if (id === 'premium') return r(0, 0, 160, 100, '#232a44') + r(0, 0, 160, 34, '#1a2036') + serie(12, (i) => o(8 + i * 13, 6 + (i * 7) % 15, 0.7, 0.7, '#fff9')) + r(14, 20, 132, 62, '#10141f', 2) + r(18, 30, 124, 50, '#e9dcc0') + r(18, 30, 124, 50, '#f6ecd4') + p('M52 30L30 80H78ZM108 30L82 80H130Z', '#ffffff80') + r(14, 20, 132, 9, '#0c0f18', 2) + r(56, 23.500, 48, 2, '#d9b45a', 1) + serie(5, (i) => r(18 + i * 31 - 1, 29, 2, 52, '#10141f')) + r(0, 82, 160, 18, '#3a4058') + r(0, 82, 160, 1.600, '#d9b45a') + o(80, 90, 58, 5, '#0005') + dentro(modelo, 0.72, 80, 91) + l('M14 91V80M146 91V80', '#d9b45a', 1.600);

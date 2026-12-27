@@ -4,7 +4,7 @@ import { PARA_APROBAR, PREGUNTAS_EXAMEN, sortear, TEORICO, TEORICO_AGUA, TEORICO
 import { tiendas } from '../datos/concesionarios';
 import { CUIDADOS_OBJETO, GASTO_OBJETO, GUARDADO_GASTA, TRATO_VEHICULO, tratoDe, type CuidadoObjeto, type CuidadoVehiculo } from '../datos/cuidados';
 import { enPrision } from './ausencia';
-import { objetoPorId, OBJETOS, VENTA_OBJETO, type FichaObjeto } from '../datos/objetos';
+import { enLaTienda, objetoPorId, OBJETOS, TIENDA, VENTA_OBJETO, type FichaObjeto } from '../datos/objetos';
 import { aparecido } from '../datos/epocas';
 import { motivoNoPrestamo } from './dinero';
 import { CARNETS, elCarnet, MAXIMO_VEHICULOS, medioDe, SEGURO, unVehiculo, VEHICULOS, vehiculoPorId, type Carnet, type FichaVehiculo, type Medio, type Seguro } from '../datos/vehiculos';
@@ -158,7 +158,7 @@ const LIMPIO = 90, RESTAURADO = 96;
 export const costeCuidadoObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' ? 0 : que === 'limpiar' ? redondo(aqui(mundo, 3)) : redondo(aqui(mundo, 20) + (valorObjeto({ ...o, estado: Math.min(RESTAURADO, o.estado + 40) }) - valorObjeto(o)) * 1.2));
 const reqCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto): Requisitos => ({ clave: `objeto:${que}:${o.id}`, energia: que === 'restaurar' ? 0 : 2, coste: costeCuidadoObjeto(mundo, o, que) });
 export const motivoNoCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' && o.guardado ? 'Está a buen recaudo' : que === 'disfrutar' && o.estado < 15 ? 'Está demasiado estropeado' : que === 'limpiar' && o.estado >= LIMPIO ? 'Está impecable' : que === 'restaurar' && o.estado >= 80 ? 'No le hace falta' : motivoNoHacer(mundo, reqCuidarObjeto(mundo, o, que)));
-export const motivoNoObjeto = (mundo: Mundo, ficha: string) => general(mundo, 14) ?? (!aparecido('objeto', ficha, mundo.anio) ? 'Todavía no existe' : mundo.datos.bienes.objetos.some((o) => o.ficha === ficha) ? 'Ya tienes uno' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? `Te faltan ${enMoneda(mundo, objetoEn(mundo, ficha).precio - mundo.datos.dinero.efectivo)}` : null);
+export const motivoNoObjeto = (mundo: Mundo, ficha: string) => general(mundo, 14) ?? (!aparecido('objeto', ficha, mundo.anio) ? 'Todavía no existe' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? `Te faltan ${enMoneda(mundo, objetoEn(mundo, ficha).precio - mundo.datos.dinero.efectivo)}` : null);
 /** A quién le puedes regalar algo, de más a menos cercano. */
 export const aQuienRegalar = (mundo: Mundo) => {
   if (enPrision(mundo)) return [];
@@ -177,7 +177,8 @@ export function acierto(mundo: Mundo, ficha: string, id: string): number {
 /** Coincide con alguna de sus aficiones. */
 export const leGusta = (mundo: Mundo, f: FichaObjeto, id: string) => { const suyas = interesesDe(mundo, id); return !!(f.gusta ?? (f.aficion ? [f.aficion] : [])).some((x) => suyas.includes(x)); };
 /** Lo que se puede comprar para regalar, de más barato a más caro. */
-export const regalosPara = (mundo: Mundo, id: string) => OBJETOS.filter((o) => (o.grupo === 'Regalos' || (o.grupo !== 'Accesorios' && o.precio <= 400 && leGusta(mundo, o, id))) && aparecido('objeto', o.id, mundo.anio) && (o.para !== 'pareja' || esMiPareja(mundo, id) || o.id === 'flores' || o.id === 'perfume') && (o.para !== 'ninos' || edadDe(mundo, persona(mundo, id)) < 13)).map((o) => objetoEn(mundo, o.id)).sort((a, b) => a.precio - b.precio);
+const DE_SIEMPRE = OBJETOS.filter((o) => o.grupo === 'Regalos');
+export const regalosPara = (mundo: Mundo, id: string) => [...new Set([...DE_SIEMPRE, ...enLaTienda('Regalos', mundo.anio, mundo.semilla), ...(['Lujo', 'Instrumentos', 'Coleccionables'] as const).flatMap((g) => enLaTienda(g, mundo.anio, mundo.semilla)), ...TIENDA.filter((o) => o.precio <= 400 && !OBJETOS.includes(o) && o.gusta && leGusta(mundo, o, id))])].filter((o) => (o.grupo === 'Regalos' || (o.precio <= 400 && leGusta(mundo, o, id))) && aparecido('objeto', o.id, mundo.anio) && (o.para !== 'pareja' || esMiPareja(mundo, id) || /flores|perfume/.test(o.id)) && (o.para !== 'ninos' || edadDe(mundo, persona(mundo, id)) < 13)).map((o) => objetoEn(mundo, o.id)).sort((a, b) => a.precio - b.precio);
 export const motivoNoRegalo = (mundo: Mundo, ficha: string, id: string) => general(mundo, 14) ?? (!aQuienRegalar(mundo).includes(id) ? 'Este año ya le has hecho bastantes regalos' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? 'No te llega' : null);
 /** Lo que ocurre al abrirlo. */
 function entregarRegalo(ctx: Contexto, ficha: string, valor: number, personaId: string, de?: string) {

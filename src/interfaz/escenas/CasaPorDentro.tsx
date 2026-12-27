@@ -5,11 +5,12 @@ import type { Mundo } from '../../motor/tipos';
 import { etiqueta, vinculoCon } from '../../sistemas/vinculos';
 import { antiguedad, hogar, pisoAlquilado } from '../../sistemas/viviendas';
 import { Foto } from '../Retrato';
-import { Dibujo, Escenario, figura, talla } from './Escenario';
+import { Dibujo, figura, talla } from './Escenario';
+import { Lugar } from './Lugar';
 import { joya, p, pieza, r, regalo, serie, ventanas } from './formas';
 import { soloVehiculo } from './coches';
 import { BULTO } from './realce';
-import { dibujoMascota, VISTA_MASCOTA } from './mascotas';
+import { dibujoMascota, LUZ_MASCOTA, VISTA_MASCOTA } from './mascotas';
 import { GRIETAS, SALAS, tuHogar, type CosaTuya, type Hogar as Datos } from './hogar';
 
 const TEJADO: Record<Datos['tejado'], string> = {
@@ -24,7 +25,7 @@ export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: {
   const h = tuHogar(mundo), { mascotas, bienes } = mundo.datos, coches = bienes.vehiculos.filter((v) => medioDe(v.modelo) === 'tierra');
   if (h.donde !== 'casa') {
     const { companero } = mundo.datos.prision;
-    return <section className="hogar"><h2>{h.titulo}</h2><div className="marco-escena"><Escenario lugar={h.donde} gente={[figura(mundo, mundo.protagonistaId), h.donde === 'celda' && companero ? figura(mundo, companero) : null]} /></div></section>;
+    return <section className="hogar"><h2>{h.titulo}</h2><div className="marco-escena"><Lugar lugar={h.donde} gente={[figura(mundo, mundo.protagonistaId), h.donde === 'celda' && companero ? figura(mundo, companero) : null]} /></div></section>;
   }
   const { vivienda } = mundo.datos.dinero, suya = vivienda === 'propia' ? hogar(mundo) : vivienda === 'alquiler' ? pisoAlquilado(mundo) : null;
   return (
@@ -50,10 +51,10 @@ export function CasaPorDentro({ mundo, alAbrirPersona, alMascotas, alBienes }: {
                     })}
                   </div>
                 )}
-                {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista={VISTA_MASCOTA} s={dibujoMascota(m.especie, m.raza)} bulto={BULTO.mascota} /><span>{m.nombre}</span></button>; })}</div>}
+                {animales.length > 0 && <div className="animales">{animales.map((id) => { const m = mascotas.tuyas.find((x) => x.id === id)!; return <button key={id} type="button" onClick={alMascotas} aria-label={`${m.nombre}, ${ESPECIES[m.especie].nombre.toLowerCase()}`}><Dibujo vista={VISTA_MASCOTA} s={dibujoMascota(m.especie, m.raza)} bulto={LUZ_MASCOTA} /><span>{m.nombre}</span></button>; })}</div>}
                 {sala === 'garaje' && (
                   <button type="button" className="aparcado" onClick={() => alBienes('bienes')} aria-label={`Lo que conduces: ${coches.map((v) => vehiculoPorId(v.modelo).nombre).join(', ')}`}>
-                    {coches.slice(0, 2).map((v) => { return <Dibujo key={v.id} vista="0 6 160 88" s={soloVehiculo(v.modelo)} bulto={BULTO.vehiculo} />; })}
+                    {coches.slice(0, 2).map((v) => { return <Dibujo key={v.id} vista="0 24 320 134" s={soloVehiculo(v.modelo)} bulto={{ luces: '' }} />; })}
                     <span>{coches.length > 1 ? `${coches.length} vehículos` : vehiculoPorId(coches[0]!.modelo).nombre}</span>
                   </button>
                 )}

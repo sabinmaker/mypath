@@ -7,14 +7,14 @@ import { dibujar } from './retratos/dibujo';
 import type { Gesto } from './retratos/gestos';
 import { poseDe } from './retratos/pose';
 
-const TAMANOS = { grande: [1120, 1000], media: [360, 450], pequena: [192, 240] } as const;
+const TAMANOS = { grande: [1120, 1000], busto: [784, 700], media: [360, 450], pequena: [192, 240] } as const;
 export type Tamano = keyof typeof TAMANOS;
 
 /** Una persona sin fondo, dibujada al momento. */
 export function Foto({ aspecto, sexo, edad, tamano = 'media', elegido = false, gesto = null }: { aspecto: Aspecto; sexo: Sexo; edad: number; tamano?: Tamano; elegido?: boolean; gesto?: Gesto | null }) {
   const [ancho, alto] = TAMANOS[tamano], lienzo = useRef<HTMLCanvasElement>(null), clave = `${tamano}|${sexo}|${edad}|${elegido}|${gesto}|${JSON.stringify(aspecto)}`;
   // `clave` resume todo lo demás.
-  useLayoutEffect(() => dibujar(lienzo.current!.getContext('2d')!, poseDe(aspecto, sexo, edad, elegido), ancho, alto, tamano === 'grande', gesto), [clave]);
+  useLayoutEffect(() => dibujar(lienzo.current!.getContext('2d')!, poseDe(aspecto, sexo, edad, elegido), ancho, alto, tamano === 'grande' || tamano === 'busto', gesto), [clave]);
   return <canvas ref={lienzo} className="foto" width={ancho} height={alto} />;
 }
 

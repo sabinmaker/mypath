@@ -1,7 +1,10 @@
 /** Barcos, helicópteros y aviones, vistos de lado en el mismo lienzo que los coches (160 × 100) y mirando a la derecha. Los barcos flotan en y = 80; lo que vuela descansa en y = 86. */
+import { vehiculoPorId } from '../../datos/vehiculos';
+import { agua, dos, mar, pista } from '../../dibujos/vehiculos.mjs';
 import { l, o, p, r, serie } from './formas';
+import { BULTO, realzar } from './realce';
 
-const VIDRIO = '#1d2b3a', BRILLO = '#ffffff38', INOX = '#dfe6ec', NEGRO = '#1b2129', MADERA = '#8a4a22', TECA = '#c99a62';
+const VIDRIO = 'url(#lun)', BRILLO = '#ffffff38', INOX = '#dfe6ec', NEGRO = '#1b2129', MADERA = '#8a4a22', TECA = '#c99a62';
 const AGUA = 80, S = 86;
 const trazo = (n: number) => Math.round(n * 10) / 10;
 
@@ -140,7 +143,7 @@ const anfibio = p('M12 50Q40 52 62 48L72 38H96Q112 42 122 56L144 60Q150 63 144 6
 const nutria = sombraAire + deriva(20, 40, 25, 22, 9, 4, BLANCO, '#2f7f8a') + fuselaje({ x0: 10, x1: 146, yT: 37, yB: 60, nariz: 26, cola: 46, c: BLANCO, franja: '#2f7f8a', sube: 0.7 }) + morroReactor(146, 37, 23, 24) + ventanillas(56, 43, 7, 8.500, 5.500, 5.500) + flotador + l('M52 58L46 73M100 58L104 73', '#8b98a8', 2) + p('M60 33Q82 27.500 116 30.500Q121 33 115 35H64Z', '#dfe6ec') + l('M64 35H115', '#0000003a', 1) + gondola(88, 30, 26, 10, '#eef2f5') + helice(116, 35, 14);
 
 /** Qué dibujo lleva cada modelo. */
-export const DIBUJO_NAVE: Record<string, string> = {
+const DIBUJO_NAVE: Record<string, string> = {
   'yamura-ola': motoAgua('#2f7fc4', '#f4f6f8', 2), 'kawaru-marea': motoAgua('#3f9f45', '#1f2429', 2, p('M46 74L88 70L84 76H44Z', '#9fe07a')), 'sidur-tornado': motoAgua('#e8a020', '#2b323b', 3), 'sidur-chispa': motoAgua('#f1f4f6', '#2aa5a0', 3, l('M118 74L112 78H118L112 82', '#f0d040', 1.6)),
   'zodiar-mini': neumatica('#8b98a8', false), 'zodiar-costa': neumatica('#39424d', true),
   'bostoner-bahia': casco({ x0: 22, x1: 146, popa: 60, proa: 50, c: '#f6f8fa', fondo: '#2f6f8a', linea: '#2f6f8a' }) + asientos(44, 57, 1, '#e9e2d2') + p('M68 60V42H84L88 60Z', '#f6f8fa') + parabrisas(86, 43, 8) + l('M62 60V28M90 58V28', INOX, 1.8) + r(54, 25, 44, 3.6, '#2f6f8a', 1.8) + baranda(104, 57, 142, 50, 5, 4) + fueraborda(22, 58),
@@ -204,17 +207,12 @@ export const DIBUJO_NAVE: Record<string, string> = {
 };
 
 /** El sitio donde se ve: el mar, el puerto deportivo, la pista o el cielo. */
-const nubes = (c: string) => p('M8 24Q12 15 22 18Q28 10 38 17Q48 16 50 25Z', c) + p('M96 14Q100 8 107 10Q113 5 119 11Q126 11 127 16Z', c);
-const MAR: Record<string, [cielo: string, horizonte: string, mar: string, frente: string]> = {
-  'Motos de agua': ['#bfe4f4', '#e4f4fa', '#3fa7c4', '#2f8fb0'], Lanchas: ['#c4e6f5', '#eaf6fa', '#46a5c0', '#2f88aa'], 'Pesca y paseo': ['#dbe8ea', '#f3efe0', '#5b9fa8', '#437f8c'], Veleros: ['#a9d3ee', '#e2f1f8', '#3c86b4', '#2c6c98'], Yates: ['#f4cfae', '#fbe9d2', '#4c8fa8', '#38728c'], Megayates: ['#5f6f9c', '#e8a98c', '#38587c', '#294564'], 'Barcos clásicos': ['#f0dcae', '#faf0d6', '#5f9c98', '#457f7e'],
-};
-const CIELO: Record<string, [cielo: string, bajo: string, suelo: string]> = {
-  'Helicópteros ligeros': ['#bfe0f3', '#e8f3f8', '#9fb08a'], 'Helicópteros grandes': ['#8fa3c4', '#e6d3c6', '#7d8792'], Ultraligeros: ['#c6e6f2', '#f0f7ee', '#93b36f'], Avionetas: ['#b5daf2', '#e6f2f8', '#a9b5bd'], Turbohélices: ['#c9d5e6', '#eef2f6', '#98a4af'], 'Reactores privados': ['#6d7fae', '#f0bfa0', '#6b7685'], 'Aviones clásicos': ['#efdcb2', '#f8efd8', '#a8a06a'],
-};
-export function fondoNave(clase: string): [detras: string, delante: string] {
-  const m = MAR[clase] ?? (clase === 'Hidroaviones' ? ['#b4dcee', '#e6f4f2', '#4a98a4', '#357f8c'] as const : undefined);
-  if (m) return [r(0, 0, 160, 100, m[0]) + r(0, 44, 160, 22, m[1]) + r(0, 34, 160, 14, m[1] + '80') + (clase === 'Megayates' || clase === 'Yates' ? o(34, 58, 11, 11, '#fff3d0') : nubes('#ffffffa0')) + p('M0 64V60Q14 54 30 58T58 62L64 64ZM122 64Q138 56 160 60V64Z', m[3] + '70') + r(0, 63, 160, 37, m[2]) + l('M8 69H30M58 67H76M118 70H146', '#ffffff50', 1),
-    p(`M0 80Q10 77.500 20 80T40 80T60 80T80 80T100 80T120 80T140 80T160 80V100H0Z`, m[3]) + l('M12 82Q22 79.500 32 82M108 82Q120 79.500 134 82M56 83H92', '#ffffffa8', 1.4) + l('M4 90H24M44 88H70M96 91H128M136 87H156M70 95H98', '#ffffff3c', 1.4)];
-  const [c, b, s] = CIELO[clase]!;
-  return [r(0, 0, 160, 100, c) + r(0, 46, 160, 36, b) + r(0, 34, 160, 14, b + '80') + nubes('#ffffffb0') + p('M0 80V72Q20 64 40 71T84 70T126 68T160 72V80Z', s + '80') + r(0, 78, 160, 22, s) + r(0, 78, 160, 1.4, '#ffffff40') + serie(5, (i) => r(4 + i * 34, 94, 18, 2, '#ffffff80')), ''];
+const DE_MAR = new Set(['Motos de agua', 'Lanchas', 'Pesca y paseo', 'Veleros', 'Yates', 'Megayates', 'Barcos clásicos', 'Hidroaviones']);
+export function fondoNave(clase: string, n: number): [detras: string, delante: string] {
+  if (!DE_MAR.has(clase)) return [pista(1 + (n % 9)), ''];
+  const tarde = n % 3 === 0;
+  return [mar(1 + (n % 9), tarde), agua(26, 292, 138, 1 + (n % 9), n % 2, tarde)];
 }
+/** Los que llevan palos se encogen para que quepan, sin sacarlos del agua. */
+const alto = (id: string, s: string) => (/^(Veleros|Barcos clásicos)$/.test(vehiculoPorId(id).clase) ? `<g transform="translate(27.2 23.5) scale(.83)">${s}</g>` : s);
+export const dibujosNave = () => Object.fromEntries(Object.entries(DIBUJO_NAVE).map(([id, s]) => [id, alto(id, dos(realzar(s, BULTO.vehiculo, '0 0 160 100')))]));

@@ -41,16 +41,31 @@ import { nombreLugar } from '../sistemas/emigracion';
 import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
 import { cifrasDe, tituloDe } from './cifrasRed';
-import type { NombreDecorado } from './escenas/decorados';
+import { corriente } from './corriente';
+import type { NombreLugar } from '../dibujos/lugares.mjs';
+import type { NombreEstampa } from './estampas/tablas';
+import type { Gesto } from './retratos/gestos';
+import { ESPECIES, type Especie } from '../datos/mascotas';
 import type { Tema } from './temas';
 import { enAnios, enLista, mayuscula } from './textos';
 
 export interface Momento {
-  tema: Tema; titulo: string; frase: string; lugar: NombreDecorado; gente: string[]; datos: [string, string][];
+  tema: Tema; titulo: string; frase: string; lugar: NombreLugar; gente: string[]; datos: [string, string][];
   /** Un fichaje enseña la equipación en vez del lugar. */
   club?: VistaClub;
   /** Y lo que se conduce, pilota o navega, el propio vehículo. */
   vehiculo?: string;
+  /** La mascota de la que se habla, con su raza. */
+  animal?: [Especie, string];
+  /** Algo que se ha comprado, regalado o ganado. */
+  objeto?: string;
+  /** Una casa entera, con sus mejoras. */
+  casa?: number;
+  estampa?: NombreEstampa;
+  /** La cara que ponen todos, si no es la de siempre. */
+  gesto?: Gesto;
+  /** Un cuadro del día a día, de los que salen por cualquier cosa que haces. */
+  corriente?: true;
 }
 const MAXIMO = 4;
 const anios = (n: number) => (n === 1 ? '1 año' : `${n} años`);
@@ -233,7 +248,7 @@ const pais: Mira = (a, m) => {
 const nacional: Mira = (a, m) => {
   const antes = a.datos.residencia, d = m.datos.residencia, frase = m.datos.diario.slice(a.datos.diario.length).findLast((e) => /nacionalidad/.test(e.texto))?.texto;
   if (!frase) return null;
-  const base = { tema: 'Un país nuevo' as Tema, frase, lugar: 'despacho' as NombreDecorado, gente: [yo(m)] }, nueva = d.nacionalidades.find((x) => !antes.nacionalidades.includes(x));
+  const base = { tema: 'Un país nuevo' as Tema, frase, lugar: 'despacho' as NombreLugar, gente: [yo(m)] }, nueva = d.nacionalidades.find((x) => !antes.nacionalidades.includes(x));
   if (nueva) return { ...base, titulo: `Eres de ${paisPorId(nueva).nombre}`, lugar: 'atril', datos: [['Tus nacionalidades', enLista(d.nacionalidades.map((x) => paisPorId(x).nombre))]] };
   if (d.tramite && !antes.tramite) return { ...base, titulo: 'Papeles presentados', datos: [['País', paisPorId(d.tramite.paisId).nombre], ['Contestan en', String(d.tramite.responden)]] };
   if (d.suspenso && d.suspenso !== antes.suspenso && d.suspenso.anio === m.anio) return { ...base, titulo: 'No has aprobado el examen', lugar: 'aula', datos: [['País', paisPorId(d.suspenso.paisId).nombre], ['Puedes volver', 'El año que viene']] };
@@ -325,7 +340,7 @@ const fruto: Mira = (a, m) => {
   const clave = Object.keys(m.datos.energia.veces).find((k) => k.startsWith('fruto:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0));
   if (!clave) return null;
   const [, aficion, id] = clave.split(':') as [string, string, string], x = FRUTOS[aficion]!.find((y) => y.id === id)!, dinero = Math.round(m.datos.dinero.efectivo - a.datos.dinero.efectivo), primera = (m.datos.ocio.frutos?.length ?? 0) > (a.datos.ocio.frutos?.length ?? 0);
-  return { tema: aficionPorId(aficion).grupo === 'Arte' ? 'Arte' : aficionPorId(aficion).grupo === 'Cuerpo' ? 'Deporte' : 'Ocio', titulo: x.nombre, frase: m.datos.diario.at(-1)?.texto ?? '', lugar: x.lugar as NombreDecorado, gente: [yo(m)], datos: [['Afición', aficionPorId(aficion).nombre], ...(primera ? [['Es', 'La primera vez que te sale'] as [string, string]] : []), ...(dinero ? [[dinero > 0 ? 'Ganas' : 'Te cuesta', enMoneda(m, Math.abs(dinero))] as [string, string]] : [])] };
+  return { tema: aficionPorId(aficion).grupo === 'Arte' ? 'Arte' : aficionPorId(aficion).grupo === 'Cuerpo' ? 'Deporte' : 'Ocio', titulo: x.nombre, frase: m.datos.diario.at(-1)?.texto ?? '', lugar: x.lugar as NombreLugar, gente: [yo(m)], datos: [['Afición', aficionPorId(aficion).nombre], ...(primera ? [['Es', 'La primera vez que te sale'] as [string, string]] : []), ...(dinero ? [[dinero > 0 ? 'Ganas' : 'Te cuesta', enMoneda(m, Math.abs(dinero))] as [string, string]] : [])] };
 };
 /** Con quién vas en el patio. */
 const patio: Mira = (a, m) => {
@@ -334,15 +349,15 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
-const DONDE: Record<string, NombreDecorado> = {
+const DONDE: Record<string, NombreLugar> = {
   llamada: 'movil', cocinar: 'cocina', desayuno: 'cocina', partida: 'juegos', jugar: 'juegos', ejercicio: 'gimnasio', tomaralgo: 'bar', vuelta: 'calle', paseo: 'parque', parque: 'columpios', cinejuntos: 'ciudad', cine: 'ciudad', comerfuera: 'restaurante',
   cena: 'restaurante', cita: 'restaurante', aniversario: 'restaurante', compras: 'tienda', regalar: 'tienda', concierto: 'escenario', excursion: 'campo', escapada: 'hotel', viajehijo: 'aeropuerto', cuento: 'dormitorio', estudios: 'aula', aprender: 'taller', ensenar: 'taller',
   regalo: 'taller', aficion: 'taller', plan: 'parque', foto: 'parque', cuidar: 'hospital', casarse: 'restaurante', acto: 'escenario', broma: 'calle', ignorar: 'movil', bloquear: 'movil', desbloquear: 'movil', intimidad: 'dormitorio', intimidadSin: 'dormitorio', salir: 'bar', amistad: 'parque', mejoramigo: 'parque', finamistad: 'parque',
 };
-const PLAN_CON: Record<Cuadrilla, [titulo: string, tema: Tema, lugar: NombreDecorado]> = { amigos: ['Un día con los tuyos', 'Amistad', 'parque'], familia: ['Un día en familia', 'Familia', 'comedor'], clase: ['Plan con toda la clase', 'Amistad', 'parque'], trabajo: ['Plan con el equipo', 'Trabajo', 'restaurante'] };
+const PLAN_CON: Record<Cuadrilla, [titulo: string, tema: Tema, lugar: NombreLugar]> = { amigos: ['Un día con los tuyos', 'Amistad', 'parque'], familia: ['Un día en familia', 'Familia', 'comedor'], clase: ['Plan con toda la clase', 'Amistad', 'parque'], trabajo: ['Plan con el equipo', 'Trabajo', 'restaurante'] };
 
 /** Qué le has dado: algo tuyo, que ya no tienes, o algo que acabas de comprar. */
 function loRegalado(a: Mundo, m: Mundo): { cosa: string | null; coste: number } {
@@ -413,6 +428,18 @@ const publicacion: Mira = (a, m) => {
   return { tema: 'Redes y fama', titulo: 'Nuevo episodio', frase: nueva?.texto ?? `Ya se puede escuchar en «${pod.nombre}».`, lugar: 'movil', gente: [yo(m), ...(nueva?.personas ?? []).filter((id) => m.personas[id])], datos: [['Lo han escuchado', n(e.oyentes)], ['Oyentes fijos', `${n(pod.oyentes)} (${va < 0 ? '−' : '+'}${n(Math.abs(va))})`], ...(e.ingresos ? [['Has ganado', enMoneda(m, e.ingresos)] as [string, string]] : [])] };
 };
 
+/** Se va una mascota, y se dice cuánto lo notas. */
+const adios: Mira = (a, m) => {
+  const era = a.datos.mascotas.tuyas.find((x) => !m.datos.mascotas.tuyas.some((y) => y.id === x.id)), r = m.datos.mascotas.recordadas.at(-1);
+  if (!era || !r || r.nombre !== era.nombre || m.datos.mascotas.recordadas.length === a.datos.mascotas.recordadas.length && a.datos.mascotas.recordadas.at(-1)?.nombre === r.nombre) return null;
+  const texto = m.datos.diario.slice(a.datos.diario.length).find((e) => e.texto.includes(era.nombre) && /Ha muerto|Adiós a/.test(e.texto))?.texto ?? '', pena = r.pena ?? 0;
+  const cuanto = pena >= 11 ? 'la querías muchísimo' : pena >= 6 ? 'le tenías mucho cariño' : pena >= 3 ? 'te habías acostumbrado a su compañía' : '';
+  return {
+    tema: 'Mascotas', titulo: era.especie === 'peces' ? `Adiós a ${era.nombre}` : `Ha muerto ${era.nombre}`, frase: texto.replace(/^[^.]*\.\s*/, '') || texto, lugar: 'parque', gente: [], animal: [era.especie, era.raza ?? ''],
+    datos: [['Era', `Tu ${ESPECIES[era.especie].nombre.toLowerCase()}${era.raza ? `, ${era.raza.toLowerCase()}` : ''}`], ['Tenía', r.edad ? enAnios(r.edad) : 'Unos meses'], ...(pena ? [['Tu felicidad', `−${pena}${cuanto ? `, porque ${cuanto}` : ''}`] as [string, string]] : []), ...(r.nota ? [['Quien más lo nota', r.nota] as [string, string]] : [])],
+  };
+};
+
 /** Dejar una vida a medias y seguir con la de un hijo. */
 function relevo(a: Mundo, m: Mundo): Momento[] {
   const antes = protagonista(a), p = protagonista(m);
@@ -425,5 +452,7 @@ export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
   if (antes && antes.protagonistaId !== despues.protagonistaId) return relevo(antes, despues);
   if (!antes || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
   const publicado = publicacion(antes, despues), grandes = [publicado, ...MIRADAS.map((mira) => mira(antes, despues))].filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && (trato(antes, despues) || paseo(antes, despues));
-  return pequeno ? [pequeno] : grandes;
+  if (pequeno) return [pequeno];
+  const diario = grandes.length ? null : corriente(antes, despues);
+  return diario ? [diario] : grandes;
 }

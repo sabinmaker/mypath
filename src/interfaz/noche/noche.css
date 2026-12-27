@@ -57,3 +57,7 @@
 [data-fondo=oscuro] :is(.pestanas, .crear footer) { box-shadow: 0 0 0 100vmax var(--hoja); clip-path: inset(0 -100vmax); }
 [data-fondo=oscuro] .carta small.bien { color: oklch(.83 .12 150); }
 [data-fondo=oscuro] .carta small.mal { color: oklch(.8 .11 40); }
+[data-fondo=oscuro] .categoria { color: oklch(.8 .12 var(--t)); }
+[data-fondo=oscuro] .papel dd.bueno { color: oklch(.83 .13 150); }
+[data-fondo=oscuro] .papel dd.malo { color: oklch(.79 .12 32); }
+[data-fondo=oscuro] .vitrina { background: radial-gradient(circle at 50% 40%, oklch(.97 .01 var(--t)), oklch(.84 .035 var(--t))); }

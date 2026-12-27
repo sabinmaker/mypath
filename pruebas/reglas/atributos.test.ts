@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACCIONES } from '../../src/datos/acciones';
 import { RASGOS, type Atributo } from '../../src/datos/caracter';
 import { ALCANCE, TECHO } from '../../src/datos/crecimiento';
-import { DECORADOS } from '../../src/interfaz/escenas/decorados';
+import { LUGARES } from '../../src/dibujos/lugares.mjs';
 import { lugarDeDecision, recuerdosDe } from '../../src/interfaz/escenas/lugares';
 import { edadDe, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
@@ -93,13 +93,13 @@ describe('escenas y álbum', () => {
     for (let i = 0; i < 60 && !protagonista(m).fallecimiento; i++) {
       m = envejecer(m);
       const d = m.datos.sucesos.pendiente;
-      if (d) { vistas++; expect(DECORADOS).toHaveProperty([lugarDeDecision(m, d)]); }
+      if (d) { vistas++; expect(LUGARES).toContain(lugarDeDecision(m, d)); }
       m = resolver(m);
     }
     const fotos = recuerdosDe(m);
     expect(vistas).toBeGreaterThan(5);
     expect(fotos.length).toBeGreaterThan(3);
     expect(new Set(fotos.map((f) => f.anio)).size).toBe(fotos.length);
-    for (const f of fotos) expect(DECORADOS).toHaveProperty([f.lugar]);
+    for (const f of fotos) expect(LUGARES).toContain(f.lugar);
   }, 60_000);
 });

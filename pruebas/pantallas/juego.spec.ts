@@ -6,7 +6,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import { accionesCon, amistades } from '../../src/sistemas/vinculos';
 import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { equipoDe } from '../../src/sistemas/plantilla';
-import { decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
+import { responder, decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
     crypto.getRandomValues = ((a: ArrayBufferView) => { if (a instanceof Int32Array) { a[0] = Math.floor(azar() * 2 ** 31); return a; } return real(a as Uint8Array<ArrayBuffer>); }) as typeof crypto.getRandomValues;
   });
   // Los cuadros de lo importante se cierran solos; la prueba que los mira lo quita.
-  await page.addLocatorHandler(page.locator('dialog.cuadro'), async () => { await cerrarCuadros(page); });
+  await page.addLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'), async () => { await cerrarCuadros(page); });
   await page.goto('/');
 });
 test.afterEach(() => expect(errores).toEqual([]));
@@ -363,8 +363,12 @@ test('salud y actividades', async ({ page }, info) => {
   await tipos.getByRole('button', { name: /^De casa/ }).click();
   await page.getByRole('button', { name: 'Ver perro' }).click();
   await page.getByRole('group', { name: 'Raza' }).getByRole('button', { name: /^Corgi/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Comprar: corgi');
+  await expect(page.getByRole('list', { name: 'Los que hay' }).getByRole('listitem')).toHaveCount(5);
   await foto('21d-razas');
+  await page.getByRole('button', { name: /^Elegir el 2/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Comprar: corgi');
+  await page.getByRole('button', { name: 'Ver los demás' }).click();
+  await page.getByRole('button', { name: 'Ver otras razas' }).click();
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
   await page.getByRole('button', { name: 'Todas las mascotas' }).click();
   await tipos.getByRole('button', { name: /^Exóticas/ }).click();
@@ -776,11 +780,11 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   await pasado.getByLabel('Buscar por nombre, sitio o ciudad').fill('zzzz');
   await expect(pasado.getByText('No recuerdas a nadie así')).toBeVisible();
   await pasado.getByLabel('Buscar por nombre, sitio o ciudad').fill('');
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await pasado.getByRole('button', { name: /^Escribir a/ }).first().click();
-  await expect(page.locator('dialog.cuadro').getByText(/Has (vuelto a hablar con|escrito a) /)).toBeVisible();
+  await expect(page.locator('dialog.cuadro:not(.decidir)').getByText(/Has (vuelto a hablar con|escrito a) /)).toBeVisible();
   await cerrarCuadros(page);
-  await page.addLocatorHandler(page.locator('dialog.cuadro'), async () => { await cerrarCuadros(page); });
+  await page.addLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'), async () => { await cerrarCuadros(page); });
   // La ficha de alguien enseña su vida y su gente.
   if (await page.getByRole('button', { name: 'Volver', exact: true }).count()) { await foto('41-reencuentro'); await page.getByRole('button', { name: 'Volver', exact: true }).click(); }
   await page.locator('.lista .tarjeta').first().click();
@@ -1082,7 +1086,7 @@ test('la selección y el dopaje: torneo, lo jugado con tu país, control y sanci
   await expect(decision(page).getByRole('button')).toHaveCount(4);
   await sinDesbordes(page);
   await foto('75-control');
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await decision(page).getByRole('button', { name: /^Confesar/ }).click();
   await expect(page.getByRole('dialog', { name: 'Sanción por dopaje' })).toBeVisible();
   await foto('76-sancion');
@@ -1095,7 +1099,7 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-redes-${nombre}.png`, fullPage: true }); }, fuera: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) fuera.push(r.url()); });
   await abrirPartida(page, 'v21');
-  while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
+  { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); }
   await ir(page, 'Redes sociales');
   const redes = page.getByRole('group', { name: 'Plataformas' });
   await expect(redes.getByRole('button')).toHaveCount(7);
@@ -1154,7 +1158,7 @@ test('noticias: apartado, ámbitos y archivo', async ({ page }, info) => {
   const foto = async (nombre: string) => { await reveladas(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-noticias-${nombre}.png`, fullPage: true }); }, fuera: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) fuera.push(r.url()); });
   await abrirPartida(page, 'v22');
-  while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
+  { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); }
   await ir(page, 'Noticias');
   await expect(page.getByRole('heading', { name: /^Noticias de \d+/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Así está / })).toBeVisible();
@@ -1178,7 +1182,7 @@ test('noticias: apartado, ámbitos y archivo', async ({ page }, info) => {
 
 test('normas del país: se ven, y se puede aprender por tu cuenta', async ({ page }, info) => {
   await abrirPartida(page, 'afganistan');
-  while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
+  { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); }
   await ir(page, 'Perfil');
   await desplegar(page, 'Lugar');
   await expect(page.getByRole('heading', { name: 'Normas que limitan la vida aquí' })).toBeVisible();
@@ -1226,7 +1230,7 @@ test('justicia: detención, abogado, prisión y apartado de delitos', async ({ p
   await sinDesbordes(page);
   await decision(page).locator('button:enabled').first().click();
   await decision(page).getByRole('button', { name: /^Reconocer/ }).click();
-  while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
+  { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); }
   await page.getByRole('button', { name: /^Cumples una condena/ }).click();
   await expect(page.getByRole('heading', { name: 'Estás en prisión' })).toBeVisible();
   await page.getByRole('button', { name: /^Trabajar en el taller/ }).click();
@@ -1235,7 +1239,7 @@ test('justicia: detención, abogado, prisión y apartado de delitos', async ({ p
   await sinDesbordes(page);
 
   await abrirPartida(page, 'v22');
-  while (await decision(page).count()) await decision(page).locator('button:enabled').first().click();
+  { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); }
   await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Justicia', exact: true }).click();
   if (await page.getByRole('button', { name: 'Delitos', exact: true }).count()) await page.getByRole('button', { name: 'Delitos', exact: true }).click();
@@ -1289,7 +1293,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
   await sinDesbordes(page);
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: /^Me gusta / }).first().click();
   const quedar = page.getByRole('button', { name: /^Quedar con / });
-  if (await quedar.count()) { await quedar.first().click(); await expect(decision(page)).toBeVisible(); await foto('4-cita'); await sinDesbordes(page); for (let i = 0; i < 12 && (await decision(page).count()); i++) await decision(page).locator('button:enabled').first().click(); }
+  if (await quedar.count()) { await quedar.first().click(); await expect(decision(page)).toBeVisible(); await foto('4-cita'); await sinDesbordes(page); for (let i = 0; i < 12 && (await decision(page).count()); i++) await responder(page); }
 
   await ir(page, 'Actividades');
   await page.getByRole('button', { name: 'Casino', exact: true }).click();
@@ -1333,7 +1337,7 @@ test('citas, casino, botín y examen de conducir', async ({ page }, info) => {
 
 test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async ({ page }, info) => {
   const movil = info.project.name === 'iphone', foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-calle-${nombre}.png`, fullPage: movil });
-  const libre = async () => { while (await decision(page).count()) await decision(page).locator('button:not([disabled])').first().click(); };
+  const libre = async () => { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); };
 
   await abrirPartida(page, 'calle');
   await libre();
@@ -1376,7 +1380,7 @@ test('volver a las partidas, banda, demandas, vecinos y vida en prisión', async
 
 test('familia real, subastas y concursos', async ({ page }, info) => {
   const movil = info.project.name === 'iphone', foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-corte-${nombre}.png`, fullPage: movil });
-  const libre = async () => { while (await decision(page).count()) await decision(page).locator('button:not([disabled])').first().click(); };
+  const libre = async () => { await cerrarCuadros(page); while (await decision(page).count()) await responder(page); };
 
   await abrirPartida(page, 'corte');
   await libre();
@@ -1472,7 +1476,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
 
   // Cada decisión ocurre en un sitio.
   await abrirPartida(page, 'detenido');
-  await expect(decision(page).locator('.escenario')).toBeVisible();
+  await expect(page.locator('.decidir .lugar')).toBeVisible();
   await foto('5-escena');
   await sinDesbordes(page);
 });
@@ -1581,13 +1585,13 @@ test('el final de una vida, su título y la copia de seguridad', async ({ page }
 });
 
 test('lo importante sale en un cuadro, y cada decisión lleva su tema, su dibujo y sus datos', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
-  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-cuadro-${nombre}.png` }), cuadro = page.locator('dialog.cuadro');
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-cuadro-${nombre}.png` }), cuadro = page.locator('dialog.cuadro:not(.decidir)');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await nacer(page);
   for (let i = 0; i < 9 && !(await cuadro.count()); i++) await unAnio(page);
   await expect(cuadro.getByRole('heading')).toBeVisible();
-  await expect(cuadro.locator('.cinta')).toHaveText('Educación');
+  await expect(cuadro.locator('.categoria')).toHaveText('Educación');
   await expect(cuadro.getByText('Tipo de enseñanza')).toBeVisible();
   await sinDesbordes(page);
   await foto('1-colegio');
@@ -1607,7 +1611,7 @@ test('lo importante sale en un cuadro, y cada decisión lleva su tema, su dibujo
 
   await abrirPartida(page, 'embarazo');
   await expect(page.locator('#pregunta')).toHaveText('Un embarazo');
-  await expect(decision(page).locator('.cinta')).toHaveText('Familia');
+  await expect(decision(page).locator('.categoria')).toHaveText('Familia');
   await expect(decision(page).getByRole('meter').first()).toBeVisible();
   await sinDesbordes(page);
   await page.locator('#pregunta').scrollIntoViewIfNeeded();
@@ -1617,7 +1621,7 @@ test('lo importante sale en un cuadro, y cada decisión lleva su tema, su dibujo
 });
 
 test('algunos centros tienen equipos deportivos, y te puedes presentar', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirPartida(page, 'escolar');
   await ir(page, 'Trabajo');
@@ -1633,15 +1637,15 @@ test('algunos centros tienen equipos deportivos, y te puedes presentar', async (
   const prueba = page.getByRole('button', { name: 'Hacer la prueba', exact: true });
   if (await prueba.count()) { await page.getByRole('group', { name: 'La posición que quieres' }).getByRole('button').last().click(); await sinDesbordes(page); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-1b-posicion.png` }); await prueba.click(); }
   // Te cogen, y sale el cuadro, o te quedas fuera, y lo cuenta el diario.
-  const cuadro = page.locator('dialog.cuadro');
+  const cuadro = page.locator('dialog.cuadro:not(.decidir)');
   if (await cuadro.count()) { await expect(cuadro.locator('.equipacion')).toBeVisible(); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-equipos-2-dentro.png` }); await cerrarCuadros(page); }
   else { await ir(page, 'Este año'); await expect(page.getByText(/Te has presentado al equipo de/).first()).toBeVisible(); }
   await sinDesbordes(page);
 });
 
 test('al acabar el instituto se elige carrera, universidad y quién la paga', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
-  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-uni-${nombre}.png` }), cuadro = page.locator('dialog.cuadro'), pregunta = page.locator('#pregunta');
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-uni-${nombre}.png` }), cuadro = page.locator('dialog.cuadro:not(.decidir)'), pregunta = page.locator('#pregunta');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrirPartida(page, 'bachiller');
   await envejecer(page).click();
@@ -1695,15 +1699,15 @@ test('salir de fiesta se decide paso a paso', async ({ page }, info) => {
   await sinDesbordes(page);
   await foto('4-beber');
   await decision(page).getByRole('button', { name: /^Beber bastante/ }).click();
-  await expect(decision(page).locator('.cinta')).toHaveText('De fiesta');
+  await expect(decision(page).locator('.categoria')).toHaveText('De fiesta');
   await foto('5-dentro');
   await libre(page);
   await expect(page.getByText(/Has pasado la noche en una discoteca/).first()).toBeVisible();
 });
 
 test('lo que haces con alguien sale en un cuadro, se pide dinero, se queda con todos y se cambia de vida', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
-  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-trato-${nombre}.png` }), cuadro = page.locator('dialog.cuadro');
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
+  const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-trato-${nombre}.png` }), cuadro = page.locator('dialog.cuadro:not(.decidir)');
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/con-hijos.json', 'utf8'));
   await page.reload();
   await continuar(page);
@@ -2048,7 +2052,7 @@ test('la carta del restaurante, su personal y volver a empezar', async ({ page }
 });
 
 test('lo que te cuenta un hijo, la universidad, la orientación y hablar con tu personal', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-gente-${n}.png` });
   const hijo = (m: Mundo) => Object.values(m.personas).find((p) => p.progenitores.includes(m.protagonistaId))!;
   const decision = (m: Mundo, origen: string, sucesoId: string, texto: string, opciones: { id: string; texto: string; detalle?: string }[]) => { m.datos.sucesos.pendiente = { origen, sucesoId, personaId: hijo(m).id, texto, opciones, espera: true } as never; };
@@ -2089,7 +2093,7 @@ test('lo que te cuenta un hijo, la universidad, la orientación y hablar con tu 
 });
 
 test('trío, relación abierta, celos y el trabajo en la sala', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-${n}.png`, fullPage: true });
   let pareja = '';
   const suya = (m: Mundo) => { const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId))!; return m.personas[p.a === m.protagonistaId ? p.b : p.a]!; };
@@ -2121,7 +2125,7 @@ test('trío, relación abierta, celos y el trabajo en la sala', async ({ page },
 });
 
 test('dejar de ser amigos y romper están a la vista aunque ya no quepan más planes', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   let amigo = '', pareja = '';
   await abrirCon(page, 'con-cosas', (m) => {
     const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId))!, id = p.a === m.protagonistaId ? p.b : p.a, a = amistades(m).find((x) => x !== id && m.datos.vinculos.con[x]!.cercania >= 50 && accionesCon(m, x).some((y) => y.id === 'finamistad'))!;
@@ -2145,7 +2149,7 @@ test('dejar de ser amigos y romper están a la vista aunque ya no quepan más pl
 });
 
 test('las barras cambian de color según su nivel', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   const foto = (n: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-043-${n}.png` }), niveles = [92, 60, 35, 10], nombres: string[] = [];
   await abrirCon(page, 'con-cosas', (m) => {
     ['Juan', 'David', 'Hugo', 'Teo'].forEach((nombre, i) => { nombres.push(nombre); m.datos.vinculos.con[amistades(m).find((x) => m.personas[x]!.nombre === nombre)!]!.cercania = niveles[i]!; });
@@ -2168,7 +2172,7 @@ test('las barras cambian de color según su nivel', async ({ page }, info) => {
 });
 
 test('en una pelea se elige cómo y dónde, con su dibujo', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   let id = '';
   await abrirCon(page, 'estudiante', (m) => {
     id = Object.keys(m.datos.vinculos.con).find((x) => m.datos.vinculos.con[x]!.papel === 'clase')!;
@@ -2188,7 +2192,7 @@ test('en una pelea se elige cómo y dónde, con su dibujo', async ({ page }, inf
 });
 
 test('tus padres os llevan de viaje, y sale en un cuadro', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await abrirCon(page, 'estudiante', (m) => {
     const madre = m.personas[m.protagonistaId]!.progenitores.find((x) => !m.personas[x]!.fallecimiento)!;
     m.datos.cuna.holgura = 'holgada';
@@ -2203,7 +2207,7 @@ test('tus padres os llevan de viaje, y sale en un cuadro', async ({ page }, info
 });
 
 test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await abrirCon(page, 'con-cosas', (m) => { m.datos.redes.cuentas = []; m.datos.popularidad.de[m.protagonistaId] = 100; m.datos.reputacion.valor = 70; m.datos.sucesos.pendiente = null; });
   await ir(page, 'Redes sociales');
   await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'TikTok' }).click();
@@ -2211,7 +2215,7 @@ test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red',
   const aceptar = page.getByRole('button', { name: /^Aceptar la promoción de/ });
   await expect(aceptar.first()).toBeEnabled();
   await aceptar.first().click();
-  const cuadro = page.locator('dialog.cuadro');
+  const cuadro = page.locator('dialog.cuadro:not(.decidir)');
   await expect(cuadro).toContainText('Promoción publicada');
   await expect(cuadro).toContainText('Has ganado');
   await page.waitForTimeout(500);
@@ -2226,7 +2230,7 @@ test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red',
 
 test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page }, info) => {
   const foto = async (n: string) => { await page.waitForTimeout(500); await page.screenshot({ path: `pruebas/resultados/${info.project.name}-045-${n}.png` }); };
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await abrirCon(page, 'con-cosas', (m) => { m.datos.redes.cuentas = []; m.datos.dinero.efectivo = 90_000; m.datos.sucesos.pendiente = null; });
   await ir(page, 'Redes sociales');
   await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'Instagram' }).click();
@@ -2239,7 +2243,7 @@ test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page
 });
 
 test('la ficha de alguien enseña cómo es, con apariencia, inteligencia y humor', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   let amigo = '';
   await abrirCon(page, 'con-cosas', (m) => { const id = amistades(m).find((x) => accionesCon(m, x).some((y) => y.id === 'finamistad') && (m.datos.vinculos.con[x]!.cercania ?? 0) >= 0)!; amigo = m.personas[id]!.nombre; Object.assign(m.datos.vinculos.con[id]!, { cercania: 80, amigos: m.anio - 7 }); delete m.datos.vinculos.con[id]!.mejor; m.datos.sucesos.pendiente = null; });
   await ir(page, 'Gente');
@@ -2269,11 +2273,11 @@ test('los idiomas se estudian en su apartado', async ({ page }, info) => {
 });
 
 test('la competición académica saca su cuadro', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   await abrirCon(page, 'estudiante', (m) => { m.datos.sucesos.pendiente = null; m.datos.energia.valor = 100; m.datos.energia.veces = {}; m.datos.estudios.curso!.notas = [9]; });
   await ir(page, 'Trabajo');
   await page.getByRole('button', { name: /Competición académica/ }).first().click();
-  await expect(page.locator('dialog.cuadro')).toContainText('Competición');
+  await expect(page.locator('dialog.cuadro:not(.decidir)')).toContainText('Competición');
   await page.waitForTimeout(700);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-045-3-competicion.png` });
   await sinDesbordes(page);
@@ -2298,9 +2302,12 @@ test('la mascota se pide eligiendo raza, y se adopta a un animal concreto', asyn
   await page.locator('.categorias button').first().click();
   await page.getByRole('button', { name: 'Ver perro' }).click();
   await cuadro.getByRole('group', { name: 'Raza' }).getByRole('button', { name: /^Dálmata/ }).click();
+  await cuadro.getByRole('button', { name: /^Elegir el 1/ }).click();
   await expect(cuadro.getByRole('button', { name: 'Pedir un perro' })).toBeEnabled();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-6-pedir.png` });
+  await cuadro.getByRole('button', { name: 'Ver los demás' }).click();
+  await cuadro.getByRole('button', { name: 'Ver otras razas' }).click();
   await cuadro.getByRole('button', { name: 'Volver' }).click();
   await page.getByRole('group', { name: 'Cómo conseguirla' }).getByRole('button', { name: /^Adoptar/ }).click();
   await page.getByRole('group', { name: 'Qué animal buscas' }).getByRole('button', { name: 'Perro' }).click();
@@ -2317,7 +2324,7 @@ test('la mascota se pide eligiendo raza, y se adopta a un animal concreto', asyn
 });
 
 test('a quien quieres mucho le puedes pedir que seáis mejores amigos', async ({ page }, info) => {
-  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await page.removeLocatorHandler(page.locator('dialog.cuadro:not(.decidir)'));
   let amigo = '';
   await abrirCon(page, 'con-cosas', (m) => {
     const p = m.datos.parejas.find((x) => !x.hasta && [x.a, x.b].includes(m.protagonistaId)), id = amistades(m).find((x) => ![p?.a, p?.b].includes(x) && accionesCon(m, x).some((y) => y.id === 'finamistad'))!;

@@ -143,7 +143,8 @@ export function comprobarLote(desde: number) {
     // En las 200 vidas juntas de la 0.24.0: 16 % de paro propio y 27.750 € de sueldo mediano. Por lotes de 25, del 8 al 29 %.
     // En la 0.43.0, 20 % en las 200 juntas (21 % en la 0.42.0), con lotes sueltos del 8 al 48 % por azar.
     expect(paro / activos).toBeLessThan(total >= 100 ? 0.25 : 0.55);
-    expect(media(independencia)).toBeGreaterThan(21);
+    // En la 0.53.0, 21,6 en las vidas medidas juntas; un lote suelto de 25 baja hasta 20,9 por azar.
+    expect(media(independencia)).toBeGreaterThan(total >= 100 ? 21 : 20);
     // Ni todos ricos ni todos arruinados.
     // La riqueza mediana de un hogar español ronda los 143.000 € y sube con la edad.
     // Con las mismas 65 vidas en España, 0.27.0 y 0.28.0 dan lo mismo: 618.000 y 626.000 € de mediana, y un 26 y un 29 % de millonarios. Era más de lo realista: en la 0.29.0 se gasta más al ganar más. La vida corriente se mide en `corriente.test.ts`.

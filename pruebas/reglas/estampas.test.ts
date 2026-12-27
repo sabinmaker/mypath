@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DECORADOS } from '../../src/interfaz/escenas/decorados';
 import { EDIFICIOS, VISTA_EDIFICIO } from '../../src/interfaz/escenas/edificios';
 import { BULTO, imagenRealzada, realzar, type Bulto } from '../../src/interfaz/escenas/realce';
 import { AFICIONES } from '../../src/datos/aficiones';
@@ -31,7 +30,7 @@ import { CARNETS, CLASES_COCHE, VEHICULOS } from '../../src/datos/vehiculos';
 import { ALOJAMIENTOS, TRANSPORTES } from '../../src/datos/viajes';
 import { CASAS, type TipoCasa } from '../../src/datos/viviendas';
 import { fachada } from '../../src/interfaz/escenas/casas';
-import { CON_DIBUJO, dibujoVehiculo, soloVehiculo } from '../../src/interfaz/escenas/coches';
+import { conDibujo, dibujoVehiculo, soloVehiculo } from '../../src/interfaz/escenas/coches';
 import { logo, MARCAS } from '../../src/interfaz/escenas/logos';
 import * as t from '../../src/interfaz/estampas/tablas';
 
@@ -67,7 +66,7 @@ describe('cada cosa tiene su dibujo', () => {
 
 describe('vehículos y casas variados', () => {
   it('cada modelo tiene su propio dibujo, y cada marca su logo', () => {
-    expect([...CON_DIBUJO].sort()).toEqual(ids(VEHICULOS).sort());
+    expect(conDibujo().sort()).toEqual(ids(VEHICULOS).sort());
     expect(new Set(VEHICULOS.map((v) => v.nombre)).size).toBe(VEHICULOS.length);
     expect(new Set(VEHICULOS.map((v) => soloVehiculo(v.id))).size).toBe(VEHICULOS.length);
     expect(new Set(MARCAS.map((m) => logo(m))).size).toBe(MARCAS.length);
@@ -92,8 +91,7 @@ it('los dibujos con volumen salen enteros: cada degradado y cada filtro que usan
   const dibujos: [string, string, Bulto][] = [
     ...Object.values(t.ESTAMPAS).filter(([fondo]) => fondo).map(([, s]): [string, string, Bulto] => ['0 0 64 64', s, BULTO.estampa]),
     ...Object.values(EDIFICIOS).map((s): [string, string, Bulto] => [VISTA_EDIFICIO, s, BULTO.edificio]),
-    ...Object.values(DECORADOS).flatMap((d): [string, string, Bulto][] => [['0 0 800 300', d.fondo, BULTO.lugar], ['0 0 800 300', d.frente, BULTO.lugar]]),
-    ...VEHICULOS.map((v): [string, string, Bulto] => ['0 0 160 100', dibujoVehiculo(v.id), BULTO.vehiculo]),
+    ...VEHICULOS.map((v): [string, string, Bulto] => ['0 0 320 190', dibujoVehiculo(v.id), BULTO.vehiculo]),
   ];
   expect(dibujos.length).toBeGreaterThan(450);
   for (const [vista, s, b] of dibujos) {
