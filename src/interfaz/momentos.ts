@@ -20,6 +20,7 @@ import { NOTAS } from '../datos/viajes';
 import { tituloPorId } from '../datos/titulos';
 import { CARNETS, medioDe, vehiculoPorId, type Carnet } from '../datos/vehiculos';
 import { edadDe, protagonista } from '../motor/consultas';
+import type { Cuarto, Estilo } from '../datos/interior';
 import type { Mundo } from '../motor/tipos';
 import type { VistaClub } from './Equipacion';
 import { clubPorId } from '../sistemas/deportes';
@@ -65,6 +66,8 @@ export interface Momento {
   objeto?: string;
   /** La casa de la que se habla, como está ahora. */
   casa?: PorFuera;
+  /** Lo que pasa en tu casa se ve en su habitación. */
+  cuarto?: { cuarto: Cuarto; estilo: Estilo };
   estampa?: NombreEstampa;
   /** La cara que ponen todos, si no es la de siempre. */
   gesto?: Gesto;

@@ -1,7 +1,9 @@
 /** Cualquier cosa que haces o decides sale en su cuadro. Aquí se preparan los que no tienen uno propio: el título, el sitio y la gente salen de lo que se ha apuntado en «Este año». */
 import { AFICIONES } from '../datos/aficiones';
 import { objetoPorId } from '../datos/objetos';
+import { accionCasa, type Cuarto } from '../datos/interior';
 import type { Mundo } from '../motor/tipos';
+import { dondeSeHace, estiloDe, libresDe } from '../sistemas/interior';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
 import { genteDeDecision, lugarDeDecision, lugarDeTexto } from './escenas/lugares';
 import type { Momento } from './momentos';
@@ -19,7 +21,7 @@ const DE: Record<string, Sitio> = {
   identidad: ['La vida', null, 'Un cambio'], examen: ['La vida', 'despacho', 'El examen'], mudanza: ['La vida', 'aeropuerto', 'La mudanza'], marcharse: ['La vida', 'portal', 'Te marchas'], fuera: ['La vida', 'aeropuerto', 'Fuera de casa'],
   vehiculo: ['Dinero', 'taller', 'Tu vehículo'], casa: ['Dinero', 'salon', 'Tu casa'], renta: ['Dinero', 'despacho', 'El alquiler'], casino: ['Ocio', 'casino', 'En el casino'], subasta: ['Dinero', 'subasta', 'La subasta'], coleccion: ['Dinero', 'subasta', 'Tu colección'], invitar: ['Dinero', null, 'Invitas tú'], objeto: ['Dinero', 'salon', 'Tus cosas'], compra: ['Dinero', 'tienda', 'Una compra'],
   redes: ['Redes y fama', 'movil', 'Tus redes'], podcast: ['Redes y fama', 'movil', 'Tu pódcast'], concurso: ['Redes y fama', 'plato', 'El concurso'], obra: ['Arte', 'taller', 'Tu obra'], fruto: ['Arte', 'taller', 'Tu obra'], citas: ['Amor', 'restaurante', 'Las citas'], cita: ['Amor', 'restaurante', 'La cita'],
-  prision: ['Justicia', 'celda', 'En prisión'], fuga: ['Justicia', 'rejas', 'La fuga'], demanda: ['Justicia', 'juzgado', 'La demanda'], delito: ['Justicia', 'callenoche', 'Lo has hecho'], banda: ['La banda', 'callenoche', 'La banda'], fiestacasa: ['De fiesta', 'fiesta', 'La fiesta'], mascota: ['Mascotas', 'parque', 'Tu mascota'],
+  prision: ['Justicia', 'celda', 'En prisión'], fuga: ['Justicia', 'rejas', 'La fuga'], demanda: ['Justicia', 'juzgado', 'La demanda'], delito: ['Justicia', 'callenoche', 'Lo has hecho'], banda: ['La banda', 'callenoche', 'La banda'], hogar: ['La vida', 'salon', 'En casa'], decorar: ['La vida', 'salon', 'Casa nueva'], muebles: ['La vida', 'salon', 'Muebles nuevos'], cuarto: ['La vida', 'salon', 'Una habitación nueva'], acoger: ['Amistad', 'salon', 'Vivir contigo'], fiestacasa: ['De fiesta', 'fiesta', 'La fiesta'], mascota: ['Mascotas', 'parque', 'Tu mascota'],
 };
 const ARTE = new Set(AFICIONES.filter((x) => x.grupo === 'Arte').map((x) => x.id as string));
 const RESTO: Sitio = ['La vida', null, 'Lo que has hecho'];
@@ -30,6 +32,13 @@ export function partir(texto: string, titulo: string): [titulo: string, frase: s
   return m ? [m[1]!.replace(/(?<!\.)\.$/, ''), m[2] ?? ''] : [titulo, texto];
 }
 const seVe = (m: Mundo) => (id: string) => !!m.personas[id] && !!m.datos.aspecto[id];
+
+const EN_CASA = new Set(['hogar', 'decorar', 'muebles', 'cuarto', 'acoger']);
+/** En qué habitación de tu casa ha pasado. */
+function cuartoDe(que: string, cual: string, a: Mundo, m: Mundo): Cuarto {
+  const c = que === 'hogar' ? dondeSeHace(m, accionCasa(cual)) : que === 'decorar' ? cual as Cuarto : que === 'acoger' ? 'invitados' : que === 'cuarto' ? libresDe(m).find((x) => !libresDe(a).includes(x)) ?? 'salon' : 'salon';
+  return c === 'cosas' ? 'salon' : c;
+}
 
 /** Lo que se acaba de hacer, si no tiene un cuadro propio. */
 export function corriente(a: Mundo, m: Mundo): Momento | null {
@@ -48,9 +57,10 @@ export function corriente(a: Mundo, m: Mundo): Momento | null {
   const cosa = m.datos.bienes.objetos.find((y) => !a.datos.bienes.objetos.some((z) => z.id === y.id));
   const suCasa = cosa || animal ? undefined : m.datos.viviendas.tuyas.find((v) => { const x = a.datos.viviendas.tuyas.find((y) => y.id === v.id); return !x || v.estado > x.estado || v.mejoras !== x.mejoras && Object.keys(v.mejoras ?? {}).length > Object.keys(x.mejoras ?? {}).length || v.uso !== x.uso; });
   const [tema, sitio, nombre] = suCasa ? DE.casa! : animal ? DE.mascota! : cosa ? DE.compra! : DE[que] ?? RESTO, [titulo, frase] = partir(texto, llega ? `Llega ${llega.nombre}` : cosa ? objetoPorId(cosa.ficha).nombre : que === 'aficion' ? AFICIONES.find((y) => y.id === cual)?.nombre ?? nombre : nombre);
-  const preso = !!m.datos.justicia.condena;
+  const preso = !!m.datos.justicia.condena, cuarto = EN_CASA.has(que) ? cuartoDe(que, cual, a, m) : null;
   return {
     corriente: true, tema: que === 'aficion' && ARTE.has(cual) ? 'Arte' : tema, titulo, frase, gente, datos: [], lugar: preso && que !== 'prision' ? 'celda' : (que === 'estudio' || que === 'trabajo' ? sitio : lugarDeTexto(texto) ?? sitio) ?? 'salon',
+    ...(cuarto && { cuarto: { cuarto, estilo: estiloDe(m, cuarto) } }),
     ...(animal && { animal: [animal.especie, animal.raza ?? ''] as [typeof animal.especie, string] }), ...(cosa && { objeto: cosa.ficha }), ...(suCasa && { casa: suCasa }),
   };
 }

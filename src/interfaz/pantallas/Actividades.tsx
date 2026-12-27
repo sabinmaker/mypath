@@ -124,7 +124,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
       {parte && DE_DINERO.includes(parte) && (
         <div className="lista patrimonio">
           <AvisoPendiente mundo={mundo} />
-          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => alIr('relaciones')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
+          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alCambiar={acciones.alCambiar} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => alIr('relaciones')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}

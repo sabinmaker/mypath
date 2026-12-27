@@ -1007,6 +1007,21 @@ No se enseña hasta dónde se puede llegar; solo si se te da bien y si llevas ti
 ### D-256. El precio del alquiler lo pones tú
 Entre un mínimo y un máximo que salen de la casa, la ciudad y el mercado. Pedir mucho da más dinero algún año y muchos meses vacía. Una ley de alquileres baja el máximo. El precio se cambia una vez al año. Los inquilinos siguen sin nombre (P-10).
 
+### D-257. Dibujos con volumen, uno por cosa
+Animales, vehículos, joyas, instrumentos, regalos, casas y estampas se dibujan de nuevo en `src/dibujos`, con luz y sombra. Los animales van de perfil y de cuerpo entero (los gatos, sentados). Las caras de los personajes y los iconos de los botones no cambian. Los diseños aprobados quedan en `docs/disenos-aprobados`.
+
+### D-258. Cada cosa que haces sale en su cuadro
+Toda decisión, acción o interacción enseña un cuadro con su sitio, su objeto y lo que cambia. Si hay un objeto importante, el objeto es el protagonista. Varias cosas de una misma acción van en un cuadro. Los ajustes pequeños no lo sacan.
+
+### D-259. Mejoras en tus casas
+Cada mejora se hace una vez, cuesta dinero y sube el valor. Las de fuera (piscina, jardín, garaje, porche, placas) se ven en el dibujo.
+
+### D-260. Tu casa por dentro
+Las habitaciones salen de los metros y de quién vive contigo. Comodidad, decoración y espacio influyen poco a poco en la felicidad y el estrés. Lo que haces con los tuyos no gasta energía; entrenar sí. De alquiler, el dueño puede negarse a las obras; con tus padres solo decides en tu cuarto. Las fiestas se preparan desde el salón y ya no están en Planes.
+
+### D-261. Cada destino, su paisaje
+Las ciudades más conocidas tienen su propia vista; las demás, un paisaje según el país, el terreno y la época. El mismo viaje da siempre la misma imagen.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

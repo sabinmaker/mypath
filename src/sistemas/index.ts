@@ -35,6 +35,8 @@ import { celebraciones } from './celebraciones';
 import { hijos } from './hijos';
 import { rivales } from './rivales';
 import { anfitrion } from './anfitrion';
+import { interior } from './interior';
+import type { Calidad, Cuarto, Estilo as Decoracion, Libre } from '../datos/interior';
 import { invitar } from './invitar';
 import { podcast } from './podcast';
 import type { Comida, FiestaCasa } from '../datos/anfitrion';
@@ -141,7 +143,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -318,6 +320,13 @@ export const pedirNacionalidad = (mundo: Mundo, paisId: string, via: ViaNacional
 export const estudiarIdioma = (mundo: Mundo, idioma: string): Mundo => motor.enviar(mundo, 'residencia.idioma', { idioma });
 
 export const comprarCasa = (mundo: Mundo, compra: Compra): Mundo => motor.enviar(mundo, 'vivienda.comprar', compra);
+/** Tu casa por dentro: lo que haces en cada habitación, cómo la pones y quién vive en ella. */
+export const hacerEnCasa = (mundo: Mundo, accion: string, personaId?: string): Mundo => motor.enviar(mundo, 'hogar.hacer', { accion, ...(personaId && { personaId }) });
+export const decorarCuarto = (mundo: Mundo, cuarto: Cuarto, estilo: Decoracion): Mundo => motor.enviar(mundo, 'hogar.decorar', { cuarto, estilo });
+export const cambiarMuebles = (mundo: Mundo, calidad: Calidad): Mundo => motor.enviar(mundo, 'hogar.amueblar', { calidad });
+export const montarCuarto = (mundo: Mundo, que: Libre, quita?: Libre): Mundo => motor.enviar(mundo, 'hogar.cuarto', { que, ...(quita && { quita }) });
+export const acogerEnCasa = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'hogar.acoger', { personaId });
+export const despedirHuesped = (mundo: Mundo): Mundo => motor.enviar(mundo, 'hogar.despedir', {});
 export const darFiesta = (mundo: Mundo, tipo: FiestaCasa, comida: Comida, invitados: string[]): Mundo => motor.enviar(mundo, 'fiesta.dar', { tipo, comida, invitados });
 /** El trabajo de bailarín o bailarina exótica: presentarse, elegir nombre artístico y lo que se hace en la sala. */
 export const probarEspectaculo = (mundo: Mundo): Mundo => motor.enviar(mundo, 'espectaculo.probar', {});

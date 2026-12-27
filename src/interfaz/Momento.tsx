@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 import type { Mundo } from '../motor/tipos';
 import type { Cambios, Clave } from './cambios';
 import { figura, Dibujo } from './escenas/Escenario';
+import { Habitacion } from './escenas/Habitacion';
 import { Lugar } from './escenas/Lugar';
+import { medioDe } from '../datos/vehiculos';
 import { dibujoMascota, LUZ_MASCOTA, VISTA_MASCOTA } from './escenas/mascotas';
 import { dibujoObjeto, LUCES_OBJETO, VISTA_OBJETO } from './escenas/objetos';
 import { objetoPorId } from '../datos/objetos';
@@ -48,7 +50,7 @@ export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: 
   const recuerdo = tieneObjeto(x), filas = filasDeCambios(mundo, x, cambios);
   return (
     <dialog ref={ref} className={recuerdo ? 'cuadro recuerdo' : 'cuadro'} data-corriente={x.corriente || undefined} aria-labelledby="momento" aria-describedby={x.frase ? 'momento-frase' : undefined} onCancel={(e) => { e.preventDefault(); alSeguir(); }}>
-      {recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : <Lugar lugar={x.lugar} destino={x.destino} gente={x.gente.map(conCara)} />}
+      {recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : x.cuarto ? <Habitacion cuarto={x.cuarto.cuarto} ancho={4.2} estilo={x.cuarto.estilo} gente={x.gente.map(conCara).filter((g) => g !== null)} coche={mundo.datos.bienes.vehiculos.find((v) => medioDe(v.modelo) === 'tierra')?.modelo} /> : <Lugar lugar={x.lugar} destino={x.destino} gente={x.gente.map(conCara)} />}
       <div className="cuenta">
         {recuerdo && x.gente.length > 0 && <div className="caras" aria-hidden>{x.gente.slice(0, 4).map((id) => <Retrato key={id} mundo={mundo} id={id} tamano="pequena" />)}</div>}
         <Categoria tema={x.tema} />

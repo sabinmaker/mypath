@@ -6,7 +6,7 @@ import type { EntradaDiario } from '../../sistemas/diario';
 import type { DecisionPendiente } from '../../sistemas/sucesos';
 import type { NombreLugar } from '../../dibujos/lugares.mjs';
 import { destinoDe, type Destino } from './destino';
-import { convivientes } from './hogar';
+import { convivientes } from '../../sistemas/interior';
 
 const POR_MOMENTO: Record<Momento, NombreLugar> = {
   viaje: 'ciudad', vacaciones: 'playa', restaurante: 'restaurante', deporte: 'estadio', fiesta: 'fiesta', trabajo: 'oficina', entrevista: 'despacho', cultura: 'escenario', arte: 'taller',

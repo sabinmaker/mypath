@@ -445,7 +445,9 @@ test('patrimonio', async ({ page }, info) => {
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Alquilar y mudarme' })).toBeVisible();
   await foto('25b-alquilar-casa');
   await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.locator('.mis-casas button').first().click();
   await page.getByRole('button', { name: 'Pagar toda la hipoteca' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(ultimo).toContainText('hipoteca');
 
   await sitio('Compras', '26-bienes');
@@ -1448,9 +1450,15 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
   await expect(ciudad.getByRole('button')).toHaveCount(16);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
-  await expect(page.getByRole('heading', { name: 'Casa de tu familia' })).toBeVisible();
-  // Quien vive contigo se ve y se puede tocar.
-  await page.locator('.edificio .nombres button').first().click();
+  await expect(page.getByText('Casa de tu familia')).toBeVisible();
+  // Se toca una habitación, se ve qué se puede hacer y quién está en ella.
+  const cocina = page.locator('.edificio').getByRole('button', { name: 'Cocina' });
+  await cocina.click();
+  await expect(cocina).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Probar una receta nueva' })).toBeVisible();
+  await foto('0-casa');
+  await sinDesbordes(page);
+  await page.locator('.aqui button').first().click();
   await verTodas(page);
   await expect(page.getByRole('heading', { name: 'Conversar' })).toBeVisible();
   await reveladas(page);
@@ -2124,6 +2132,7 @@ test('trío, relación abierta, celos y el trabajo en la sala', async ({ page },
   await expect(page.getByText('En los carteles eres')).toContainText('Cometa Azul');
   await page.getByRole('button', { name: /^Teatral/ }).click();
   await expect(page.getByText(/Tu número es teatral/)).toBeVisible();
+  await cerrarCuadros(page);
   await page.getByRole('button', { name: /^Bailar en una noche grande/ }).click();
   await foto('3-sala');
   await sinDesbordes(page);
@@ -2497,8 +2506,8 @@ test('casas y vehículos en venta enseñan su estado con una barra', async ({ pa
   await ir(page, 'Actividades');
   const partes = page.getByRole('group', { name: 'Partes de las actividades' });
   await partes.getByRole('button', { name: 'Tu casa' }).click();
-  const casa = page.locator('.listado li').filter({ has: page.getByRole('button', { name: /^Ver (?!toda)/ }) }).first();
-  await expect(casa.getByRole('meter', { name: 'Estado' })).toBeVisible(); await casa.scrollIntoViewIfNeeded(); await foto('casas');
+  const casa = page.locator('.mis-casas li').filter({ has: page.getByRole('button', { name: /^Ver (?!toda)/ }) }).first();
+  await expect(casa).toContainText(/Estado \d+/); await casa.scrollIntoViewIfNeeded(); await foto('casas');
   await casa.getByRole('button').click(); await expect(cuadro.getByRole('meter', { name: 'Estado' })).toBeVisible(); await page.keyboard.press('Escape');
   await partes.getByRole('button', { name: 'Compras' }).click();
   await page.getByRole('button', { name: 'Coches y motos', exact: true }).click();

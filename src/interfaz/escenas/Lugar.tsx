@@ -20,7 +20,7 @@ export function Lugar({ lugar, destino, gente, clase = '', levanta, detras }: { 
       {foto && <img src={foto} alt="" />}
       <i className="sombra" />
       {detras}
-      {quienes.map((g, i) => <span key={g.clave} className={g.ausente ? 'quien ausente' : 'quien'} style={{ left: `${centros[i]}%`, width: `${ancho * (0.4 + 0.6 * talla(g.edad))}%`, '--baja': `${-baja}%` } as CSSProperties}><Foto aspecto={g.aspecto} sexo={g.sexo} edad={g.edad} tamano="busto" elegido={!!g.elegido} gesto={g.gesto ?? null} />{levanta === i && <Dibujo clase="pala" vista="-44 -44 88 150" s={pala(12 + i * 17, '#fff', '#7d2f3a')} />}</span>)}
+      {quienes.map((g, i) => <span key={g.clave} className={g.ausente ? 'quien ausente' : 'quien'} style={{ left: `${destino ? 50 + (centros[i]! - 50) * 0.7 - 16 : centros[i]}%`, width: `${ancho * (destino ? 0.62 : 1) * (0.4 + 0.6 * talla(g.edad))}%`, '--baja': `${-baja}%` } as CSSProperties}><Foto aspecto={g.aspecto} sexo={g.sexo} edad={g.edad} tamano="busto" elegido={!!g.elegido} gesto={g.gesto ?? null} />{levanta === i && <Dibujo clase="pala" vista="-44 -44 88 150" s={pala(12 + i * 17, '#fff', '#7d2f3a')} />}</span>)}
     </div>
   );
 }
