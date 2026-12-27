@@ -19,6 +19,8 @@ import type { Mejora, Reforma } from '../datos/viviendas';
 import { bienes } from './bienes';
 import { empresas } from './empresas';
 import { plantilla } from './plantilla';
+import { gestion } from './gestion';
+import type { ConRival, Medio } from '../datos/gestion';
 import type { Cocina } from '../datos/cocina';
 import type { ConPersonal, Motivo, MotivoEquipo } from '../datos/propio';
 import { energia } from './energia';
@@ -146,7 +148,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -396,7 +398,7 @@ export const pedirMonetizacion = (mundo: Mundo, red: Red): Mundo => motor.enviar
 export const pedirVerificacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.verificar', { red });
 export const colaborar = (mundo: Mundo, red: Red, con: string | number, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.colaborar', { red, con, tema, titulo });
 export const jugarLoteria = (mundo: Mundo, boletos: number): Mundo => motor.enviar(mundo, 'loteria.jugar', { boletos });
-export const abrirNegocio = (mundo: Mundo, tipo: string, nombre: string, socios: { id: string; parte: number }[] = [], mas: { director?: number | null; ciudadId?: string; extra?: number; cocina?: Cocina } = {}): Mundo => motor.enviar(mundo, 'empresa.abrir', { tipo, nombre, socios, ...mas });
+export const abrirNegocio = (mundo: Mundo, tipo: string, nombre: string, socios: { id: string; parte: number }[] = [], mas: { director?: number | null; ciudadId?: string; extra?: number; cocina?: Cocina; tamano?: number } = {}): Mundo => motor.enviar(mundo, 'empresa.abrir', { tipo, nombre, socios, ...mas });
 export const cambiarOferta = (mundo: Mundo, id: number, cambio: { oferta?: string[]; cocina?: Cocina }): Mundo => motor.enviar(mundo, 'empresa.oferta', { id, ...cambio });
 export const hacerJugada = (mundo: Mundo, id: number, jugada: string): Mundo => motor.enviar(mundo, 'empresa.jugada', { id, jugada });
 export const aceptarEncargoEmpresa = (mundo: Mundo, id: number, cual: number): Mundo => motor.enviar(mundo, 'empresa.encargo', { id, cual });
@@ -404,6 +406,9 @@ export const conPersonal = (mundo: Mundo, id: number, quien: number, que: ConPer
 export const motivarEquipo = (mundo: Mundo, id: number, como: MotivoEquipo): Mundo => motor.enviar(mundo, 'empresa.motivar', { id, como });
 export const ficharTrabajador = (mundo: Mundo, id: number, candidato: number): Mundo => motor.enviar(mundo, 'empresa.fichar', { id, candidato });
 export const ajustarNegocio = (mundo: Mundo, id: number, cambios: { empleados?: number; precios?: Precios; publicidad?: boolean; reparto?: Reparto; delega?: boolean }): Mundo => motor.enviar(mundo, 'empresa.ajustar', { id, ...cambios });
+export const gestionarNegocio = (mundo: Mundo, id: number, cambios: { tarifas?: Record<string, number>; medios?: Medio[]; calidad?: number }): Mundo => motor.enviar(mundo, 'empresa.gestionar', { id, ...cambios });
+export const reformarNegocio = (mundo: Mundo, id: number, tamano: number): Mundo => motor.enviar(mundo, 'empresa.reformar', { id, tamano });
+export const conCompetidor = (mundo: Mundo, id: number, cual: number, que: ConRival): Mundo => motor.enviar(mundo, 'empresa.rival', { id, cual, que });
 export const aportarNegocio = (mundo: Mundo, id: number, importe: number): Mundo => motor.enviar(mundo, 'empresa.aportar', { id, importe });
 export const ampliarNegocio = (mundo: Mundo, id: number, ciudadId?: string): Mundo => motor.enviar(mundo, 'empresa.ampliar', { id, ciudadId });
 export const reducirNegocio = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'empresa.reducir', { id });

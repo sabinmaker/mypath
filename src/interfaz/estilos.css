@@ -1945,3 +1945,22 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
   .rivales { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .tele-foro { transition: none; } }
+
+/* La gestión de una empresa. */
+.informe { margin: 16px 0 6px; padding: 18px 20px; border-radius: 16px; background: var(--hueso); }
+.informe h3 { margin: 0; }
+.informe .dinero { margin: 4px 0 2px; }
+.informe ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.informe li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; line-height: 1.4; }
+.informe li::before { content: '+'; font-weight: 800; text-align: center; color: light-dark(oklch(.44 .11 155), oklch(.8 .14 155)); }
+.informe li[data-va='mal']::before { content: '−'; color: light-dark(oklch(.48 .13 40), oklch(.78 .13 40)); }
+.tarifas, .medios { list-style: none; margin: 14px 0 0; padding: 0; }
+.tarifas li { display: grid; grid-template-columns: minmax(0, 1fr) 44px 5.6em 44px; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); }
+.tarifas .boton { width: 44px; padding: 0; font-size: 1.25rem; }
+.tarifas output { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+:is(.tarifas, .medios) :is(strong, small) { display: block; line-height: 1.35; }
+:is(.tarifas, .medios) small { color: var(--texto-2); }
+.medios li { border-top: 1px solid var(--linea); }
+.medios label { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; padding: 10px 0; cursor: pointer; }
+.medios input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--hondo); }
+.medios b { font-weight: 650; font-variant-numeric: tabular-nums; }

@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NOMBRE_ATRIBUTO } from '../../../datos/caracter';
-import { negocioPorId, NEGOCIOS, PRECIOS, REPARTOS, SECTORES_NEGOCIO, type Precios, type Reparto, type SectorNegocio } from '../../../datos/negocios';
+import { negocioPorId, NEGOCIOS, REPARTOS, SECTORES_NEGOCIO, type Reparto, type SectorNegocio } from '../../../datos/negocios';
 import { ciudadPorId, PAISES } from '../../../datos/paises';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
@@ -25,6 +25,8 @@ import { Estampa } from '../../Estampa';
 import { DE_NEGOCIO } from '../../estampas/tablas';
 import { COCINAS, type Cocina } from '../../../datos/cocina';
 import { Encargos, Equipo, Jugadas, Oferta } from './Empresa';
+import { Anuncios, Calidad, Competencia, Local, Por, Precios as TusPrecios, Prevision } from './Gestion';
+import { NORMAL, TAMANOS } from '../../../datos/gestion';
 
 const capaz = (n: number) => palabra(n, ['Muy alta', 'Alta', 'Normal', 'Baja']).toLowerCase();
 const comoEs = (d: Director) => `Gestión ${capaz(d.gestion)}, experiencia ${capaz(d.experiencia)}, fiabilidad ${capaz(d.fiabilidad)}`;
@@ -46,16 +48,17 @@ function Lugar({ valor, alElegir }: { valor: string; alElegir: (ciudadId: string
 
 function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: string; alCerrar: () => void }) {
   const yo = protagonista(mundo), { tuyas, pasadas, candidatos } = mundo.datos.empresas;
-  const [ciudadId, setCiudad] = useState(yo.ciudadId), [director, setDirector] = useState(''), [partes, setPartes] = useState<Record<string, number>>({}), [extra, setExtra] = useState(0), [cocina, setCocina] = useState<Cocina>('mediterranea');
-  const f = negocioEn(mundo, tipo, ciudadId), [nombre, setNombre] = useState(() => f.nombres.find((n) => ![...tuyas, ...pasadas].some((x) => x.nombre === n)) ?? f.nombres[0]!);
-  const gente = posiblesSocios(mundo, tipo, 0.1).slice(0, 6), socios = Object.entries(partes).filter(([, p]) => p).map(([id, parte]) => ({ id, parte })), suya = socios.reduce((n, s) => n + s.parte, 0);
-  const motivo = suya > 0.9 ? 'Tienes que quedarte al menos con el 10 %' : motivoNoAbrir(mundo, tipo, suya, { director: director !== '', ciudadId, extra });
+  const [ciudadId, setCiudad] = useState(yo.ciudadId), [director, setDirector] = useState(''), [partes, setPartes] = useState<Record<string, number>>({}), [extra, setExtra] = useState(0), [cocina, setCocina] = useState<Cocina>('mediterranea'), [tamano, setTamano] = useState<number>(NORMAL);
+  const f = negocioEn(mundo, tipo, ciudadId, tamano), [nombre, setNombre] = useState(() => f.nombres.find((n) => ![...tuyas, ...pasadas].some((x) => x.nombre === n)) ?? f.nombres[0]!);
+  const gente = posiblesSocios(mundo, tipo, 0.1, tamano).slice(0, 6), socios = Object.entries(partes).filter(([, p]) => p).map(([id, parte]) => ({ id, parte })), suya = socios.reduce((n, s) => n + s.parte, 0);
+  const motivo = suya > 0.9 ? 'Tienes que quedarte al menos con el 10 %' : motivoNoAbrir(mundo, tipo, suya, { director: director !== '', ciudadId, extra, tamano });
   return (
     <Dialogo titulo={`Abrir: ${f.nombre.toLowerCase()}`} alCerrar={alCerrar}>
       <p>{f.detalle} Nadie sabe si habrá clientes hasta que abres: más de la mitad cierra antes de cinco años.{director === '' && atencion(mundo, aTuCargo(mundo).length + 1) < 0.8 ? ' Con lo que ya haces, solo podrás atenderlo a ratos.' : ''}</p>
       <div className="formulario">
         <label className="campo"><span>Nombre</span><input value={nombre} maxLength={30} onChange={(e) => setNombre(e.target.value)} /></label>
         {tipo === 'restaurante' && <label className="campo"><span>Tipo de cocina</span><select value={cocina} onChange={(e) => setCocina(e.target.value as Cocina)}>{(Object.keys(COCINAS) as Cocina[]).map((c) => <option key={c} value={c}>{COCINAS[c].nombre}</option>)}</select><small>{COCINAS[cocina].detalle}. Luego eliges los platos de la carta.</small></label>}
+        <div><h3>Tamaño del local</h3><Opciones nombre="Tamaño del local" valor={String(tamano)} opciones={TAMANOS.map((t, i) => [String(i), t.nombre])} alElegir={(t) => setTamano(Number(t))} /><p className="tranquilo">{TAMANOS[tamano]!.detalle}. {enMoneda(mundo, f.inversion)}, y luego podrás hacer obra.</p></div>
         <Lugar valor={ciudadId} alElegir={setCiudad} />
         <label className="campo"><span>Quién lo lleva</span>
           <select value={director} onChange={(e) => setDirector(e.target.value)}><option value="">Tú</option>{candidatos.map((d, i) => <option key={i} value={i}>{d.nombre}, {enMoneda(mundo, sueldoDirector(mundo, d, { tipo, ciudadId, locales: 1 }))} al año</option>)}</select>
@@ -63,7 +66,7 @@ function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: s
         </label>
         {gente.length > 0 && <div><h3>Socios</h3>{gente.map((id) => (
           <label className="campo" key={id}><span>{persona(mundo, id).nombre}, tu {etiqueta(mundo, id)}</span>
-            <select value={partes[id] ?? 0} onChange={(e) => setPartes({ ...partes, [id]: Number(e.target.value) })}><option value={0}>No entra</option>{[0.1, 0.15, 0.25, 0.4, 0.5].filter((p) => posiblesSocios(mundo, tipo, p).includes(id)).map((p) => <option key={p} value={p}>Pone el {partePorCiento(p)}: {enMoneda(mundo, f.inversion * p)}</option>)}</select>
+            <select value={partes[id] ?? 0} onChange={(e) => setPartes({ ...partes, [id]: Number(e.target.value) })}><option value={0}>No entra</option>{[0.1, 0.15, 0.25, 0.4, 0.5].filter((p) => posiblesSocios(mundo, tipo, p, tamano).includes(id)).map((p) => <option key={p} value={p}>Pone el {partePorCiento(p)}: {enMoneda(mundo, f.inversion * p)}</option>)}</select>
           </label>
         ))}</div>}
         <CampoDinero texto="Dinero de más para empezar con holgura" valor={extra} alCambiar={setExtra} />
@@ -71,7 +74,7 @@ function Abrir({ mundo, alCambiar, tipo, alCerrar }: PropsPatrimonio & { tipo: s
       <Datos datos={[['Pones', enMoneda(mundo, f.inversion * (1 - suya) + extra)], ...(suya ? [['Será tuyo', partePorCiento(1 - suya)] as [string, string]] : []), ['Gastos fijos', `${enMoneda(mundo, f.fijos)} al año`], ...(director === '' ? [['Se nota tu', NOMBRE_ATRIBUTO[f.atributo].toLowerCase()] as [string, string]] : [])]} />
       {motivo && <p className="impide">{motivo}.</p>}
       <div className="acciones">
-        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(abrirNegocio(mundo, tipo, nombre, socios, { director: director === '' ? null : Number(director), ciudadId, extra, ...(tipo === 'restaurante' && { cocina }) })); alCerrar(); }}>Abrir el negocio</button>
+        <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(abrirNegocio(mundo, tipo, nombre, socios, { director: director === '' ? null : Number(director), ciudadId, extra, tamano, ...(tipo === 'restaurante' && { cocina }) })); alCerrar(); }}>Abrir el negocio</button>
         <button className="boton suave" onClick={alCerrar}>Volver</button>
       </div>
     </Dialogo>
@@ -124,10 +127,11 @@ function Negocio({ mundo, alCambiar, e }: PropsPatrimonio & { e: Empresa }) {
   return (
     <div className="negocio">
       <p className="situacion">{f.nombre} en {ciudadPorId(e.ciudadId).nombre}, desde {e.desde}.{e.locales > 1 ? ` Son ${e.locales} locales${e.otras.length ? `, también en ${e.otras.map((o) => ciudadPorId(o.ciudadId).nombre).join(', ')}` : ''}.` : ''}{e.contrato ? ` Tiene un contrato grande hasta ${e.contrato.hasta}.` : ''}</p>
+      <Por mundo={mundo} e={e} />
       <div className="dos antes">
         <div>
           <Medidor nombre="Reputación" valor={e.fama} texto={palabra(e.fama, ['Excelente', 'Buena', 'Regular', 'Mala'])} />
-          <Datos datos={[['La empresa vale', enMoneda(mundo, Math.max(0, ofertaEmpresa(mundo, e)))], ['Tuyo', `${partePorCiento(mia)}, ${enMoneda(mundo, valorTuParte(mundo, e))}`], ['En su caja', enMoneda(mundo, e.caja)], ...(e.deuda ? [['Debe', enMoneda(mundo, e.deuda.pendiente)] as [string, string]] : []), ['Te llegó el último año', enMoneda(mundo, e.cobrado)], ['Empezó con', enMoneda(mundo, e.capital)], ['Competencia', palabra(e.rivales, ['Muchísima', 'Mucha', 'Normal', 'Poca'])], ['La dirige', e.director ? `${e.director.nombre}, por ${enMoneda(mundo, e.director.sueldo)}` : 'Tú']]} />
+          <Datos datos={[['La empresa vale', enMoneda(mundo, Math.max(0, ofertaEmpresa(mundo, e)))], ['Tuyo', `${partePorCiento(mia)}, ${enMoneda(mundo, valorTuParte(mundo, e))}`], ['En su caja', enMoneda(mundo, e.caja)], ...(e.deuda ? [['Debe', enMoneda(mundo, e.deuda.pendiente)] as [string, string]] : []), ['Te llegó el último año', enMoneda(mundo, e.cobrado)], ['Empezó con', enMoneda(mundo, e.capital)], ['Local', TAMANOS[e.tamano ?? NORMAL]!.nombre], ['Competencia', palabra(e.rivales, ['Muchísima', 'Mucha', 'Normal', 'Poca'])], ['La dirige', e.director ? `${e.director.nombre}, por ${enMoneda(mundo, e.director.sueldo)}` : 'Tú']]} />
           {e.director && <p className="tranquilo">{comoEs(e.director)}.</p>}
         </div>
         <table className="cuentas">
@@ -145,7 +149,13 @@ function Negocio({ mundo, alCambiar, e }: PropsPatrimonio & { e: Empresa }) {
       )}
       {viva && manda && (
         <div className="plegables">
+          {lleva && <Prevision mundo={mundo} e={e} />}
           <Oferta mundo={mundo} alCambiar={alCambiar} e={e} />
+          {lleva && <TusPrecios mundo={mundo} alCambiar={alCambiar} e={e} />}
+          {lleva && <Calidad mundo={mundo} alCambiar={alCambiar} e={e} />}
+          {lleva && <Anuncios mundo={mundo} alCambiar={alCambiar} e={e} />}
+          <Local mundo={mundo} alCambiar={alCambiar} e={e} />
+          <Competencia mundo={mundo} alCambiar={alCambiar} e={e} />
           <Equipo mundo={mundo} alCambiar={alCambiar} e={e} />
           <Jugadas mundo={mundo} alCambiar={alCambiar} e={e} />
           <Encargos mundo={mundo} alCambiar={alCambiar} e={e} />
@@ -164,8 +174,6 @@ function Negocio({ mundo, alCambiar, e }: PropsPatrimonio & { e: Empresa }) {
                 <p className="tranquilo">{c.faltanManos ? 'Hay clientes a los que no se llega a atender.' : 'Se llega a todo.'} Cada persona cuesta {enMoneda(mundo, costeEmpleado(mundo, e))} al año; despedir, {enMoneda(mundo, costeDespido(mundo, e))}.</p>
               </div>
             </div>
-            <div><h3>Precios</h3><Opciones nombre="Precios" valor={e.precios} opciones={(Object.keys(PRECIOS) as Precios[]).map((p) => [p, PRECIOS[p].nombre])} alElegir={(p) => !quieto && ajustar({ precios: p })} /></div>
-            <div><h3>Publicidad</h3><Opciones nombre="Publicidad" valor={e.publicidad ? 'si' : 'no'} opciones={[['no', 'Boca a boca'], ['si', 'Anunciarse']]} alElegir={(p) => !quieto && ajustar({ publicidad: p === 'si' })} /></div>
           </>}
           {manda && <div><h3>Los beneficios</h3><Opciones nombre="Los beneficios" valor={e.reparto} opciones={(Object.keys(REPARTOS) as Reparto[]).map((p) => [p, REPARTOS[p].nombre])} alElegir={(p) => !quieto && ajustar({ reparto: p })} /></div>}
           {manda && grupos.length > 0 && <label className="campo"><span>Grupo</span><select value={e.grupo ?? ''} disabled={quieto} onChange={(x) => alCambiar(agrupar(mundo, e.id, x.target.value ? Number(x.target.value) : null))}><option value="">Ninguno</option>{grupos.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}</select></label>}

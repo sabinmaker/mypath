@@ -1055,6 +1055,10 @@ Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 añ
 ### D-272. Los concursos por dentro
 «La última respuesta» tiene diez preguntas, más de 300 en el banco (con tema) y tres ayudas, una de ellas llamar a alguien de tu vida, que acierta según su inteligencia y te dice lo segura que está. Lo que das por última respuesta queda guardado en la partida (`dicha`): no se puede cambiar saliendo de la pantalla. Los castings se pagan aunque no te cojan. En los otros dos programas salen cuatro pruebas al azar de veinte y la final, contra seis rivales con cara; a quien va en cabeza no se le echa.
 
+### D-273. Empresas: tamaño, precios, calidad, anuncios y competencia con nombre
+
+Todo son campos opcionales de la empresa: una partida anterior funciona igual que antes. Cada artículo aguanta una subida de precio distinta, que no se dice y se descubre con las ventas. La previsión es un margen, más estrecho cuanto más se sabe de negocios. Al cerrar el año se compara cada cosa con lo corriente y se cuentan las que más han pesado. Los competidores salen de una semilla propia hasta que cambian. No hay franquicias ni bolsa.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

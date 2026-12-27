@@ -60,7 +60,7 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 - [x] 34. Un juego por deporte: tres partidos importantes al año, más finales y selección; «Que se juegue solo». 4 o 5 jugadas con opciones, la habilidad que cuenta y lo fácil que es. Personajes pequeños. Motos aprobadas (`motos/`). **Los dibujos de los deportistas se dejan para el final del proyecto: enseñar antes de poner (`disenos-pendientes/deportistas/`).**
 
 ## Versión 5: lo grande
-- [ ] 21. Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.
+- [x] 21. (0.57.0) Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.
 - [x] 22. (0.57.0) Carnet: más de 150 preguntas, algunas con dibujo, sin repetir las del último examen; más de barco y avión. Práctico nuevo (`practico/`).
 - [ ] 24. Ejército: tareas por especialidad, unas 20 misiones, mando con nombres y caras; guerra con juego tipo buscaminas; heridas, secuelas, muerte, medallas; negarse tiene consecuencias. Sin escenas sangrientas.
 - [ ] 25. Astronauta e inteligencia: unas 12 misiones cada uno, algunas encadenadas.

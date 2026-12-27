@@ -60,6 +60,16 @@ export const NEGOCIOS: FichaNegocio[] = [
   n('entretenimiento', 'sala', 'Sala de conciertos', 'Noches largas y vecinos con el teléfono en la mano.', [130_000, 54_000, 285_000, 84_000, 0.72], 'carisma', 'Sala Bemol|El Bis|La Prueba de Sonido', { habilidad: 'musica' }),
   n('entretenimiento', 'productora', 'Productora de vídeo', 'Anuncios, bodas caras y un documental que nunca se acaba.', [48_000, 19_000, 138_000, 70_000, 0.82], 'creatividad', 'Toma Buena|Plano General|Corten'),
   n('alimentacion', 'conservas', 'Fábrica de conservas', 'Latas para medio mundo.', [190_000, 60_000, 540_000, 114_000, 0.5], 'disciplina', 'Conservas La Ría|Lata Buena|El Tarro'),
+  n('otros', 'canina', 'Peluquería canina', 'Clientes que muerden y dueños que lloran.', [17_000, 10_500, 58_000, 44_000, 0.87], 'disciplina', 'Pata Limpia|Guau y Tijera|El Buen Pelo'),
+  n('comercio', 'optica', 'Óptica', 'Gafas, lentillas y mucha paciencia con las letras pequeñas.', [62_000, 21_000, 142_000, 88_000, 0.61], 'inteligencia', 'Óptica Claridad|Buena Vista|Dos Cristales', { pide: { campo: 'salud', nivel: 'medio' } }),
+  n('otros', 'autoescuela', 'Autoescuela', 'Dos pedales de freno y nervios de acero.', [44_000, 21_000, 118_000, 56_000, 0.8], 'disciplina', 'Autoescuela Rotonda|Primera Marcha|Ceda el Paso'),
+  n('hosteleria', 'camping', 'Camping', 'Pinos, tiendas de campaña y colas en las duchas.', [135_000, 32_000, 150_000, 82_000, 0.83], 'carisma', 'Camping Los Pinos|La Piqueta|Bajo las Estrellas'),
+  n('tecnologia', 'videojuegos', 'Estudio de videojuegos', 'Años de trabajo para que alguien se lo acabe en una tarde.', [38_000, 19_000, 152_000, 76_000, 0.88], 'creatividad', 'Botón Rojo Juegos|Vida Extra|Pantalla Final'),
+  n('construccion', 'solar', 'Placas solares', 'Tejados, cables y vistas estupendas.', [36_000, 18_000, 228_000, 108_000, 0.42], 'disciplina', 'Sol y Tejado|Mediodía Energía|Rayo Claro', { habilidad: 'manualidades' }),
+  n('comercio', 'jugueteria', 'Juguetería', 'Medio año de ventas en tres semanas de diciembre.', [34_000, 17_500, 116_000, 90_000, 0.43], 'carisma', 'La Peonza|Trasto|El Escondite'),
+  n('comercio', 'instrumentos', 'Tienda de instrumentos', 'Todo el mundo prueba la misma canción.', [42_000, 16_500, 104_000, 84_000, 0.44], 'carisma', 'La Clave|Seis Cuerdas|Casa Metrónomo', { habilidad: 'musica' }),
+  n('alimentacion', 'vivero', 'Vivero y huerta', 'Plantas, semillas y la espalda doblada.', [48_000, 16_000, 112_000, 72_000, 0.6], 'disciplina', 'El Invernadero|Semilla Buena|Raíz', { habilidad: 'manualidades' }),
+  n('hosteleria', 'balneario', 'Balneario urbano', 'Agua caliente, música lenta y toallas. Muchas toallas.', [185_000, 52_000, 262_000, 76_000, 0.86], 'carisma', 'Aguas Quietas|El Vapor|Termas del Centro'),
 ];
 const porId = new Map(NEGOCIOS.map((x) => [x.id, x]));
 export function negocioPorId(id: string): FichaNegocio {
