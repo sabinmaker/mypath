@@ -27,7 +27,7 @@ const PROPIOS: Record<string, Fruto[]> = {
     f('cuadro', 'Pintar un cuadro', 15, 0.7, 'taller', 'Has pintado un cuadro de principio a fin. Lo has colgado en casa y te paras delante cada vez que pasas.', 'Has pintado un cuadro. El cielo ha quedado bien. Lo demás, mirado de lejos, también.'),
     f('vender', 'Vender una obra', 38, 0.55, 'tienda', 'Has vendido un cuadro a alguien que no te conocía de nada. Has envuelto el paquete tres veces.', 'Has puesto un cuadro a la venta. Lo ha mirado mucha gente, y todos han preguntado por el marco.', { paga: 420, edad: 14 }),
     clases('pintura', 50),
-    f('exposicion', 'Hacer una exposición', 62, 0.58, 'subasta', 'Has inaugurado una exposición con tu nombre en la puerta. Han venido más desconocidos que familia.', 'Has hecho una exposición. Ha ido poca gente, y se han quedado casi todos hablando junto a la comida.', { paga: 3200, coste: 500, fama: 3, prestigio: 3, edad: 16 }),
+    f('exposicion', 'Hacer una exposición', 62, 0.58, 'subasta', 'Has inaugurado una exposición con tu nombre en la puerta. Ha venido más gente de fuera que familia.', 'Has hecho una exposición. Ha ido poca gente, y se han quedado casi todos hablando junto a la comida.', { paga: 3200, coste: 500, fama: 3, prestigio: 3, edad: 16 }),
     f('encargo', 'Aceptar un gran encargo', 78, 0.62, 'taller', 'Te han encargado un mural y te ha llevado tres meses. La calle parece otra.', 'Has entregado el encargo, pero lo han cambiado tanto que ya casi no es tuyo.', { paga: 7500, fama: 4, prestigio: 3, edad: 18 }),
   ],
   musica: [
@@ -48,7 +48,7 @@ const PROPIOS: Record<string, Fruto[]> = {
     f('cena', 'Cocinar para todos', 15, 0.75, 'cocina', 'Has cocinado para todos y han rebañado el plato con pan.', 'Has cocinado para todos. Habéis terminado pidiendo la cena por teléfono.', { coste: 60 }),
     f('concurso', 'Presentarte a un concurso', 40, 0.45, 'cocina', 'Has ganado un concurso de cocina con la receta más sencilla de la mesa.', 'Has ido a un concurso de cocina y se te ha cortado la salsa delante del jurado.', { paga: 700, fama: 1, edad: 14 }),
     clases('cocina', 52, 'cocina'),
-    f('cenas', 'Organizar cenas de pago', 62, 0.66, 'restaurante', 'Has organizado cenas en casa para doce desconocidos cada vez. Hay lista de espera.', 'Has organizado una cena de pago y se ha ido la luz con todo en el horno.', { paga: 4100, coste: 700, edad: 18 }),
+    f('cenas', 'Organizar cenas de pago', 62, 0.66, 'restaurante', 'Has organizado cenas en casa para doce personas que no se conocían de nada. Hay lista de espera.', 'Has organizado una cena de pago y se ha ido la luz con todo en el horno.', { paga: 4100, coste: 700, edad: 18 }),
     f('libro', 'Publicar tus recetas', 78, 0.58, 'tienda', 'Has publicado un libro de recetas. Ya has visto uno con manchas de aceite, que es buena señal.', 'Has publicado un libro de recetas. Se te olvidó poner la sal en una, y es la que todos han hecho.', { paga: 4800, fama: 4, prestigio: 2, edad: 18 }),
   ],
   manualidades: [
@@ -134,7 +134,7 @@ const PROPIOS: Record<string, Fruto[]> = {
   huerto: [
     f('cosecha', 'Llenar la despensa', 18, 0.72, 'huerto', 'Has cosechado tantos tomates que los vecinos ya no te abren.', 'Los caracoles han cenado muy bien este año.'),
     f('mercado', 'Vender en el mercado', 42, 0.68, 'tienda', 'Has vendido tu verdura en el mercado y hay quien pregunta solo por la tuya.', 'Has llevado tu verdura al mercado el mismo día que todos los demás.', { paga: 620, edad: 16 }),
-    f('jardin', 'Diseñar jardines', 66, 0.66, 'huerto', 'Has diseñado el jardín de unos desconocidos y te han mandado fotos en primavera.', 'Has diseñado un jardín precioso. El perro de la casa no opinaba lo mismo.', { paga: 3300, edad: 18 }),
+    f('jardin', 'Diseñar jardines', 66, 0.66, 'huerto', 'Has diseñado el jardín de una familia y te han mandado fotos en primavera.', 'Has diseñado un jardín precioso. El perro de la casa no opinaba lo mismo.', { paga: 3300, edad: 18 }),
   ],
   pesca: [
     f('pieza', 'Ir a por una buena pieza', 18, 0.55, 'campo', 'Has sacado una pieza enorme, le has hecho una foto y la has devuelto al agua.', 'Has pescado una bota. Del pie izquierdo.'),
@@ -156,7 +156,7 @@ const PROPIOS: Record<string, Fruto[]> = {
   ],
   correr: [
     f('popular', 'Correr una carrera popular', 18, 0.65, 'calle', 'Has corrido una carrera popular y has adelantado a gente en la última cuesta.', 'Has salido demasiado rápido en la carrera. En el kilómetro cuatro ya lo sabías.', { coste: 15 }),
-    f('maraton', 'Correr un maratón', 50, 0.55, 'ciudad', 'Has terminado un maratón. Has bajado las escaleras de espaldas tres días.', 'Has dejado el maratón en el kilómetro treinta. Te han abrazado tres desconocidos.', { coste: 90, edad: 18 }),
+    f('maraton', 'Correr un maratón', 50, 0.55, 'ciudad', 'Has terminado un maratón. Has bajado las escaleras de espaldas tres días.', 'Has dejado el maratón en el kilómetro treinta. Te han abrazado tres personas que no conocías.', { coste: 90, edad: 18 }),
     f('grupo', 'Llevar un grupo de corredores', 62, 0.78, 'parque', 'Llevas un grupo que sale a correr contigo cada semana, llueva o no.', 'Tu grupo de corredores se ha convertido en un grupo de desayunos.', { paga: 900, edad: 18, prestigio: 1 }),
   ],
 };
