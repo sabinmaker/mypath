@@ -1,3 +1,4 @@
+import { sangreDe } from './parentesco';
 import {
   ATRIBUTO_DE, ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, habilidadEnFrase, RAREZAS, RASGOS, type Atributo, type Habilidad, type Influencia, type Rareza,
 } from '../datos/caracter';
@@ -193,7 +194,7 @@ export const caracter: Sistema = {
   },
 
   nace({ mundo, azar }, p, opciones) {
-    const padres = p.adoptado ? [] : p.progenitores.map((id) => caracterDe(mundo, id));
+    const padres = sangreDe(p).map((id) => caracterDe(mundo, id));
     const rasgos = sortearRasgos(azar, padres.flatMap((c) => c.rasgos), opciones.rasgos);
     const edad = edadDe(mundo, p);
     const atributos = {} as Caracter['atributos'];

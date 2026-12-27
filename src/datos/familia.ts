@@ -39,7 +39,7 @@ export const REGIMENES: Record<Regimen, { nombre: string; detalle: string; parte
   separacion: { nombre: 'Separación de bienes', detalle: 'Cada cual conserva lo suyo.', parte: 0 },
   mixto: { nombre: 'Régimen mixto', detalle: 'Cada cual lleva lo suyo, pero al separaros se compensa la mitad de la diferencia.', parte: 0.5 },
 };
-export interface PlanBoda { estilo: EstiloBoda; lugar: LugarBoda; tipo: TipoBoda; invitados: number; regimen: Regimen }
+export interface PlanBoda { estilo: EstiloBoda; lugar: LugarBoda; tipo: TipoBoda; invitados: number; regimen: Regimen; /** Qué hacéis con los apellidos. Sin esto, cada uno conserva el suyo. */ apellidos?: 'cada' | 'tomas' | 'toma' | 'dos' }
 
 // ---------- Convivencia ----------
 export const GASTOS_PAREJA = { proporcional: 'Cada uno según lo que gana', mitad: 'A medias', tuyos: 'Lo pagas tú todo' } as const;

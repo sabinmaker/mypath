@@ -24,7 +24,7 @@ declare module '../motor/tipos' {
 const DIAS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 type Nueva = Pick<Persona, 'sexo' | 'paisId' | 'ciudadId'> &
-  Partial<Pick<Persona, 'apellidos' | 'progenitores' | 'adoptado' | 'nombre' | 'fallecimiento' | 'cultura' | 'gemelo'>> & { anio: number; /** Día y mes, si ya se saben. */ dia?: Pick<Persona['nacimiento'], 'dia' | 'mes'> };
+  Partial<Pick<Persona, 'apellidos' | 'progenitores' | 'adoptado' | 'donante' | 'nombre' | 'fallecimiento' | 'cultura' | 'gemelo'>> & { anio: number; /** Día y mes, si ya se saben. */ dia?: Pick<Persona['nacimiento'], 'dia' | 'mes'> };
 
 export const sortearSexo = ({ azar }: Contexto): Sexo => (azar.ocurre(0.512) ? 'hombre' : 'mujer');
 
@@ -55,6 +55,7 @@ export function crearPersona(ctx: Contexto, datos: Nueva, opciones?: OpcionesVid
     nacimiento: { dia: azar.entero(1, DIAS[mes - 1]!), mes, ...datos.dia, anio },
     progenitores: datos.progenitores ?? [],
     ...(datos.adoptado && { adoptado: true as const }),
+    ...(datos.donante && { donante: datos.donante }),
     ...(datos.gemelo && { gemelo: datos.gemelo }),
     fallecimiento: datos.fallecimiento ?? null,
   };

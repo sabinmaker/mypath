@@ -253,6 +253,7 @@ export const romance: Sistema = {
       // Quien celebra con los suyos los tiene un poco más cerca.
       if (plan.invitados >= 40) for (const [x, v] of Object.entries(mundo.datos.vinculos.con)) if (x !== id && v.cercania >= 50 && !v.distante && !persona(mundo, x).fallecimiento) ctx.emitir('vinculo.cambia', { personaId: x, cercania: 2, suceso: true });
       avanzarPareja(ctx, mia.p, 'matrimonio');
+      if (plan.apellidos && plan.apellidos !== 'cada') ctx.emitir('apellidos.boda', { con: id, que: plan.apellidos });
     },
 
     'convivencia.acordar'({ mundo }, cambios) {

@@ -47,10 +47,10 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 - [x] 46. (0.54.0) Tu casa por dentro (`hogar/`): habitaciones realistas según la casa; acciones en cada una (salón: película, invitar, fiesta, sofá; cocina: cocinar; dormitorio: descansar, pareja; niños: jugar, deberes; jardín: barbacoa, huerto); decorar con estilos; muebles de varias calidades que se gastan; habitación libre (gimnasio, música, invitados, despacho, biblioteca, bebé); quién vive contigo; comodidad, decoración y espacio que influyen en felicidad y estrés; sucesos de casa. De alquiler, las obras las acepta el dueño; con tus padres, solo tu cuarto. Con gente o mascotas no gasta energía; entrenar sí.
 
 ## Versión 3: familia
-- [ ] 7. Nacimiento: cuadro con «Su primera foto»; escribes el nombre (u «Otro al azar») y eliges apellidos (lo habitual del país entre paréntesis). La pareja puede no estar de acuerdo: insistir, ceder o los dos. De mayor, el hijo puede cambiárselo.
-- [ ] 8. Apellidos al casarse: cada uno el suyo, uno toma el del otro, o los dos; lo habitual entre paréntesis. La pareja opina. Al divorciarse, recuperarlo o quedárselo. Sin reacción de suegros ni efecto en la fama.
-- [ ] 39. Fertilidad en todos los personajes; cuenta la de los dos, edad y salud. Oculta hasta una prueba médica VOLUNTARIA (18+). Con protección, sin ella e ir a por un bebé: hasta 3 veces al año cada una, repartiendo la probabilidad.
-- [ ] 41b. Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
+- [x] 7. (0.55.0) Nacimiento: cuadro con «Su primera foto»; escribes el nombre (u «Otro al azar») y eliges apellidos (lo habitual del país entre paréntesis). La pareja puede no estar de acuerdo: insistir, ceder o los dos. De mayor, el hijo puede cambiárselo.
+- [x] 8. (0.55.0) Apellidos al casarse: cada uno el suyo, uno toma el del otro, o los dos; lo habitual entre paréntesis. La pareja opina. Al divorciarse, recuperarlo o quedárselo. Sin reacción de suegros ni efecto en la fama.
+- [x] 39. (0.55.0) Fertilidad en todos los personajes; cuenta la de los dos, edad y salud. Oculta hasta una prueba médica VOLUNTARIA (18+). Con protección, sin ella e ir a por un bebé: hasta 3 veces al año cada una, repartiendo la probabilidad.
+- [x] 41b. (0.55.0) Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
 
 ## Versión 4: deportes
 - [ ] 29. Ficha del equipo (escudo, estadio, colores, entrenador, títulos, plantilla con caras y nivel) y «Pedir el traspaso»: cuentan tu nivel, el del equipo y tu puesto (con dos mejores que tú, no); con contrato, tu club también acepta.

@@ -199,7 +199,7 @@ const trabajo: Mira = (a, m) => {
 };
 
 const hijos: Mira = (a, m) => {
-  const habia = new Set(hijosDe(a, yo(a)).map((h) => h.id)), todos = hijosDe(m, yo(m)), nuevos = todos.filter((h) => !habia.has(h.id));
+  const habia = new Set(hijosDe(a, yo(a)).map((h) => h.id)), todos = hijosDe(m, yo(m)), nuevos = todos.filter((h) => !habia.has(h.id) && !m.datos.apellidos?.porNombrar.includes(h.id)); // Los recién nacidos tienen su propio cuadro.
   if (!nuevos.length) return null;
   const h = nuevos[0]!, edad = edadDe(m, h), otro = h.progenitores.find((id) => id !== yo(m)), nombres = enLista(nuevos.map((x) => x.nombre));
   return {

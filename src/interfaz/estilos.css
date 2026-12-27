@@ -1654,3 +1654,21 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .razas { max-height: min(62dvh, 560px); }
 .razas .bicho { height: 88px; background: oklch(.93 .025 235); }
 @media (max-width: 480px) { .ejemplares li { grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; } .ejemplares .bicho { width: 92px; height: 82px; } }
+
+/* Ha nacido: su primera foto y su nombre. */
+.nacimiento .primera-foto { display: grid; place-items: center; padding: 26px 20px 14px; background: linear-gradient(180deg, #d9cbb4, #c3b196); }
+.primera-foto figure { width: min(270px, 78%); margin: 0; padding: 11px 11px 0; background: #fffdf8; box-shadow: 0 1px 2px rgb(60 40 20 / .3), 0 14px 26px -10px rgb(60 40 20 / .5); rotate: -2deg; }
+.primera-foto img, .primera-foto i { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; background: #eadfcd; }
+.primera-foto figcaption { padding: 9px 4px 11px; color: #4a3a2c; font-weight: 600; font-size: 1rem; text-align: center; overflow-wrap: anywhere; min-height: 1.4em; }
+.nacimiento .campo { margin-bottom: 16px; }
+.nacimiento .con-boton { display: flex; gap: 8px; font-weight: 400; }
+.nacimiento .con-boton input { flex: 1; min-width: 0; }
+.nacimiento .con-boton button { flex: none; margin: 0; }
+.de-quien { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.de-quien legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
+.de-quien > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.de-quien button { display: grid; align-content: start; gap: 1px; min-height: 54px; padding: 8px 13px; border: 2px solid transparent; border-radius: 12px; background: var(--hueso); text-align: left; overflow-wrap: anywhere; }
+.de-quien button strong { font-weight: 650; }
+.de-quien button small { color: var(--texto-2); }
+.de-quien button[aria-pressed=true] { border-color: var(--hondo); }
+.listado + .casilla, .tranquilo + .casilla, .casilla + .casilla { margin: 2px 0 8px; }

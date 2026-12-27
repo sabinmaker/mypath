@@ -12,6 +12,7 @@ import { Decision } from './Decision';
 import { Dialogo } from './Dialogo';
 import { Red } from './Red';
 import { DialogoGuardar } from './DialogoGuardar';
+import { CuadroNacimiento } from './Nacimiento';
 import { CuadroMomento } from './Momento';
 import { momentosDe, type Momento } from './momentos';
 import { cambiosEntre, type Cambios } from './cambios';
@@ -135,9 +136,11 @@ export function App() {
     else setAviso(`Partida guardada en la ranura ${espacio}`);
   };
 
+  const sinNombre = mundo && !protagonista(mundo).fallecimiento ? mundo.datos.apellidos?.porNombrar.find((id) => mundo.personas[id]) : undefined;
   const dialogos = (
     <>
       {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].momento.titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0].momento} cambios={momentos[0].cambios} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
+      {mundo && sinNombre && !momentos.length && !salida && !guardando && <CuadroNacimiento key={sinNombre} mundo={mundo} id={sinNombre} alCambiar={cambiar} />}
       {salida && !guardando && (
         <Dialogo titulo="Tienes cambios sin guardar" alCerrar={() => setSalida(null)}>
           <p>Si continúas sin guardar, perderás lo vivido desde el último guardado.</p>
@@ -221,7 +224,7 @@ export function App() {
             {sitio.dentro.map(([id, nombre]) => <button key={id} aria-current={apartado === id ? 'page' : undefined} onClick={() => ir(id)}>{id === 'anio' && !viva ? 'Su resumen' : nombre}</button>)}
           </nav>
         )}
-        <Decision mundo={mundo} espera={momentos.length > 0 || !!salida || guardando} paso={desenlace?.entradas === mundo.datos.diario.length && desenlace.origen === mundo.datos.sucesos.pendiente?.origen ? desenlace.texto : null} alDecidir={(id) => {
+        <Decision mundo={mundo} espera={momentos.length > 0 || !!sinNombre || !!salida || guardando} paso={desenlace?.entradas === mundo.datos.diario.length && desenlace.origen === mundo.datos.sucesos.pendiente?.origen ? desenlace.texto : null} alDecidir={(id) => {
           const nuevo = decidir(mundo, id), { diario } = nuevo.datos;
           setDesenlace(diario.length > mundo.datos.diario.length ? { texto: diario.slice(mundo.datos.diario.length).map((e) => e.texto).join(' '), entradas: diario.length, origen: mundo.datos.sucesos.pendiente!.origen } : null);
           cambiar(nuevo);

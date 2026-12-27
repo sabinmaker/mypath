@@ -1022,6 +1022,18 @@ Las habitaciones salen de los metros y de quién vive contigo. Comodidad, decora
 ### D-261. Cada destino, su paisaje
 Las ciudades más conocidas tienen su propia vista; las demás, un paisaje según el país, el terreno y la época. El mismo viaje da siempre la misma imagen.
 
+### D-262. La fertilidad de cada uno
+Cada persona nace con la suya, que sale de su identificador y no cambia; luego cuentan la edad, la salud y las adicciones. Para tener un hijo se multiplican las dos, también entre los demás. No se enseña hasta hacerse la prueba, que es voluntaria. La probabilidad de un año se reparte en tres intentos: hacer los tres da lo mismo que daba antes uno.
+
+### D-263. Hijos con donante
+`donante` guarda de quién es la sangre: solo se hereda de esa persona, pero los dos son sus padres. No cuenta como adopción.
+
+### D-264. El nombre del bebé
+Nace ya con un nombre y unos apellidos, y si no eliges otros se queda con esos: así nunca hay nadie sin nombre. Los apellidos posibles son el tuyo, el de la otra persona o los dos; lo habitual sale de la cultura de la familia. Los hermanos llevan los mismos salvo que se cambien.
+
+### D-265. Apellidos al casarse
+La opinión de la pareja se ve antes de decidir y no cambia al volver a mirar. Si no quiere cambiarse el suyo, no se lo cambia. Tras un divorcio decides si recuperas el tuyo; la otra persona casi siempre lo recupera.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

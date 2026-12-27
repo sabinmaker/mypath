@@ -15,6 +15,7 @@ import { bloqueado, motivoNoBoda, presupuestoBoda, regimenHabitual } from '../..
 import { enMoneda } from '../../sistemas/textos';
 import { esFamilia, esMiPareja, vinculoCon } from '../../sistemas/vinculos';
 import { Campo, Eleccion } from '../Controles';
+import { apellidosBoda, habitualBoda, opinaBoda } from '../../sistemas/apellidos';
 import { Dialogo } from '../Dialogo';
 import { Medidor, palabra } from '../Medidor';
 import { aparienciaDe } from '../../sistemas/apariencia';
@@ -84,6 +85,7 @@ export function ComoEs({ mundo, id }: { mundo: Mundo; id: string }) {
 
 export function Boda({ mundo, alCambiar, alCerrar }: Props & { alCerrar: () => void }) {
   const [plan, setPlan] = useState<PlanBoda>({ estilo: 'sencilla', lugar: 'ayuntamiento', tipo: 'civil', invitados: 40, regimen: regimenHabitual(mundo) });
+  const con = conviviente(mundo) ?? mundo.datos.romance.prometidos?.con, suyo = con ? persona(mundo, con) : null, apellidos = plan.apellidos ?? 'cada', habitual = suyo && habitualBoda(mundo, suyo.id);
   const p = presupuestoBoda(mundo, plan), motivo = motivoNoBoda(mundo, plan), poner = (x: Partial<PlanBoda>) => setPlan({ ...plan, ...x }), $ = (n: number) => enMoneda(mundo, n);
   return (
     <Dialogo titulo="Organizar la boda" alCerrar={alCerrar}>
@@ -96,6 +98,10 @@ export function Boda({ mundo, alCambiar, alCerrar }: Props & { alCerrar: () => v
         <Eleccion titulo="Invitados" lista={INVITADOS.map((n) => ({ valor: n as number, nombre: String(n) }))} valor={plan.invitados} alElegir={(x) => poner({ invitados: x! })} />
         <Eleccion titulo="Vuestro dinero" lista={lista(REGIMENES)} valor={plan.regimen} alElegir={(x) => poner({ regimen: x as Regimen })} />
         <p className="nota">{REGIMENES[plan.regimen].detalle}</p>
+        {suyo && habitual && <>
+          <Eleccion titulo="Apellidos" lista={([['cada', 'Cada uno el suyo'], ['toma', `${suyo.nombre} toma el tuyo`], ['tomas', `Tomas el de ${suyo.nombre}`], ['dos', 'Los dos, los dos apellidos']] as const).map(([valor, nombre]) => ({ valor, nombre: valor === habitual ? `${nombre} (lo habitual)` : nombre }))} valor={apellidos} alElegir={(x) => poner({ apellidos: x! })} />
+          <p className="nota">Seréis {protagonista(mundo).nombre} {apellidosBoda(mundo, suyo.id, apellidos).tu} y {suyo.nombre} {apellidosBoda(mundo, suyo.id, apellidos).otro}. {{ gusta: `Es lo que ${suyo.nombre} prefería.`, vale: `A ${suyo.nombre} le parece bien.`, no: `A ${suyo.nombre} no le hace gracia y es fácil que diga que no.` }[opinaBoda(mundo, suyo.id, apellidos)]}</p>
+        </>}
         <dl className="cuentas-boda">
           <div><dt>Cuesta</dt><dd>{$(p.total)}</dd></div>
           {p.familia > 0 && <div><dt>Pone tu familia</dt><dd>{$(p.familia)}</dd></div>}
@@ -169,12 +175,12 @@ export function HijosQueVienen({ mundo, alCambiar }: Props) {
   const [adoptar, setAdoptar] = useState(false), [dejarlo, setDejarlo] = useState(false);
   const { embarazo, adopcion } = mundo.datos.descendencia, yo = protagonista(mundo);
   if (yo.fallecimiento || edadDe(mundo, yo) < 18) return null;
-  const otro = embarazo && mundo.personas[embarazo.otro]?.nombre;
+  const otro = embarazo?.otro && mundo.personas[embarazo.otro]?.nombre;
   const PLANES = { juntos: 'Lo criaréis en pareja.', aparte: 'Lo criaréis sin ser pareja.', lejos: 'No lo criarás tú.', adopcion: 'Habéis decidido darlo en adopción.' };
   if (!embarazo && !adopcion && edadDe(mundo, yo) < ADOPCION.edadMinima) return null;
   return (
     <section className="vienen">
-      {embarazo ? <p><strong>{embarazo.madre === yo.id ? 'Esperas un hijo' : `${otro} espera un hijo tuyo`}</strong> Nacerá el año que viene. {PLANES[embarazo.plan]}</p>
+      {embarazo ? <p><strong>{embarazo.madre === yo.id ? 'Esperas un hijo' : `${otro} espera un hijo tuyo`}</strong> Nacerá el año que viene. {otro ? PLANES[embarazo.plan] : 'Lo tendrás por tu cuenta.'}</p>
         : adopcion ? <p><strong>Adopción en marcha</strong> {adopcion.fase === 'evaluacion' ? 'Os están evaluando.' : 'Os han aceptado. Ahora toca esperar una llamada.'}</p> : null}
       {adopcion && <button className="boton pequeno" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => setDejarlo(true)}>Retirar la solicitud</button>}
       {!embarazo && !adopcion && edadDe(mundo, yo) <= ADOPCION.edadMaxima && <button className="boton pequeno" onClick={() => setAdoptar(true)}>Adoptar un hijo</button>}

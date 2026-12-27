@@ -1,4 +1,5 @@
 import { GENES, type Gen } from '../datos/genes';
+import { sangreDe } from './parentesco';
 import type { Azar } from '../motor/azar';
 import { saludPorEnfermedad } from './enfermedades';
 import { saludPorHabitos } from './habitos';
@@ -95,7 +96,7 @@ export const salud: Sistema = {
   nace({ mundo, azar }, p) {
     if (p.fallecimiento) return;
     const constitucion = Math.round(azar.normal(4) * 10) / 10 || 0;
-    const padres = p.adoptado ? [] : p.progenitores.map((id) => (mundo.datos.salud[id] ?? mundo.datos.pasado?.gente[id]?.salud)?.genes).filter((g) => !!g);
+    const padres = sangreDe(p).map((id) => (mundo.datos.salud[id] ?? mundo.datos.pasado?.gente[id]?.salud)?.genes).filter((g) => !!g);
     const genes = heredarGenes(azar, padres);
     mundo.datos.salud[p.id] = {
       genes, constitucion, valor: limitar(saludEsperada(edadDe(mundo, p), genDe({ genes }, 'vejez')) + constitucion + azar.normal(2), 1),
