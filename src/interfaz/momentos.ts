@@ -1,5 +1,5 @@
 /** Los momentos importantes salen en un cuadro. Se sacan de comparar la vida antes y después de cada cosa que ocurre, así que no hay nada que guardar. */
-import { FICHAS_RED } from '../datos/redes';
+import { FICHAS_RED, formatoDe, TEMAS as TEMAS_RED } from '../datos/redes';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { deportePorId } from '../datos/deportes/deportes';
@@ -35,6 +35,7 @@ import { ACCIONES_VECINO } from '../datos/vecinos';
 import { nombreLugar } from '../sistemas/emigracion';
 import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
+import { cifrasDe, tituloDe } from './cifrasRed';
 import type { NombreDecorado } from './escenas/decorados';
 import type { Tema } from './temas';
 import { enAnios, enLista, mayuscula } from './textos';
@@ -325,6 +326,23 @@ const paseo: Mira = (a, m) => {
   return { tema: !con ? 'La vida' : esMiPareja(m, con) ? 'Amor' : esFamilia(m, con) ? 'Familia' : 'Amistad', titulo: { tierra: 'Una vuelta', agua: 'Un día en el mar', aire: 'Un rato en el aire' }[medioDe(v.modelo)], frase: nueva.texto, lugar: 'coche', vehiculo: v.modelo, gente: [yo(m), ...(con ? [con] : [])], datos: con ? [['Con', mayuscula(tuPersona(m, con))], ['Vuestra relación', `${ahora} de 100`]] : [] };
 };
 
+/** Cada cosa que publicas en tus redes, y cada episodio de tu pódcast. */
+const publicacion: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const nuevas = m.datos.diario.slice(a.datos.diario.length);
+  const c = m.datos.redes.cuentas.find((x) => x.total.publicaciones > (a.datos.redes.cuentas.find((y) => y.red === x.red)?.total.publicaciones ?? x.total.publicaciones)), p = c?.publicaciones[0];
+  if (c && p) {
+    const f = formatoDe(c.red, p.formato), con = p.con ? nuevas.flatMap((e) => e.personas ?? []).find((id) => m.personas[id]?.nombre === p.con) : undefined, tema = TEMAS_RED[p.tema].nombre.toLowerCase();
+    const que = f.titulo ? `«${p.titulo}»` : `${f.nombre} de ${tema}`;
+    const como = p.viral ? 'No paran de llegar avisos al móvil.' : p.polemica ? 'Hay mucha gente enfadada en las respuestas.' : p.marca ? `Lo ha pagado ${p.marca}.` : p.sevan > p.llegan ? 'Esta vez no ha gustado.' : p.llegan > c.seguidores * 0.05 ? 'Ha gustado mucho.' : 'Ha ido como de costumbre.';
+    return { tema: 'Redes y fama', titulo: tituloDe(p), frase: `${que}, en ${FICHAS_RED[c.red].nombre}. ${como}`, lugar: 'movil', gente: [yo(m), ...(con ? [con] : [])], datos: cifrasDe(m, c.red, p) };
+  }
+  const pod = m.datos.podcast?.actual, antes = a.datos.podcast?.actual, e = pod?.ultimos.at(-1);
+  if (!pod || !antes || !e || pod.episodios <= antes.episodios) return null;
+  const nueva = nuevas.find((x) => x.texto.startsWith('Nuevo episodio')), n = (x: number) => x.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions), va = pod.oyentes - antes.oyentes;
+  return { tema: 'Redes y fama', titulo: 'Nuevo episodio', frase: nueva?.texto ?? `Ya se puede escuchar en «${pod.nombre}».`, lugar: 'movil', gente: [yo(m), ...(nueva?.personas ?? []).filter((id) => m.personas[id])], datos: [['Lo han escuchado', n(e.oyentes)], ['Oyentes fijos', `${n(pod.oyentes)} (${va < 0 ? '−' : '+'}${n(Math.abs(va))})`], ...(e.ingresos ? [['Has ganado', enMoneda(m, e.ingresos)] as [string, string]] : [])] };
+};
+
 /** Dejar una vida a medias y seguir con la de un hijo. */
 function relevo(a: Mundo, m: Mundo): Momento[] {
   const antes = protagonista(a), p = protagonista(m);
@@ -336,6 +354,6 @@ function relevo(a: Mundo, m: Mundo): Momento[] {
 export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
   if (antes && antes.protagonistaId !== despues.protagonistaId) return relevo(antes, despues);
   if (!antes || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
-  const grandes = MIRADAS.map((mira) => mira(antes, despues)).filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && (trato(antes, despues) || paseo(antes, despues));
+  const publicado = publicacion(antes, despues), grandes = [publicado, ...MIRADAS.map((mira) => mira(antes, despues))].filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && (trato(antes, despues) || paseo(antes, despues));
   return pequeno ? [pequeno] : grandes;
 }

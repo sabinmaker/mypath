@@ -9,6 +9,7 @@ import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, ped
 import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
 import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
+import { cifrasDe, tituloDe } from '../cifrasRed';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { Retrato } from '../Retrato';
@@ -58,28 +59,11 @@ function Datos({ mundo, red, cuenta, boton, impide, alEnviar }: { mundo: Mundo; 
   );
 }
 
-/** Lo que ha pasado con una publicación, en cifras. */
-function cifrasDe(mundo: Mundo, red: Red, p: Publicacion): [string, string][] {
-  const f = formatoDe(red, p.formato), { publico, respuestas } = FICHAS_RED[red], lista: [string, string][] = [];
-  if (p.formato === 'directo') lista.push(['Espectadores de media', cifra(p.media ?? 0)], ['Máximo a la vez', cifra(p.vistas)]);
-  else {
-    if (f.vistas) lista.push(['Visualizaciones', cifra(p.vistas)]);
-    lista.push([red === 'facebook' ? 'Reacciones' : 'Me gusta', cifra(p.gusta)], [respuestas, cifra(p.comenta)]);
-    if (p.comparte !== undefined) lista.push(['Republicaciones', cifra(p.comparte)]);
-  }
-  lista.push([`${publico[0]!.toUpperCase()}${publico.slice(1)} nuevos`, `+${cifra(p.llegan)}`]);
-  if (p.sevan) lista.push(['Se han ido', `−${cifra(p.sevan)}`]);
-  if (p.pago !== undefined) lista.push(['Suscriptores de pago', `+${cifra(p.pago)}`]);
-  if (p.promo) lista.push([`De ${p.marca}`, enMoneda(mundo, p.promo)]);
-  if (p.ingresos) lista.push(['Has ganado', enMoneda(mundo, p.ingresos)]);
-  return lista;
-}
-
 function Resultado({ mundo, red, p }: { mundo: Mundo; red: Red; p: Publicacion }) {
   const f = formatoDe(red, p.formato);
   return (
     <section className="resultado-red" aria-live="polite">
-      <h3>{p.viral ? 'Se ha hecho viral' : p.polemica ? 'Se ha liado' : p.con ? `Lo tuyo con ${p.con}` : p.marca ? 'Promoción publicada' : p.sevan > p.llegan ? 'No ha funcionado' : 'Publicado'}</h3>
+      <h3>{tituloDe(p)}</h3>
       <p>{f.titulo ? `«${p.titulo}»` : `${f.nombre} de ${TEMAS[p.tema].nombre.toLowerCase()}`}</p>
       <dl>{cifrasDe(mundo, red, p).map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>
     </section>

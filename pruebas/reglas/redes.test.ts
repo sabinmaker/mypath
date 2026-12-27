@@ -9,6 +9,8 @@ import { motivoNoEmpezar, tuProfesion } from '../../src/sistemas/autonomo';
 import { profesionPorId } from '../../src/datos/autonomo';
 import { famaPorAudiencia, FAMOSO, popularidadDe } from '../../src/sistemas/popularidad';
 import { cobra, cuentaDe, faltaVerificar, motivoNoAbrir, motivoNoPublicar, motivoNoVerificar, ofertasDe, porFama, tiron } from '../../src/sistemas/redes';
+import { momentosDe } from '../../src/interfaz/momentos';
+import { crearPodcast, grabarEpisodio } from '../../src/sistemas';
 import { resolver } from '../ayudas';
 
 const CARA = { que: 'retrato', color: 0 } as const;
@@ -94,6 +96,24 @@ describe('redes sociales', () => {
       // Los seguidores comprados no engañan a las marcas.
       expect(ofertasDe(con(m, (x) => { cuentaDe(x, red)!.falsos = 899_500; }), cuentaDe(con(m, (x) => { cuentaDe(x, red)!.falsos = 899_500; }), red)!)).toHaveLength(0);
     }
+  });
+
+  it('cada publicación, promoción, colaboración o episodio sale en su cuadro', () => {
+    for (const red of REDES) for (const f of FICHAS_RED[red].formatos) {
+      let m = con(llena(abrir(adulta, red), red, 60_000), (x) => { x.datos.sucesos.enActividades = 99; });
+      for (let i = 0; i < 3; i++) {
+        const n = motor.enviar(m, 'redes.publicar', { red, formato: f.id, tema: FICHAS_RED[red].temas[i]! }), x = momentosDe(m, n)[0]!;
+        expect(x.tema).toBe('Redes y fama'); expect(x.frase).toContain(FICHAS_RED[red].nombre); expect(x.datos.length).toBeGreaterThan(1);
+        expect(JSON.stringify(x)).not.toMatch(/undefined|NaN|\{persona/);
+        m = resolver(n);
+      }
+      if (f !== FICHAS_RED[red].formatos.at(-1)) continue;
+      const o = ofertasDe(m, cuentaDe(m, red)!)[0]!;
+      expect(momentosDe(m, promocionar(m, red, o.id))[0]!.titulo).toBe('Promoción publicada');
+      expect(momentosDe(m, abandonarCuenta(m, red))).toHaveLength(0);
+    }
+    const p = con(crearPodcast(con(adulta, (x) => { x.datos.dinero.efectivo = 20_000; }), 'Charlas de prueba', 'humor'), (x) => { x.datos.sucesos.pendiente = null; });
+    expect(momentosDe(p, grabarEpisodio(p, 'solo', 'amable'))[0]!.titulo).toBe('Nuevo episodio');
   });
 
   it('la fama trae seguidores aunque no publiques, y sin ella la cuenta parada va a menos', () => {

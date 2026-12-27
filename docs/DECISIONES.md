@@ -971,6 +971,9 @@ Por petición del usuario: con cualquier fama (obras, deporte, trabajo), cada cu
 ### D-244. Cada red paga a su manera
 YouTube paga por anuncios; Twitch, sobre todo por suscripciones; Facebook, poco; X, casi nada y con muchos requisitos. TikTok e Instagram no pagan por publicar. En todas hay promociones de marcas inventadas desde 2.000 seguidores de verdad; las que no pegan contigo o se repiten hacen perder seguidores. El usuario pidió que TikTok no pague nada. Las cifras son aproximadas.
 
+### D-247. Cada publicación, su cuadro
+Por petición del usuario: todo lo que se publica en redes, también promociones, colaboraciones y episodios de pódcast, sale en un cuadro de acontecimiento con sus cifras.
+
 ### D-245. Lo que se lleva no se dice
 Ya no se enseña qué tema está de moda. Sigue ayudando, pero menos que antes.
 

@@ -2209,6 +2209,12 @@ test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red',
   const aceptar = page.getByRole('button', { name: /^Aceptar la promoción de/ });
   await expect(aceptar.first()).toBeEnabled();
   await aceptar.first().click();
+  const cuadro = page.locator('dialog.cuadro');
+  await expect(cuadro).toContainText('Promoción publicada');
+  await expect(cuadro).toContainText('Has ganado');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-052-cuadro.png` });
+  await cuadro.getByRole('button').click();
   await expect(page.locator('.resultado-red')).toContainText('Promoción publicada');
   await expect(page.locator('.resultado-red')).toContainText('Has ganado');
   await page.waitForTimeout(400);
