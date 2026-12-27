@@ -1034,6 +1034,24 @@ Nace ya con un nombre y unos apellidos, y si no eliges otros se queda con esos: 
 ### D-265. Apellidos al casarse
 La opinión de la pareja se ve antes de decidir y no cambia al volver a mirar. Si no quiere cambiarse el suyo, no se lo cambia. Tras un divorcio decides si recuperas el tuyo; la otra persona casi siempre lo recupera.
 
+### D-266. Los partidos se juegan eligiendo
+Cuatro o cinco jugadas por partido, sin prisas ni reflejos. Cada opción dice qué habilidad cuenta y lo fácil que es. La dificultad compara esa habilidad con el nivel del rival, así que contra gente de tu altura nada es seguro. Repetir lo mismo se paga. «Que se juegue solo» elige siempre lo más seguro.
+
+### D-267. Vivir del deporte en cuatro partes
+Tu temporada, Entrenar, Tu club (o Tu equipo) y El mundo. Otros trabajos, donde has trabajado y retirarse quedan abajo.
+
+### D-268. Pedir el traspaso
+Se pide desde la ficha del otro equipo. Cuentan tu nivel, el suyo y quién juega en tu puesto; con contrato, tu club también tiene que aceptar. Dos veces al año.
+
+### D-269. Escudos, camisetas y copas propios
+Con relieve y pliegues, inventados. El estadio de cada equipo también tiene nombre inventado.
+
+### D-270. Cinco finales de temporada
+Campeón, segundo, ascenso, descenso y fin de temporada, cada uno con su cuadro.
+
+### D-271. Acontecimientos propios de cada deporte
+Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 años y salen con su cancha de fondo (`src/datos/sucesos/canchas.ts`). Los dibujos de los deportistas esperan a que el usuario los apruebe.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
