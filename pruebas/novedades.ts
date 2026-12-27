@@ -20,9 +20,9 @@ import { accionesVecino, tusVecinos } from '../src/sistemas/vecinos';
 
 import { ACTOS, type Acto } from '../src/datos/realeza';
 import { CONCURSOS, type TipoConcurso } from '../src/datos/concursos';
-import { empezarPuja, exponerColeccion, hacerActo, irACasting, irDeGala, pedirAyuda, plantarse, pujar, responderConcurso, retirarsePuja, tasarPieza, venderPieza } from '../src/sistemas';
+import { empezarPuja, exponerColeccion, hacerActo, irACasting, irDeGala, llamarDesdeConcurso, pedirAyuda, plantarse, pujar, responderConcurso, retirarsePuja, tasarPieza, venderPieza } from '../src/sistemas';
 import { motivoNoEmpezarPuja, motivoNoExponer, motivoNoPujar, motivoNoTasar, motivoNoVenderPieza, siguientePuja } from '../src/sistemas/coleccion';
-import { motivoNoCasting, type Programa } from '../src/sistemas/concursos';
+import { motivoNoCasting, quienesLlamar, type Programa } from '../src/sistemas/concursos';
 import { hayRealeza, motivoNoActo, motivoNoGala } from '../src/sistemas/realeza';
 import { aTexto } from '../src/guardado/formato';
 import { resolver } from './ayudas';
@@ -103,6 +103,7 @@ export function realezaYSala(m: Mundo, turno: number): Mundo {
       ve(`concurso:${a.tipo}`);
       if (a.mitad && a.ronda === 3) m = pedirAyuda(m, 'mitad');
       else if (a.publico && a.ronda === 4) m = pedirAyuda(m, 'publico');
+      else if (a.pregunta && a.llamar !== false && a.ronda === 5 && quienesLlamar(m)[0]) { ve('concurso:llamar'); m = llamarDesdeConcurso(m, quienesLlamar(m)[0]!); }
       else m = a.pregunta ? (turno % 4 === 1 && a.ronda > 2 ? plantarse(m) : responderConcurso(m, a.pregunta.orden.indexOf(a.ronda === turno % 8 ? a.pregunta.orden.find((_, i) => !a!.pregunta!.quitadas.includes(i))! : 0))) : responderConcurso(m, turno % 3);
     }
     m = resolver(m);

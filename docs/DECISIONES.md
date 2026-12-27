@@ -1052,6 +1052,9 @@ Campeón, segundo, ascenso, descenso y fin de temporada, cada uno con su cuadro.
 ### D-271. Acontecimientos propios de cada deporte
 Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 años y salen con su cancha de fondo (`src/datos/sucesos/canchas.ts`). Los dibujos de los deportistas esperan a que el usuario los apruebe.
 
+### D-272. Los concursos por dentro
+«La última respuesta» tiene diez preguntas, más de 300 en el banco (con tema) y tres ayudas, una de ellas llamar a alguien de tu vida, que acierta según su inteligencia y te dice lo segura que está. Lo que das por última respuesta queda guardado en la partida (`dicha`): no se puede cambiar saliendo de la pantalla. Los castings se pagan aunque no te cojan. En los otros dos programas salen cuatro pruebas al azar de veinte y la final, contra seis rivales con cara; a quien va en cabeza no se le echa.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

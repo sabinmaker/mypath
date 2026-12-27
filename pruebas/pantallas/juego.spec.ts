@@ -1436,8 +1436,9 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
     programas += 1;
     await foto(`6-${nombre.slice(0, 5).trim()}`);
     await sinDesbordes(page);
-    const opciones = page.locator('.respuestas button:enabled, .elegir button');
-    for (let i = 0; i < 9 && await opciones.count(); i++) await opciones.first().click();
+    const opciones = page.locator('.respuestas-tele button:enabled, .elegir button'), sigue = page.locator('.tele-dicho .boton.principal');
+    if (nombre === 'La última respuesta') { await page.getByRole('button', { name: 'Quitar dos' }).click(); await expect(page.locator('.respuestas-tele button:enabled')).toHaveCount(2); }
+    for (let i = 0; i < 40 && (await sigue.count() || await opciones.count()); i++) await ((await sigue.count()) ? sigue : opciones.first()).click();
     await expect(page.getByRole('heading', { name: 'Concursos de televisión' })).toBeVisible();
   }
   expect(programas).toBeGreaterThan(1);

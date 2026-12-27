@@ -191,6 +191,8 @@ export const probarAsistida = (mundo: Mundo, tipo: Asistida, donante: boolean, c
 export const irACasting = (mundo: Mundo, tipo: TipoConcurso): Mundo => motor.enviar(mundo, 'concurso.casting', { tipo });
 export const responderConcurso = (mundo: Mundo, opcion: number): Mundo => motor.enviar(mundo, 'concurso.responder', { opcion });
 export const pedirAyuda = (mundo: Mundo, cual: 'mitad' | 'publico'): Mundo => motor.enviar(mundo, 'concurso.ayuda', { cual });
+export const llamarDesdeConcurso = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'concurso.llamar', { personaId });
+export const darUltimaRespuesta = (mundo: Mundo, opcion: number): Mundo => motor.enviar(mundo, 'concurso.decir', { opcion });
 export const plantarse = (mundo: Mundo): Mundo => motor.enviar(mundo, 'concurso.plantarse', {});
 export const celebrarBoda = (mundo: Mundo, plan: PlanBoda): Mundo => motor.enviar(mundo, 'boda.celebrar', plan);
 export const acordarConvivencia = (mundo: Mundo, acuerdo: { gastos?: GastosPareja; tareas?: TareasPareja }): Mundo => motor.enviar(mundo, 'convivencia.acordar', acuerdo);
