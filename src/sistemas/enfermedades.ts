@@ -1,4 +1,5 @@
 import { conArticulo, ENFERMEDADES, enfermedadPorId, tasaDe, type Factor, type FichaEnfermedad } from '../datos/enfermedades';
+import { sangreDe } from './parentesco';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { efectoMundo } from './noticias';
@@ -79,7 +80,7 @@ export const graveDe = (mundo: Mundo, id: string): Dolencia | undefined =>
 /** Enfermedades que se repiten en tu familia más cercana. */
 export function antecedentes(mundo: Mundo, id: string, enfermos = Object.keys(mundo.datos.enfermedades.de)): Set<string> {
   const p = persona(mundo, id);
-  const cercanos = p.adoptado ? [] : enfermos.filter((x) => x !== id && (p.progenitores.includes(x) || (!persona(mundo, x).adoptado && persona(mundo, x).progenitores.some((y) => p.progenitores.includes(y)))));
+  const cercanos = enfermos.filter((x) => x !== id && (sangreDe(p).includes(x) || sangreDe(persona(mundo, x)).some((y) => sangreDe(p).includes(y))));
   return new Set(cercanos.flatMap((x) => { const e = expediente(mundo, x); return [...e.activas.filter((d) => d.detectada), ...e.pasadas].map((d) => d.id); }).filter((x) => enfermedadPorId(x).herencia > 1));
 }
 

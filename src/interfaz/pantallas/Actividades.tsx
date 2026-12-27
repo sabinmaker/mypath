@@ -24,6 +24,8 @@ import { Planes } from './actividades/Planes';
 import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
 import { TuSalud } from './Salud';
+import { Fertilidad } from './actividades/Fertilidad';
+import { Opciones } from '../Opciones';
 import { AvisoPendiente } from './LoUltimo';
 import { Casa } from './patrimonio/Casa';
 import { Inversion } from './patrimonio/Inversion';
@@ -108,6 +110,17 @@ function Aficiones({ mundo, alPracticar, alCambiar }: Props) {
   );
 }
 
+/** Tu salud y, aparte, todo lo de tener hijos o no tenerlos. */
+function Hospital(props: Props) {
+  const [ver, setVer] = useState<'salud' | 'fertilidad'>('salud');
+  return (
+    <>
+      {edadDe(props.mundo, protagonista(props.mundo)) >= 18 && !protagonista(props.mundo).fallecimiento && <div className="grandes"><Opciones nombre="En el hospital" valor={ver} opciones={[['salud', 'Tu salud'], ['fertilidad', 'Fertilidad']]} alElegir={setVer} /></div>}
+      {ver === 'salud' ? <TuSalud {...props} /> : <Fertilidad mundo={props.mundo} alCambiar={props.alCambiar} />}
+    </>
+  );
+}
+
 interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'cosas' | 'relaciones') => void; alMudarse: () => void; alSubastas: () => void }
 export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas, ...acciones }: Props & Salidas & { inicio?: ParteActividades | null }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
@@ -124,11 +137,11 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
       {parte && DE_DINERO.includes(parte) && (
         <div className="lista patrimonio">
           <AvisoPendiente mundo={mundo} />
-          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => alIr('relaciones')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
+          {parte === 'casa' ? <>{viva && <CasaPorDentro mundo={mundo} alCambiar={acciones.alCambiar} alAbrirPersona={acciones.alAbrirPersona} alMascotas={() => alIr('relaciones')} alBienes={(p) => (p === 'subastas' ? alSubastas() : alIr('cosas'))} />}{mayor && <Casa {...props} alMudarse={alMudarse} />}</>
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'hospital' ? <TuSalud {...props} /> : parte === 'ayuntamiento' ? <Ayuntamiento {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'hospital' ? <Hospital {...props} /> : parte === 'ayuntamiento' ? <Ayuntamiento {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

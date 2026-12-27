@@ -10,7 +10,6 @@ import { acompanantes, companiaDe, costePlan, motivoNoPlan, reqPlan } from '../.
 import { esHabitual, sitiosCerrados, tusSitios } from '../../../sistemas/sitios';
 import { etiqueta, vinculoCon } from '../../../sistemas/vinculos';
 import { Hitos } from '../Pasado';
-import { FiestaEnCasa } from './FiestaEnCasa';
 import { Partidas } from './Partidas';
 import { Fila, Gasto, gratis } from './piezas';
 import { Estampa } from '../../Estampa';
@@ -73,7 +72,6 @@ export function Planes(props: Props) {
         </section>
       )}
       <Partidas mundo={mundo} alCambiar={alCambiar} />
-      <FiestaEnCasa mundo={mundo} alCambiar={alCambiar} />
       <Sitios {...props} />
     </>
   );

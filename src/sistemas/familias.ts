@@ -9,6 +9,7 @@ import { aparienciaDe } from './apariencia';
 import { caracterDe, compatibilidad, porRasgos } from './caracter';
 import { ajusteVida, leyesDe } from './lugar';
 import { apellidosDe, apellidosDePadres, apellidosDeUno, culturaDe, culturaPrincipal, sortearCultura } from './nombres';
+import { probabilidadAnual } from './fertilidad';
 import { dedicar } from './ocupaciones';
 import { fuePadrastro, elOtro, grado, hijosDe, parejaActual, type Pareja, type TipoPareja } from './parentesco';
 import { crearPersona, sortearSexo } from './personas';
@@ -88,22 +89,22 @@ function nacerConOtro(ctx: Contexto, p: Persona, iguales: boolean): Persona {
   const { mundo } = ctx, sexo = iguales ? p.sexo : sortearSexo(ctx), [a, b] = p.progenitores.map((id) => persona(mundo, id)) as [Persona, Persona | undefined];
   const otro = crearPersona(ctx, {
     sexo, anio: p.nacimiento.anio, dia: { dia: p.nacimiento.dia, mes: p.nacimiento.mes }, paisId: p.paisId, ciudadId: p.ciudadId, progenitores: p.progenitores,
-    ...(sexo === p.sexo ? { apellidos: p.apellidos } : b ? apellidosDe(a, b, sexo) : { apellidos: apellidosDeUno(a, sexo) }), ...(p.cultura && { cultura: p.cultura }),
+    ...(sexo === p.sexo ? { apellidos: p.apellidos } : b ? apellidosDe(a, b, sexo) : { apellidos: apellidosDeUno(a, sexo) }), ...(p.cultura && { cultura: p.cultura }), ...(p.donante && { donante: p.donante }),
     gemelo: { con: p.id, iguales },
   }, iguales ? { aspecto: structuredClone(mundo.datos.aspecto[p.id]!) } : undefined);
   p.gemelo = { con: otro.id, iguales };
   return otro;
 }
 
-/** Sin `b`, llega a una casa con un solo progenitor. `adopcion` puede traer a alguien que ya tiene unos años. */
-export function tenerHijo(ctx: Contexto, a: Persona, b: Persona | null, adopcion: false | { edad: number } = false): Persona {
-  const adoptado = !!adopcion || !b || a.sexo === b.sexo || edadDe(ctx.mundo, madreBiologica(a, b)!) > 47;
+/** Sin `b`, llega a una casa con un solo progenitor. `clinica`: con reproducción asistida. `adopcion` puede traer a alguien que ya tiene unos años. */
+export function tenerHijo(ctx: Contexto, a: Persona, b: Persona | null, adopcion: false | { edad: number } = false, clinica?: { donante?: string }): Persona {
+  const adoptado = !!adopcion || (!clinica && (!b || a.sexo === b.sexo || edadDe(ctx.mundo, madreBiologica(a, b)!) > 47));
   const sexo = sortearSexo(ctx);
   const hijo = crearPersona(ctx, {
     sexo, anio: ctx.mundo.anio - (adopcion ? adopcion.edad : 0), paisId: a.paisId, ciudadId: a.ciudadId,
-    progenitores: b ? [a.id, b.id] : [a.id], ...(b ? apellidosDe(a, b, sexo) : { apellidos: apellidosDeUno(a, sexo), ...(a.cultura && { cultura: a.cultura }) }), ...(adoptado && { adoptado: true }),
+    progenitores: b ? [a.id, b.id] : [a.id], ...(b ? apellidosDe(a, b, sexo) : { apellidos: apellidosDeUno(a, sexo), ...(a.cultura && { cultura: a.cultura }) }), ...(adoptado && { adoptado: true }), ...(clinica?.donante && { donante: clinica.donante }),
   });
-  const parto = adoptado ? 'solo' : sortearParto(ctx, madreBiologica(a, b!)), otro = parto === 'solo' ? null : nacerConOtro(ctx, hijo, parto === 'gemelo');
+  const parto = adoptado ? 'solo' : sortearParto(ctx, b && madreBiologica(a, b)), otro = parto === 'solo' ? null : nacerConOtro(ctx, hijo, parto === 'gemelo');
   ctx.emitir('familia.nace', { personaId: hijo.id });
   if (otro) ctx.emitir('familia.nace', { personaId: otro.id });
   return hijo;
@@ -214,7 +215,7 @@ function vivirEnPareja(ctx: Contexto, pareja: Pareja) {
   const ganas = [0.3, 0.22, 0.05, 0.015][hijos.length] ?? 0;
   const madre = madreBiologica(a, b);
   const edades = [edadDe(mundo, a), edadDe(mundo, b)];
-  const posible = madre ? fertilidad(edadDe(mundo, madre)) : Math.max(...edades) < 50 && Math.min(...edades) > 25 ? 0.25 : 0;
+  const posible = madre ? probabilidadAnual(mundo, a, b) : Math.max(...edades) < 50 && Math.min(...edades) > 25 ? 0.25 : 0;
   if (azar.ocurre(ganas * posible)) tenerHijo(ctx, a, b);
 }
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { ESPECIES, IDS_ESPECIE } from '../../src/datos/mascotas';
-import { CLASES_ACCESORIO, enLaJoyeria, objetoPorId, OBJETOS, type ClaseObjeto } from '../../src/datos/objetos';
+import { CLASES_ACCESORIO, enLaJoyeria, enLaTienda, GRUPOS_OBJETO, objetoPorId, OBJETOS, TIENDA, type ClaseObjeto } from '../../src/datos/objetos';
 import { deTexto } from '../../src/guardado/formato';
 import { cambiosEntre } from '../../src/interfaz/cambios';
 import { dibujoMascota } from '../../src/interfaz/escenas/mascotas';
@@ -50,9 +50,23 @@ it('la joyería es la misma todo el año, y otra al siguiente', () => {
   }
 });
 
+it('las demás tiendas también cambian cada año, con mucho donde elegir y para cada bolsillo', () => {
+  expect(new Set(TIENDA.map((o) => o.id)).size).toBe(TIENDA.length);
+  expect(TIENDA.map((o) => `${o.nombre} ${o.detalle}`).join()).not.toMatch(/móvil|ordenador|televisor|consola|camisa |zapat/i);
+  for (const [g] of GRUPOS_OBJETO.filter(([x]) => x !== 'Accesorios')) {
+    expect(TIENDA.filter((o) => o.grupo === g).length, g).toBeGreaterThan(60);
+    const hoy = enLaTienda(g, 2030, 5), otro = new Set(enLaTienda(g, 2031, 5).map((o) => o.id));
+    expect(hoy.length).toBeGreaterThanOrEqual(18); expect(new Set(hoy.map((o) => o.id)).size).toBe(hoy.length); expect(enLaTienda(g, 2030, 5)).toEqual(hoy);
+    expect(hoy.filter((o) => otro.has(o.id)).length, g).toBeLessThan(hoy.length / 3);
+    expect(hoy[0]!.precio).toBeLessThan(120); expect(hoy.at(-1)!.precio).toBeGreaterThan(g === 'Regalos' ? 90 : 5000);
+  }
+});
+
 it('cada objeto y cada raza tienen su dibujo', () => {
   const limpio = (s: string, que: string) => { expect(s.length, que).toBeGreaterThan(60); expect(s, que).not.toMatch(/undefined|NaN/); };
-  for (const o of OBJETOS) limpio(dibujoObjeto(o), o.id);
+  const entero = (s: string, que: string) => { const ids = new Set([...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])); expect([...s.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]).filter((id) => !ids.has(id)), que).toEqual([]); };
+  for (const o of [...OBJETOS, ...TIENDA]) { entero(dibujoObjeto(o), o.id); if (o.grupo !== 'Accesorios') expect(o.pinta, o.id).toBeTruthy(); }
+  for (const o of [...OBJETOS, ...TIENDA]) limpio(dibujoObjeto(o), o.id);
   for (let a = 2026; a < 2040; a++) for (const c of CLASES) for (const o of enLaJoyeria(c, a, a)) limpio(dibujoObjeto(o), o.id);
   for (const e of IDS_ESPECIE) {
     const dibujos = ESPECIES[e].razas.map((r) => { const s = dibujoMascota(e, r.nombre); limpio(s, `${e} ${r.nombre}`); return s; });

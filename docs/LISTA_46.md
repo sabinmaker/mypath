@@ -33,24 +33,24 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 - [x] 44. (0.53.0) Alquilar tus casas: tú eliges el precio dentro de un rango (metros, tipo, zona, ciudad, país, estado, mejoras). Barra con mínimo, máximo y habitual; ves lo que cobrarías al año y lo fácil que es (Muy fácil, Normal, Difícil). Barato: se alquila enseguida y se quedan años. Caro: meses vacía y se van antes. Se cambia cada año (si sube mucho, puede irse). El rango sigue al mercado; aviso si cobras poco; con ley de alquiler, el máximo baja y se explica.
 
 ## Versión 2: diseños
-- [ ] 3. Los 196 dibujos de animales (`plano/`).
-- [ ] 4. Al COMPRAR mascota (no al adoptar): pantalla con todas las razas; al pulsar una, unos 5 ejemplares con edad, sexo, descripción, salud, felicidad, inteligencia y locura.
-- [ ] 9. Todos los cuadros de acontecimiento: diseño 1 «Escena de verdad» (personajes, sitio realista desenfocado, categoría en color, texto a la izquierda, filas de datos, botón ancho) y diseño 3 «El recuerdo» (objeto protagonista grande y caras en círculos) cuando haya un objeto importante. El nacimiento conserva su foto.
-- [ ] 13. Tiendas: comprar repetido, muchos más productos con precios variados y artículos distintos cada año.
-- [ ] 14. Tus casas: cada una en su cuadrito con la casa entera; ficha con vivir, alquilar, vender, arreglos (de pintar a renovación completa al 100 %) y mejoras (cocina, baños, piscina, jardín, garaje, placas solares…) que suben su valor; las exteriores se ven.
-- [ ] 15. Rediseño de todas las imágenes: vehículos, joyas, lujo, instrumentos, coleccionables, regalos, inversiones, edificios, actividades, viajes, trabajos, estudios, redes, subastas. No las caras ni los iconos de botones.
-- [ ] 17. Fondos por situación: salón, oficina, aeropuerto, celda, consulta, restaurante, playa (hechos), colegio, juzgado, boda, estadio, casa…
-- [ ] 18. Decisiones que surgen, en cuadro en el centro. Muerte de una mascota en cuadro, con cuánto baja la felicidad y su dibujo.
-- [ ] 19. Pedir matrimonio: cada anillo con su dibujo.
-- [ ] 20. Toda decisión, acción o interacción en su cuadro, con fondo, objeto y lo que cambia; sigue quedando en «Este año». Varias cosas de una acción, en un cuadro. Ajustes pequeños, sin cuadro.
-- [ ] 30. Viajes: fondo propio para las ciudades más conocidas; el resto, paisajes según país, clima y época.
-- [ ] 46. Tu casa por dentro (`hogar/`): habitaciones realistas según la casa; acciones en cada una (salón: película, invitar, fiesta, sofá; cocina: cocinar; dormitorio: descansar, pareja; niños: jugar, deberes; jardín: barbacoa, huerto); decorar con estilos; muebles de varias calidades que se gastan; habitación libre (gimnasio, música, invitados, despacho, biblioteca, bebé); quién vive contigo; comodidad, decoración y espacio que influyen en felicidad y estrés; sucesos de casa. De alquiler, las obras las acepta el dueño; con tus padres, solo tu cuarto. Con gente o mascotas no gasta energía; entrenar sí.
+- [x] 3. (0.54.0) Los 196 dibujos de animales (`plano/`).
+- [x] 4. (0.54.0) Al COMPRAR mascota (no al adoptar): pantalla con todas las razas; al pulsar una, unos 5 ejemplares con edad, sexo, descripción, salud, felicidad, inteligencia y locura.
+- [x] 9. (0.54.0) Todos los cuadros de acontecimiento: diseño 1 «Escena de verdad» (personajes, sitio realista desenfocado, categoría en color, texto a la izquierda, filas de datos, botón ancho) y diseño 3 «El recuerdo» (objeto protagonista grande y caras en círculos) cuando haya un objeto importante. El nacimiento conserva su foto.
+- [x] 13. (0.54.0) Tiendas: comprar repetido, muchos más productos con precios variados y artículos distintos cada año.
+- [x] 14. (0.54.0) Tus casas: cada una en su cuadrito con la casa entera; ficha con vivir, alquilar, vender, arreglos (de pintar a renovación completa al 100 %) y mejoras (cocina, baños, piscina, jardín, garaje, placas solares…) que suben su valor; las exteriores se ven.
+- [x] 15. (0.54.0) Rediseño de todas las imágenes: vehículos, joyas, lujo, instrumentos, coleccionables, regalos, inversiones, edificios, actividades, viajes, trabajos, estudios, redes, subastas. No las caras ni los iconos de botones.
+- [x] 17. (0.54.0) Fondos por situación: salón, oficina, aeropuerto, celda, consulta, restaurante, playa (hechos), colegio, juzgado, boda, estadio, casa…
+- [x] 18. (0.54.0) Decisiones que surgen, en cuadro en el centro. Muerte de una mascota en cuadro, con cuánto baja la felicidad y su dibujo.
+- [x] 19. (0.54.0) Pedir matrimonio: cada anillo con su dibujo.
+- [x] 20. (0.54.0) Toda decisión, acción o interacción en su cuadro, con fondo, objeto y lo que cambia; sigue quedando en «Este año». Varias cosas de una acción, en un cuadro. Ajustes pequeños, sin cuadro.
+- [x] 30. (0.54.0) Viajes: fondo propio para las ciudades más conocidas; el resto, paisajes según país, clima y época.
+- [x] 46. (0.54.0) Tu casa por dentro (`hogar/`): habitaciones realistas según la casa; acciones en cada una (salón: película, invitar, fiesta, sofá; cocina: cocinar; dormitorio: descansar, pareja; niños: jugar, deberes; jardín: barbacoa, huerto); decorar con estilos; muebles de varias calidades que se gastan; habitación libre (gimnasio, música, invitados, despacho, biblioteca, bebé); quién vive contigo; comodidad, decoración y espacio que influyen en felicidad y estrés; sucesos de casa. De alquiler, las obras las acepta el dueño; con tus padres, solo tu cuarto. Con gente o mascotas no gasta energía; entrenar sí.
 
 ## Versión 3: familia
-- [ ] 7. Nacimiento: cuadro con «Su primera foto»; escribes el nombre (u «Otro al azar») y eliges apellidos (lo habitual del país entre paréntesis). La pareja puede no estar de acuerdo: insistir, ceder o los dos. De mayor, el hijo puede cambiárselo.
-- [ ] 8. Apellidos al casarse: cada uno el suyo, uno toma el del otro, o los dos; lo habitual entre paréntesis. La pareja opina. Al divorciarse, recuperarlo o quedárselo. Sin reacción de suegros ni efecto en la fama.
-- [ ] 39. Fertilidad en todos los personajes; cuenta la de los dos, edad y salud. Oculta hasta una prueba médica VOLUNTARIA (18+). Con protección, sin ella e ir a por un bebé: hasta 3 veces al año cada una, repartiendo la probabilidad.
-- [ ] 41b. Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
+- [x] 7. (0.55.0) Nacimiento: cuadro con «Su primera foto»; escribes el nombre (u «Otro al azar») y eliges apellidos (lo habitual del país entre paréntesis). La pareja puede no estar de acuerdo: insistir, ceder o los dos. De mayor, el hijo puede cambiárselo.
+- [x] 8. (0.55.0) Apellidos al casarse: cada uno el suyo, uno toma el del otro, o los dos; lo habitual entre paréntesis. La pareja opina. Al divorciarse, recuperarlo o quedárselo. Sin reacción de suegros ni efecto en la fama.
+- [x] 39. (0.55.0) Fertilidad en todos los personajes; cuenta la de los dos, edad y salud. Oculta hasta una prueba médica VOLUNTARIA (18+). Con protección, sin ella e ir a por un bebé: hasta 3 veces al año cada una, repartiendo la probabilidad.
+- [x] 41b. (0.55.0) Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
 
 ## Versión 4: deportes
 - [ ] 29. Ficha del equipo (escudo, estadio, colores, entrenador, títulos, plantilla con caras y nivel) y «Pedir el traspaso»: cuentan tu nivel, el del equipo y tu puesto (con dos mejores que tú, no); con contrato, tu club también acepta.

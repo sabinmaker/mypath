@@ -4,14 +4,15 @@ import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import type { EntradaDiario } from '../../sistemas/diario';
 import type { DecisionPendiente } from '../../sistemas/sucesos';
-import type { NombreDecorado } from './decorados';
-import { convivientes } from './hogar';
+import type { NombreLugar } from '../../dibujos/lugares.mjs';
+import { destinoDe, type Destino } from './destino';
+import { convivientes } from '../../sistemas/interior';
 
-const POR_MOMENTO: Record<Momento, NombreDecorado> = {
+const POR_MOMENTO: Record<Momento, NombreLugar> = {
   viaje: 'ciudad', vacaciones: 'playa', restaurante: 'restaurante', deporte: 'estadio', fiesta: 'fiesta', trabajo: 'oficina', entrevista: 'despacho', cultura: 'escenario', arte: 'taller',
   estudio: 'aula', naturaleza: 'campo', casa: 'salon', solidario: 'parque', juego: 'casino', descanso: 'salon', mascota: 'parque', compras: 'tienda', redes: 'movil',
 };
-type Regla = [RegExp, NombreDecorado];
+type Regla = [RegExp, NombreLugar];
 /** Quien plantea la decisión ya dice casi siempre dónde estás. */
 const POR_ORIGEN: Regla[] = [
   [/^invitar viaje.*crucero/, 'crucero'], [/^invitar viaje/, 'aeropuerto'], [/^invitar plan.*restaurante/, 'restaurante'], [/^invitar/, 'movil'], [/^misiones sospecha/, 'cocina'], [/^misiones espia:gala/, 'fiesta'], [/^misiones espia:topo/, 'oficina'], [/^misiones espia/, 'ciudad'], [/^misiones/, 'nave'], [/^destinos/, 'oficina'], [/^empresas refundar/, 'despacho'],
@@ -44,7 +45,8 @@ const POR_TEXTO: Regla[] = [
   [/hablar delante de mucha gente|teatro|escenario|concierto/i, 'escenario'], [/abeja|hormigas|pajarillo|ganso|perro/i, 'parque'], [/calle|barrio|plaza|atraco|te has cruzado|suelo/i, 'calle'],
 ];
 
-export function lugarDeDecision(mundo: Mundo, d: DecisionPendiente): NombreDecorado {
+export const lugarDeTexto = (texto: string) => POR_TEXTO.find(([r]) => r.test(texto))?.[1];
+export function lugarDeDecision(mundo: Mundo, d: DecisionPendiente): NombreLugar {
   const clave = `${d.origen ?? 'suceso'} ${d.sucesoId} ${d.texto}`, busca = (reglas: Regla[], texto: string) => reglas.find(([r]) => r.test(texto))?.[1];
   if (d.momento === 'viaje' && /alojamiento|hotel|reserva/i.test(d.texto)) return 'hotel';
   const lugar = busca(POR_ORIGEN, clave) ?? (d.momento && POR_MOMENTO[d.momento]) ?? busca(POR_TEXTO, d.texto);
@@ -55,14 +57,14 @@ export function lugarDeDecision(mundo: Mundo, d: DecisionPendiente): NombreDecor
 }
 
 /** Quién sale: tú, la persona de la que se habla y, en una comida de familia, los de casa. */
-export function genteDeDecision(mundo: Mundo, d: DecisionPendiente, lugar: NombreDecorado): string[] {
+export function genteDeDecision(mundo: Mundo, d: DecisionPendiente, lugar: NombreLugar): string[] {
   const gente = [mundo.protagonistaId, ...(d.personaId && mundo.personas[d.personaId] ? [d.personaId] : [])];
   if (lugar === 'comedor' && /famili|tu madre|tu padre/i.test(d.texto) && !mundo.datos.justicia.condena) for (const id of convivientes(mundo).mayores) if (gente.length < 4 && !gente.includes(id)) gente.push(id);
   return gente;
 }
 
-export interface Recuerdo { anio: number; edad: number; titulo: string; lugar: NombreDecorado; gente: string[] }
-type ReglaFoto = [prueba: RegExp, lugar: NombreDecorado, titulo: string | ((m: RegExpMatchArray) => string), /** Cuanto más, antes entra si hay varias el mismo año. */ peso: number];
+export interface Recuerdo { anio: number; edad: number; titulo: string; lugar: NombreLugar; destino?: Destino | undefined; gente: string[] }
+type ReglaFoto = [prueba: RegExp, lugar: NombreLugar, titulo: string | ((m: RegExpMatchArray) => string), /** Cuanto más, antes entra si hay varias el mismo año. */ peso: number];
 const corta = (s: string) => (s.length > 42 ? `${s.slice(0, 40).trimEnd()}…` : s);
 const FOTOS: ReglaFoto[] = [
   [/^Has nacido/, 'bebe', 'Llegas a casa', 99], [/^Te has casado con (\S+)/, 'boda', (m) => `Te casas con ${m[1]}`, 95], [/os habéis prometido/, 'restaurante', 'Os prometéis', 70],
@@ -83,6 +85,7 @@ const FOTOS: ReglaFoto[] = [
   [/^Has cumplido 18/, 'fiesta', 'Dieciocho años', 63], [/^Has cumplido (\d+)/, 'comedor', (m) => `${m[1]} velas`, 69], [/placa con tu nombre/, 'atril', 'Una placa con tu nombre', 66],
 ];
 /** Una foto por año como mucho, y nunca dos seguidas con el mismo título. */
+const viajeDe = (mundo: Mundo, e: EntradaDiario) => { const v = mundo.datos.ocio.viajes.find((x) => x.anio === e.anio && !x.crucero && e.texto.includes(x.lugar)) ?? mundo.datos.ocio.viajes.find((x) => x.anio === e.anio && !x.crucero); return v && destinoDe(v); };
 export function recuerdosDe(mundo: Mundo): Recuerdo[] {
   const yo = protagonista(mundo), porAnio = new Map<number, { r: Recuerdo; peso: number }>(), vistos = new Map<string, number>();
   for (const e of mundo.datos.diario) {
@@ -94,11 +97,11 @@ export function recuerdosDe(mundo: Mundo): Recuerdo[] {
     if (antes && antes.peso >= x.peso) continue;
     vistos.set(x.titulo, e.anio);
     const gente = (e.personas ?? []).filter((id) => id !== yo.id && mundo.personas[id] && mundo.datos.aspecto[id]).slice(0, 2);
-    porAnio.set(e.anio, { peso: x.peso, r: { anio: e.anio, edad: e.edad, titulo: x.titulo, lugar: x.lugar, gente: [yo.id, ...gente] } });
+    porAnio.set(e.anio, { peso: x.peso, r: { anio: e.anio, edad: e.edad, titulo: x.titulo, lugar: x.lugar, destino: x.titulo.startsWith('Viaje a ') ? viajeDe(mundo, e) : undefined, gente: [yo.id, ...gente] } });
   }
   return [...porAnio.values()].map((x) => x.r).sort((a, b) => a.anio - b.anio);
 }
-function foto(e: EntradaDiario): { lugar: NombreDecorado; titulo: string; peso: number } | null {
+function foto(e: EntradaDiario): { lugar: NombreLugar; titulo: string; peso: number } | null {
   for (const [prueba, lugar, titulo, peso] of FOTOS) { const m = e.texto.match(prueba); if (m) return { lugar, titulo: typeof titulo === 'string' ? titulo : titulo(m), peso }; }
   return null;
 }

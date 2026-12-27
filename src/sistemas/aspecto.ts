@@ -1,3 +1,4 @@
+import { sangreDe } from './parentesco';
 import {
   BARBAS_DE, CEJAS, ESTILOS, NO_MUY_RIZADO, OJOS, PELOS, PEINADOS_DE, RASGOS_CARA, SOLO_MUY_RIZADO, type Estilo, type Ojos, type Pelo, type Prenda,
 } from '../datos/aspecto';
@@ -241,7 +242,7 @@ export const aspecto: Sistema = {
   id: 'aspecto',
   iniciar: ({ mundo }) => void (mundo.datos.aspecto = {}),
   nace({ mundo, azar }, p, opciones) {
-    const padres = p.adoptado ? [] : p.progenitores.map((id) => ({ ...mundo.datos.aspecto[id]!, sexoAltura: persona(mundo, id).sexo }));
+    const padres = sangreDe(p).map((id) => ({ ...mundo.datos.aspecto[id]!, sexoAltura: persona(mundo, id).sexo }));
     // Quien llega por adopción viene de cualquier familia del lugar.
     const cultura = p.adoptado ? sortearCultura(azar, p.paisId, p.ciudadId) : culturaDe(p);
     mundo.datos.aspecto[p.id] = sortearAspecto(azar, p.sexo, padres, opciones.aspecto, { cultura, paisId: p.paisId, ciudadId: p.ciudadId });

@@ -9,6 +9,7 @@ import type { Mundo, Persona, Sistema } from '../motor/tipos';
 import { felicidadDe } from './animo';
 import { porRasgos } from './caracter';
 import { aqui } from './lugar';
+import { seNotaCasa } from './interior';
 import { hijosDe } from './parentesco';
 import { limitar } from './salud';
 
@@ -54,6 +55,7 @@ export function causasEstres(mundo: Mundo): [texto: string, puntos: number][] {
     else if (dinero.efectivo < aqui(mundo, 1000)) suma('Vas muy justo de dinero', 9);
   }
   if (hijosDe(mundo, yo.id).some((h) => !h.fallecimiento && edadDe(mundo, h) < 10)) suma('Tienes hijos pequeños', 7);
+  suma('Tu casa', seNotaCasa(mundo).estres);
   suma('Tu salud', baja * 18);
   if (vinculos.compania < 0) suma('Te sientes sin apoyo', 7);
   if (edad >= 14) {

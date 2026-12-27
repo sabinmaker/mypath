@@ -18,7 +18,7 @@ test('el programa de Windows guarda en archivos y avisa al cerrar', async () => 
     app.context().on('request', (r) => { if (!/^(blob:)?mivida:/.test(r.url())) externas.push(r.url()); });
     procesos.push(app.process());
     const p = await app.firstWindow();
-    await p.addLocatorHandler(p.locator('dialog.cuadro'), async () => { await cerrarCuadros(p); });
+    await p.addLocatorHandler(p.locator('dialog.cuadro:not(.decidir)'), async () => { await cerrarCuadros(p); });
     return { app, externas, p };
   };
   const cerrarVentana = (app: Awaited<ReturnType<typeof abrir>>['app']) =>

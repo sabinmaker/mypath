@@ -9,6 +9,7 @@ import { rivalDe } from '../../../sistemas/rivales';
 import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta, vinculoCon } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
+import { Fila } from '../patrimonio/piezas';
 import { Opciones } from '../../Opciones';
 
 /** Elegir qué fiesta das en casa y a quién invitas. */
@@ -19,10 +20,8 @@ export function FiestaEnCasa({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (m
   const tipo = tipos.includes(elegido) ? elegido : tipos[0]!, gente = invitables(mundo), van = lista.filter((id) => gente.includes(id)), motivo = motivoNoFiesta(mundo, tipo, comida, van), f = FIESTAS_CASA[tipo];
   const poner = (id: string) => setLista(van.includes(id) ? van.filter((x) => x !== id) : [...van, id]);
   return (
-    <section>
-      <h2>Fiesta en tu casa</h2>
-      <p className="tranquilo">Tú eliges qué celebras y a quién invitas. Ojo con juntar a según quién.</p>
-      <div className="acciones"><button className="boton" onClick={() => setAbierta(true)}>Preparar una fiesta</button></div>
+    <>
+      <Fila titulo="Dar una fiesta" detalle="Eliges comida e invitados" boton="Preparar" etiqueta="Preparar una fiesta" alPulsar={() => setAbierta(true)} />
       {abierta && (
         <Dialogo titulo="Fiesta en tu casa" alCerrar={() => setAbierta(false)}>
           <div className="formulario">
@@ -43,6 +42,6 @@ export function FiestaEnCasa({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (m
           </div>
         </Dialogo>
       )}
-    </section>
+    </>
   );
 }

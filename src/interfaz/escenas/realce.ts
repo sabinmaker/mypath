@@ -82,6 +82,12 @@ export function imagenRealzada(vista: string, s: string, b: Bulto): string {
   const [, , w, h] = vista.split(' ').map(Number) as [number, number, number, number], k = Math.max(1, 480 / w);
   return imagen(vista, Math.round(w * k), Math.round(h * k), realzar(s, b, vista));
 }
+/** Un dibujo de `src/dibujos`, que ya trae su volumen: solo le hacen falta sus luces. */
+export interface Luces { luces: string; /** Ancho de la foto en puntos. */ foto?: number }
+export function imagenConLuces(vista: string, s: string, { luces, foto = 480 }: Luces): string {
+  const [, , w, h] = vista.split(' ').map(Number) as [number, number, number, number], k = Math.max(1, foto / w);
+  return imagen(vista, Math.round(w * k), Math.round(h * k), luces + s);
+}
 export const imagenEstampa = (fondo: string, s: string) => imagen('0 0 64 64', 256, 256, fondoConLuz(fondo, 64) + realzar(s, BULTO.estampa));
 /** La misma sin volumen, que se pinta al momento. */
 export const imagenLlana = (fondo: string, s: string) => imagen('0 0 64 64', 256, 256, `<rect width="64" height="64" fill="${fondo}"/>${s}`);

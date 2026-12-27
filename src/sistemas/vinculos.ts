@@ -5,8 +5,9 @@ import { hayNorma } from './normas';
 import { ACCIONES, PASOS, PASOS_PRESENCIALES, type ClaseAccion, type FichaAccion, type Grupo, type ResultadoAccion } from '../datos/acciones';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Sexo, Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
+import { INTENTOS } from '../datos/fertilidad';
 import { ACCIONES_CON_LOS_TUYOS, ACCIONES_POR_PERSONA, COSTE, REPETIDO } from '../datos/energia';
-import { hacer, motivoNoHacer, type Requisitos } from './energia';
+import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { porReputacion, reputacionDe } from './reputacion';
 import { secretoCon } from './celebraciones';
 import { pasosHijo } from './descendencia';
@@ -449,6 +450,8 @@ function mejoresAlAnio(ctx: Contexto) {
   });
 }
 
+/** Lo que se puede intentar varias veces en el mismo año. */
+const REPITE: Record<string, number> = { intimidad: INTENTOS, intimidadSin: INTENTOS, hijo: INTENTOS };
 export const PASOS_FINALES = new Set(['romper', 'finamistad']);
 /** Todo lo que puedes hacer con alguien este año. */
 export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
@@ -489,7 +492,7 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   if (secretoCon(mundo, id)) pasos.push('contarsecreto');
   const hechas = hechasCon(mundo, id);
   return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p))).map((p) => ({ id: p, nombre: p === 'romper' && pareja?.tipo === 'matrimonio' ? 'Pedir el divorcio' : p === 'finamistad' ? `Dejar de ser ${juntos(mundo, id)}` : p === 'mejoramigo' ? `Pedirle ser ${losMejores(mundo, id)}` : p === 'pelearse' ? `Pegarte con ${esHermano(mundo, id) ? (otro.sexo === 'mujer' ? 'tu hermana' : 'tu hermano') : otro.nombre}` : PASOS[p]!, clase: p === 'pelearse' ? 'roce' as const : 'paso' as const, coste: 0 }))]
-    .filter((a) => !hechas.includes(a.id) && (!lleno || a.id === 'amistad' || a.id === 'mejoramigo' || PASOS_FINALES.has(a.id)) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
+    .filter((a) => (!hechas.includes(a.id) || vecesHecho(mundo, `con:${id}:${a.id}`) < (REPITE[a.id] ?? 1)) && (!lleno || hechas.includes(a.id) || a.id === 'amistad' || a.id === 'mejoramigo' || PASOS_FINALES.has(a.id)) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
     .map((a) => ({ ...a, falta: a.coste > 0 && mundo.datos.dinero.efectivo < a.coste }));
 }
 /** Lo que ya has hecho este año con esa persona. */
@@ -935,8 +938,8 @@ export const vinculos: Sistema = {
       const accion = accionesCon(mundo, personaId).find((a) => a.id === accionId);
       if (!accion) throw new Error('Ahora no puedes hacer eso');
       // La primera es la que más une; las siguientes del mismo año, menos.
-      const parte = REPETIDO[hechasCon(mundo, personaId).length]!;
-      hacer(ctx, { clave: `con:${personaId}:${accionId}`, coste: accion.coste });
+      const parte = REPETIDO[Math.min(hechasCon(mundo, personaId).length, REPETIDO.length - 1)]!;
+      hacer(ctx, { clave: `con:${personaId}:${accionId}`, coste: accion.coste, porAnio: REPITE[accionId] ?? 1 });
       if (accion.coste) ctx.emitir('dinero.mueve', { concepto: 'Planes con los tuyos', importe: -accion.coste });
       const v = vinculoCon(mundo, personaId)!;
       v.accion = mundo.anio;

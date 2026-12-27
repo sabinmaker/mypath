@@ -7,17 +7,17 @@ import { adoptarMascota, cederMascota, cuidarMascota, nombrarMascota } from '../
 import { vecesHecho } from '../../../sistemas/energia';
 import { aqui } from '../../../sistemas/lugar';
 import { costeCuidado, costeMascota, cuidadosDe, describirMascota, favoritaDe, LARGO_NOMBRE_MASCOTA, limpiarNombre, MAXIMO_MASCOTAS, motivoNoAdoptar, motivoNoCuidar, type Mascota } from '../../../sistemas/mascotas';
+import { enVenta, type AnimalVenta } from '../../../sistemas/criadero';
 import { refugioDe, type AnimalRefugio } from '../../../sistemas/refugio';
 import { enMoneda } from '../../../sistemas/textos';
 import { Dialogo } from '../../Dialogo';
 import { Medidor, palabra } from '../../Medidor';
 import { Dibujo } from '../../escenas/Escenario';
-import { BULTO } from '../../escenas/realce';
-import { dibujoMascota, VISTA_MASCOTA } from '../../escenas/mascotas';
+import { dibujoMascota, LUZ_MASCOTA, VISTA_MASCOTA } from '../../escenas/mascotas';
 import { Fila, gratis, propio } from './piezas';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
-const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} bulto={BULTO.mascota} />;
+export const Bicho = ({ especie, raza, clase = '' }: { especie: Especie; raza?: string; clase?: string }) => <Dibujo clase={`bicho ${clase}`} vista={VISTA_MASCOTA} s={dibujoMascota(especie, raza)} bulto={LUZ_MASCOTA} />;
 const edad = (n: number) => (n === 0 ? 'menos de un año' : n === 1 ? '1 año' : `${n} años`);
 
 const edadDeAnimal = (meses: number) => (meses < 12 ? `${meses} meses` : meses < 24 ? '1 año' : `${Math.floor(meses / 12)} años`);
@@ -54,6 +54,8 @@ function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: (
       <Medidor nombre="Salud" valor={m.salud} texto={palabra(m.salud, ['Muy buena', 'Buena', 'Delicada', 'Mala'])} />
       <Medidor nombre="Bienestar" valor={m.bienestar} texto={palabra(m.bienestar, ['Feliz', 'A gusto', 'Algo triste', 'Muy triste'])} />
       <Medidor nombre="Cariño" valor={m.carino} texto={palabra(m.carino, ['Inseparables', 'Mucho', 'Algo', 'Poco'])} />
+      {m.inteligencia !== undefined && <Medidor nombre="Inteligencia" valor={m.inteligencia} texto={palabra(m.inteligencia, RASGOS_ANIMAL[2]![2])} />}
+      {m.locura !== undefined && <Medidor nombre="Locura" valor={m.locura} texto={palabra(m.locura, RASGOS_ANIMAL[3]![2])} />}
       {viva && (
         <div className="opciones cuidados">
           {cuidadosDe(m).map((c) => {
@@ -68,26 +70,54 @@ function Tuya({ mundo, alCambiar, m, alCeder }: Props & { m: Mascota; alCeder: (
   );
 }
 
-/** Comprarla, o pedirla en casa de pequeño: eliges la raza y el nombre. */
+const RASGOS_ANIMAL: ['salud' | 'felicidad' | 'inteligencia' | 'locura', string, [string, string, string, string]][] = [
+  ['salud', 'Salud', ['Muy buena', 'Buena', 'Delicada', 'Mala']], ['felicidad', 'Felicidad', ['Feliz', 'A gusto', 'Algo triste', 'Muy triste']],
+  ['inteligencia', 'Inteligencia', ['Muy alta', 'Alta', 'Normal', 'Baja']], ['locura', 'Locura', ['Un terremoto', 'Mucha', 'Algo', 'Casi nada']],
+];
+
+/** Comprarla, o pedirla en casa de pequeño: primero la raza, luego cuál de los que hay y su nombre. */
 function Llegada({ mundo, alCambiar, especie, alCerrar }: Props & { especie: Especie; alCerrar: () => void }) {
-  const e = ESPECIES[especie], [raza, setRaza] = useState(e.razas[0]!.nombre), [nombre, setNombre] = useState(''), menor = edadDe(mundo, protagonista(mundo)) < 18, elige = e.razas.length > 1;
-  const elegida = e.razas.find((r) => r.nombre === raza)!, motivo = motivoNoAdoptar(mundo, especie, 'compra', raza), verbo = menor ? 'Pedir' : 'Comprar';
+  const e = ESPECIES[especie], unica = e.razas.length === 1, [raza, setRaza] = useState<string | null>(unica ? e.razas[0]!.nombre : null), [cual, setCual] = useState<AnimalVenta | null>(null), [nombre, setNombre] = useState(''), menor = edadDe(mundo, protagonista(mundo)) < 18;
+  const elegida = e.razas.find((r) => r.nombre === raza), verbo = menor ? 'Pedir' : 'Comprar', hay = raza ? enVenta(mundo, especie, raza) : [];
+  const vive = `Suele vivir ${e.vida + (elegida?.vida ?? 0)} años${menor ? '.' : ` y cuesta unos ${enMoneda(mundo, aqui(mundo, e.coste))} al año.`}${e.espacio ? ' Necesita una casa tuya con terreno.' : ''}`;
+  if (!raza) return (
+    <Dialogo titulo={`${e.nombre}: elige la raza`} alCerrar={alCerrar}>
+      <div className="razas" role="group" aria-label="Raza">
+        {e.razas.map((r) => <button type="button" key={r.nombre} onClick={() => setRaza(r.nombre)}><Bicho especie={especie} raza={r.nombre} /><strong>{r.nombre}</strong>{!menor && <small>{enMoneda(mundo, costeMascota(mundo, especie, 'compra', r.nombre))}</small>}</button>)}
+      </div>
+      <div className="acciones"><button className="boton suave" onClick={alCerrar}>Volver</button></div>
+    </Dialogo>
+  );
+  if (!cual) return (
+    <Dialogo titulo={unica ? e.nombre : raza} alCerrar={alCerrar}>
+      <p>{vive}</p>
+      {hay.length ? (
+        <ul className="ejemplares" aria-label="Los que hay">
+          {hay.map((a, i) => (
+            <li key={a.id}>
+              <Bicho especie={especie} raza={raza} />
+              <div>
+                <strong>{a.sexo === 'macho' ? 'Macho' : 'Hembra'}, {edadDeAnimal(a.meses)}</strong>
+                <p>{a.descripcion}</p>
+              </div>
+              <div className="rasgos-animal">{RASGOS_ANIMAL.map(([k, n, p]) => <Medidor key={k} nombre={n} valor={a[k]} texto={palabra(a[k], p)} />)}</div>
+              <button className="boton principal" aria-label={`Elegir el ${i + 1}: ${a.sexo}, ${edadDeAnimal(a.meses)}`} onClick={() => setCual(a)}>Elegir{!menor && <small className="gasto"><span className="precio">{enMoneda(mundo, costeMascota(mundo, especie, 'compra', raza, a))}</span></small>}</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="tranquilo">Este año no quedan más. Prueba con otra raza o vuelve el año que viene.</p>}
+      <div className="acciones"><button className="boton suave" onClick={() => (unica ? alCerrar() : setRaza(null))}>{unica ? 'Volver' : 'Ver otras razas'}</button></div>
+    </Dialogo>
+  );
+  const coste = costeMascota(mundo, especie, 'compra', raza, cual), motivo = motivoNoAdoptar(mundo, especie, 'compra', raza, cual);
   return (
-    <Dialogo titulo={e.nombre} alCerrar={alCerrar}>
+    <Dialogo titulo={unica ? e.nombre : raza} alCerrar={alCerrar}>
       <Bicho clase="grande" especie={especie} raza={raza} />
-      <p>Suele vivir {e.vida + (elige ? elegida.vida ?? 0 : 0)} años{menor ? '.' : ` y cuesta unos ${enMoneda(mundo, aqui(mundo, e.coste))} al año.`}{e.espacio ? ' Necesita una casa tuya con terreno.' : ''}</p>
-      {elige && (
-        <>
-          <h3>Elige la raza</h3>
-          <div className="razas" role="group" aria-label="Raza">
-            {e.razas.map((r) => <button type="button" key={r.nombre} aria-pressed={raza === r.nombre} onClick={() => setRaza(r.nombre)}><Bicho especie={especie} raza={r.nombre} /><strong>{r.nombre}</strong>{!menor && <small>{enMoneda(mundo, costeMascota(mundo, especie, 'compra', r.nombre))}</small>}</button>)}
-          </div>
-        </>
-      )}
+      <p>{cual.sexo === 'macho' ? 'Macho' : 'Hembra'}, {edadDeAnimal(cual.meses)}. {cual.descripcion} {vive}</p>
       <ElegirNombre mundo={mundo} nombre={nombre} alCambiar={setNombre} />
       {!limpiarNombre(nombre) && <p className="tranquilo">Si lo dejas en blanco, el nombre se elige al azar.</p>}
-      <ul className="listado llegada"><Fila titulo={elige ? `${verbo}: ${raza.toLowerCase()}` : verbo} detalle={menor ? 'Decide tu familia. Será una cría' : 'De un criador responsable. Será una cría'} precio={menor ? undefined : gratis(mundo, costeMascota(mundo, especie, 'compra', raza))} motivo={motivo} boton={verbo} etiqueta={`${verbo} ${e.uno}`} alPulsar={() => { alCambiar(adoptarMascota(mundo, especie, 'compra', raza, limpiarNombre(nombre))); alCerrar(); }} /></ul>
-      <div className="acciones"><button className="boton suave" onClick={alCerrar}>Volver</button></div>
+      <ul className="listado llegada"><Fila titulo={unica ? verbo : `${verbo}: ${raza.toLowerCase()}`} detalle={menor ? 'Decide tu familia' : 'De un criador responsable'} precio={menor ? undefined : gratis(mundo, coste)} motivo={motivo} boton={verbo} etiqueta={`${verbo} ${e.uno}`} alPulsar={() => { alCambiar(adoptarMascota(mundo, especie, 'compra', raza, nombre, cual.id)); alCerrar(); }} /></ul>
+      <div className="acciones"><button className="boton suave" onClick={() => setCual(null)}>Ver los demás</button></div>
     </Dialogo>
   );
 }

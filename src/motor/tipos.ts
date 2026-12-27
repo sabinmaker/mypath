@@ -34,6 +34,8 @@ export interface Persona {
   /** Padres y madres legales; vacío si no se conocen. */
   progenitores: string[];
   adoptado?: true;
+  /** Nació con donante: de quién de los dos es la sangre. */
+  donante?: string;
   /** Nació en el mismo parto que esta otra persona. `iguales`: gemelos; si no, mellizos. */
   gemelo?: { con: string; iguales: boolean };
   fallecimiento: Fallecimiento | null;

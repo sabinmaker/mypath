@@ -12,6 +12,7 @@ import { Decision } from './Decision';
 import { Dialogo } from './Dialogo';
 import { Red } from './Red';
 import { DialogoGuardar } from './DialogoGuardar';
+import { CuadroNacimiento } from './Nacimiento';
 import { CuadroMomento } from './Momento';
 import { momentosDe, type Momento } from './momentos';
 import { cambiosEntre, type Cambios } from './cambios';
@@ -70,7 +71,7 @@ export function App() {
   /** Por dónde se abre el inicio. */
   const [paso, setPaso] = useState<Paso>('portada');
   /** Cómo ha acabado la última decisión, si se tomó fuera de «Este año». */
-  const [desenlace, setDesenlace] = useState<{ texto: string; entradas: number } | null>(null);
+  const [desenlace, setDesenlace] = useState<{ texto: string; entradas: number; origen: string | undefined } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [fondo, cambiarFondo] = useFondo(), otroFondo = fondo === 'oscuro' ? 'Fondo claro' : 'Fondo oscuro';
   const contenido = useRef<HTMLDivElement>(null);
@@ -93,14 +94,16 @@ export function App() {
   /** La vida acaba de terminar y todavía se está viendo cómo se va. */
   const [final, setFinal] = useState(false);
   /** Lo importante que acaba de pasar, en cola para enseñarlo de uno en uno. */
-  const [momentos, setMomentos] = useState<Momento[]>([]);
+  const [momentos, setMomentos] = useState<{ momento: Momento; cambios: Cambios | null }[]>([]);
   /** Lo que ha sumado o restado lo último que has hecho. */
   const [cambios, setCambios] = useState<Cambios | null>(null);
   const mirando = mundo && apartado === 'relaciones' && elegida && mundo.datos.vinculos.con[elegida] ? elegida : mundo?.protagonistaId ?? '';
   const cambiar = useCallback((nuevo: Mundo) => {
-    setCambios((c) => cambiosEntre(mundo, nuevo, mirando, (c?.vez ?? 0) + 1));
     setFinal(!!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento);
-    setMomentos((cola) => [...cola, ...momentosDe(mundo, nuevo)]);
+    const lista = momentosDe(mundo, nuevo), con = mirando !== nuevo.protagonistaId ? mirando : lista[0]?.gente.find((id) => id !== nuevo.protagonistaId && nuevo.datos.vinculos.con[id]) ?? mirando;
+    setCambios((c) => cambiosEntre(mundo, nuevo, mirando, (c?.vez ?? 0) + 1));
+    // Lo que ha cambiado se enseña una sola vez, en el primer cuadro.
+    setMomentos((cola) => [...cola, ...lista.map((momento, i) => ({ momento, cambios: i ? null : cambiosEntre(mundo, nuevo, con) }))]);
     setMundo(nuevo);
     setSinGuardar(true);
   }, [mundo, mirando]);
@@ -133,9 +136,11 @@ export function App() {
     else setAviso(`Partida guardada en la ranura ${espacio}`);
   };
 
+  const sinNombre = mundo && !protagonista(mundo).fallecimiento ? mundo.datos.apellidos?.porNombrar.find((id) => mundo.personas[id]) : undefined;
   const dialogos = (
     <>
-      {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0]} cambios={cambios} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
+      {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].momento.titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0].momento} cambios={momentos[0].cambios} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
+      {mundo && sinNombre && !momentos.length && !salida && !guardando && <CuadroNacimiento key={sinNombre} mundo={mundo} id={sinNombre} alCambiar={cambiar} />}
       {salida && !guardando && (
         <Dialogo titulo="Tienes cambios sin guardar" alCerrar={() => setSalida(null)}>
           <p>Si continúas sin guardar, perderás lo vivido desde el último guardado.</p>
@@ -219,9 +224,9 @@ export function App() {
             {sitio.dentro.map(([id, nombre]) => <button key={id} aria-current={apartado === id ? 'page' : undefined} onClick={() => ir(id)}>{id === 'anio' && !viva ? 'Su resumen' : nombre}</button>)}
           </nav>
         )}
-        <Decision mundo={mundo} alDecidir={(id) => {
+        <Decision mundo={mundo} espera={momentos.length > 0 || !!sinNombre || !!salida || guardando} paso={desenlace?.entradas === mundo.datos.diario.length && desenlace.origen === mundo.datos.sucesos.pendiente?.origen ? desenlace.texto : null} alDecidir={(id) => {
           const nuevo = decidir(mundo, id), { diario } = nuevo.datos;
-          setDesenlace(diario.length > mundo.datos.diario.length ? { texto: diario.at(-1)!.texto, entradas: diario.length } : null);
+          setDesenlace(diario.length > mundo.datos.diario.length ? { texto: diario.slice(mundo.datos.diario.length).map((e) => e.texto).join(' '), entradas: diario.length, origen: mundo.datos.sucesos.pendiente!.origen } : null);
           cambiar(nuevo);
         }} />
         {desenlace?.entradas === mundo.datos.diario.length && apartado !== 'anio' && apartado !== 'actividades' && apartado !== 'redes' && !(apartado === 'relaciones' && elegida) && <section className="lo-ultimo suelto" aria-live="polite"><p>{desenlace.texto}</p></section>}

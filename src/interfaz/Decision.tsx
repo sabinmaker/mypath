@@ -1,13 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Momento } from '../datos/sucesos';
 import { protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
-import { Escenario, figura } from './escenas/Escenario';
+import { figura } from './escenas/Escenario';
+import { Lugar } from './escenas/Lugar';
 import { genteDeDecision, lugarDeDecision } from './escenas/lugares';
 import { Estampa } from './Estampa';
 import { dibujoDeOpcion } from './estampas/tablas';
 import { Medidor, palabra } from './Medidor';
-import { Cinta } from './Momento';
+import { Categoria } from './Momento';
 import { FILAS } from '../datos/vista';
 import { borroso } from '../sistemas/vista';
 import { medidasDecision, temaDecision, tituloDecision } from './temas';
@@ -19,23 +20,25 @@ const DONDE: Record<Momento, string> = {
   estudio: 'Ha surgido por tu afición.', naturaleza: 'Ha surgido al aire libre.', casa: 'Ha surgido en casa.', solidario: 'Ha surgido mientras ayudabas.', juego: 'Ha surgido en plena partida.', descanso: 'Ha surgido mientras descansabas.', mascota: 'Ha surgido en pleno paseo.', redes: 'Ha surgido mientras publicabas.', compras: 'Ha surgido mientras comprabas.',
 };
 
-/** Lo que hay que decidir, siempre arriba del todo, estés en el apartado que estés. */
-export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcionId: string) => void }) {
-  const { pendiente } = mundo.datos.sucesos;
-  const titulo = useRef<HTMLHeadingElement>(null);
-  const clave = pendiente ? `${mundo.anio}-${pendiente.sucesoId}` : null;
-  // Si surge haciendo algo más abajo en la página, hay que llevar hasta aquí la vista y el teclado.
-  useEffect(() => { if (pendiente?.momento) { titulo.current?.scrollIntoView({ block: 'center' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
-  // Lo que va paso a paso se ve siempre entero, con su dibujo, y el teclado no se pierde.
-  useEffect(() => { if (pendiente && /^(noches|vista|estudios|misiones)$/.test(pendiente.origen ?? '')) { titulo.current?.closest('.decision')?.scrollIntoView({ block: 'start' }); titulo.current?.focus({ preventScroll: true }); } }, [clave]);
+/** Lo que hay que decidir, en un cuadro en el centro. Se puede dejar para luego y mirar lo que haga falta. `paso` es lo que acaba de contar la decisión anterior, si iban seguidas. */
+export function Decision({ mundo, espera, paso, alDecidir }: { mundo: Mundo; /** Antes hay otra cosa que ver. */ espera: boolean; paso: string | null; alDecidir: (opcionId: string) => void }) {
+  const { pendiente } = mundo.datos.sucesos, caja = useRef<HTMLDialogElement>(null), titulo = useRef<HTMLHeadingElement>(null);
+  const clave = pendiente ? `${mundo.anio}-${pendiente.sucesoId}-${pendiente.texto}` : null, [luego, setLuego] = useState<string | null>(null), abierta = !!pendiente && !espera && luego !== clave;
+  useEffect(() => { const d = caja.current; if (!abierta || !d) return; if (!d.open) d.showModal(); return () => d.close(); }, [abierta]);
+  // En cada paso se empieza a leer por el título, y ninguna respuesta queda pulsada sin querer.
+  useEffect(() => { if (abierta) { caja.current?.scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); } }, [clave, abierta]);
   if (!pendiente) return null;
+  if (!abierta) return espera ? null : <section className="por-decidir"><p><strong>{tituloDecision(pendiente)}</strong>Queda por decidir. Hasta entonces no se puede pasar de año.</p><button className="boton principal" onClick={() => setLuego(null)}>Decidir ahora</button></section>;
   const letra = pendiente.origen === 'vista' ? /^letra:(\d):(.)$/.exec(pendiente.sucesoId) : null;
-  const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente);
+  const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente), dejar = () => setLuego(clave);
   return (
-    <section className="decision" aria-labelledby="pregunta" aria-describedby="suceso" key={clave}>
-      {letra ? <div className="cartel"><b style={{ fontSize: FILAS[Number(letra[1])]!, filter: `blur(${borroso(mundo, Number(letra[1]))}em)` }} role="img" aria-label={`Una letra del cartel, en la fila ${Number(letra[1]) + 1}`}>{letra[2]}</b><Cinta tema={temaDecision(mundo, pendiente)} /></div>
-        : <Escenario lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))}><Cinta tema={temaDecision(mundo, pendiente)} /></Escenario>}
+    <dialog ref={caja} className="cuadro decidir" aria-labelledby="pregunta" aria-describedby="suceso" onCancel={(e) => { e.preventDefault(); dejar(); }}>
+      {letra ? <div className="cartel"><b style={{ fontSize: FILAS[Number(letra[1])]!, filter: `blur(${borroso(mundo, Number(letra[1]))}em)` }} role="img" aria-label={`Una letra del cartel, en la fila ${Number(letra[1]) + 1}`}>{letra[2]}</b></div>
+        : <Lugar key={lugar} lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />}
+      <section className="cuenta decision" key={clave}>
+      <Categoria tema={temaDecision(mundo, pendiente)} />
       <h2 id="pregunta" ref={titulo} tabIndex={-1}>{tituloDecision(pendiente)}</h2>
+      {paso && <p className="paso">{paso}</p>}
       <p id="suceso">{pendiente.texto}{pendiente.momento && <small>{DONDE[pendiente.momento]}</small>}</p>
       {!letra && <div className="medidas">
         {medidas.map((m) => (m.tipo === 'medidor' ? <Medidor key={m.nombre} nombre={m.nombre} valor={m.valor} texto={palabra(m.valor, ['Muy alta', 'Alta', 'Baja', 'Muy baja'])} /> : <p key={m.nombre} className="cuenta"><span>{m.nombre}</span><b>{m.valor}</b></p>))}
@@ -47,6 +50,8 @@ export function Decision({ mundo, alDecidir }: { mundo: Mundo; alDecidir: (opcio
           </button>
         ); })}
       </div>
-    </section>
+      </section>
+      <button className="boton suave luego" onClick={dejar}>Decidir luego</button>
+    </dialog>
   );
 }

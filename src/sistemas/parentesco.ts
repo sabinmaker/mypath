@@ -15,6 +15,8 @@ export const parejaActual = (mundo: Mundo, id: string): Pareja | null =>
   mundo.datos.parejas.find((x) => x.hasta === null && (x.a === id || x.b === id)) ?? null;
 export const elOtro = (x: Pareja, id: string) => (x.a === id ? x.b : x.a);
 
+/** De quién hereda: con donante, solo de quien puso lo suyo. */
+export const sangreDe = (p: Persona): string[] => (p.adoptado ? [] : p.donante ? [p.donante] : p.progenitores);
 export const hijosDe = (mundo: Mundo, id: string): Persona[] =>
   Object.values(mundo.personas).filter((p) => p.progenitores.includes(id));
 

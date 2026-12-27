@@ -12,6 +12,8 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.55.0: el nombre y los apellidos de tus hijos, los apellidos al casarte y al divorciarte, la fertilidad de cada uno y su pestaña en el hospital (D-262 a D-265).
+- 0.54.0: dibujos nuevos en todo el juego, compra de mascotas con ejemplares, tiendas con muchos más productos, casas con arreglos y mejoras, cada acción en su cuadro, paisajes de los viajes y tu casa por dentro (D-257 a D-261).
 - 0.53.0: ayuntamiento y hospital, nacionalidad, ofertas ordenadas y buscar un trabajo concreto, elegir entre estudiar y trabajar, citas con pareja, regalos a elegir, dar dinero, monetización y verificación, aficiones con recompensa, tu grupo del patio y precio del alquiler (D-248 a D-256).
 - 0.52.0: la fama trae seguidores aunque no publiques, cada red paga a su manera, promociones de marcas, sin tendencias a la vista y seguidores según la forma de ser; cada publicación sale en su cuadro (D-243 a D-247).
 - 0.51.2: las redes sociales se abren solo desde su edificio en Actividades; sin pestaña arriba.

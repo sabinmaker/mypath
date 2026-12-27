@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, GRUPOS_OBJETO, objetoPorId, OBJETOS, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
-import { aparecido } from '../../../datos/epocas';
+import { useState, type ReactNode } from 'react';
+import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, enLaTienda, GRUPOS_OBJETO, objetoPorId, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { CUIDADOS_OBJETO, tratoDe, type CuidadoObjeto } from '../../../datos/cuidados';
@@ -11,14 +10,13 @@ import { enMoneda } from '../../../sistemas/textos';
 import { accionesCon, esMiPareja, etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
 import { Dibujo } from '../../escenas/Escenario';
-import { BULTO } from '../../escenas/realce';
-import { dibujoObjeto, VISTA_OBJETO } from '../../escenas/objetos';
+import { dibujoObjeto, LUCES_OBJETO, VISTA_OBJETO } from '../../escenas/objetos';
 import { Medidor } from '../../Medidor';
-import { Fila, palabraEstado } from '../patrimonio/piezas';
+import { palabraEstado } from '../patrimonio/piezas';
 import { Cuidado, TiendaVehiculos } from '../patrimonio/Vehiculos';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
-export const Articulo = ({ ficha }: { ficha: FichaObjeto }) => <Dibujo clase="articulo" vista={VISTA_OBJETO} s={dibujoObjeto(ficha)} bulto={BULTO.objeto} />;
+export const Articulo = ({ ficha }: { ficha: FichaObjeto }) => <Dibujo clase="articulo" vista={VISTA_OBJETO} corte="xMidYMid slice" s={dibujoObjeto(ficha)} bulto={LUCES_OBJETO} />;
 export const conMarca = (f: FichaObjeto) => (f.marca ? `${f.nombre}, de ${f.marca}`.replace('de Sin marca', 'sin marca') : f.nombre);
 
 function Regalar({ mundo, alCambiar, objeto, alCerrar }: Props & { objeto: Objeto; alCerrar: () => void }) {
@@ -96,12 +94,26 @@ export function TusCosas({ mundo, alCambiar }: Props) {
   );
 }
 
+/** Una cosa del escaparate: el dibujo grande, y debajo qué es y cuánto cuesta. */
+function Producto({ dibujo, titulo, detalle, precio, motivo, boton, etiqueta, alPulsar }: { dibujo: ReactNode; titulo: string; detalle: string; precio: string; motivo: string | null; boton: string; etiqueta: string; alPulsar: () => void }) {
+  return (
+    <li>
+      {dibujo}
+      <p className="nombre-y-precio"><strong>{titulo}</strong><b>{precio}</b></p>
+      <small>{detalle}.</small>
+      <button className="boton" disabled={!!motivo} onClick={alPulsar} aria-label={etiqueta}>{boton}</button>
+      {motivo && <small className="falta">{motivo}</small>}
+    </li>
+  );
+}
+
 type Tienda = GrupoObjeto | Medio;
 const VEHICULOS: [Tienda, string][] = [['tierra', 'Coches y motos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']];
 export function Compras({ mundo, alCambiar }: Props) {
   const [grupo, setGrupo] = useState<Tienda>('Accesorios'), [clase, setClase] = useState<ClaseObjeto>('anillo'), yo = protagonista(mundo), medio = grupo === 'tierra' || grupo === 'agua' || grupo === 'aire' ? grupo : null;
-  const lista = (grupo === 'Accesorios' ? enLaJoyeria(clase, mundo.anio, mundo.semilla) : OBJETOS.filter((o) => o.grupo === grupo && aparecido('objeto', o.id, mundo.anio))).map((o) => objetoEn(mundo, o.id));
+  const lista = (grupo === 'Accesorios' ? enLaJoyeria(clase, mundo.anio, mundo.semilla) : medio ? [] : enLaTienda(grupo as GrupoObjeto, mundo.anio, mundo.semilla)).map((o) => objetoEn(mundo, o.id));
   const uso = (o: FichaObjeto) => (o.clase === 'anillo' ? 'Sirve para pedir matrimonio' : o.aficion ? 'Ayuda a practicar' : o.para === 'ninos' ? 'Para los más pequeños' : o.para === 'pareja' ? 'Ideal para tu pareja' : o.dura ? 'Regálalo pronto' : o.grupo === 'Regalos' ? null : o.tendencia > 0.01 ? 'Puede ganar valor' : o.tendencia < -0.02 ? 'Pierde valor' : 'Mantiene el valor');
+  const tienes = (o: FichaObjeto) => { const n = mundo.datos.bienes.objetos.filter((x) => x.ficha === o.id).length; return n > 1 ? `Ya tienes ${n}` : n ? 'Ya tienes uno igual' : null; };
   return (
     <>
       {!yo.fallecimiento && (edadDe(mundo, yo) < 14 ? <p className="tranquilo">Podrás ir de compras por tu cuenta a partir de los 14 años.</p> : (
@@ -109,10 +121,10 @@ export function Compras({ mundo, alCambiar }: Props) {
           <h2>De compras</h2>
           <div className="fichas" role="group" aria-label="Tipo de tienda">{[...(GRUPOS_OBJETO as [Tienda, string][]), ...VEHICULOS].map(([g, nombre]) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{nombre}</button>)}</div>
           {grupo === 'Accesorios' && <div className="fichas menores" role="group" aria-label="Tipo de accesorio">{CLASES_ACCESORIO.map(([c, nombre]) => <button key={c} aria-pressed={clase === c} onClick={() => setClase(c)}>{nombre}</button>)}</div>}
-          {!medio && <><ul className="listado">
-            {lista.map((o) => <Fila key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
+          {!medio && <><ul className="listado escaparate">
+            {lista.map((o) => <Producto key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o), tienes(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
           </ul>
-          <p className="tranquilo antes">{grupo === 'Accesorios' ? 'La joyería cambia sus piezas cada año. ' : ''}Lo que compres se guarda en «Patrimonio». Con los años se desgasta: cuídalo desde allí. Al revenderlo te darán menos de lo que vale.</p></>}
+          <p className="tranquilo antes">Cada año hay cosas distintas, y puedes comprar más de una igual. Lo que compres se guarda en «Patrimonio». Con los años se desgasta: cuídalo desde allí. Al revenderlo te darán menos de lo que vale.</p></>}
         </section>
       ))}
       {medio && <TiendaVehiculos key={medio} mundo={mundo} alCambiar={alCambiar} medio={medio} />}

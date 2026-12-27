@@ -11,9 +11,7 @@ import { deudaTotal, loQueTienes, patrimonioNeto } from '../../sistemas/dinero';
 import { enMoneda } from '../../sistemas/textos';
 import { antiguedad, describirCasa, valorCasa } from '../../sistemas/viviendas';
 import { Dialogo } from '../Dialogo';
-import { fachada } from '../escenas/casas';
-import { Dibujo } from '../escenas/Escenario';
-import { BULTO } from '../escenas/realce';
+import { CasaEntera } from '../escenas/CasaEntera';
 import { DibujoVehiculo } from '../escenas/Vehiculo';
 import { DibujoPieza } from '../escenas/Sala';
 import { AccionesObjeto, Articulo, conMarca, deDonde } from './actividades/Compras';
@@ -31,7 +29,7 @@ export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mu
   const enlace = (texto: string, p: SitioDinero) => <button className="boton principal" onClick={() => alDinero(p)}>{texto}</button>;
   const grupos: [string, Cosa[]][] = [
     ['Casas', viviendas.tuyas.map((v) => ({
-      clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <Dibujo clase="casa-dibujo" vista="0 0 320 200" corte="xMidYMax slice" s={fachada(v)} bulto={BULTO.casa} />,
+      clave: `casa${v.id}`, nombre: describirCasa(v), valor: valorCasa(mundo, v), dibujo: <CasaEntera de={v} />,
       detalle: `En ${ciudadPorId(v.ciudadId).nombre}. ${v.uso === 'hogar' ? 'Vives en ella' : v.uso === 'alquilada' ? 'La tienes alquilada' : 'Está vacía'}. ${antiguedad(mundo, v)}. ${v.heredada ? 'La heredaste' : 'Es tuya'} desde ${v.desde}.`, estado: v.estado, acciones: enlace('Alquilar, reformar o vender', 'casa'),
     }))],
     ...([['tierra', 'Vehículos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']] as const).map(([medio, nombre]): [string, Cosa[]] => [nombre, bienes.vehiculos.filter((v) => medioDe(v.modelo) === medio).map((v) => ({

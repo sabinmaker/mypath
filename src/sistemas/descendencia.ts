@@ -7,7 +7,12 @@ import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { caracterDe, tieneRasgo } from './caracter';
 import { lineasAutonomo } from './autonomo';
 import { conviviente } from './dinero';
-import { atrae, fertilidad, madreBiologica, tenerHijo } from './familias';
+import { azarDe } from './aparte';
+import { sinNombrar } from './apellidos';
+import { INTENTOS } from '../datos/fertilidad';
+import { vecesHecho } from './energia';
+import { atrae, madreBiologica, tenerHijo } from './familias';
+import { probabilidadIntento } from './fertilidad';
 import { graveDe } from './enfermedades';
 import { aqui, leyesDe, renta } from './lugar';
 import { elOtro, gemeloDe, hijosDe, parejaActual } from './parentesco';
@@ -28,7 +33,7 @@ declare module '../motor/tipos' {
   interface DatosSistemas {
     /** Los hijos que vienen, con quién viven y cómo los estás criando. */
     descendencia: {
-      embarazo: { madre: string; /** La otra persona, que no eres tú. */ otro: string; desde: number; buscado: boolean; plan: PlanBebe } | null;
+      embarazo: { madre: string; /** La otra persona, que no eres tú. Sin nadie, lo tienes por tu cuenta. */ otro: string | null; desde: number; buscado: boolean; plan: PlanBebe; /** Con reproducción asistida. `donante`: de quién es la sangre. */ clinica?: { donante?: string } } | null;
       adopcion: { edad: EdadAdopcion; fase: 'evaluacion' | 'espera'; con: string | null; listo: number } | null;
       /** Año desde el que puedes volver a pedir una adopción. */
       reintento: number;
@@ -38,6 +43,7 @@ declare module '../motor/tipos' {
     };
   }
   interface Eventos {
+    'descendencia.llega': { madre: string; otro: string | null; donante?: string };
     'adopcion.solicitar': { edad: EdadAdopcion };
     'adopcion.cancelar': Record<string, never>;
     /** Lo que puede traer una noche con alguien: un embarazo o una infección, según os cuidéis. */
@@ -144,13 +150,13 @@ function preguntar(ctx: Contexto, otro: Persona, mia: boolean, pareja: boolean) 
   });
 }
 
-function anunciar(ctx: Contexto, madre: Persona, otro: Persona, buscado: boolean) {
+function anunciar(ctx: Contexto, madre: Persona, otro: Persona, buscado: boolean, clinica?: { donante?: string }) {
   const { mundo, azar } = ctx, yo = protagonista(mundo), mia = madre.id === yo.id, pareja = esMiPareja(mundo, otro.id), v = vinculoCon(mundo, otro.id)!;
-  datos(mundo).embarazo = { madre: madre.id, otro: otro.id, desde: mundo.anio, buscado, plan: pareja ? 'juntos' : 'aparte' };
+  datos(mundo).embarazo = { madre: madre.id, otro: otro.id, desde: mundo.anio, buscado, plan: pareja ? 'juntos' : 'aparte', ...(clinica && { clinica }) };
   const nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'familia', personas: [otro.id] }); ctx.emitir('persona.efecto', { personaId: yo.id, felicidad }); };
   if (buscado) {
     ctx.emitir('persona.efecto', { personaId: otro.id, felicidad: 12 });
-    return nota(mia ? 'Estás embarazada. {persona} y tú lleváis toda la noche haciendo cuentas con los dedos.' : '{persona} está embarazada. Lleváis toda la noche haciendo cuentas con los dedos.', 12), mia ? preguntar(ctx, otro, mia, pareja) : undefined;
+    return nota(mia ? 'Estás embarazada. {persona} y tú lleváis toda la noche haciendo cuentas con los dedos.' : '{persona} está embarazada. Lleváis toda la noche haciendo cuentas con los dedos.', 12), mia && !clinica ? preguntar(ctx, otro, mia, pareja) : undefined;
   }
   const contento = azar.ocurre(quiereMasHijos(mundo, otro.id) ? 0.75 : 0.25);
   ctx.emitir('vinculo.cambia', { personaId: otro.id, cercania: contento ? 5 : -8 });
@@ -173,9 +179,20 @@ export const PERDIDA = { madre: -18, padre: -13 };
 /** Puede pasarle a cualquiera; la edad y la mala salud lo hacen más probable. */
 export const riesgoPerdida = (edad: number, salud: number) => (edad >= 42 ? 0.3 : edad >= 37 ? 0.18 : 0.1) + Math.max(0, 50 - salud) / 250;
 
+/** Cuando has decidido tenerlo por tu cuenta, con un donante. */
+function nacerSinPareja(ctx: Contexto, clinica: { donante?: string } | undefined) {
+  const { mundo, azar } = ctx, yo = protagonista(mundo);
+  if (azar.ocurre(conSuerte(mundo, riesgoPerdida(edadDe(mundo, yo), mundo.datos.salud[yo.id]?.valor ?? 70), -0.1))) {
+    ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: PERDIDA.madre, salud: -3 });
+    return ctx.emitir('diario.anotar', { texto: 'El embarazo se ha interrumpido de forma espontánea. Has vuelto a casa y has cerrado la puerta con cuidado.', importante: true, tipo: 'familia' });
+  }
+  ctx.emitir('persona.efecto', { personaId: yo.id, salud: azar.ocurre(0.07) ? -7 : -1.5 });
+  tenerHijo(ctx, yo, null, false, clinica ?? { donante: yo.id });
+}
 function nacer(ctx: Contexto) {
-  const { mundo, azar } = ctx, d = datos(mundo), e = d.embarazo!, yo = protagonista(mundo), otro = mundo.personas[e.otro], madre = mundo.personas[e.madre];
+  const { mundo, azar } = ctx, d = datos(mundo), e = d.embarazo!, yo = protagonista(mundo), otro = e.otro ? mundo.personas[e.otro] : undefined, madre = mundo.personas[e.madre];
   d.embarazo = null;
+  if (!e.otro) return nacerSinPareja(ctx, e.clinica);
   if (!otro || !madre || madre.fallecimiento) return;
   const edad = edadDe(mundo, madre), mia = madre.id === yo.id, pareja = esMiPareja(mundo, otro.id) && vivo(otro);
   if (azar.ocurre(conSuerte(mundo, riesgoPerdida(edad, mundo.datos.salud[madre.id]?.valor ?? 70), -0.1))) {
@@ -192,9 +209,10 @@ function nacer(ctx: Contexto) {
     ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -7 });
     return ctx.emitir('diario.anotar', { texto: 'Has dado a luz y otra familia ha podido, por fin, estrenar la cuna. Piensas en ello más de lo que dices.', importante: true, tipo: 'familia' });
   }
-  const [a, b] = !pareja && !mia ? [otro, yo] : [yo, otro], h = tenerHijo(ctx, a, b);
+  const [a, b] = !pareja && !mia ? [otro, yo] : [yo, otro], h = tenerHijo(ctx, a, b, false, e.clinica);
   if (pareja) return;
   for (const x of [h, gemeloDe(mundo, h.id)]) if (x) d.custodia[x.id] = e.plan === 'lejos' ? 'otro' : lejosDeTi(mundo, otro.id) || otro.fallecimiento ? (mia ? 'tu' : 'otro') : mia ? 'tu' : 'compartida';
+  if (e.plan === 'lejos') for (const x of [h, gemeloDe(mundo, h.id)]) if (x) sinNombrar(mundo, x.id);
   if (e.plan === 'lejos') for (const x of [h, gemeloDe(mundo, h.id)]) if (x) ctx.emitir('vinculo.cambia', { personaId: x.id, cercania: -28, suceso: true });
   // Un hijo fuera de la pareja no se puede esconder.
   descubrirAventura(ctx, otro.id, `{persona} se ha enterado de que has tenido un hijo con ${otro.nombre}.`);
@@ -319,14 +337,17 @@ export const descendencia: Sistema = {
       const nota = (texto: string, felicidad: number, menor = true) => { ctx.emitir('diario.anotar', { texto, tipo: 'amor', personas: [id], menor }); if (felicidad) ctx.emitir('persona.efecto', { personaId: yo.id, felicidad }); };
       if (paso === 'custodia') return pedirCustodia(ctx, [otro], suOtro(mundo, otro)!);
       if (paso !== 'intimidad' && paso !== 'intimidadSin' && paso !== 'hijo') return;
-      const madre = madreBiologica(yo, otro), fertil = madre && !datos(mundo).embarazo && edadDe(mundo, madre) <= 46 ? fertilidad(edadDe(mundo, madre)) : 0;
+      const madre = madreBiologica(yo, otro);
       if (paso === 'hijo') {
-        if (!quiereMasHijos(mundo, id) && !azar.ocurre(limitar(0.35 + (v.cercania - 50) / 120, 0.1, 0.8))) {
+        // Lo que piensa no cambia de un mes a otro: en todo el año responde lo mismo.
+        if (!quiereMasHijos(mundo, id) && !azarDe(mundo, `otro-hijo:${id}`).ocurre(limitar(0.35 + (v.cercania - 50) / 120, 0.1, 0.8))) {
+          mundo.datos.energia.veces[`con:${id}:hijo`] = INTENTOS;
           ctx.emitir('vinculo.cambia', { personaId: id, cercania: -3 });
           return nota('Le has propuesto a {persona} tener un hijo. No lo ve claro, y prefiere que no lo busquéis.', -4, false);
         }
-        if (madre && azar.ocurre(fertil)) return anunciar(ctx, madre, otro, true);
-        return nota('{persona} y tú habéis buscado un hijo este año. De momento, no ha llegado.', -4, false);
+        if (madre && azar.ocurre(conSuerte(mundo, probabilidadIntento(mundo, id, 'buscando')))) return anunciar(ctx, madre, otro, true);
+        const quedan = INTENTOS - vecesHecho(mundo, `con:${id}:hijo`);
+        return nota(`{persona} y tú habéis buscado un hijo. De momento, no ha llegado.${quedan > 0 ? ' Podéis volver a intentarlo este año.' : ' Habrá que esperar al año que viene.'}`, -1.5, false);
       }
       // Siempre es cosa de los dos: la otra persona puede decir que no.
       const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : atrae(mundo, id, yo) ? limitar(0.02 + v.quimica / 220 + (v.cercania - 40) / 200, 0.03, 0.7) : 0;
@@ -343,10 +364,19 @@ export const descendencia: Sistema = {
 
     /** Lo que puede traer una noche. */
     'intimidad.riesgo'(ctx, { con: id, sin }) {
-      const { mundo, azar } = ctx, yo = protagonista(mundo), otro = persona(mundo, id), pareja = esMiPareja(mundo, id), madre = madreBiologica(yo, otro), fertil = madre && !datos(mundo).embarazo && edadDe(mundo, madre) <= 46 ? fertilidad(edadDe(mundo, madre)) : 0;
+      const { mundo, azar } = ctx, yo = protagonista(mundo), otro = persona(mundo, id), pareja = esMiPareja(mundo, id), madre = madreBiologica(yo, otro);
       const nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, tipo: 'amor', personas: [id], menor: false }); ctx.emitir('persona.efecto', { personaId: yo.id, felicidad }); };
       if (sin && !pareja && azar.ocurre(0.07)) { ctx.emitir('persona.efecto', { personaId: yo.id, salud: -3 }); nota('Un análisis ha confirmado una infección de transmisión sexual. Con tratamiento, se ha quedado en un susto.', -5); }
-      if (madre && azar.ocurre(fertil * (sin ? 0.35 : 0.012))) anunciar(ctx, madre, otro, false);
+      if (madre && azar.ocurre(probabilidadIntento(mundo, id, sin ? 'sin' : 'con'))) anunciar(ctx, madre, otro, false);
+    },
+
+    /** Una clínica de fertilidad lo ha conseguido. */
+    'descendencia.llega'(ctx, { madre, otro, donante }) {
+      const { mundo } = ctx, clinica = donante ? { donante } : {};
+      if (otro) return anunciar(ctx, persona(mundo, madre), persona(mundo, otro), true, clinica);
+      datos(mundo).embarazo = { madre, otro: null, desde: mundo.anio, buscado: true, plan: 'juntos', clinica };
+      ctx.emitir('persona.efecto', { personaId: madre, felicidad: 12 });
+      ctx.emitir('diario.anotar', { texto: 'Estás embarazada. Lo has leído tres veces antes de llamar a nadie.', importante: true, tipo: 'familia' });
     },
 
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
@@ -363,8 +393,8 @@ export const descendencia: Sistema = {
         ctx.emitir('vinculo.cambia', { personaId: resto, cercania: opcionId === 'si' ? 10 : -13, suceso: true });
         return ctx.emitir('diario.anotar', { texto: opcionId === 'si' ? '{persona} se ha venido a vivir contigo, con la mochila y la mitad de los cables de la otra casa.' : 'Le has dicho a {persona} que mejor siga como está. No ha preguntado por qué.', importante: true, tipo: 'familia', personas: [resto] });
       }
-      const e = d.embarazo;
-      if (!e) return;
+      const e = d.embarazo as (typeof d.embarazo & { otro: string }) | null;
+      if (!e?.otro) return;
       const pareja = parejaActual(mundo, yo), v = vinculoCon(mundo, e.otro);
       if (opcionId !== 'no') e.plan = opcionId as PlanBebe;
       const nota = (texto: string) => ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'familia', personas: [e.otro] });

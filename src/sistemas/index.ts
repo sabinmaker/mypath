@@ -15,7 +15,7 @@ import type { Objetivo, Rutina } from '../datos/justicia';
 import type { Precios, Reparto } from '../datos/negocios';
 import type { Carnet, Seguro } from '../datos/vehiculos';
 import type { CuidadoObjeto, CuidadoVehiculo } from '../datos/cuidados';
-import type { Reforma } from '../datos/viviendas';
+import type { Mejora, Reforma } from '../datos/viviendas';
 import { bienes } from './bienes';
 import { empresas } from './empresas';
 import { plantilla } from './plantilla';
@@ -35,6 +35,8 @@ import { celebraciones } from './celebraciones';
 import { hijos } from './hijos';
 import { rivales } from './rivales';
 import { anfitrion } from './anfitrion';
+import { interior } from './interior';
+import type { Calidad, Cuarto, Estilo as Decoracion, Libre } from '../datos/interior';
 import { invitar } from './invitar';
 import { podcast } from './podcast';
 import type { Comida, FiestaCasa } from '../datos/anfitrion';
@@ -137,11 +139,14 @@ import { obras } from './obras';
 import { armario } from './armario';
 import { campus } from './campus';
 import { identidad } from './identidad';
+import { apellidos } from './apellidos';
+import { fertilidad } from './fertilidad';
+import type { Asistida, Mejora as MejoraFertil } from '../datos/fertilidad';
 import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -175,6 +180,14 @@ export const retirarsePuja = (mundo: Mundo): Mundo => motor.enviar(mundo, 'colec
 export const tasarPieza = (mundo: Mundo, que: { lote?: number; pieza?: number }): Mundo => motor.enviar(mundo, 'coleccion.tasar', que);
 export const venderPieza = (mundo: Mundo, pieza: number, via: ViaVenta): Mundo => motor.enviar(mundo, 'coleccion.vender', { pieza, via });
 export const exponerColeccion = (mundo: Mundo): Mundo => motor.enviar(mundo, 'coleccion.exponer', {});
+export const nombrarHijo = (mundo: Mundo, id: string, nombre: string, apellidos: string): Mundo => motor.enviar(mundo, 'hijo.nombrar', { id, nombre, apellidos });
+export const pruebaFertilidad = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'fertilidad.prueba', { personaId });
+export const mejorarFertilidad = (mundo: Mundo, como: MejoraFertil): Mundo => motor.enviar(mundo, 'fertilidad.mejorar', { como });
+export const ponerseLarga = (mundo: Mundo, poner: boolean): Mundo => motor.enviar(mundo, 'fertilidad.larga', { poner });
+export const congelar = (mundo: Mundo): Mundo => motor.enviar(mundo, 'fertilidad.congelar', {});
+export const operarseFertilidad = (mundo: Mundo): Mundo => motor.enviar(mundo, 'fertilidad.operar', {});
+export const revertirOperacion = (mundo: Mundo): Mundo => motor.enviar(mundo, 'fertilidad.revertir', {});
+export const probarAsistida = (mundo: Mundo, tipo: Asistida, donante: boolean, congelado: boolean): Mundo => motor.enviar(mundo, 'fertilidad.asistida', { tipo, donante, congelado });
 export const irACasting = (mundo: Mundo, tipo: TipoConcurso): Mundo => motor.enviar(mundo, 'concurso.casting', { tipo });
 export const responderConcurso = (mundo: Mundo, opcion: number): Mundo => motor.enviar(mundo, 'concurso.responder', { opcion });
 export const pedirAyuda = (mundo: Mundo, cual: 'mitad' | 'publico'): Mundo => motor.enviar(mundo, 'concurso.ayuda', { cual });
@@ -318,6 +331,13 @@ export const pedirNacionalidad = (mundo: Mundo, paisId: string, via: ViaNacional
 export const estudiarIdioma = (mundo: Mundo, idioma: string): Mundo => motor.enviar(mundo, 'residencia.idioma', { idioma });
 
 export const comprarCasa = (mundo: Mundo, compra: Compra): Mundo => motor.enviar(mundo, 'vivienda.comprar', compra);
+/** Tu casa por dentro: lo que haces en cada habitación, cómo la pones y quién vive en ella. */
+export const hacerEnCasa = (mundo: Mundo, accion: string, personaId?: string): Mundo => motor.enviar(mundo, 'hogar.hacer', { accion, ...(personaId && { personaId }) });
+export const decorarCuarto = (mundo: Mundo, cuarto: Cuarto, estilo: Decoracion): Mundo => motor.enviar(mundo, 'hogar.decorar', { cuarto, estilo });
+export const cambiarMuebles = (mundo: Mundo, calidad: Calidad): Mundo => motor.enviar(mundo, 'hogar.amueblar', { calidad });
+export const montarCuarto = (mundo: Mundo, que: Libre, quita?: Libre): Mundo => motor.enviar(mundo, 'hogar.cuarto', { que, ...(quita && { quita }) });
+export const acogerEnCasa = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'hogar.acoger', { personaId });
+export const despedirHuesped = (mundo: Mundo): Mundo => motor.enviar(mundo, 'hogar.despedir', {});
 export const darFiesta = (mundo: Mundo, tipo: FiestaCasa, comida: Comida, invitados: string[]): Mundo => motor.enviar(mundo, 'fiesta.dar', { tipo, comida, invitados });
 /** El trabajo de bailarín o bailarina exótica: presentarse, elegir nombre artístico y lo que se hace en la sala. */
 export const probarEspectaculo = (mundo: Mundo): Mundo => motor.enviar(mundo, 'espectaculo.probar', {});
@@ -335,6 +355,7 @@ export const comprarSinPreguntar = (mundo: Mundo, compra: Compra): Mundo => {
 };
 export const venderCasa = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.vender', { id });
 export const reformarCasa = (mundo: Mundo, id: number, reforma: Reforma): Mundo => motor.enviar(mundo, 'vivienda.reformar', { id, reforma });
+export const mejorarCasa = (mundo: Mundo, id: number, mejora: Mejora): Mundo => motor.enviar(mundo, 'vivienda.mejorar', { id, mejora });
 export const alquilarCasa = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'vivienda.alquilar', { ofertaId });
 export const usarCasa = (mundo: Mundo, id: number, uso: Uso, renta?: number): Mundo => motor.enviar(mundo, 'vivienda.usar', { id, uso, ...(renta !== undefined && { renta }) });
 export const cambiarRenta = (mundo: Mundo, id: number, renta: number): Mundo => motor.enviar(mundo, 'vivienda.renta', { id, renta });

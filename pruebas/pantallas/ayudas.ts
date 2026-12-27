@@ -23,9 +23,18 @@ export async function nacer(p: Page) {
   await p.getByRole('button', { name: 'Vida al azar' }).click();
 }
 
+/** Contesta lo primero que se pueda a lo que hay que decidir, y cierra el cuadro de lo que ha pasado. */
+export async function responder(p: Page) {
+  const luego = p.getByRole('button', { name: 'Decidir ahora' });
+  if (await luego.count()) await luego.click();
+  if (await decision(p).count()) await decision(p).locator('.caminos button:enabled').first().click();
+  await cerrarCuadros(p);
+}
+
 /** Avanza un año, resolviendo antes la decisión pendiente si la hay. */
 export async function unAnio(p: Page) {
-  while (await envejecer(p).isDisabled()) await decision(p).locator('button:enabled').first().click();
+  await cerrarCuadros(p);
+  while (await envejecer(p).isDisabled()) await responder(p);
   await envejecer(p).click();
 }
 
@@ -33,7 +42,7 @@ export async function unAnio(p: Page) {
 export async function cerrarCuadros(p: Page) {
   await p.evaluate(async () => {
     for (let i = 0; i < 12; i++) {
-      const b = document.querySelector<HTMLButtonElement>('dialog.cuadro .boton');
+      const b = document.querySelector<HTMLButtonElement>('dialog.cuadro:not(.decidir) .boton.principal');
       if (!b) return;
       b.click();
       await new Promise((si) => requestAnimationFrame(si));
@@ -43,11 +52,13 @@ export async function cerrarCuadros(p: Page) {
 
 /** Resuelve lo que haya podido surgir haciendo algo. */
 export async function libre(p: Page) {
-  for (let i = 0; i < 12 && (await decision(p).count()); i++) await decision(p).locator('button:enabled').first().click();
+  await cerrarCuadros(p);
+  for (let i = 0; i < 12 && (await decision(p).count()); i++) await responder(p);
 }
 
 export async function hastaDecision(p: Page) {
-  while (!(await decision(p).count())) await envejecer(p).click();
+  await cerrarCuadros(p);
+  while (!(await decision(p).count())) { await envejecer(p).click(); await cerrarCuadros(p); }
 }
 
 export async function hastaElFinal(p: Page) {
@@ -78,7 +89,9 @@ const SITIOS: Record<string, [RegExp, string?]> = {
 };
 /** Va a un apartado: primero al sitio del menú y después, si hace falta, a lo de dentro. */
 export async function ir(p: Page, nombre: keyof typeof SITIOS) {
-  const [sitio, dentro] = SITIOS[nombre]!;
+  const [sitio, dentro] = SITIOS[nombre]!, luego = p.getByRole('button', { name: 'Decidir luego' });
+  await cerrarCuadros(p);
+  if (await luego.count()) await luego.click();
   await p.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: sitio }).click();
   if (nombre === 'Redes sociales') await p.locator('nav.dentro').getByRole('button', { name: 'Redes sociales', exact: true }).click();
   if (nombre === 'Salud') await p.locator('main').getByRole('button', { name: /^Hospital/ }).first().click();
