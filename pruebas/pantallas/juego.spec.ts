@@ -1114,6 +1114,9 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await page.getByRole('button', { name: /^Publicar vídeo/ }).click();
   await expect(page.locator('.resultado-red')).toContainText('Visualizaciones');
   await expect(page.locator('.resultado-red')).not.toContainText('Has ganado');
+  await expect(page.getByText('TikTok no paga nada por publicar')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Promociones' })).toBeVisible();
+  await expect(page.getByText('Este año se lleva')).toHaveCount(0);
   await libre(page);
 
   // La cuenta con ingresos cobra en el momento.
@@ -2195,6 +2198,22 @@ test('tus padres os llevan de viaje, y sale en un cuadro', async ({ page }, info
   await expect(page.getByRole('dialog').getByText('Viaje a Roma')).toBeVisible();
   await page.waitForTimeout(700);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-044-5-cuadro.png` });
+});
+
+test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red', async ({ page }, info) => {
+  await page.removeLocatorHandler(page.locator('dialog.cuadro'));
+  await abrirCon(page, 'con-cosas', (m) => { m.datos.redes.cuentas = []; m.datos.popularidad.de[m.protagonistaId] = 100; m.datos.reputacion.valor = 70; m.datos.sucesos.pendiente = null; });
+  await ir(page, 'Redes sociales');
+  await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'TikTok' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  const aceptar = page.getByRole('button', { name: /^Aceptar la promoción de/ });
+  await expect(aceptar.first()).toBeEnabled();
+  await aceptar.first().click();
+  await expect(page.locator('.resultado-red')).toContainText('Promoción publicada');
+  await expect(page.locator('.resultado-red')).toContainText('Has ganado');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-052-promo.png`, fullPage: true });
+  await sinDesbordes(page);
 });
 
 test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page }, info) => {

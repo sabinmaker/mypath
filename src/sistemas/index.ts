@@ -361,6 +361,7 @@ export const volverCuenta = (mundo: Mundo, red: Red): Mundo => motor.enviar(mund
 /** Comprar seguidores falsos. */
 export const comprarBots = (mundo: Mundo, red: Red, cantidad: number): Mundo => motor.enviar(mundo, 'redes.bots', { red, cantidad });
 export const publicar = (mundo: Mundo, red: Red, formato: FormatoId, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.publicar', { red, formato, tema, titulo });
+export const promocionar = (mundo: Mundo, red: Red, oferta: number): Mundo => motor.enviar(mundo, 'redes.promo', { red, oferta });
 export const pedirVerificacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.verificar', { red });
 export const colaborar = (mundo: Mundo, red: Red, con: string | number, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.colaborar', { red, con, tema, titulo });
 export const jugarLoteria = (mundo: Mundo, boletos: number): Mundo => motor.enviar(mundo, 'loteria.jugar', { boletos });

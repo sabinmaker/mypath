@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { BOTS, COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirVerificacion, publicar, volverCuenta } from '../../sistemas';
+import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
 import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
-import { audienciaDe, costeBots, creadoresConocidos, cuentaDe, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPublicar, motivoNoVerificar, motivoUsuario, probabilidadColaborar, requisitosPublicar, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
+import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
@@ -70,6 +70,7 @@ function cifrasDe(mundo: Mundo, red: Red, p: Publicacion): [string, string][] {
   lista.push([`${publico[0]!.toUpperCase()}${publico.slice(1)} nuevos`, `+${cifra(p.llegan)}`]);
   if (p.sevan) lista.push(['Se han ido', `−${cifra(p.sevan)}`]);
   if (p.pago !== undefined) lista.push(['Suscriptores de pago', `+${cifra(p.pago)}`]);
+  if (p.promo) lista.push([`De ${p.marca}`, enMoneda(mundo, p.promo)]);
   if (p.ingresos) lista.push(['Has ganado', enMoneda(mundo, p.ingresos)]);
   return lista;
 }
@@ -78,7 +79,7 @@ function Resultado({ mundo, red, p }: { mundo: Mundo; red: Red; p: Publicacion }
   const f = formatoDe(red, p.formato);
   return (
     <section className="resultado-red" aria-live="polite">
-      <h3>{p.viral ? 'Se ha hecho viral' : p.polemica ? 'Se ha liado' : p.con ? `Lo tuyo con ${p.con}` : p.sevan > p.llegan ? 'No ha funcionado' : 'Publicado'}</h3>
+      <h3>{p.viral ? 'Se ha hecho viral' : p.polemica ? 'Se ha liado' : p.con ? `Lo tuyo con ${p.con}` : p.marca ? 'Promoción publicada' : p.sevan > p.llegan ? 'No ha funcionado' : 'Publicado'}</h3>
       <p>{f.titulo ? `«${p.titulo}»` : `${f.nombre} de ${TEMAS[p.tema].nombre.toLowerCase()}`}</p>
       <dl>{cifrasDe(mundo, red, p).map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>
     </section>
@@ -108,8 +109,24 @@ function Bots({ mundo, cuenta: c, alCambiar }: { mundo: Mundo; cuenta: Cuenta; a
   );
 }
 
+/** Lo que pagan las marcas por salir en tu cuenta. */
+function Promociones({ mundo, cuenta: c, alCambiar }: { mundo: Mundo; cuenta: Cuenta; alCambiar: (mundo: Mundo) => void }) {
+  const ofertas = ofertasDe(mundo, c), { publico } = FICHAS_RED[c.red], menor = edadDe(mundo, protagonista(mundo)) < 18;
+  return (
+    <section>
+      <h2>Promociones</h2>
+      <p className="tranquilo">{menor ? 'Podrás hacerlas a los 18 años.' : ofertas.length ? 'Marcas que este año te pagan por anunciarlas. Se cobra al momento, pero si haces muchas o no van contigo, hay quien deja de seguirte.' : c.seguidores < SEGUIDORES_PROMO ? `Las marcas se fijan en ti a partir de ${cifra(SEGUIDORES_PROMO)} ${publico}.` : 'Este año ninguna marca quiere salir en tu cuenta. Cuentan los seguidores de verdad y tu reputación.'}</p>
+      {!menor && ofertas.length > 0 && <ul className="listado">
+        {ofertas.map((o) => { const motivo = motivoNoPromo(mundo, c.red, o.id); return (
+          <li key={o.id}><span><strong>{o.marca}</strong><small>{motivo ?? `${TEMAS[o.tema].nombre}. ${o.choca ? 'No va mucho contigo' : 'Pega con lo que haces'}`}</small></span><span className="cifra"><b>{enMoneda(mundo, o.pago)}</b></span><button className="boton" disabled={!!motivo} onClick={() => alCambiar(promocionar(mundo, c.red, o.id))} aria-label={`Aceptar la promoción de ${o.marca}`}>Aceptar</button></li>
+        ); })}
+      </ul>}
+    </section>
+  );
+}
+
 function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cuenta: Cuenta }) {
-  const { red } = c, f = FICHAS_RED[red], { tendencias, disponibles, creadores } = mundo.datos.redes;
+  const { red } = c, f = FICHAS_RED[red], { disponibles, creadores } = mundo.datos.redes;
   const [formato, setFormato] = useState<FormatoId>(f.formatos.at(-1)!.id), [tema, setTema] = useState<Tema>(c.publicaciones[0]?.tema ?? f.temas[0]!);
   const [titulo, setTitulo] = useState(''), [editando, setEditando] = useState(false), [dejando, setDejando] = useState(false);
   // Solo se enseña el resultado de lo último que se ha hecho.
@@ -118,11 +135,10 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
   const ficha = formatoDe(red, formato), motivo = motivoNoPublicar(mundo, red, formato), req = requisitosPublicar(mundo, red, formato), hechas = mundo.datos.energia.veces[req.clave] ?? 0;
   const noColabora = motivoNoColaborar(mundo, red), noCobra = faltaCobrar(mundo, c), noVerifica = c.verificada ? [] : faltaVerificar(mundo, c), motivoInsignia = motivoNoVerificar(mundo, red);
   const crece = c.seguidores - c.anio.empezo, anterior = c.historial.at(-1), antes = c.historial.at(-2);
-  const enModa = tendencias.filter((t, i) => f.temas.includes(t) && tendencias.indexOf(t) === i);
   const hacer = (nuevo: Mundo) => { setVisto(mundo.datos.diario.length); setAlEntrar(c.total.publicaciones); alCambiar(nuevo); };
   const conocidos = creadoresConocidos(mundo).sort((a, b) => creadores[b]!.seguidores - creadores[a]!.seguidores).slice(0, 6);
   const posibles = [...conocidos.map((id) => ({ con: id as string | number, x: creadores[id]!, nombre: persona(mundo, id).nombre })), ...disponibles.map((x, i) => ({ con: i as string | number, x, nombre: null }))];
-  const novedades = mundo.datos.diario.slice(visto).filter((e) => !/se ha hecho viral|publicado por primera vez/.test(e.texto));
+  const novedades = mundo.datos.diario.slice(visto).filter((e) => !/se ha hecho viral|publicado por primera vez|Has hecho una promoción/.test(e.texto));
   return (
     <>
       <section className="cuenta-red" style={{ borderColor: f.color }}>
@@ -158,15 +174,16 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
             <div>
               <h3>{red === 'youtube' || red === 'twitch' ? 'Categoría' : 'De qué va'}</h3>
               <div className="fichas" role="group" aria-label="Tema">{f.temas.map((t) => <button type="button" key={t} aria-pressed={t === tema} onClick={() => setTema(t)}>{TEMAS[t].nombre}</button>)}</div>
-              {enModa.length > 0 && <p className="tranquilo">Este año se lleva: {enModa.map((t) => TEMAS[t].nombre.toLowerCase()).join(' y ')}.</p>}
             </div>
             <div className="opciones publicar">
               <button className="boton principal" disabled={!!motivo}>{ficha.boton}</button>
-              <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${noCobra.length ? 'Esta cuenta todavía no gana dinero.' : 'Lo que ganes se te ingresa al momento.'}`}</p>
+              <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${!f.cobra ? `${f.nombre} no paga por publicar: aquí se gana con promociones.` : noCobra.length ? `${f.nombre} todavía no te paga.` : 'Lo que ganes se te ingresa al momento.'}`}</p>
             </div>
           </form>
         </section>
       )}
+
+      {!c.cerrada && !protagonista(mundo).fallecimiento && <Promociones mundo={mundo} cuenta={c} alCambiar={hacer} />}
 
       {!c.cerrada && (
         <section>
@@ -196,6 +213,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
           <div><dt>{red === 'twitch' ? 'Espectadores' : 'Visualizaciones'}</dt><dd>{cifra(c.anio.vistas)} este año<small>{cifra(c.total.vistas)} en total</small></dd></div>
           <div><dt>Ingresos</dt><dd>{enMoneda(mundo, c.anio.ingresos)} este año<small>{enMoneda(mundo, c.total.ingresos)} en total</small></dd></div>
           {!!c.vaiven && !c.baneada && <div><dt>Al pasar el año</dt><dd>{signo(c.vaiven)}<small>{c.vaiven > 0 ? 'La cuenta va en auge' : 'La cuenta va a menos'}</small></dd></div>}
+          <div><dt>Tu forma de ser</dt><dd>{describirTiron(tiron(mundo, red))}<small>Hace que crezcas más o menos deprisa aquí</small></dd></div>
           <div><dt>Crecimiento del año pasado</dt><dd>{anterior ? signo(anterior.seguidores - (antes?.seguidores ?? 0)) : 'Es tu primer año'}</dd></div>
         </dl>
         {c.historial.length > 0 && (
@@ -216,7 +234,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
       </section>
 
       <section className="requisitos-red">
-        <Requisitos titulo="Ganar dinero" bien="Esta cuenta gana dinero con cada publicación." faltan={noCobra} />
+        <div><Requisitos titulo="Ganar dinero" bien={cobra(mundo, c) ? `Ya cobras de ${f.nombre} con cada publicación.` : 'Aquí solo se gana con promociones.'} faltan={noCobra} /><p className="tranquilo">{f.paga}</p></div>
         <div>
           <Requisitos titulo="Verificación" bien={c.verificada ? `Verificada desde ${c.verificada}.` : 'Cumples lo que piden. Aun así, pueden decirte que no.'} faltan={noVerifica} />
           {!c.verificada && !noVerifica.length && <><button className="boton" disabled={!!motivoInsignia} onClick={() => hacer(pedirVerificacion(mundo, red))}>Pedir la verificación</button>{motivoInsignia && <p className="tranquilo">{motivoInsignia}</p>}</>}
@@ -271,7 +289,7 @@ export function Redes(props: Props) {
       {verPodcast ? <Podcast mundo={mundo} alCambiar={alCambiar} /> : cuenta && (!cuenta.baneada || motivoNoAbrir(mundo, red)) ? <TuCuenta key={red} {...props} cuenta={cuenta} /> : (
         <section key={red}>
           <h2>Abrir una cuenta en {f.nombre}</h2>
-          <p className="tranquilo">{f.detalle}</p>
+          <p className="tranquilo">{f.detalle} {f.paga}</p>
           <Datos mundo={mundo} red={red} boton="Crear cuenta" impide={motivoNoAbrir(mundo, red)} alEnviar={(usuario, nombre, foto) => alCambiar(abrirCuenta(mundo, red, usuario, nombre, foto))} />
         </section>
       )}

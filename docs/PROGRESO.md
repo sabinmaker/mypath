@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.52.0: la fama trae seguidores aunque no publiques, cada red paga a su manera, promociones de marcas, sin tendencias a la vista y seguidores según la forma de ser (D-243 a D-246).
 - 0.51.2: las redes sociales se abren solo desde su edificio en Actividades; sin pestaña arriba.
 - 0.51.1: nadie acaba en prisión por algo que no ha decidido, y cada detención dice de dónde viene. El menú dice solo «Este año»; el año queda en el título.
 - 0.51.0: idiomas más lentos y según su dificultad, y barra de estado en casas y vehículos, también al comprarlos; barra de dinero en cada persona.

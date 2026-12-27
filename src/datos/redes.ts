@@ -69,8 +69,16 @@ export interface FichaRed {
   color: string;
   formatos: FichaFormato[];
   temas: Tema[];
-  /** Lo que hace falta para empezar a cobrar. */
-  cobra: { seguidores: number; publicaciones: number; vistas?: number };
+  /** Lo que hace falta para que pague la propia red. Sin esto no paga nunca: solo se gana con promociones. */
+  cobra?: { seguidores: number; publicaciones: number; vistas?: number };
+  /** Cómo se gana dinero aquí, en una frase. */
+  paga: string;
+  /** Lo que paga una marca por cada mil seguidores, a precios de España. */
+  promo: number;
+  /** Cuánta gente te busca aquí si ya eres famoso por otra cosa: 1 es donde más. */
+  famosos: number;
+  /** Los rasgos que mejor encajan con esta red. */
+  encaja: string[];
   /** Lo mínimo para que estudien una verificación. Cumplirlo no la garantiza. */
   verifica: { popularidad: number; seguidores: number; anios: number; publicaciones: number };
   respuestas: 'Comentarios' | 'Respuestas';
@@ -83,41 +91,52 @@ export const FICHAS_RED: Record<Red, FichaRed> = {
     nombre: 'YouTube', publico: 'suscriptores', detalle: 'Vídeos largos. Cuesta arrancar, pero es donde mejor se paga.', color: '#ff0000', respuestas: 'Comentarios',
     formatos: [f('video', 'Vídeo', 'Publicar vídeo', [0.85, 1, 0.013, 1], 4, 0.06, 0.006, { titulo: true, vistas: true })],
     temas: ['entretenimiento', 'videojuegos', 'viajes', 'tecnologia', 'deportes', 'musica', 'humor', 'educacion', 'cocina', 'reacciones', 'vida', 'arte'],
-    cobra: { seguidores: 1000, publicaciones: 4, vistas: 10_000 }, verifica: { popularidad: 34, seguidores: 250_000, anios: 2, publicaciones: 14 },
+    cobra: { seguidores: 1000, publicaciones: 4, vistas: 50_000 }, paga: 'YouTube reparte contigo lo que cobra por los anuncios. Se paga por visualizaciones, y unos temas valen más que otros.', promo: 18, famosos: 0.35, encaja: ['paciente', 'curioso', 'trabajador', 'creativo'], verifica: { popularidad: 34, seguidores: 250_000, anios: 2, publicaciones: 14 },
   },
   twitch: {
     nombre: 'Twitch', publico: 'seguidores', detalle: 'Directos. Cuenta más la constancia que un golpe de suerte.', color: '#9146ff', respuestas: 'Comentarios',
-    formatos: [f('directo', 'Directo', 'Hacer un directo', [0.045, 0.028, 0.19, 0.6], 120, 0, 0)],
+    formatos: [f('directo', 'Directo', 'Hacer un directo', [0.045, 0.028, 0.19, 0.6], 500, 0, 0)],
     temas: ['videojuegos', 'entretenimiento', 'deportes', 'musica', 'tecnologia', 'cocina', 'vida'],
-    cobra: { seguidores: 500, publicaciones: 4 }, verifica: { popularidad: 30, seguidores: 80_000, anios: 2, publicaciones: 16 },
+    cobra: { seguidores: 50, publicaciones: 4 }, paga: 'Twitch te paga la mitad de cada suscripción y algo por los anuncios. Las visitas sueltas casi no dan dinero.', promo: 12, famosos: 0.1, encaja: ['extrovertido', 'sociable', 'competitivo', 'alegre'], verifica: { popularidad: 30, seguidores: 80_000, anios: 2, publicaciones: 16 },
   },
   instagram: {
     nombre: 'Instagram', publico: 'seguidores', detalle: 'Fotos, stories y reels. A las marcas les encanta.', color: '#d300c5', respuestas: 'Comentarios',
     formatos: [
-      f('foto', 'Fotografía', 'Publicar foto', [0.42, 0.4, 0.008, 0.4], 0.1, 0.13, 0.004),
-      f('story', 'Story', 'Subir story', [0.24, 0.05, 0.003, 0], 0.1, 0.03, 0.001, { vistas: true }),
-      f('reel', 'Reel', 'Publicar reel', [0.75, 1.3, 0.008, 1.4], 0.5, 0.07, 0.003, { vistas: true }),
+      f('foto', 'Fotografía', 'Publicar foto', [0.42, 0.4, 0.008, 0.4], 0, 0.13, 0.004),
+      f('story', 'Story', 'Subir story', [0.24, 0.05, 0.003, 0], 0, 0.03, 0.001, { vistas: true }),
+      f('reel', 'Reel', 'Publicar reel', [0.75, 1.3, 0.008, 1.4], 0, 0.07, 0.003, { vistas: true }),
     ],
-    temas: CASI_TODOS, cobra: { seguidores: 10_000, publicaciones: 8 }, verifica: { popularidad: 46, seguidores: 60_000, anios: 1, publicaciones: 12 },
+    temas: CASI_TODOS, paga: 'Instagram no paga por publicar. El dinero está en las promociones, y es donde más gastan las marcas.', promo: 10, famosos: 1, encaja: ['sociable', 'extrovertido', 'creativo', 'ambicioso'], verifica: { popularidad: 46, seguidores: 60_000, anios: 1, publicaciones: 12 },
   },
   tiktok: {
     nombre: 'TikTok', publico: 'seguidores', detalle: 'Vídeos cortos. Lo mismo te ven cien personas que un millón.', color: '#fe2c55', respuestas: 'Comentarios',
-    formatos: [f('corto', 'Vídeo corto', 'Publicar vídeo', [0.5, 1.7, 0.007, 2], 0.4, 0.1, 0.004, { vistas: true })],
-    temas: [...CASI_TODOS, 'reacciones'], cobra: { seguidores: 10_000, publicaciones: 6, vistas: 100_000 }, verifica: { popularidad: 42, seguidores: 150_000, anios: 1, publicaciones: 12 },
+    formatos: [f('corto', 'Vídeo corto', 'Publicar vídeo', [0.5, 1.7, 0.007, 2], 0, 0.1, 0.004, { vistas: true })],
+    temas: [...CASI_TODOS, 'reacciones'], paga: 'TikTok no paga nada por publicar, tengas las visitas que tengas. Aquí solo se gana con promociones.', promo: 7, famosos: 0.7, encaja: ['extrovertido', 'alegre', 'impulsivo', 'valiente'], verifica: { popularidad: 42, seguidores: 150_000, anios: 1, publicaciones: 12 },
   },
   x: {
     nombre: 'X', publico: 'seguidores', detalle: 'Mensajes cortos. Rápido, barato y con facilidad para liarla.', color: '#0f1419', respuestas: 'Respuestas',
-    formatos: [f('mensaje', 'Mensaje', 'Publicar mensaje', [0.35, 0.45, 0.005, 1.5], 0.3, 0.03, 0.004, { comparte: 0.007 })],
-    temas: ['opinion', 'humor', 'deportes', 'tecnologia', 'musica', 'videojuegos', 'vida'], cobra: { seguidores: 5000, publicaciones: 8 }, verifica: { popularidad: 38, seguidores: 25_000, anios: 1, publicaciones: 15 },
+    formatos: [f('mensaje', 'Mensaje', 'Publicar mensaje', [0.35, 0.45, 0.005, 1.5], 0.01, 0.03, 0.004, { comparte: 0.007 })],
+    temas: ['opinion', 'humor', 'deportes', 'tecnologia', 'musica', 'videojuegos', 'vida'], cobra: { seguidores: 500, publicaciones: 8, vistas: 5_000_000 }, paga: 'X reparte muy poco: unos euros por cada millón de visualizaciones, y pide muchísimas para empezar.', promo: 3, famosos: 0.45, encaja: ['impulsivo', 'valiente', 'curioso', 'pesimista'], verifica: { popularidad: 38, seguidores: 25_000, anios: 1, publicaciones: 15 },
   },
   facebook: {
     nombre: 'Facebook', publico: 'seguidores', detalle: 'Mensajes y fotos para gente que te conoce, y para la amiga de tu tía.', color: '#0866ff', respuestas: 'Comentarios',
     formatos: [
-      f('texto', 'Mensaje', 'Publicar mensaje', [0.22, 0.25, 0.005, 0.6], 0.5, 0.05, 0.01),
-      f('imagen', 'Fotografía', 'Publicar foto', [0.3, 0.32, 0.006, 0.6], 0.7, 0.08, 0.01),
+      f('texto', 'Mensaje', 'Publicar mensaje', [0.22, 0.25, 0.005, 0.6], 0.12, 0.05, 0.01),
+      f('imagen', 'Fotografía', 'Publicar foto', [0.3, 0.32, 0.006, 0.6], 0.18, 0.08, 0.01),
     ],
-    temas: ['vida', 'cocina', 'viajes', 'humor', 'opinion', 'deportes', 'arte'], cobra: { seguidores: 5000, publicaciones: 8 }, verifica: { popularidad: 44, seguidores: 30_000, anios: 2, publicaciones: 12 },
+    temas: ['vida', 'cocina', 'viajes', 'humor', 'opinion', 'deportes', 'arte'], cobra: { seguidores: 5000, publicaciones: 8 }, paga: 'Facebook paga por visualizaciones, bastante menos que YouTube.', promo: 4, famosos: 0.5, encaja: ['generoso', 'leal', 'sociable', 'tranquilo'], verifica: { popularidad: 44, seguidores: 30_000, anios: 2, publicaciones: 12 },
   },
+};
+/** Cuánto tira tu forma de ser del público, en cualquier red. */
+export const TIRON: Record<string, number> = {
+  extrovertido: 0.18, creativo: 0.15, sociable: 0.12, alegre: 0.1, valiente: 0.08, curioso: 0.08, trabajador: 0.08, generoso: 0.06, ambicioso: 0.06, optimista: 0.05, impulsivo: 0.04, competitivo: 0.04, paciente: 0.04, leal: 0.03, responsable: 0.03,
+  melancolico: -0.03, prudente: -0.04, egoista: -0.05, rencoroso: -0.05, pesimista: -0.06, desconfiado: -0.08, introvertido: -0.12, timido: -0.16, perezoso: -0.16,
+};
+/** Marcas inventadas que pagan promociones, por tema. */
+export const MARCAS_PROMO: Record<Tema, string[]> = {
+  videojuegos: ['Mandovivo', 'Sillón Nivel 9'], tecnologia: ['Cargalia', 'Auriculares Tímpano'], viajes: ['Maletas Rodalía', 'Vuelabarato Sur'], deportes: ['Zapatillas Trotín', 'Barritas Empuje'], musica: ['Guitarras Clavija', 'Altavoces Retumba'],
+  entretenimiento: ['Pizzas Medianoche', 'Refrescos Burbujón'], humor: ['Patatas Crujidón', 'Colchones Siestón'], educacion: ['Cuadernos Renglón', 'Academia Lince'], cocina: ['Sartenes Fogonia', 'Aceites Molienda'], reacciones: ['Palomitas Pof', 'Mantas Sofalia'],
+  vida: ['Cremas Alba Suave', 'Café Madruga'], arte: ['Pinturas Carmín Viejo', 'Marcos Esquina'], opinion: ['Libros Contraportada', 'Té Sobremesa'],
 };
 export const formatoDe = (red: Red, id: FormatoId): FichaFormato => {
   const x = FICHAS_RED[red].formatos.find((y) => y.id === id);

@@ -965,6 +965,18 @@ Por petición del usuario, tu personaje y cada persona tienen una barra «Dinero
 ### D-242. A prisión, solo por algo que decides
 Por petición del usuario: responder mal a un acontecimiento puede acabar en prisión; un viaje o algo que el personaje hace sin preguntar, no. Llevar la bolsa de un desconocido solo tiene consecuencias en el momento, nunca años después. La detención dice de qué acontecimiento viene. A quien no lo hizo casi siempre le absuelven, con cualquier abogado. Quien estuviera en prisión por aquella bolsa sale al año siguiente, sin antecedentes.
 
+### D-243. La fama trae seguidores
+Por petición del usuario: con cualquier fama (obras, deporte, trabajo), cada cuenta abierta se acerca cada año a los seguidores que le tocan por lo famoso que eres, aunque no publiques. Mientras la fama aguante, no pierde gente.
+
+### D-244. Cada red paga a su manera
+YouTube paga por anuncios; Twitch, sobre todo por suscripciones; Facebook, poco; X, casi nada y con muchos requisitos. TikTok e Instagram no pagan por publicar. En todas hay promociones de marcas inventadas desde 2.000 seguidores de verdad; las que no pegan contigo o se repiten hacen perder seguidores. El usuario pidió que TikTok no pague nada. Las cifras son aproximadas.
+
+### D-245. Lo que se lleva no se dice
+Ya no se enseña qué tema está de moda. Sigue ayudando, pero menos que antes.
+
+### D-246. Los seguidores dependen de tu forma de ser
+Cuentan los rasgos, el carisma y el trato con la gente, y cada red encaja mejor con unos rasgos. En las estadísticas se dice si encajas o no.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

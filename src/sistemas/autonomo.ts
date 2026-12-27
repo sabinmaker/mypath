@@ -12,7 +12,7 @@ import { tusTitulos } from './estudios';
 import { ciudadDe, oportunidades, renta } from './lugar';
 import { rachaParo } from './ocupaciones';
 import { porFama } from './popularidad';
-import { audienciaDe, cobra, cuentasActivas } from './redes';
+import { audienciaDe, cuentasActivas, daDinero } from './redes';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda, segunGenero } from './textos';
@@ -51,7 +51,7 @@ const CREADOR = 'creador';
 const agendaCreador = (mundo: Mundo) => limitar(10 + 10.5 * Math.log10(1 + audienciaDe(mundo).total), 4, 97);
 
 export function faltaPara(mundo: Mundo, p: Profesion): string | null {
-  if (p.id === CREADOR) return cuentasActivas(mundo).some((c) => cobra(mundo, c)) ? null : 'Necesitas una cuenta en redes que ya gane dinero';
+  if (p.id === CREADOR) return cuentasActivas(mundo).some((c) => daDinero(mundo, c)) ? null : 'Necesitas una cuenta en redes que ya gane dinero';
   const { titulos } = tusTitulos(mundo), { experiencia } = mundo.datos.trabajo, vale = p.titulos?.some((t) => titulos.includes(t)), anios = Math.max(0, ...p.oficios.map((o) => experiencia[o] ?? 0));
   if (p.titulos && !vale && !(p.seAprende && anios >= 2)) return p.seAprende ? 'Necesitas estudios de esto o dos años de oficio' : 'Te faltan los estudios';
   return !vale && anios < 2 && soltura(caracterDe(mundo, mundo.protagonistaId), p.habilidad) < p.nivel ? 'Todavía no se te da bastante bien' : null;

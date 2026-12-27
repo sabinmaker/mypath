@@ -4,11 +4,11 @@ import { FICHAS_RED, REDES, TEMAS, type Red } from '../../src/datos/redes';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import { protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
-import { abandonarCuenta, abrirCuenta, colaborar, decidir, editarCuenta, empezarPorTuCuenta, envejecer, motor, nuevaVida, pedirVerificacion, publicar, volverCuenta } from '../../src/sistemas';
+import { abandonarCuenta, abrirCuenta, colaborar, decidir, editarCuenta, empezarPorTuCuenta, envejecer, motor, nuevaVida, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../src/sistemas';
 import { motivoNoEmpezar, tuProfesion } from '../../src/sistemas/autonomo';
 import { profesionPorId } from '../../src/datos/autonomo';
 import { famaPorAudiencia, FAMOSO, popularidadDe } from '../../src/sistemas/popularidad';
-import { cobra, cuentaDe, faltaVerificar, motivoNoAbrir, motivoNoPublicar, motivoNoVerificar } from '../../src/sistemas/redes';
+import { cobra, cuentaDe, faltaVerificar, motivoNoAbrir, motivoNoPublicar, motivoNoVerificar, ofertasDe, porFama, tiron } from '../../src/sistemas/redes';
 import { resolver } from '../ayudas';
 
 const CARA = { que: 'retrato', color: 0 } as const;
@@ -64,8 +64,8 @@ describe('redes sociales', () => {
   });
 
   it('con requisitos se cobra en el acto, y a fin de año no vuelve a pagarse', () => {
-    for (const red of REDES) {
-      const m = llena(abrir(adulta, red), red, 60_000), dinero = m.datos.dinero.efectivo;
+    for (const red of REDES.filter((r) => FICHAS_RED[r].cobra)) {
+      const m = llena(abrir(adulta, red), red, red === 'x' ? 6_000_000 : 60_000), dinero = m.datos.dinero.efectivo;
       expect(cobra(m, cuentaDe(m, red)!)).toBe(true);
       const n = motor.enviar(con(m, (x) => { x.datos.sucesos.enActividades = 99; }), 'redes.publicar', { red, formato: formato(red), tema: FICHAS_RED[red].temas[0]! }), p = cuentaDe(n, red)!.publicaciones[0]!;
       expect(p.ingresos).toBeGreaterThan(0);
@@ -77,6 +77,41 @@ describe('redes sociales', () => {
       expect(c.anio.ingresos).toBe(0);
       expect(s.datos.dinero.cuentas!.lineas.filter((l) => l.concepto === 'Redes sociales').reduce((x, l) => x + l.importe, 0)).toBe(p.ingresos);
     }
+  });
+
+  it('TikTok e Instagram no pagan por publicar: ahí solo se gana con promociones', () => {
+    for (const red of ['tiktok', 'instagram'] as const) {
+      const m = con(llena(abrir(adulta, red), red, 900_000), (x) => { x.datos.sucesos.enActividades = 99; x.datos.reputacion.valor = 60; }), dinero = m.datos.dinero.efectivo;
+      expect(cobra(m, cuentaDe(m, red)!)).toBe(false);
+      for (const f of FICHAS_RED[red].formatos) expect(cuentaDe(motor.enviar(m, 'redes.publicar', { red, formato: f.id, tema: 'humor' }), red)!.publicaciones[0]!.ingresos).toBe(0);
+      const [o, ...resto] = ofertasDe(m, cuentaDe(m, red)!), n = promocionar(m, red, o!.id), c = cuentaDe(n, red)!;
+      expect(resto.length).toBe(2);
+      expect(n.datos.dinero.efectivo).toBe(dinero + o!.pago);
+      expect(c.publicaciones[0]).toMatchObject({ marca: o!.marca, promo: o!.pago, ingresos: o!.pago });
+      expect(() => promocionar(resolver(n), red, o!.id)).toThrow('Ya la has hecho');
+      expect(cuentaDe(envejecer(resolver(n)), red)!.anio.promos).toBeUndefined();
+      expect(motivoNoEmpezar(con(m, (x) => { x.datos.trabajo.empleo = null; x.datos.dinero.efectivo = 20_000; }), profesionPorId('creador'))).toBeNull();
+      // Los seguidores comprados no engañan a las marcas.
+      expect(ofertasDe(con(m, (x) => { cuentaDe(x, red)!.falsos = 899_500; }), cuentaDe(con(m, (x) => { cuentaDe(x, red)!.falsos = 899_500; }), red)!)).toHaveLength(0);
+    }
+  });
+
+  it('la fama trae seguidores aunque no publiques, y sin ella la cuenta parada va a menos', () => {
+    const base = con(llena(abrir(adulta, 'instagram'), 'instagram', 5_000), (n) => { cuentaDe(n, 'instagram')!.ultima = n.anio - 5; });
+    const pasa = (fama: number) => { const m = con(base, (n) => { if (fama) n.datos.popularidad.de[n.protagonistaId] = fama; }); return cuentaDe(envejecer(resolver(m)), 'instagram')!.seguidores; };
+    expect(pasa(0)).toBeLessThan(5_000);
+    expect(pasa(100)).toBeGreaterThan(500_000);
+    expect(pasa(100)).toBeGreaterThan(pasa(60) * 5);
+    expect(pasa(60)).toBeGreaterThan(20_000);
+  });
+
+  it('la forma de ser cambia lo deprisa que se crece', () => {
+    const tipo = (rasgos: string[], carisma: number) => con(abrir(adulta, 'tiktok'), (n) => { const c = n.datos.caracter[n.protagonistaId]!; c.rasgos = rasgos; c.atributos.carisma = carisma; c.atributos.social = carisma; n.datos.sucesos.enActividades = 99; n.datos.popularidad.de[n.protagonistaId] = 80; });
+    const abierta = tipo(['extrovertido', 'alegre', 'creativo'], 80), cerrada = tipo(['timido', 'perezoso', 'pesimista'], 25);
+    expect(tiron(abierta, 'tiktok')).toBeGreaterThan(tiron(cerrada, 'tiktok') * 3);
+    expect(porFama(abierta, cuentaDe(abierta, 'tiktok')!)).toBeGreaterThan(porFama(cerrada, cuentaDe(cerrada, 'tiktok')!) * 1.5);
+    const llegan = (m: Mundo) => { let s = 0; for (let i = 0; i < 30; i++) s += cuentaDe(motor.enviar(con(m, (n) => { n.azar += i * 577; }), 'redes.publicar', { red: 'tiktok', formato: 'corto', tema: 'humor' }), 'tiktok')!.publicaciones[0]!.llegan; return s; };
+    expect(llegan(abierta)).toBeGreaterThan(llegan(cerrada) * 2);
   });
 
   it('tener seguidores no es tener fama, y la fama se pierde', () => {
