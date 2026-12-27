@@ -59,7 +59,7 @@ describe('la gente de tu vida', () => {
       vidas.push(vivir(s, (m) => {
         revisar(m);
         for (const p of [...Object.values(m.personas), ...Object.values(m.datos.pasado.gente).map((r) => r.p)]) {
-          const suyo = p.id === m.protagonistaId && m.datos.identidad.nombres.length ? "con otro nombre" : `${p.nombre} ${p.apellidos}`, clave = `${suyo} ${p.sexo} ${p.nacimiento.dia}/${p.nacimiento.mes}/${p.nacimiento.anio}`, k = `${s}:${p.id}`;
+          const suyo = (p.id === m.protagonistaId && m.datos.identidad.nombres.length) || m.datos.apellidos?.pensado.includes(p.id) ? "con otro nombre" : `${p.nombre} ${p.apellidos}`, clave = `${suyo} ${p.sexo} ${p.nacimiento.dia}/${p.nacimiento.mes}/${p.nacimiento.anio}`, k = `${s}:${p.id}`;
           if (identidad.has(k) && suyo !== "con otro nombre" && identidad.get(k) !== clave) throw new Error(`${k} ha cambiado de identidad: ${identidad.get(k)} → ${clave}`);
           identidad.set(k, clave);
         }
@@ -117,9 +117,9 @@ describe('la gente de tu vida', () => {
   });
 
   it('te piden y te proponen cosas distintas, sin agobiar', { timeout: 600_000 }, () => {
-    // Que un hijo te pida ayuda está en «hijo-en-apuros». Que vuelva un ex pasa en una vida de cada diez: se buscan más hasta verlo.
+    // Que un hijo te pida ayuda está en «hijo-en-apuros». Que vuelva un ex pasa en una vida de cada diez, y acoger a alguien en casa, en una de cada quince o veinte: se buscan más hasta verlo.
     const TODAS = ['alojamiento', 'cuidar', 'dinero', 'ex', 'invitacion', 'mayor', 'negocio', 'presentar', 'reencuentro', 'trabajo', 'plan'];
-    for (let s = 300; s < 385 && !TODAS.every((x) => cuenta.propuestas.has(x)); s++) for (const x of vivir(s).datos.propuestas.registro) cuenta.propuestas.add(x.tipo);
+    for (let s = 400; s < 500 && !TODAS.every((x) => cuenta.propuestas.has(x)); s++) for (const x of vivir(s).datos.propuestas.registro) cuenta.propuestas.add(x.tipo);
     expect([...cuenta.propuestas].sort()).toEqual(expect.arrayContaining(TODAS));
     for (const m of vidas) expect(m.datos.propuestas.registro.length).toBeLessThan(40);
   });

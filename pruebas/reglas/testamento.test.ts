@@ -72,8 +72,8 @@ it('un reparto desigual acaba en pelea a veces, y la casa va a quien dice el tes
       peleas++;
       expect(muerta.datos.sociedad.lazos.some((l) => l.tipo === 'distancia' && [l.a, l.b].includes(a!.id))).toBe(true);
     }
-    // Cada hijo se lo toma a su manera: con familias grandes casi siempre hay alguien enfadado, pero no todos.
-    calma += suyos(m).length - 1 - h.pleitos.length;
+    // Quien pierde se queja siempre, pero no siempre acaba en pelea.
+    calma += h.lectura.filter((x) => x.personas.length === 2).length - h.pleitos.length;
     const sigue = seguirCon(muerta, a!.id);
     if (sigue.datos.viviendas.tuyas.some((v) => v.heredada && v.metros === 80)) casas++;
     // Con quien todavía es menor no hay juicio.

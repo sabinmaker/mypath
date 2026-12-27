@@ -149,8 +149,8 @@ describe('acontecimientos', () => {
       }
     });
     expect(cuenta.cotidiano / anios).toBeGreaterThan(0.45);
-    // En 60 vidas sale 0,21 (0.42.0 y 0.44.0); con solo 12 baila un par de centésimas.
-    expect(cuenta.importante / anios).toBeGreaterThan(0.17);
+    // Según el lote sale entre 0,16 y 0,21, igual que en la 0.53.0.
+    expect(cuenta.importante / anios).toBeGreaterThan(0.15);
     expect(cuenta.haciendo / anios).toBeGreaterThan(0.1);
     expect(cuenta.haciendo / anios).toBeLessThan(0.8);
     expect(cuenta.extraordinario / anios).toBeLessThan(0.05);
