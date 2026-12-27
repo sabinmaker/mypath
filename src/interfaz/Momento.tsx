@@ -11,9 +11,11 @@ import { dibujoObjeto, LUCES_OBJETO, VISTA_OBJETO } from './escenas/objetos';
 import { objetoPorId } from '../datos/objetos';
 import type { Momento } from './momentos';
 import { Equipacion, Escudo } from './Equipacion';
+import { Copa } from './Copa';
 import { Estampa } from './Estampa';
 import { CasaEntera } from './escenas/CasaEntera';
 import { DibujoVehiculo } from './escenas/Vehiculo';
+import { Jugadas, Pista } from './Partido';
 import { Retrato } from './Retrato';
 import { TEMAS, type Tema } from './temas';
 import { enMoneda } from '../sistemas/textos';
@@ -34,32 +36,36 @@ function filasDeCambios(mundo: Mundo, x: Momento, cambios: Cambios | null) {
 function Objeto({ x }: { x: Momento }) {
   if (x.vehiculo) return <DibujoVehiculo de={x.vehiculo} sinLogo />;
   if (x.casa) return <CasaEntera de={x.casa} />;
-  if (x.club) return <div className="vestuario"><Equipacion club={x.club} /><Escudo club={x.club} grande /></div>;
+  if (x.club) return <div className="vestuario">{x.copa && <Copa metal={x.copa} />}<Equipacion club={x.club} /><Escudo club={x.club} grande /></div>;
+  if (x.copa) return <div className="vestuario"><Copa metal={x.copa} /></div>;
   if (x.animal) return <Dibujo clase="protagonista" vista={VISTA_MASCOTA} s={dibujoMascota(x.animal[0], x.animal[1])} bulto={LUZ_MASCOTA} />;
   if (x.objeto) return <Dibujo clase="articulo" vista={VISTA_OBJETO} corte="xMidYMid slice" s={dibujoObjeto(objetoPorId(x.objeto))} bulto={LUCES_OBJETO} />;
   return <Estampa de={x.estampa!} />;
 }
-export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || x.animal || x.objeto || x.estampa);
+export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || x.copa || x.animal || x.objeto || x.estampa);
 
 /** Algo que acaba de pasar, con su escena o con el objeto que lo recuerda, y con lo que ha cambiado. */
 export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: { mundo: Mundo; momento: Momento; cambios: Cambios | null; quedan: number; alSeguir: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); if (x.partido) d.scrollTo(0, 0); return () => d.close(); }, []);
   /** Cada uno pone la cara de lo que acaba de pasar; si ha sido con todos a la vez, la misma. */
   const conCara = (id: string) => { const f = figura(mundo, id); return f && x.gesto && !f.ausente ? { ...f, gesto: x.gesto } : f && cambios && !f.ausente ? { ...f, gesto: id === mundo.protagonistaId ? cambios.tuyo : id === cambios.quien || cambios.quien === mundo.protagonistaId ? cambios.gesto : null } : f; };
   const recuerdo = tieneObjeto(x), filas = filasDeCambios(mundo, x, cambios);
   return (
-    <dialog ref={ref} className={recuerdo ? 'cuadro recuerdo' : 'cuadro'} data-corriente={x.corriente || undefined} aria-labelledby="momento" aria-describedby={x.frase ? 'momento-frase' : undefined} onCancel={(e) => { e.preventDefault(); alSeguir(); }}>
-      {recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : x.cuarto ? <Habitacion cuarto={x.cuarto.cuarto} ancho={4.2} estilo={x.cuarto.estilo} gente={x.gente.map(conCara).filter((g) => g !== null)} coche={mundo.datos.bienes.vehiculos.find((v) => medioDe(v.modelo) === 'tierra')?.modelo} /> : <Lugar lugar={x.lugar} destino={x.destino} gente={x.gente.map(conCara)} />}
+    <dialog ref={ref} className={x.partido ? 'cuadro en-juego' : recuerdo ? 'cuadro recuerdo' : 'cuadro'} data-corriente={x.corriente || undefined} aria-labelledby="momento" aria-describedby={x.frase ? 'momento-frase' : undefined} onCancel={(e) => { e.preventDefault(); alSeguir(); }}>
+      {x.partido ? <Pista mundo={mundo} deporte={x.partido.deporte} final={x.partido.bien ? 'bien' : 'mal'} puesto={x.partido.puesto} /> : recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : x.cuarto ? <Habitacion cuarto={x.cuarto.cuarto} ancho={4.2} estilo={x.cuarto.estilo} gente={x.gente.map(conCara).filter((g) => g !== null)} coche={mundo.datos.bienes.vehiculos.find((v) => medioDe(v.modelo) === 'tierra')?.modelo} /> : <Lugar lugar={x.lugar} destino={x.destino} gente={x.gente.map(conCara)} />}
       <div className="cuenta">
         {recuerdo && x.gente.length > 0 && <div className="caras" aria-hidden>{x.gente.slice(0, 4).map((id) => <Retrato key={id} mundo={mundo} id={id} tamano="pequena" />)}</div>}
         <Categoria tema={x.tema} />
         <h2 id="momento">{x.titulo}</h2>
         {x.frase && <p id="momento-frase">{x.frase}</p>}
+        <div className={x.partido ? 'acta' : undefined}>
         {x.datos.length + filas.length > 0 && <dl className="papel">
           {x.datos.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}
           {filas.map((f) => <div key={f.clave}><dt>{f.nombre}</dt><dd className={f.es}>{f.valor}</dd></div>)}
         </dl>}
+        {x.partido && <Jugadas lista={x.partido.lista} />}
+        </div>
         <button className="boton principal" onClick={alSeguir}>{quedan ? 'Siguiente' : 'Seguir'}</button>
       </div>
     </dialog>

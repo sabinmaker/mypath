@@ -3,6 +3,7 @@ import { ACTUALIDAD } from './actualidad';
 import { ADULTEZ } from './adultez';
 import { CARACTER } from './caracter';
 import { CONSECUENCIAS } from './consecuencias';
+import { CANCHAS } from './canchas';
 import { DEPORTE } from './deporte';
 import { EXTRAORDINARIOS } from './extraordinarios';
 import { FORMACION } from './formacion';
@@ -25,4 +26,4 @@ import { VIDA } from './vida';
 
 export * from './fichas';
 export * from './ritmo';
-export const SUCESOS = [...VIDA, ...PRIMEROS, ...INFANCIA, ...JUVENTUD, ...ADULTEZ, ...PARTIDOS, ...RELACIONES, ...OCUPACION, ...PROFESION, ...DEPORTE, ...FORMACION, ...SALUD, ...ACTIVIDADES, ...SUCESOS_REDES, ...EXTRAORDINARIOS, ...CONSECUENCIAS, ...CARACTER, ...ACTUALIDAD, ...JUSTICIA, ...GEMELOS, ...MAS_VIDA, ...MEDICOS, ...SUCESOS_NOCHE, ...SUCESOS_DELITO, ...DELITO_RETIRADOS];
+export const SUCESOS = [...VIDA, ...PRIMEROS, ...INFANCIA, ...JUVENTUD, ...ADULTEZ, ...PARTIDOS, ...RELACIONES, ...OCUPACION, ...PROFESION, ...DEPORTE, ...CANCHAS, ...FORMACION, ...SALUD, ...ACTIVIDADES, ...SUCESOS_REDES, ...EXTRAORDINARIOS, ...CONSECUENCIAS, ...CARACTER, ...ACTUALIDAD, ...JUSTICIA, ...GEMELOS, ...MAS_VIDA, ...MEDICOS, ...SUCESOS_NOCHE, ...SUCESOS_DELITO, ...DELITO_RETIRADOS];

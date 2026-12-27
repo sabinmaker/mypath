@@ -1,33 +1,36 @@
 import { tuCentro } from '../../sistemas/escolares';
 import { EquiposCentro } from './EquiposCentro';
-import { Dopaje, GanadoresSelecciones, Seleccion, tituloDopaje, tituloSeleccion } from './Seleccion';
-import { useState, type ReactNode } from 'react';
+import { Dopaje, GanadoresSelecciones, Seleccion } from './Seleccion';
+import { useState } from 'react';
 import { deportePorId, FISICO, type DeporteId } from '../../datos/deportes/deportes';
 import { ciudadPorId, paisPorId } from '../../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import * as juego from '../../sistemas';
 import {
-  costeEntrenar, costePrueba, deportesOrdenados, describirNivel, describirPosible, esProfesional, posibilidadEmpezar, motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoTrato, motivoNoUnirse, nivelPara, nivelPosible, pruebasPosibles, TRATOS,
+  costeEntrenar, costePrueba, deportesOrdenados, describirNivel, describirPosible, esProfesional, posibilidadEmpezar, motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoUnirse, nivelPara, nivelPosible, pruebasPosibles, traspasoA,
 } from '../../sistemas/atleta';
 import { caracterDe, descubierto } from '../../sistemas/caracter';
-import { alineacion, clubPorId, conferencia, fuerzaDe, hayClub, ligaDeClub, pesosDe, puestoEn, rankingDe, TU, tuPuesto, zonas, type Club, type Liga, type Rival, paisDeClub } from '../../sistemas/deportes';
+import { alineacion, clubPorId, conferencia, fuerzaDe, hayClub, ligaDeClub, pesosDe, puestoEn, rankingDe, TU, tuPuesto, zonas, type Club, type Jugador, type Liga, type Rival, paisDeClub } from '../../sistemas/deportes';
 import { PREMIOS, premiosDe, nombrePremio } from '../../datos/deportes/premios';
 import { atleticoParaEdad, describirAtletico } from '../../sistemas/caracter';
 import { costeEnergia, energiaDe, vecesHecho, type Requisitos } from '../../sistemas/energia';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
-import { conPapel } from '../../sistemas/vinculos';
 import { Bandera } from '../Bandera';
 import { Dialogo } from '../Dialogo';
 import { Equipacion, Escudo } from '../Equipacion';
 import { Medidor } from '../Medidor';
 import { Opciones } from '../Opciones';
-import { Plegable } from '../Plegable';
-import { Tarjeta } from '../Tarjeta';
 import { Estampa } from '../Estampa';
+import { Azar } from '../../motor/azar';
+import { sortearAspecto, type Aspecto } from '../../sistemas/aspecto';
+import { sortearCultura } from '../../sistemas/nombres';
+import { Copa, metalDe } from '../Copa';
+import { Foto, Retrato } from '../Retrato';
+import { Cabecera } from './TuDeporte';
 import { DE_DEPORTE } from '../estampas/tablas';
 
-type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void };
+export type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void };
 const numero = (n: number) => n.toLocaleString('es-ES');
 const n1 = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
@@ -37,7 +40,8 @@ export function Fuerza({ valor, nombre }: { valor: number; nombre: string }) {
   return <span className="fuerza" role="meter" aria-label={`Nivel de ${nombre}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}><span aria-hidden>{Array.from({ length: 10 }, (_, i) => <i key={i} className={v >= i * 10 + 5 ? 'si' : ''} />)}</span><b aria-hidden>{v}</b></span>;
 }
 
-const NombreClub = ({ club, alVer }: { club: Club; alVer?: (id: string) => void }) => (alVer ? <button className="club" onClick={() => alVer(club.id)}><Escudo club={club} />{club.nombre}</button> : <span className="club"><Escudo club={club} />{club.nombre}</span>);
+export const Racha = ({ de }: { de: string }) => <span className="racha" aria-label={[...de].map((r) => RACHA[r]).join(', ')}>{[...de].map((r, k) => <i key={k} className={r}>{r}</i>)}</span>;
+export const NombreClub = ({ club, alVer }: { club: Club; alVer?: (id: string) => void }) => (alVer ? <button className="club" onClick={() => alVer(club.id)}><Escudo club={club} />{club.nombre}</button> : <span className="club"><Escudo club={club} />{club.nombre}</span>);
 
 const Gasta = ({ mundo, r }: { mundo: Mundo; r: Requisitos }) => <small>{costeEnergia(mundo, r) > 0 && `${costeEnergia(mundo, r)} de energía`}{r.coste ? `, ${enMoneda(mundo, r.coste)}` : ''}. </small>;
 
@@ -62,13 +66,13 @@ function Elegir({ mundo, alCambiar, alCerrar }: { mundo: Mundo; alCambiar: Props
   );
 }
 
-function Entrenar({ mundo, alCambiar }: Props) {
+export function Entrenar({ mundo, alCambiar, breve }: Props & { /** El cansancio ya se dice arriba. */ breve?: boolean }) {
   const at = mundo.datos.atleta, f = deportePorId(at.deporte!), t = at.tecnica[f.id] ?? {}, conocido = descubierto(caracterDe(mundo, mundo.protagonistaId), 'deporte') || at.seguidos >= 2;
   const clave: string[] = f.posiciones?.[at.posicion]?.clave ?? [];
   return (
     <section>
       <h2>Entrenamiento</h2>
-      <p className="tranquilo">Cada habilidad se entrena una vez al año. Te queda{energiaDe(mundo) === 1 ? '' : 'n'} {Math.round(energiaDe(mundo))} de energía. {at.fatiga >= 60 ? 'Tu cuerpo pide descanso: ahora mejoras menos y te lesionas más.' : at.fatiga >= 30 ? 'Notas el cansancio acumulado.' : 'Estás descansad'.concat(protagonista(mundo).sexo === 'hombre' ? 'o.' : 'a.')}</p>
+      <p className="tranquilo">Cada habilidad se entrena una vez al año. Te queda{energiaDe(mundo) === 1 ? '' : 'n'} {Math.round(energiaDe(mundo))} de energía. {breve ? '' : at.fatiga >= 60 ? 'Tu cuerpo pide descanso: ahora mejoras menos y te lesionas más.' : at.fatiga >= 30 ? 'Notas el cansancio acumulado.' : 'Estás descansad'.concat(protagonista(mundo).sexo === 'hombre' ? 'o.' : 'a.')}</p>
       <div className="habilidades entrenos">
         {([['fisico', 'Entrenamiento físico', FISICO], ['tecnico', 'Entrenamiento técnico', f.tecnica]] as const).map(([tipo, titulo, lista]) => {
           const r = costeEntrenar(tipo, ''), motivos = lista.map(([id]) => motivoNoEntrenar(mundo, tipo, id)), hecha = (id: string) => vecesHecho(mundo, `atleta:${tipo}:${id}`) > 0, falta = motivos.find((m, k) => m && !hecha(lista[k]![0]));
@@ -78,7 +82,7 @@ function Entrenar({ mundo, alCambiar }: Props) {
               <p>{falta ?? <>Cada una gasta {costeEnergia(mundo, r)} de energía.</>}</p>
               <ul className="por-entrenar">{lista.map(([id, nombre], k) => (
                 <li key={id}>
-                  <Medidor nombre={nombre} valor={Math.round((tipo === 'fisico' ? at.fisico[id] : t[id]) ?? 0)} texto={clave.includes(id) ? 'De tu puesto' : ''} />
+                  <Medidor nombre={nombre} valor={Math.round((tipo === 'fisico' ? at.fisico[id] : t[id]) ?? 0)} texto={clave.includes(id) ? 'Clave en tu puesto' : ''} />
                   <button className="boton" disabled={!!motivos[k]} aria-label={`Entrenar ${nombre.toLowerCase()}`} onClick={() => alCambiar(juego.entrenar(mundo, tipo, id))}>{hecha(id) ? 'Hecho' : 'Entrenar'}</button>
                 </li>
               ))}</ul>
@@ -188,42 +192,18 @@ function Pruebas({ mundo, alCambiar, alVer }: Props & { alVer: (id: string) => v
   );
 }
 
-/** Lo que hace un deportista en su trabajo: hablar con quien entrena, con el equipo y con su representante. */
-export function TratosEquipo({ mundo, alCambiar }: Omit<Props, 'alAbrirPersona'>) {
-  const enEquipo = !!mundo.datos.atleta.equipo;
-  return (
-    <div className="ajuste">
-      <h3>{enEquipo ? 'Con tu equipo' : 'Con tu gente'}</h3>
-      <ul className="listado">
-        {TRATOS.filter((t) => enEquipo || !t.solo).map((t) => { const no = motivoNoTrato(mundo, t.id); return <li key={t.id}><span><strong>{t.nombre}</strong><small>{t.detalle}</small>{no && <small className="falta">{no}</small>}</span><span className="cifra">{t.energia > 0 && <small>{t.energia} de energía</small>}</span><button className="boton" disabled={!!no} onClick={() => alCambiar(juego.enElEquipo(mundo, t.id))} aria-label={t.nombre}>Hacerlo</button></li>; })}
-      </ul>
-    </div>
-  );
-}
-
-function Equipo({ mundo, alAbrirPersona }: Props) {
-  if (!esProfesional(mundo)) return null;
-  const enEquipo = !!mundo.datos.atleta.equipo, gente = conPapel(mundo, 'jefe', 'trabajo');
-  return (
-    <section>
-      <h2>{enEquipo ? 'Tu vestuario' : 'Quién trabaja contigo'}</h2>
-      <div className="filas">{gente.map((id) => <Tarjeta key={id} mundo={mundo} id={id} alAbrir={alAbrirPersona} fila />)}</div>
-    </section>
-  );
-}
-
 /** Los premios individuales de tu deporte, con lo que mira quien los da. */
-function Premios({ mundo, abierto = false }: { mundo: Mundo; abierto?: boolean }) {
+function Premios({ mundo }: { mundo: Mundo }) {
   const f = deportePorId(mundo.datos.atleta.deporte!), sexo = mundo.datos.deportes.sexo;
   return (
     <section>
       <h2>Premios que puedes ganar</h2>
-      <details open={abierto}><summary>Ver cómo se dan en {f.nombre.toLowerCase()}</summary><dl className="explicados">{premiosDe(f.id, f.formato === 'equipo').map((id) => <div key={id}><dt>{nombrePremio(id, sexo)}</dt><dd>{PREMIOS[id][2]}</dd></div>)}</dl></details>
+      <details><summary>Ver cómo se dan en {f.nombre.toLowerCase()}</summary><dl className="explicados">{premiosDe(f.id, f.formato === 'equipo').map((id) => <div key={id}><dt>{nombrePremio(id, sexo)}</dt><dd>{PREMIOS[id][2]}</dd></div>)}</dl></details>
     </section>
   );
 }
 
-function Historial({ mundo }: { mundo: Mundo }) {
+export function Historial({ mundo }: { mundo: Mundo }) {
   const { historia, palmares } = mundo.datos.atleta;
   if (!historia.length && !palmares.length) return null;
   return (
@@ -310,7 +290,7 @@ function Clasificacion({ mundo, liga, alVer }: { mundo: Mundo; liga: Liga; alVer
           {g && <caption>Conferencia {g}</caption>}
           <thead><tr><th><span className="oculto">Puesto</span></th><th>Equipo</th><th title="Puntos">{f.id === 'baloncesto' ? 'Gan.' : 'Pts'}</th><th title="Jugados">J</th><th title="Ganados">G</th>{empates && <th title="Empatados">E</th>}<th title="Perdidos">P</th><th title="A favor">F</th><th title="En contra">C</th><th title="Diferencia">Dif.</th><th>Últimos</th><th>Nivel</th></tr></thead>
           <tbody>{filas.filter((x) => hayClub(mundo, x.id)).map((x, i) => { const c = clubPorId(mundo, x.id), zona = i < z.europa ? 'europa' : i < z.europa + z.europaLeague ? 'europa2' : (z.asciende && i < z.asciende) || (z.fase && i < z.fase) ? 'europa' : i >= n - z.descenso ? 'baja' : ''; return (
-            <tr key={x.id} className={`${zona} ${mio === x.id ? 'mio' : ''}`}><td>{i + 1}</td><th scope="row"><NombreClub club={c} alVer={alVer} /></th><td><b>{x.pts}</b></td><td>{x.j}</td><td>{x.g}</td>{empates && <td>{x.e}</td>}<td>{x.p}</td><td>{numero(x.gf)}</td><td>{numero(x.gc)}</td><td>{x.gf - x.gc > 0 ? '+' : ''}{numero(x.gf - x.gc)}</td><td><span className="racha" aria-label={[...x.u].map((r) => RACHA[r]).join(', ')}>{[...x.u].map((r, k) => <i key={k} className={r}>{r}</i>)}</span></td><td><Fuerza valor={fuerzaDe(c)} nombre={c.nombre} /></td></tr>); })}</tbody>
+            <tr key={x.id} className={`${zona} ${mio === x.id ? 'mio' : ''}`}><td>{i + 1}</td><th scope="row"><NombreClub club={c} alVer={alVer} /></th><td><b>{x.pts}</b></td><td>{x.j}</td><td>{x.g}</td>{empates && <td>{x.e}</td>}<td>{x.p}</td><td>{numero(x.gf)}</td><td>{numero(x.gc)}</td><td>{x.gf - x.gc > 0 ? '+' : ''}{numero(x.gf - x.gc)}</td><td><Racha de={x.u} /></td><td><Fuerza valor={fuerzaDe(c)} nombre={c.nombre} /></td></tr>); })}</tbody>
         </table></div>
       ))}
       {z.europa > 0 && <p className="tranquilo leyenda"><i className="europa" /> Champions League <i className="europa2" /> Europa League <i className="baja" /> Descenso</p>}
@@ -339,26 +319,31 @@ function Ranking({ mundo, lista, combate, campeones, tope = 20 }: { mundo: Mundo
 
 const LIGAS_FIJAS = ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1', 'nba'];
 /** Clasificaciones, rankings y premios de todo lo que se está jugando. */
-function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
+export function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
   const d = mundo.datos.deportes, at = mundo.datos.atleta, mia = ligaDeClub(mundo, at.equipo?.clubId ?? null);
   const divisiones = Object.values(d.divisiones), circuitos = Object.values(d.circuitos), copas = Object.values(d.copas);
   const ligas = [...new Set([...(mia ? [mia.id] : []), ...LIGAS_FIJAS, ...Object.keys(d.ligas)])].filter((x) => d.ligas[x] && (LIGAS_FIJAS.includes(x) || x === mia?.id || d.ligas[x]!.paisId === protagonista(mundo).paisId));
   const suya = at.deporte && (d.circuitos[at.deporte] || at.deporte === 'boxeo' || at.deporte === 'mma') ? at.deporte : null;
   const [que, setQue] = useState<string>(mia?.id ?? suya ?? 'laliga'), [peso, setPeso] = useState(at.peso);
   const liga = d.ligas[que], circuito = d.circuitos[que], pesos = divisiones.filter((x) => x.deporte === que), division = pesos.find((x) => x.peso === peso) ?? pesos[Math.floor(pesos.length / 2)];
-  const jugados = d.tuyos.jugados.filter((j) => j.comp === que), anio = Math.max(0, ...d.premios.map((p) => p.anio));
+  const jugados = d.tuyos.jugados.filter((j) => j.comp === que), nba = at.deporte === 'baloncesto', [resto, setResto] = useState(false), otra = (x: string) => x === 'nba' || (d.ligas[x] && d.ligas[x]!.deporte !== 'futbol') , fichas = ligas.filter((x) => (nba ? x === mia?.id || d.ligas[x]!.deporte === 'baloncesto' : x === mia?.id || !otra(x))), demas = ligas.filter((x) => !fichas.includes(x)), anio = Math.max(0, ...d.premios.map((p) => p.anio));
   return (
     <>
       <div className="fichas" role="group" aria-label="Competiciones">
-        {ligas.map((x) => <button key={x} aria-pressed={que === x} onClick={() => setQue(x)}>{d.ligas[x]!.nombre}</button>)}
+        {suya && <button aria-pressed={que === suya} onClick={() => setQue(suya)}>{suya === 'mma' ? 'UFC' : deportePorId(suya).nombre}</button>}
+        {fichas.map((x) => <button key={x} aria-pressed={que === x} onClick={() => setQue(x)}>{d.ligas[x]!.nombre}</button>)}
         {!!d.selecciones?.length && <button aria-pressed={que === 'selecciones'} onClick={() => setQue('selecciones')}>Selecciones y Juegos</button>}
         {copas.some((c) => c.campeon) && <button aria-pressed={que === 'copas'} onClick={() => setQue('copas')}>Copas y Europa</button>}
-        {circuitos.map((c) => <button key={c.deporte} aria-pressed={que === c.deporte} onClick={() => setQue(c.deporte)}>{deportePorId(c.deporte).nombre}</button>)}
-        <button aria-pressed={que === 'boxeo'} onClick={() => setQue('boxeo')}>Boxeo</button><button aria-pressed={que === 'mma'} onClick={() => setQue('mma')}>UFC</button>
         {d.premios.length > 0 && <button aria-pressed={que === 'premios'} onClick={() => setQue('premios')}>Premios</button>}
+        <button aria-expanded={resto} onClick={() => setResto(!resto)}>Otros deportes</button>
       </div>
+      {resto && <div className="fichas" role="group" aria-label="Otros deportes">
+        {demas.map((x) => <button key={x} aria-pressed={que === x} onClick={() => setQue(x)}>{d.ligas[x]!.nombre}</button>)}
+        {circuitos.filter((c) => c.deporte !== suya).map((c) => <button key={c.deporte} aria-pressed={que === c.deporte} onClick={() => setQue(c.deporte)}>{deportePorId(c.deporte).nombre}</button>)}
+        {suya !== 'boxeo' && <button aria-pressed={que === 'boxeo'} onClick={() => setQue('boxeo')}>Boxeo</button>}{suya !== 'mma' && <button aria-pressed={que === 'mma'} onClick={() => setQue('mma')}>UFC</button>}
+      </div>}
       <section>
-        {liga ? <><h2>{liga.nombre}</h2><Clasificacion mundo={mundo} liga={liga} alVer={alVer} />
+        {liga ? <><h2>{liga.nombre}</h2><p className="tranquilo">Pulsa un equipo para ver su ficha{esProfesional(mundo) && at.deporte === liga.deporte ? ' y pedirle que te fiche' : ''}.{liga === mia && d.tuyos.pendientes.length > 0 ? ' Aún no cuentan los partidos que te quedan por jugar.' : ''}</p><Clasificacion mundo={mundo} liga={liga} alVer={alVer} />
           {jugados.length > 0 && <details><summary>Tus {jugados.length} partidos de este año</summary><ol className="lideres">{jugados.map((j, i) => <li key={i} className={j.clave ? 'mio' : ''}><span>{j.casa ? 'En casa contra' : 'Fuera contra'} {hayClub(mundo, j.rival) ? clubPorId(mundo, j.rival).nombre : 'otro equipo'}</span><b>{j.gf}-{j.gc}</b></li>)}</ol></details>}</>
           : circuito ? <><h2>{deportePorId(circuito.deporte).nombre}</h2><Ranking key={que} mundo={mundo} lista={circuito.lista} />
             {circuito.torneos.length > 0 && <><h3>Ganadores del año</h3><ol className="lideres">{circuito.torneos.map((t, i) => <li key={i}><span>{t.nombre}{t.superficie && <small>Pista {t.superficie}</small>}</span><b>{t.campeon}</b></li>)}</ol></>}</>
@@ -372,81 +357,60 @@ function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
   );
 }
 
-function FichaClub({ mundo, id, alCerrar, alAbrirPersona }: { mundo: Mundo; id: string; alCerrar: () => void; alAbrirPersona: (id: string) => void }) {
-  const c = clubPorId(mundo, id), liga = ligaDeClub(mundo, id), f = deportePorId(c.deporte), once = c.plantilla.length ? alineacion(c) : [], puesto = liga ? puestoEn(liga, id) : 0, titulos = Object.entries(c.titulos);
-  const quien = (x: { n: string; id?: string }) => (x.id && x.id !== TU && mundo.personas[x.id] ? <button className="enlace-texto" onClick={() => { alCerrar(); alAbrirPersona(x.id!); }}>{nombreCompleto(persona(mundo, x.id))}</button> : x.n);
+const ESTADIOS = ['Estadio de {c}', 'Campo del Río', 'Parque {c}', 'Arena {c}', 'Estadio Central', 'Campo de la Colina', 'Estadio del Puerto', 'Nuevo {c}'], BAJO_TECHO = ['Pabellón de {c}', 'Palacio de los Deportes', 'Arena {c}', 'Pabellón Central', 'Centro {c}'];
+/** Dónde juega un club y cuánta gente cabe. Sale siempre lo mismo. */
+function estadioDe(c: Club): { nombre: string; aforo: number } {
+  const n = deNombre(c.id), techo = c.deporte === 'baloncesto' || c.deporte === 'voleibol', lista = techo ? BAJO_TECHO : ESTADIOS, lleno = Math.max(0.03, (c.rep - 40) / 55) ** 1.7;
+  return { nombre: lista[n % lista.length]!.replace('{c}', c.ciudad), aforo: Math.round((techo ? 2500 + 17_000 * lleno : 4000 + 74_000 * lleno) / 100 + (n % 9)) * 100 };
+}
+const deNombre = (x: string) => [...x].reduce((n, l) => (n * 31 + l.charCodeAt(0)) % 1_000_003, 7);
+const caras = new Map<string, Aspecto>();
+/** La cara de un jugador: la suya si lo conoces; si no, siempre la misma para el mismo nombre. */
+export function CaraJugador({ mundo, jugador: j, club }: { mundo: Mundo; jugador: Pick<Jugador, 'n' | 'a' | 'id'>; club: Club }) {
+  const id = j.id === TU ? mundo.protagonistaId : j.id;
+  if (id && mundo.personas[id]) return <Retrato mundo={mundo} id={id} tamano="pequena" />;
+  const { sexo } = mundo.datos.deportes, clave = `${j.n}|${sexo}|${club.paisId}`;
+  if (!caras.has(clave)) { const azar = new Azar({ azar: deNombre(clave) }); caras.set(clave, sortearAspecto(azar, sexo, [], {}, { paisId: club.paisId, cultura: sortearCultura(azar, club.paisId) })); }
+  return <Foto aspecto={caras.get(clave)!} sexo={sexo} edad={mundo.anio - j.a} tamano="pequena" />;
+}
+const posible = (n: number) => (n > 0.7 ? 'Muy posible' : n > 0.45 ? 'Posible' : n > 0.2 ? 'Difícil' : 'Muy difícil');
+
+/** La ficha de un equipo: escudo, estadio, colores, entrenador, títulos y plantilla. Si vives de esto, puedes pedirle que te fiche. */
+export function FichaClub({ mundo, id, alCambiar, alCerrar, alAbrirPersona }: { mundo: Mundo; id: string; alCambiar: Props['alCambiar']; alCerrar: () => void; alAbrirPersona: (id: string) => void }) {
+  const c = clubPorId(mundo, id), liga = ligaDeClub(mundo, id), f = deportePorId(c.deporte), once = c.plantilla.length ? alineacion(c) : [], puesto = liga ? puestoEn(liga, id) : 0, titulos = Object.entries(c.titulos), campo = estadioDe(c), at = mundo.datos.atleta;
+  const x = at.deporte === c.deporte && at.equipo?.tipo === 'pro' && at.equipo.clubId !== id ? traspasoA(mundo, id) : null;
+  const quien = (j: { n: string; id?: string }) => (j.id === TU ? 'Tú' : j.id && mundo.personas[j.id] ? <button className="enlace-texto" onClick={() => { alCerrar(); alAbrirPersona(j.id!); }}>{nombreCompleto(persona(mundo, j.id))}</button> : j.n);
   return (
     <Dialogo titulo={c.nombre} alCerrar={alCerrar}>
-      <div className="ficha-club"><Escudo club={c} grande /><Equipacion club={c} /><div><p>{c.ciudad}, {paisPorId(paisDeClub(c)).nombre} <Bandera pais={paisDeClub(c)} /></p><p>{liga?.nombre}{puesto ? `, ${puesto}.º el último año` : ''}</p><Fuerza valor={fuerzaDe(c)} nombre={c.nombre} /></div></div>
-      <dl className="datos"><div><dt>Entrena</dt><dd>{quien(c.dt)}<small>Desde {c.dt.desde}</small></dd></div><div><dt>Reputación</dt><dd>{c.rep >= 88 ? 'Mundial' : c.rep >= 78 ? 'Muy alta' : c.rep >= 68 ? 'Alta' : c.rep >= 55 ? 'Media' : 'Modesta'}</dd></div></dl>
-      {titulos.length > 0 && <ul className="huellas">{titulos.map(([t, n]) => <li key={t}>{t}{n > 1 ? `, ${n} veces` : ''}</li>)}</ul>}
-      {c.plantilla.length > 0 ? <div className="tabla"><table><thead><tr><th>Jugador</th><th>Posición</th><th>Edad</th><th>Nivel</th></tr></thead><tbody>{[...c.plantilla].sort((a, b) => a.p - b.p || b.v - a.v).map((j, i) => <tr key={i} className={j.id === TU ? 'mio' : ''}><th scope="row">{quien(j)}{once.includes(j) && <small>Titular</small>}</th><td>{segunGenero(f.posiciones![j.p]!.nombre, mundo.datos.deportes.sexo)}</td><td>{mundo.anio - j.a}</td><td><Fuerza valor={j.v} nombre={j.n} /></td></tr>)}</tbody></table></div> : <p className="tranquilo">De este equipo solo se siguen los resultados.</p>}
-      {c.historial.length > 0 && <details><summary>Últimas temporadas</summary><ol className="lideres">{[...c.historial].reverse().map((h) => <li key={`${h.anio}${h.liga}`}><span>{h.anio}<small>{mundo.datos.deportes.ligas[h.liga]?.nombre}</small></span><b>{h.puesto}.º</b></li>)}</ol></details>}
+      <div className="ficha-equipo">
+        <Cabecera deporte={c.deporte}><Escudo club={c} grande /><div><p>{c.ciudad}, {paisPorId(paisDeClub(c)).nombre} <Bandera pais={paisDeClub(c)} /></p><p>{liga?.nombre}{puesto ? `, ${puesto}.º` : ''}</p><p className="tu-nivel"><b aria-label={`Nivel del equipo: ${Math.round(fuerzaDe(c))}`}>{Math.round(fuerzaDe(c))}</b><span>{c.rep >= 88 ? 'De los grandes del mundo' : c.rep >= 78 ? 'Un club muy fuerte' : c.rep >= 68 ? 'Un buen club' : c.rep >= 55 ? 'Un club de media tabla' : 'Un club modesto'}</span></p></div><Equipacion club={c} /></Cabecera>
+        <dl className="datos">
+          <div><dt>Estadio</dt><dd>{campo.nombre}<small>{numero(campo.aforo)} asientos</small></dd></div>
+          <div><dt>Colores</dt><dd className="sus-colores">{c.colores.map((k, i) => <i key={i} style={{ background: k }} />)}</dd></div>
+          <div><dt>Entrena</dt><dd>{quien(c.dt)}<small>Desde {c.dt.desde}</small></dd></div>
+          <div><dt>Títulos</dt><dd>{titulos.reduce((n, [, k]) => n + k, 0) || 'Ninguno todavía'}</dd></div>
+        </dl>
+        {titulos.length > 0 && <ul className="tu-vitrina">{titulos.map(([t, n]) => <li key={t}><Copa metal={metalDe(t)} /><b>{t}</b><span>{n > 1 ? `${n} veces` : 'Una vez'}</span></li>)}</ul>}
+        {x && <section className="traspaso">
+          <h3>Pedir el traspaso</h3>
+          {x.no ? <p>{x.no}.</p> : <dl className="datos">
+            <div><dt>Que te quieran</dt><dd>{posible(x.quieren)}<small>{x.delante ? `${x.delante} mejor${x.delante > 1 ? 'es' : ''} que tú en tu puesto` : 'Nadie mejor que tú en tu puesto'}</small></dd></div>
+            {x.dejan !== null && <div><dt>Que tu club te deje salir</dt><dd>{posible(x.dejan)}<small>Contrato hasta {at.equipo!.hasta}</small></dd></div>}
+          </dl>}
+          {!x.no && <button className="boton principal" onClick={() => { alCerrar(); alCambiar(juego.pedirTraspaso(mundo, id)); }}>Pedir el traspaso</button>}
+        </section>}
+        {c.plantilla.length > 0 ? <><h3>Plantilla</h3><ul className="plantilla">{[...c.plantilla].sort((a, b) => a.p - b.p || b.v - a.v).map((j, i) => <li key={i} className={j.id === TU ? 'mio' : ''}><CaraJugador mundo={mundo} jugador={j} club={c} /><span><b>{quien(j)}</b><small>{segunGenero(f.posiciones![j.p]!.nombre, mundo.datos.deportes.sexo)}, {mundo.anio - j.a} años{once.includes(j) ? ', titular' : ''}</small></span><strong aria-label={`Nivel ${Math.round(j.v)}`}>{Math.round(j.v)}</strong></li>)}</ul></> : <p className="tranquilo">De este equipo solo se siguen los resultados.</p>}
+        {c.historial.length > 0 && <details><summary>Últimas temporadas</summary><ol className="lideres">{[...c.historial].reverse().map((h) => <li key={`${h.anio}${h.liga}`}><span>{h.anio}<small>{mundo.datos.deportes.ligas[h.liga]?.nombre}</small></span><b>{h.puesto}.º</b></li>)}</ol></details>}
+      </div>
       <div className="acciones"><button className="boton suave" onClick={alCerrar}>Cerrar</button></div>
     </Dialogo>
-  );
-}
-
-/** Tu trabajo cuando vives del deporte: el puesto y el contrato, cómo te va y todo lo que se hace en él. */
-export function TrabajoDeportivo({ puesto, jornada, sueldo, cotizados, hacer, carrera, otros, ...p }: Props & { puesto: string; jornada: string; sueldo: number; cotizados: string; /** Lo que se hace en el trabajo. */ hacer: ReactNode; carrera: ReactNode; /** Lo que tiene cualquier trabajo: otras ofertas, jubilación, dónde has estado. */ otros: ReactNode }) {
-  const { mundo, alCambiar } = p, at = mundo.datos.atleta, f = deportePorId(at.deporte!), yo = protagonista(mundo), e = at.equipo, solo = at.individual;
-  const [club, setClub] = useState<string | null>(null), [retirarse, setRetirarse] = useState(false), alVer = setClub;
-  const mio = e?.clubId ? clubPorId(mundo, e.clubId) : null, liga = ligaDeClub(mundo, e?.clubId ?? null), quedo = liga && e ? puestoEn(liga, e.clubId) : 0, m = at.temporada?.minutos;
-  const circuito = f.formato === 'combate' ? mundo.datos.deportes.divisiones[`${f.id}-${at.peso}`] : mundo.datos.deportes.circuitos[f.id], ranking = solo?.circuito === 'mayor' ? tuPuesto(circuito) : 0;
-  const donde = f.id === 'mma' ? (solo?.circuito === 'mayor' ? 'UFC' : 'Veladas nacionales') : f.id === 'boxeo' ? 'Boxeo profesional' : 'Circuito profesional';
-  const seleccion = tituloSeleccion(mundo), dopaje = tituloDopaje(mundo), pruebas = pruebasPosibles(mundo).length > 0;
-  return (
-    <>
-      <section className="ficha-atleta">
-        {mio && <div className="colores"><Escudo club={mio} grande /><Equipacion club={mio} /></div>}
-        <div>
-          <h2>{puesto}</h2>
-          <p className="situacion">{mio ? <NombreClub club={mio} alVer={alVer} /> : donde}, desde {e?.desde ?? solo!.desde}. {jornada}.</p>
-          <p className="tu-juego"><Estampa de={DE_DEPORTE[f.id]!} mini /><span><b>{f.nombre}</b>{f.posiciones && `, ${segunGenero(f.posiciones[at.posicion]!.nombre, yo.sexo).toLowerCase()}`}{at.peso && `, peso ${at.peso.toLowerCase()}`}. {describirNivel(at.nivel)}.</span></p>
-          <Fuerza valor={at.nivel} nombre="tu juego" />
-          {at.merma > 0 && <p className="tranquilo">Una lesión te resta ahora mismo {n1(at.merma)} puntos de nivel. Los recuperarás al curarte.</p>}
-        </div>
-      </section>
-      <dl className="datos">
-        <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, sueldo)}<small>{enMoneda(mundo, sueldo / 12)} al mes</small></dd></div>
-        {e && <div><dt>Contrato</dt><dd>{e.vuelve ? `Cedid${yo.sexo === 'hombre' ? 'o' : 'a'} hasta ${e.hasta}` : `Hasta ${e.hasta}`}{e.hasta === mundo.anio && <small>Termina este año</small>}</dd></div>}
-        {e && <div><dt>Tu papel</dt><dd>{m === undefined ? 'Por ver' : m > 0.75 ? 'Titular' : m > 0.35 ? 'Rotación' : 'Suplente'}<small>{e.confianza >= 65 ? 'Tu entrenador confía en ti' : e.confianza >= 40 ? 'Te están valorando' : 'Tu entrenador tiene dudas'}</small></dd></div>}
-        {liga && <div><dt>{liga.nombre}</dt><dd>{quedo ? `${quedo}.º el último año` : 'Aún sin clasificación'}</dd></div>}
-        {ranking > 0 && <div><dt>Ranking</dt><dd>{ranking}.º de {circuito!.lista.length}</dd></div>}
-        {f.formato === 'combate' && <div><dt>Récord</dt><dd>{at.record.g}-{at.record.d}-{at.record.e}<small>Victorias, derrotas y nulos</small></dd></div>}
-        <div><dt>Años cotizados</dt><dd>{cotizados}</dd></div>
-      </dl>
-      {solo?.circuito === 'local' && <p className="tranquilo antes">{f.id === 'mma' ? 'La UFC se fija en quien pasa de 65 de nivel, suma al menos seis victorias y casi no pierde.' : 'Con nivel 60 y seis victorias entrarás en el ranking mundial.'}</p>}
-      <Ofertas {...p} alVer={alVer} />
-      <div className="plegables">
-        <Plegable titulo="Entrenamiento" recuerda="entreno"><div className="sin-rotulo"><Entrenar {...p} /></div></Plegable>
-        <Plegable titulo={e ? 'Tu vestuario' : 'Quién trabaja contigo'} nota={conPapel(mundo, 'jefe', 'trabajo').length} recuerda="vestuario"><TratosEquipo mundo={mundo} alCambiar={alCambiar} /><div className="sin-rotulo"><Equipo {...p} /></div></Plegable>
-        <Plegable titulo="Qué hacer este año">{hacer}</Plegable>
-        {seleccion && <Plegable titulo={seleccion}><div className="sin-rotulo"><Seleccion mundo={mundo} alCambiar={alCambiar} /></div></Plegable>}
-        <Plegable titulo="Competiciones"><Mundial {...p} alVer={alVer} /></Plegable>
-        {pruebas && <Plegable titulo="Pruebas con otros clubes"><div className="sin-rotulo"><Pruebas {...p} alVer={alVer} /></div></Plegable>}
-        {dopaje && <Plegable titulo={dopaje}><div className="sin-rotulo"><Dopaje mundo={mundo} alCambiar={alCambiar} /></div></Plegable>}
-        <Plegable titulo="Premios que puedes ganar"><div className="sin-rotulo"><Premios mundo={mundo} abierto /></div></Plegable>
-        {at.historia.length + at.palmares.length > 0 && <Plegable titulo="Tu historial" nota={at.palmares.length ? (at.palmares.length === 1 ? 'Un título' : `${at.palmares.length} títulos`) : undefined}><div className="sin-rotulo"><Historial mundo={mundo} /></div></Plegable>}
-        {carrera}
-        {otros}
-      </div>
-      <div className="opciones"><button className="boton delicado" onClick={() => setRetirarse(true)}>Retirarte</button></div>
-      {retirarse && (
-        <Dialogo titulo="¿Retirarte?" alCerrar={() => setRetirarse(false)}>
-          <p>Dejarás tu contrato y no podrás volver a ser profesional en {f.nombre.toLowerCase()}.</p>
-          <div className="acciones"><button className="boton principal" disabled={!!mundo.datos.sucesos.pendiente} onClick={() => { setRetirarse(false); alCambiar(juego.dejarDeporte(mundo, 'retirada')); }}>Retirarte</button><button className="boton suave" onClick={() => setRetirarse(false)}>Cancelar</button></div>
-        </Dialogo>
-      )}
-      {club && hayClub(mundo, club) && <FichaClub mundo={mundo} id={club} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}
-    </>
   );
 }
 
 /** Las ofertas de clubes para quien todavía no vive del deporte. */
 export function OfertasClub(p: Props) {
   const [club, setClub] = useState<string | null>(null);
-  return <><Ofertas {...p} alVer={setClub} />{club && hayClub(p.mundo, club) && <FichaClub mundo={p.mundo} id={club} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}</>;
+  return <><Ofertas {...p} alVer={setClub} />{club && hayClub(p.mundo, club) && <FichaClub mundo={p.mundo} id={club} alCambiar={p.alCambiar} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}</>;
 }
 
 export function Deportes({ alTrabajo, ...p }: Props & { /** Cuando vives de esto, está todo en «Trabajo». */ alTrabajo: () => void }) {
@@ -462,7 +426,7 @@ export function Deportes({ alTrabajo, ...p }: Props & { /** Cuando vives de esto
     <div className="deportes">
       <Opciones nombre="Partes del deporte" valor={ver} opciones={[['carrera', 'Tu deporte'], ['mundo', 'Competiciones']]} alElegir={setVer} />
       {ver === 'carrera' ? <Carrera {...p} alVer={setClub} /> : <Mundial {...p} alVer={setClub} />}
-      {club && hayClub(p.mundo, club) && <FichaClub mundo={p.mundo} id={club} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}
+      {club && hayClub(p.mundo, club) && <FichaClub mundo={p.mundo} id={club} alCambiar={p.alCambiar} alCerrar={() => setClub(null)} alAbrirPersona={p.alAbrirPersona} />}
     </div>
   );
 }

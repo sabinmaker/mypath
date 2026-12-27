@@ -6,7 +6,9 @@ import { FRUTOS } from '../datos/frutos';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { facilidadAlquiler, rentaDe } from '../sistemas/viviendas';
-import { deportePorId } from '../datos/deportes/deportes';
+import { deportePorId, type DeporteId } from '../datos/deportes/deportes';
+import type { JugadaHecha } from '../sistemas/partido';
+import { metalDe, type Metal } from './Copa';
 import { PREMIOS } from '../datos/loteria';
 import { totalPremios } from '../sistemas/loteria';
 import { DELITOS } from '../datos/justicia';
@@ -71,6 +73,10 @@ export interface Momento {
   estampa?: NombreEstampa;
   /** La cara que ponen todos, si no es la de siempre. */
   gesto?: Gesto;
+  /** Una copa, si se ha ganado algo. */
+  copa?: Metal;
+  /** Un partido tuyo, jugada a jugada. */
+  partido?: { deporte: DeporteId; lista: JugadaHecha[]; bien: boolean; puesto: number };
   /** Un cuadro del día a día, de los que salen por cualquier cosa que haces. */
   corriente?: true;
 }
@@ -135,7 +141,9 @@ const titulos: Mira = (a, m) => {
   const nuevos = m.datos.atleta.palmares.slice(a.datos.atleta.palmares.length).filter((x) => !x.seleccion);
   if (!nuevos.length) return null;
   const suyo = equipoEscolar(m) ?? equipoEscolar(a), club = suyo ? camisetaDe(m, suyo.centro) : m.datos.atleta.equipo?.clubId ? clubPorId(m, m.datos.atleta.equipo.clubId) : undefined;
-  return { tema: 'Deporte', titulo: nuevos[0]!.texto, frase: nuevos.length > 1 ? 'Temporada redonda: habéis levantado más de un título.' : 'Otro para la vitrina.', lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: [...nuevos.slice(1, 4).map((x) => ['También', x.texto] as [string, string]), ['Títulos en tu carrera', String(m.datos.atleta.palmares.length)]] };
+  // Si lo que se ha ganado es la liga, manda cómo ha terminado la temporada.
+  const f = m.datos.atleta.fin, liga = f?.anio !== a.datos.atleta.fin?.anio && f?.como === 'campeon' ? f : null;
+  return { tema: 'Deporte', titulo: liga?.titulo ?? nuevos[0]!.texto, frase: nuevos.length > 1 ? 'Temporada redonda: más de un título para la vitrina.' : liga?.texto ?? 'Otro para la vitrina.', lugar: 'estadio', gente: [yo(m)], gesto: 'bien', copa: liga ? 'oro' : metalDe(nuevos[0]!.texto), ...(club && { club }), datos: [...(liga ? liga.datos.slice(0, 5) : []), ...nuevos.slice(1, 4).map((x) => ['También', x.texto] as [string, string]), ['Títulos en tu carrera', String(m.datos.atleta.palmares.length)]] };
 };
 
 /** Cómo acaba la temporada, al terminar el año. Si hay título, ya lo cuenta su cuadro. */
@@ -149,11 +157,21 @@ const fama: Mira = (a, m) => {
     datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'Citas con gente famosa'] as [string, string]] : [])],
   };
 };
+/** Cómo ha acabado el partido que acabas de jugar. */
+const partido: Mira = (a, m) => {
+  const at = m.datos.atleta, x = at.partidos?.at(-1), antes = a.datos.atleta.partidos ?? [];
+  if (!x || !at.deporte || !x.jugadas.length || antes.some((y) => y.anio === x.anio && y.frase === x.frase && y.nota === x.nota && y.marca === x.marca) || (antes.length === at.partidos!.length && antes.at(-1)?.frase === x.frase)) return null;
+  const deporte = at.deporte, carrera = x.tipo === 'prueba' || (/º$/.test(x.marca)), puesto = carrera ? parseInt(x.marca, 10) : x.gana ? 1 : 2, confianza = Math.round((at.equipo?.confianza ?? 0) - (a.datos.atleta.equipo?.confianza ?? 0)), veces = deporte === 'futbol' || deporte === 'rugby' || deporte === 'baloncesto';
+  return {
+    tema: 'Deporte', titulo: carrera ? `Terminas ${puesto}.º` : x.gana === null ? 'Empate' : x.gana ? (x.grande ? '¡Campeones!'.replace('Campeones', deportePorId(deporte).formato === 'equipo' ? 'Campeones' : 'Has ganado') : 'Victoria') : 'Derrota', frase: x.frase, lugar: 'estadio', gente: [yo(m)], partido: { deporte, lista: x.jugadas, bien: carrera ? puesto <= 3 : x.gana !== false, puesto },
+    datos: [['Dónde', x.nombre], ...(carrera ? [] : [['Resultado', x.marca] as [string, string]]), ['Tu nota', nota(x.nota)], ...(veces && x.goles ? [[deporte === 'futbol' ? 'Goles tuyos' : 'Puntos tuyos', String(x.goles)] as [string, string]] : []), ...(x.pases ? [['Pases de gol', String(x.pases)] as [string, string]] : []), ...(confianza && at.equipo?.clubId === a.datos.atleta.equipo?.clubId ? [['Confianza del entrenador', `${confianza > 0 ? '+' : '−'}${Math.abs(confianza)}`] as [string, string]] : [])],
+  };
+};
 const temporada: Mira = (a, m) => {
   const f = m.datos.atleta.fin, antes = a.datos.atleta.fin;
   if (!f || antes?.anio === f.anio || titulos(a, m)) return null;
   const suyo = equipoEscolar(a) ?? equipoEscolar(m), e = a.datos.atleta.equipo ?? m.datos.atleta.equipo, club = suyo ? camisetaDe(m, suyo.centro) : e?.clubId ? clubPorId(m, e.clubId) : undefined;
-  return { tema: 'Deporte', titulo: f.titulo, frase: f.texto, lugar: 'estadio', gente: [yo(m)], ...(club && { club }), datos: f.datos };
+  return { tema: 'Deporte', titulo: f.titulo, frase: f.texto, lugar: 'estadio', gente: [yo(m)], ...(club && { club }), ...(f.como === 'segundo' ? { copa: 'plata' as const } : f.como === 'campeon' ? { copa: 'oro' as const } : {}), ...(f.como === 'descenso' ? { gesto: 'triste' as const } : f.como && f.como !== 'fin' ? { gesto: 'bien' as const } : {}), datos: f.datos };
 };
 /** Un premio de lotería de los que cambian el mes, o la vida. */
 const loteria: Mira = (a, m) => {
@@ -356,7 +374,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

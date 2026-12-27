@@ -50,6 +50,8 @@ export interface Encuentro {
   comp: string; nombre: string; rival: string; rivalNombre: string; rivalNivel: number; casa: boolean;
   motivo: string; objetivo: string; jornada?: number; puesto?: number; puestoRival?: number; racha?: string; rachaRival?: string;
   ronda?: number; superficie?: number; titulo?: string;
+  /** Cómo está la clasificación cerca de ti cuando llega este partido. */
+  corte?: { id: string; n: number; pts: number; u: string }[];
 }
 
 declare module '../motor/tipos' {
@@ -246,10 +248,10 @@ export function zonas(l: Liga): { europa: number; europaLeague: number; descenso
   return { europa: reales, europaLeague: reales ? 3 : 0, descenso: conSegunda ? (n === 18 ? 2 : 3) : 0, asciende: l.nivel === 2 ? (l.paisId === 'de' || l.paisId === 'fr' ? 2 : 3) : 0, fase: l.deporte === 'baloncesto' && l.nivel < 3 ? 8 : 0 };
 }
 
-interface Jugado extends Resultado { jornada: number; puesto: number; puestoRival: number; racha: string; rachaRival: string; interes: number; motivo: string; objetivo: string }
+interface Jugado extends Resultado { corte: NonNullable<Encuentro['corte']>; jornada: number; puesto: number; puestoRival: number; racha: string; rachaRival: string; interes: number; motivo: string; objetivo: string }
 
 /** Cuánto importa un partido, visto desde la clasificación de ese momento: nada de listas fijas ni de puro azar. */
-function interes(mundo: Mundo, az: Azar, l: Liga, tabla: Fila[], jornada: number, total: number, yo: string, rival: string): Pick<Jugado, 'interes' | 'motivo' | 'objetivo' | 'puesto' | 'puestoRival'> {
+function interes(mundo: Mundo, az: Azar, l: Liga, tabla: Fila[], jornada: number, total: number, yo: string, rival: string): Pick<Jugado, 'interes' | 'motivo' | 'objetivo' | 'puesto' | 'puestoRival' | 'corte'> {
   const orden = ordenar([...tabla]), puesto = orden.findIndex((x) => x.id === yo) + 1, puestoRival = orden.findIndex((x) => x.id === rival) + 1, mios = orden[puesto - 1]!.pts, z = zonas(l), n = orden.length;
   const quedan = total - jornada, tarde = jornada / total, a = datos(mundo).clubes[yo]!, b = datos(mundo).clubes[rival]!, margen = (l.deporte === 'futbol' ? 3 : 1) * (quedan + 1), at = mundo.datos.atleta;
   const cerca = (corte: number) => { const otro = orden[corte - 1], bajo = orden[corte]; if (!otro || !bajo) return false; const ref = puesto <= corte ? bajo : otro; return Math.abs(ref.pts - mios) <= Math.min(margen, 4); };
@@ -273,7 +275,8 @@ function interes(mundo: Mundo, az: Azar, l: Liga, tabla: Fila[], jornada: number
   if (/DDD$/.test(racha)) mas(38 + az.decimal() * 14, 'Lleváis tres derrotas seguidas', 'Cortar la mala racha');
   if (tarde > 0.2 && puestoRival === 1 && puesto > 3) mas(36 + az.decimal() * 16, 'Viene el líder', 'Dar la sorpresa');
   const mejor = posibles.reduce((x, y) => (y.v > x.v ? y : x));
-  return { interes: mejor.v, motivo: mejor.motivo, objetivo: mejor.objetivo, puesto, puestoRival };
+  const desde = limitar(puesto - 3, 0, Math.max(0, n - 5)), corte = orden.slice(desde, desde + 5).map((x, i) => ({ id: x.id, n: desde + i + 1, pts: x.pts, u: x.u }));
+  return { interes: mejor.v, motivo: mejor.motivo, objetivo: mejor.objetivo, puesto, puestoRival, corte };
 }
 
 /** Juega la temporada entera. Los dos partidos que más te importan se quedan pendientes. */
@@ -298,12 +301,13 @@ function jugarLiga(mundo: Mundo, az: Azar, id: string) {
     }
   });
   if (mia) {
-    // Solo los que de verdad importan; en una temporada tranquila puede quedarse en uno.
-    const claves = [...mios].sort((a, b) => b.interes - a.interes).filter((x, i) => x.interes >= (l.nivel === 3 ? 95 : i ? 52 : 40)).slice(0, l.nivel === 3 ? 1 : 2).sort((a, b) => a.jornada - b.jornada);
+    // El que más importa de cada momento del año: al empezar, a mitad y en el tramo final. Entre aficionados, solo uno.
+    const tramo = (x: Jugado) => Math.min(2, Math.floor(((x.jornada - 1) / fechas.length) * 3)), mejor = (de: Jugado[]) => [...de].sort((a, b) => b.interes - a.interes).slice(0, 1);
+    const claves = l.nivel === 3 ? mejor(mios) : [0, 1, 2].flatMap((t) => mejor(mios.filter((x) => tramo(x) === t)));
     for (const x of claves) {
       apuntar(filas.get(mia)!, l.deporte, x.gf, x.gc, -1);
       apuntar(filas.get(x.rival)!, l.deporte, x.gc, x.gf, -1);
-      d.tuyos.pendientes.push({ tipo: 'liga', comp: l.id, nombre: l.nombre, rival: x.rival, rivalNombre: d.clubes[x.rival]!.nombre, rivalNivel: fuerza.get(x.rival)!, casa: x.casa, motivo: x.motivo, objetivo: x.objetivo, jornada: x.jornada, puesto: x.puesto, puestoRival: x.puestoRival, racha: x.racha, rachaRival: x.rachaRival });
+      d.tuyos.pendientes.push({ tipo: 'liga', comp: l.id, nombre: l.nombre, rival: x.rival, rivalNombre: d.clubes[x.rival]!.nombre, rivalNivel: fuerza.get(x.rival)!, casa: x.casa, motivo: x.motivo, objetivo: x.objetivo, jornada: x.jornada, puesto: x.puesto, puestoRival: x.puestoRival, racha: x.racha, rachaRival: x.rachaRival, corte: x.corte });
     }
     d.tuyos.jugados = mios.filter((x) => !claves.includes(x)).map(({ comp, rival, casa, gf, gc }) => ({ comp, rival, casa, gf, gc }));
   }
@@ -583,9 +587,11 @@ function jugarTenis(mundo: Mundo, az: Azar) {
 }
 const REPARTO = [1000, 700, 500, 380, 300, 240, 190, 150, 120, 95, 75, 60, 48, 38, 30, 24, 18, 12, 8, 4];
 /** Una prueba con todos a la vez: manda el nivel y el día que tenga cada uno. */
-export function correrPrueba(az: Azar, c: Circuito, nombre: string, extra = 0): number {
+export function correrPrueba(az: Azar, c: Circuito, nombre: string, extra = 0, puesto?: number): number {
   const fuerte = nombre.includes('nacional') ? 0.4 : /Mundial|Tour|Masters|Mónaco|Kitz/.test(nombre) ? 2 : 1;
   const orden = c.lista.map((r) => ({ r, n: r.v + az.normal(5.5) + (r.id === TU ? extra : 0) })).sort((a, b) => b.n - a.n).map((x) => x.r);
+  // Tu carrera ya se ha corrido: se respeta el puesto en el que has llegado.
+  if (puesto) { const i = orden.findIndex((r) => r.id === TU); if (i >= 0) orden.splice(puesto - 1, 0, orden.splice(i, 1)[0]!); }
   orden.forEach((r, i) => void (r.pts += Math.round((REPARTO[i] ?? 0) * fuerte)));
   orden[0]!.tit += 1;
   c.torneos.push({ nombre, campeon: orden[0]!.id === TU ? TU : orden[0]!.n });
@@ -595,16 +601,16 @@ function jugarPruebas(mundo: Mundo, az: Azar, id: DeporteId) {
   const c = tocarCircuito(mundo, id), d = datos(mundo), f = deportePorId(id), at = mundo.datos.atleta, puesto = tuPuesto(c);
   for (const r of c.lista) r.pts = 0;
   c.torneos = [];
-  const pruebas = f.pruebas!, clave = puesto ? (at.debut ? pruebas[0]! : az.elegir(pruebas)) : null;
+  const pruebas = f.pruebas!, claves = puesto ? [0, 1, 2].map((t) => pruebas.slice(Math.floor((t * pruebas.length) / 3), Math.floor(((t + 1) * pruebas.length) / 3))).filter((x) => x.length).map((x) => (at.debut && x.includes(pruebas[0]!) ? pruebas[0]! : az.elegir(x))) : [];
   for (const p of pruebas) {
-    if (p === clave) continue;
+    if (claves.includes(p)) continue;
     const mio = correrPrueba(az, c, p);
     if (puesto) at.rondas.push([p, `puesto ${mio}`]);
     if (mio === 1) at.titulos.push(p);
   }
-  if (!clave) return;
+  if (!claves.length) return;
   const lider = rankingDe(c).find((x) => x.id !== TU)!;
-  d.tuyos.pendientes.push({ tipo: 'prueba', comp: id, nombre: clave, rival: lider.id, rivalNombre: lider.n, rivalNivel: lider.v, casa: false, motivo: at.debut ? `La gran cita del año: ${clave}` : `Tu primera gran competición: ${clave}`, objetivo: puesto <= 8 ? 'Subir al podio' : 'Terminar entre los mejores', puesto, puestoRival: 1 });
+  for (const [i, clave] of claves.entries()) d.tuyos.pendientes.push({ tipo: 'prueba', comp: id, nombre: clave, rival: lider.id, rivalNombre: lider.n, rivalNivel: lider.v, casa: false, motivo: !at.debut && !i ? `Tu primera gran competición: ${clave}` : clave === pruebas[0] ? `La gran cita del año: ${clave}` : `Una de las importantes: ${clave}`, objetivo: puesto <= 8 ? 'Subir al podio' : 'Terminar entre los mejores', puesto, puestoRival: 1 });
   at.debut = true;
 }
 
@@ -805,9 +811,13 @@ export function cerrarAnio(mundo: Mundo) {
   repartirPlazas(mundo);
 }
 
-/** Lo que pasa en un encuentro tuyo. `ventaja` es lo que han sumado o restado tus decisiones. */
+/** En estos deportes no hay empates: se juega la prórroga. */
+const desempatar = (az: Azar, id: DeporteId, a: number, b: number): [number, number] => (a !== b || id === 'futbol' || id === 'rugby' ? [a, b] : az.ocurre(0.5) ? [a + (id === 'baloncesto' ? 4 : 1), b] : [a, b + (id === 'baloncesto' ? 4 : 1)]);
+/** Sets que hacen falta para ganar un partido de tenis. */
+export const setsDe = (e: Encuentro) => { const t = TORNEOS.find((x) => x.id === e.comp)!; return (e.ronda ?? 2) > 32 || t.tamano < 128 ? 2 : 3; };
+/** Lo que pasa en un encuentro tuyo. Con `hecho`, lo que ya has jugado; sin él, se resuelve solo. */
 export interface Desenlace { gana: boolean | null; gf?: number; gc?: number; via?: 'puntos' | 'antes'; puesto?: number }
-export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number): Desenlace {
+export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number, hecho?: Desenlace): Desenlace {
   const d = datos(mundo), az = dado(mundo), at = mundo.datos.atleta;
   d.tuyos.pendientes = d.tuyos.pendientes.filter((x) => x !== e);
   if (e.tipo === 'liga' || e.tipo === 'final') {
@@ -817,8 +827,9 @@ export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number): Des
     if (e.tipo === 'final') {
       const serie = e.comp.startsWith('fase-'), copa = (d.copas[e.comp] = copiar(d.copas[e.comp]!));
       let gf = 0, gc = 0;
-      if (serie) while (gf < 4 && gc < 4) { const [a, b] = marcador(az, f, tuyo, suyo, (gf + gc) % 2 ? -0.6 : 0.6); if (a > b) gf++; else gc++; }
-      else { [gf, gc] = marcador(az, f, tuyo, suyo, 0); if (gf === gc) { if (az.ocurre(limitar(0.5 + (tuyo - suyo) / 60, 0.15, 0.85))) gf++; else gc++; } }
+      if (hecho && serie) { const otros = az.entero(1, 3); if (hecho.gana || (hecho.gana === null && az.ocurre(0.5))) [gf, gc] = [4, otros]; else [gf, gc] = [otros, 4]; }
+      else if (serie) while (gf < 4 && gc < 4) { const [a, b] = marcador(az, f, tuyo, suyo, (gf + gc) % 2 ? -0.6 : 0.6); if (a > b) gf++; else gc++; }
+      else { [gf, gc] = hecho ? [hecho.gf!, hecho.gc!] : marcador(az, f, tuyo, suyo, 0); if (gf === gc) { if (az.ocurre(limitar(0.5 + (tuyo - suyo) / 60, 0.15, 0.85))) gf++; else gc++; } }
       const gana = gf > gc;
       copa.fases[gana ? e.rival : yo] = 'Final';
       coronar(mundo, copa, gana ? yo : e.rival);
@@ -826,7 +837,7 @@ export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number): Des
       if (gana) at.titulos.push(copa.nombre);
       return { gana, gf, gc };
     }
-    const [x, y] = e.casa ? marcador(az, f, tuyo, suyo) : marcador(az, f, suyo, tuyo), [gf, gc] = e.casa ? [x, y] : [y, x], l = tocarLiga(mundo, e.comp);
+    const [x, y] = e.casa ? marcador(az, f, tuyo, suyo) : marcador(az, f, suyo, tuyo), [gf, gc] = hecho ? desempatar(az, f.id, hecho.gf!, hecho.gc!) : e.casa ? [x, y] : [y, x], l = tocarLiga(mundo, e.comp);
     apuntar(l.tabla.find((r) => r.id === yo)!, l.deporte, gf, gc);
     apuntar(l.tabla.find((r) => r.id === e.rival)!, l.deporte, gc, gf);
     ordenar(l.tabla);
@@ -835,7 +846,7 @@ export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number): Des
   }
   if (e.tipo === 'torneo') {
     const c = tocarCircuito(mundo, 'tenis'), t = TORNEOS.find((x) => x.id === e.comp)!, vivos = at.cuadros[t.id]!, yo = c.lista.find((x) => x.id === TU)!, rival = c.lista.find((x) => x.id === e.rival)!;
-    const gana = ganaPunto(az, { ...yo, v: yo.v + ventaja }, rival, t.sup), cae = gana ? rival : yo, por = new Map(c.lista.map((x) => [x.id, x]));
+    const gana = hecho ? !!hecho.gana : ganaPunto(az, { ...yo, v: yo.v + ventaja }, rival, t.sup), cae = gana ? rival : yo, por = new Map(c.lista.map((x) => [x.id, x]));
     delete at.cuadros[t.id];
     cae.pts += t.puntos[Math.round(Math.log2(vivos.length))] ?? 0;
     if (!gana) at.rondas.push([t.nombre, RONDAS[vivos.length]!]);
@@ -847,18 +858,18 @@ export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number): Des
       (g === a ? b : a).pts += t.puntos[Math.round(Math.log2(vivos.length))] ?? 0;
       pasan.push(g.id);
     }
-    const mal = az.entero(0, 1), sets = vivos.length > 32 || t.tamano < 128 ? 2 : 3;
+    const sets = setsDe(e), mal = hecho ? Math.min(hecho.gf!, hecho.gc!) : az.entero(0, 1);
     if (pasan.length === 1) proclamar(mundo, c, t, pasan[0]!); else jugarCuadro(mundo, az, c, t, pasan);
     return { gana, gf: gana ? sets : mal, gc: gana ? mal : sets };
   }
   if (e.tipo === 'prueba') {
-    const puesto = correrPrueba(az, tocarCircuito(mundo, e.comp), e.nombre, ventaja);
+    const puesto = correrPrueba(az, tocarCircuito(mundo, e.comp), e.nombre, ventaja, hecho?.puesto);
     at.rondas.push([e.nombre, `puesto ${puesto}`]);
     if (puesto === 1) at.titulos.push(e.nombre);
     return { gana: puesto <= 3, puesto };
   }
   // Un combate: si es del ranking, mueve la clasificación.
-  const { gana, via } = resolverCombate(az, at.nivel - at.merma + ventaja, e.rivalNivel), div = d.divisiones[e.comp] && tocarDivision(mundo, e.comp);
+  const { gana, via } = hecho ? { gana: hecho.gana, via: hecho.via! } : resolverCombate(az, at.nivel - at.merma + ventaja, e.rivalNivel), div = d.divisiones[e.comp] && tocarDivision(mundo, e.comp);
   const yo = div?.lista.find((x) => x.id === TU), rival = div?.lista.find((x) => x.id === e.rival);
   if (div && yo && rival) {
     cobrar(gana === false ? rival : yo, gana === false ? yo : rival, gana === null);

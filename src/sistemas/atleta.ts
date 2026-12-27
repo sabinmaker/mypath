@@ -3,13 +3,15 @@ import { motivoAusente } from './ausencia';
 import { teAfecta } from './normas';
 import { popularidadDe } from './popularidad';
 import { DE_ARTES, deportePorId, DEPORTES, FISICO, type DeporteId, type FichaDeporte } from '../datos/deportes/deportes';
-import { ANTES, MOMENTOS, REACCIONES, type Planteamiento } from '../datos/deportes/encuentros';
+import { REACCIONES } from '../datos/deportes/encuentros';
+import { PLANES, type Plan } from '../datos/deportes/jugadas';
+import { aplicarPlan, jugar, notaDe, prepararPartido, preguntas, puntoDebil, resultadoDe, SOLO, textoJugada, type JugadaHecha, type Partido } from './partido';
 import { ciudadPorId, paisPorId } from '../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { lesionQueLimita } from './atencion';
 import { atleticoEn, atleticoParaEdad, caracterDe, potencialEn, propio, velocidadEn, type Caracter } from './caracter';
-import { alineacion, asegurarLigas, cerrarAnio, clubPorId, entrarEn, fuerzaDe, hayClub, jugarEncuentro, ligaDeClub, minutosDe, pesosDe, puestoEn, rankingDe, salirDe, tocarCircuito, tocarClub, tocarDivision, TU, tuPuesto, type Club, type Encuentro } from './deportes';
+import { alineacion, asegurarLigas, cerrarAnio, clubPorId, entrarEn, fuerzaDe, hayClub, jugarEncuentro, ligaDeClub, minutosDe, pesosDe, puestoEn, rankingDe, salirDe, setsDe, tocarCircuito, tocarClub, tocarDivision, TU, tuPuesto, zonas, type Club, type Encuentro } from './deportes';
 import { REPETIDO } from '../datos/energia';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { edadTrabajar, loQueLlega, paisDe, renta, sueldoEn } from './lugar';
@@ -46,6 +48,8 @@ export interface Equipo {
   /** Estás cedido: este es el club al que vuelves. */
   vuelve?: { clubId: string; hasta: number; sueldo: number };
 }
+/** Cómo termina una temporada: cada final tiene su cuadro. */
+export type ComoAcaba = 'campeon' | 'segundo' | 'ascenso' | 'descenso' | 'fin';
 export interface OfertaClub { id: string; tipo: 'fichaje' | 'renovacion' | 'cesion' | 'ufc'; clubId: string; hasta: number; sueldo: number; negociada?: true }
 export interface Temporada { anio: number; deporte: DeporteId; club: string; clubId?: string; liga: string; puesto: number; partidos: number; cifras: number[]; nivel: number; titulos: string[] }
 type Combate = { rival: string; gana: boolean | null; via: 'puntos' | 'antes'; bolsa: number; titulo?: string };
@@ -70,9 +74,11 @@ declare module '../motor/tipos' {
       /** Lo que va pasando este año. */
       titulos: string[]; rondas: [string, string][]; combates: Combate[]; cuadros: Record<string, string[]>;
       debut?: true; primeraMayor?: true;
-      encuentro: { fase: 'antes' | 'durante'; ventaja: number; momento: string; dicho: string[] } | null;
+      encuentro: { fase: 'antes' | 'durante'; partido: Partido } | null;
+      /** Tus partidos importantes de este año, ya jugados. */
+      partidos?: PartidoJugado[];
       /** Cómo acabó la última temporada, para contarlo. */
-      fin?: { anio: number; titulo: string; texto: string; datos: [string, string][] };
+      fin?: { anio: number; titulo: string; texto: string; datos: [string, string][]; como?: ComoAcaba };
       /** La última vez que te presentaste a un deporte y lo que te dijeron. */
       acceso?: { anio: number; deporte: DeporteId; sale: 'no' | 'otra' | 'si'; pedida?: number };
       /** El año en que no te aceptaron en cada deporte. */
@@ -96,6 +102,8 @@ declare module '../motor/tipos' {
     'atleta.oferta': { id: string; que: 'aceptar' | 'negociar' | 'rechazar' };
     'atleta.profesional': Record<string, never>;
     'atleta.trato': { id: TratoDeporte };
+    /** Pedir que un club concreto te fiche. */
+    'atleta.traspaso': { clubId: string };
     'atleta.dejar': { que: 'equipo' | 'retirada' | 'deporte'; aLaFuerza?: true };
     'atleta.despues': { que: 'entrenador' | 'comentarista' };
   }
@@ -282,17 +290,19 @@ export function motivoNoProfesional(mundo: Mundo): string | null {
     : enCompeticion(mundo) < pide ? `Te falta nivel: tienes ${enCompeticion(mundo)} y piden ${pide}` : lesionQueLimita(mundo) ? 'Te estás recuperando de una lesión' : null);
 }
 
-export type TratoDeporte = 'minutos' | 'consejo' | 'cena' | 'charla' | 'agente' | 'patrocinio';
+export type TratoDeporte = 'mejora' | 'descanso' | 'minutos' | 'consejo' | 'cena' | 'charla' | 'agente' | 'patrocinio';
 export const TRATOS: { id: TratoDeporte; nombre: string; detalle: string; energia: number; solo?: 'equipo' }[] = [
   { id: 'consejo', nombre: 'Pedir consejo a tu entrenador', detalle: 'Aprendes algo de técnica y os lleváis mejor', energia: 0 },
+  { id: 'descanso', nombre: 'Descansar unos días', detalle: 'Te quitas parte del cansancio acumulado', energia: 0 },
+  { id: 'mejora', nombre: 'Pedir una mejora de contrato', detalle: 'Si rindes y confían en ti, te subirán el sueldo', energia: 0, solo: 'equipo' },
   { id: 'minutos', nombre: 'Pedirle más minutos', detalle: 'Si rindes, confiará más en ti. Si no, menos', energia: 0, solo: 'equipo' },
   { id: 'cena', nombre: 'Organizar una cena con el equipo', detalle: 'Mejora el trato con quienes compites', energia: 0 },
   { id: 'charla', nombre: 'Ayudar a un compañero en mala racha', detalle: 'Una amistad que puede durar más que la carrera', energia: 0, solo: 'equipo' },
   { id: 'agente', nombre: 'Pedir a tu representante que busque ofertas', detalle: 'Puede llegar algo este mismo año', energia: 6, solo: 'equipo' },
   { id: 'patrocinio', nombre: 'Buscar un patrocinador', detalle: 'Depende de tu nivel y de tu fama', energia: 8 },
 ];
-const reqTrato = (id: TratoDeporte): Requisitos => ({ clave: `atleta:${id}`, energia: TRATOS.find((t) => t.id === id)!.energia, porAnio: id === 'consejo' ? 2 : 1 });
-export const motivoNoTrato = (mundo: Mundo, id: TratoDeporte): string | null => (esProfesional(mundo) ? null : 'Solo si te dedicas a esto') ?? (TRATOS.find((t) => t.id === id)!.solo && !datos(mundo).equipo ? 'Solo en deportes de equipo' : null) ?? (id === 'minutos' && (datos(mundo).temporada?.minutos ?? 0) > 0.8 ? 'Ya eres titular' : null) ?? motivoNoHacer(mundo, reqTrato(id));
+const reqTrato = (id: TratoDeporte): Requisitos => ({ clave: `atleta:${id}`, energia: TRATOS.find((t) => t.id === id)!.energia, porAnio: id === 'consejo' || id === 'descanso' ? 2 : 1 });
+export const motivoNoTrato = (mundo: Mundo, id: TratoDeporte): string | null => (esProfesional(mundo) ? null : 'Solo si te dedicas a esto') ?? (TRATOS.find((t) => t.id === id)!.solo && !datos(mundo).equipo ? 'Solo en deportes de equipo' : null) ?? (id === 'minutos' && (datos(mundo).temporada?.minutos ?? 0) > 0.8 ? 'Ya eres titular' : id === 'descanso' && datos(mundo).fatiga < 10 ? 'Ahora mismo no lo necesitas' : id === 'mejora' && datos(mundo).equipo?.vuelve ? 'Durante una cesión cobras lo mismo' : id === 'mejora' && datos(mundo).equipo?.desde === mundo.anio ? 'Acabas de firmar tu contrato' : null) ?? motivoNoHacer(mundo, reqTrato(id));
 
 export function motivoNoOferta(mundo: Mundo, o: OfertaClub, que: 'aceptar' | 'negociar' | 'rechazar'): string | null {
   return general(mundo) ?? (que === 'aceptar' ? sancionado(mundo) : null) ?? (que === 'aceptar' && mundo.datos.trabajo.jubilacion?.incapacidad ? 'Con tu incapacidad no puedes dedicarte a esto' : que === 'negociar' && o.negociada ? 'Ya has negociado esta oferta' : que === 'negociar' && o.tipo === 'cesion' ? 'En una cesión cobras lo mismo' : que === 'aceptar' && o.tipo !== 'renovacion' && mundo.datos.empresas.tuyas.length ? 'Antes tienes que vender o cerrar tu negocio' : null);
@@ -302,6 +312,37 @@ export function motivoNoDespues(mundo: Mundo, que: 'entrenador' | 'comentarista'
   if (!at.retirado && !anios) return 'Es para quien ha competido como profesional';
   return general(mundo) ?? (esProfesional(mundo) ? 'Mientras compitas no puedes' : mundo.datos.trabajo.empleo?.oficio === (que === 'entrenador' ? 'entrenadorDeportivo' : 'comentarista') ? 'Ya trabajas en esto' : mundo.datos.trabajo.jubilacion ? 'Ya te has jubilado' : null)
     ?? (que === 'entrenador' ? (anios < 4 ? 'Piden cuatro temporadas como profesional' : null) : at.mejor < 60 && reputacionDe(mundo) < 65 ? 'Buscan a alguien más conocido' : null);
+}
+
+// ───────── Traspasos ─────────
+const TRASPASO: Requisitos = { clave: 'atleta:traspaso', energia: 0, porAnio: 2 };
+export interface Traspaso { /** Cuántos hay mejores que tú en tu puesto. */ delante: number; quieren: number; dejan: number | null; no: string | null }
+/** Si un club te ficharía: cuentan tu nivel, el suyo y quién tiene en tu puesto. Con contrato, también tiene que querer el tuyo. */
+export function traspasoA(mundo: Mundo, clubId: string): Traspaso {
+  const at = datos(mundo), club = clubPorId(mundo, clubId), tu = enCompeticion(mundo), e = at.equipo, f = deportePorId(club.deporte), liga = ligaDeClub(mundo, clubId);
+  const delante = club.plantilla.filter((j) => j.id !== TU && j.p === at.posicion && j.v > tu).length, sitio = Math.max(2, (f.posiciones?.[at.posicion]?.titulares ?? 1) + 1), nivel = fuerzaDe(club);
+  const mio = e?.tipo === 'pro' && hayClub(mundo, e.clubId) ? clubPorId(mundo, e.clubId) : null, primero = !!mio && !mio.plantilla.some((j) => j.id !== TU && j.p === at.posicion && j.v > tu);
+  const dejan = mio && e!.hasta! > mundo.anio ? limitar(0.88 - (primero ? 0.3 : 0) - (e!.hasta! - mundo.anio) * 0.06 + (e!.confianza < 40 ? 0.15 : 0), 0.15, 0.95) : null;
+  const no = general(mundo) ?? sancionado(mundo) ?? (at.deporte !== club.deporte || !esProfesional(mundo) || !e ? 'Solo para profesionales de este deporte' : e.clubId === clubId ? 'Es tu equipo' : liga?.nivel === 3 ? 'Es un equipo de aficionados' : e.vuelve ? 'Mientras dure la cesión no puedes cambiar' : e.desde === mundo.anio ? 'Acabas de llegar a tu equipo' : anioDe(mundo) < 18 && club.paisId !== protagonista(mundo).paisId ? 'Hasta los 18 años no puedes fichar en otro país' : at.ofertas.some((o) => o.clubId === clubId) ? 'Ya te han hecho una oferta' : delante >= sitio ? `Tienen a ${delante} mejores que tú en tu puesto` : tu < nivel - 9 ? 'Buscan a alguien con más nivel' : null) ?? motivoNoHacer(mundo, TRASPASO);
+  return { delante, quieren: limitar(logistica((tu - nivel + 3) / 3) * 0.92, 0.04, 0.92), dejan, no };
+}
+/** Lo que el club espera de esta temporada, según el equipo que tiene. */
+export function objetivoClub(mundo: Mundo): { texto: string; hasta: number } | null {
+  const e = datos(mundo).equipo, l = ligaDeClub(mundo, e?.clubId ?? null);
+  if (!e || !l) return null;
+  const n = l.equipos.length, sitio = l.equipos.map((x) => clubPorId(mundo, x)).sort((a, b) => fuerzaDe(b) - fuerzaDe(a)).findIndex((c) => c.id === e.clubId) + 1, { descenso, asciende } = zonas(l);
+  if (sitio <= 2) return { texto: 'pelear por ser campeones', hasta: 2 };
+  if (asciende && sitio <= asciende + 3) return { texto: 'subir de categoría', hasta: asciende };
+  if (descenso && sitio > n - descenso - 3) return { texto: 'salvar la categoría', hasta: n - descenso };
+  const hasta = Math.min(Math.ceil(n * 0.7), sitio + 2);
+  return { texto: `acabar entre los ${hasta} primeros`, hasta };
+}
+/** Lo que más te conviene mejorar ahora mismo. */
+export function flojeas(mundo: Mundo): string | null {
+  const at = datos(mundo);
+  if (!at.deporte) return null;
+  const f = deportePorId(at.deporte), t = at.tecnica[f.id] ?? {}, clave: string[] = f.posiciones?.[at.posicion]?.clave ?? [];
+  return [...f.tecnica].sort(([a], [b]) => (t[a] ?? 0) - (clave.includes(a) ? 12 : 0) - ((t[b] ?? 0) - (clave.includes(b) ? 12 : 0)))[0]?.[1] ?? null;
 }
 
 // ───────── Contratos ─────────
@@ -423,6 +464,8 @@ function vincular(ctx: Contexto) {
 }
 
 // ───────── Encuentros ─────────
+/** Un partido importante de este año, con lo que hiciste en él. */
+export interface PartidoJugado { anio: number; tipo: Encuentro['tipo']; nombre: string; rival: string; rivalId: string; motivo: string; gana: boolean | null; marca: string; nota: number; goles: number; pases: number; grande: boolean; jornada?: number; frase: string; jugadas: JugadaHecha[] }
 const pendiente = (mundo: Mundo) => mundo.datos.deportes.tuyos.pendientes[0];
 export const encuentroPendiente = pendiente;
 const NOMBRE_RACHA: Record<string, string> = { V: 'ganado', E: 'empatado', D: 'perdido' };
@@ -435,29 +478,20 @@ function previa(mundo: Mundo, e: Encuentro): string {
   trozos.push(lesion ? 'No llegas en plena forma: arrastras una lesión.' : datos(mundo).fatiga > 55 ? 'Llegas con las piernas cargadas.' : '');
   return trozos.filter(Boolean).join(' ');
 }
-const opcionesDe = (e: Encuentro, mundo: Mundo) => ANTES[deportePorId(datos(mundo).deporte!).formato];
+/** Con qué nivel sales y con qué se encuentra el rival. */
 function plantear(ctx: Contexto) {
-  const { mundo, azar } = ctx, at = datos(mundo), e = pendiente(mundo);
+  const { mundo } = ctx, at = datos(mundo), e = pendiente(mundo);
   if (!e || !at.deporte) return;
-  const { formato } = deportePorId(at.deporte), momentos = MOMENTOS[formato].filter((m) => !m.solo || m.solo.includes(at.deporte!));
-  at.encuentro = { fase: 'antes', ventaja: 0, momento: azar.elegir(momentos).id, dicho: [] };
-  ctx.emitir('decision.plantear', { origen: 'deporte', sucesoId: 'antes', espera: true, texto: `${previa(mundo, e)} ¿Cómo lo afrontas?`, opciones: opcionesDe(e, mundo).map(({ id, texto }) => ({ id, texto })) });
+  const equipo = e.tipo === 'liga' || e.tipo === 'final', d = mundo.datos.deportes, mio = equipo && at.equipo?.clubId ? d.clubes[at.equipo.clubId] : undefined, circuito = e.tipo === 'prueba' ? d.circuitos[e.comp] : undefined;
+  const partido = prepararPartido(ctx, { deporte: at.deporte, nombre: e.nombre, rival: e.rivalNombre, tuyo: mio ? fuerzaDe(mio) : at.nivel - at.merma, suyo: equipo && d.clubes[e.rival] ? fuerzaDe(d.clubes[e.rival]!) : e.rivalNivel, suplente: equipo && (at.temporada?.minutos ?? 1) < 0.35, ...(e.tipo === 'torneo' && { sets: setsDe(e) }), ...(circuito && { campo: circuito.lista.filter((x) => x.id !== TU).map((x) => x.v) }) });
+  at.encuentro = { fase: 'antes', partido };
+  ctx.emitir('decision.plantear', { origen: 'deporte', sucesoId: 'antes', espera: true, texto: `${previa(mundo, e)} ${e.tipo === 'prueba' ? 'Quien manda' : 'El rival'} ${puntoDebil(partido)}. ¿Cómo sales?`, opciones: [...PLANES.map(({ id, texto, detalle }) => ({ id, texto, detalle })), SOLO] });
 }
-/** Lo que aporta una decisión: depende de lo que sepas hacer, de cómo llegues y de un poco de suerte. */
-function valorar(ctx: Contexto, e: Encuentro, o: Planteamiento) {
-  const { mundo, azar } = ctx, at = datos(mundo), t = at.tecnica[at.deporte!]!, { atributos } = caracterDe(mundo, mundo.protagonistaId);
-  const sabe = o.clave.map((k) => t[k] ?? at.fisico[k] ?? (k === 'cabeza' ? atributos.disciplina : k === 'labia' ? atributos.carisma : undefined)).filter((x) => x !== undefined);
-  const bien = azar.ocurre(conSuerte(mundo, limitar(0.5 + (media(sabe) - 58) / 115 - (e.rivalNivel - at.nivel) / 160 - at.fatiga / 420 - at.merma / 60, 0.12, 0.86)));
-  const peso = e.tipo === 'liga' || e.tipo === 'final' ? 0.45 + (at.temporada?.minutos ?? 0.3) * 0.7 : 1;
-  at.encuentro!.ventaja += (bien ? o.riesgo * (0.75 + azar.decimal() * 0.6) : -o.riesgo * (0.45 + azar.decimal() * 0.5)) * peso;
-  at.encuentro!.dicho.push(bien ? o.bien : o.mal);
-  at.fatiga = limitar(at.fatiga + (o.cansa ?? 2));
-  if (at.equipo && o.confianza) at.equipo.confianza = limitar(at.equipo.confianza + o.confianza);
-}
+const preguntar = (ctx: Contexto, partido: Partido) => ctx.emitir('decision.plantear', { origen: 'deporte', sucesoId: `durante:${partido.paso}`, espera: true, texto: textoJugada(partido), opciones: preguntas(ctx.mundo, partido) });
 function resolver(ctx: Contexto) {
-  const { mundo, azar } = ctx, at = datos(mundo), e = pendiente(mundo)!, { ventaja, dicho } = at.encuentro!, yo = mundo.protagonistaId, jefe = conPapel(mundo, 'jefe')[0];
+  const { mundo, azar } = ctx, at = datos(mundo), e = pendiente(mundo)!, { partido } = at.encuentro!, yo = mundo.protagonistaId, jefe = conPapel(mundo, 'jefe')[0];
   at.encuentro = null;
-  const r = jugarEncuentro(mundo, e, ventaja), equipo = e.tipo === 'liga' || e.tipo === 'final';
+  const r = jugarEncuentro(mundo, e, 0, resultadoDe(ctx, partido)), nota = notaDe(partido, r.gana), equipo = e.tipo === 'liga' || e.tipo === 'final';
   let como: string;
   if (equipo) {
     if (at.equipo) at.equipo.debut = true;
@@ -468,15 +502,17 @@ function resolver(ctx: Contexto) {
   else como = r.gana === null ? `Combate nulo con ${e.rivalNombre}.` : `${r.gana ? `Has ganado a ${e.rivalNombre}` : `Has perdido contra ${e.rivalNombre}`} ${r.via === 'puntos' ? 'por decisión de los jueces' : 'antes del límite'}.${e.titulo ? (r.gana ? ' El cinturón es tuyo.' : ' El cinturón se queda con el rival.') : ''}`;
   const grande = e.tipo === 'final' || !!e.titulo || e.ronda === 2, animo = r.gana === null ? 0 : (r.gana ? 5 : -4) * (grande ? 1.8 : 1), grupo = equipo ? REACCIONES : REACCIONES.solo;
   const reaccion = r.gana === null ? azar.elegir(REACCIONES.igual) : azar.elegir(r.gana ? grupo.bien : grupo.mal);
-  ctx.emitir('diario.anotar', { texto: `${dicho.at(-1)} ${como} ${reaccion}`, importante: true, ...(jefe && { personas: [jefe] }) });
+  ctx.emitir('diario.anotar', { texto: `${partido.hechas.at(-1)!.dicho} ${como} ${reaccion}`, importante: true, ...(jefe && { personas: [jefe] }) });
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: animo });
   if (r.gana !== null) {
     ctx.emitir('reputacion.cambia', { puntos: r.gana ? (grande ? 4 : 1) : grande ? 0 : -0.5 });
     if (r.gana) ctx.emitir('carrera.prestigio', { puntos: grande ? 5 : 1.5 });
     if (jefe) ctx.emitir('vinculo.cambia', { personaId: jefe, cercania: r.gana ? 3 : -1 });
     if (equipo) for (const id of conPapel(mundo, 'trabajo').slice(0, 3)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: r.gana ? 3 : 1 });
-    if (at.equipo) at.equipo.confianza = limitar(at.equipo.confianza + (ventaja > 0 ? 5 : -3));
+    if (at.equipo) at.equipo.confianza = limitar(at.equipo.confianza + (nota >= 7 ? 5 : nota >= 6 ? 2 : -3) + (partido.plan === 'plan' ? 1 : 0));
   }
+  at.fatiga = limitar(at.fatiga + 5);
+  at.partidos = [...(at.partidos ?? []).filter((x) => x.anio === mundo.anio), { anio: mundo.anio, tipo: e.tipo, nombre: e.nombre, rival: e.rivalNombre, rivalId: e.rival, motivo: e.motivo, gana: r.gana, marca: r.puesto ? `${r.puesto}.º` : e.tipo === 'combate' ? (r.gana === null ? 'Nulo' : r.via === 'puntos' ? 'Por puntos' : 'Antes del límite') : `${r.gf}-${r.gc}`, nota, goles: partido.goles, pases: partido.pases, grande, jornada: e.jornada, frase: como, jugadas: partido.hechas }];
   if (pendiente(mundo)) plantear(ctx); else ctx.emitir('deportes.cierra', {});
 }
 
@@ -485,7 +521,7 @@ function resolver(ctx: Contexto) {
 const PREMIO: Partial<Record<DeporteId, number>> = { tenis: 1, golf: 0.9, automovilismo: 0.8, motociclismo: 0.35, ciclismo: 0.2, atletismo: 0.07, invierno: 0.07, natacion: 0.05 };
 export const premioDe = (id: DeporteId, pts: number) => Math.round((120 * pts ** 1.25 * (PREMIO[id] ?? 0.1)) / 100) * 100;
 
-const contar = (mundo: Mundo, titulo: string, texto: string, de: [string, string][]) => void (datos(mundo).fin = { anio: mundo.anio, titulo, texto, datos: de });
+const contar = (mundo: Mundo, titulo: string, texto: string, de: [string, string][], como: ComoAcaba = 'fin') => void (datos(mundo).fin = { anio: mundo.anio, titulo, texto, datos: de, como });
 
 function cerrarTemporada(ctx: Contexto) {
   const { mundo, azar } = ctx, at = datos(mundo), yo = protagonista(mundo), d = mundo.datos.deportes, edad = anioDe(mundo);
@@ -502,7 +538,9 @@ function cerrarTemporada(ctx: Contexto) {
       at.historia.push({ anio: mundo.anio, deporte: f.id, club: club.nombre, clubId: club.id, liga: l.nombre, puesto, partidos, cifras, nivel: Math.round(at.nivel), titulos: [...at.titulos] });
       rendido = (enCompeticion(mundo) - fuerzaDe(club)) / 3 + (minutos - 0.45) * 14;
       const suyas = f.cifras!.map((c, i) => (cifras[i] ? `${String(cifras[i]).replace('.', ',')} ${c.nombre.toLowerCase()}${f.media ? ' por partido' : ''}` : '')).filter(Boolean).join(' y ');
-      contar(mundo, `${club.nombre}: ${puesto}.º`, l.campeon === e.clubId ? `Habéis ganado ${l.nombre}.` : puesto <= 3 ? 'Habéis estado arriba hasta el final.' : puesto > l.tabla.length - 3 ? 'Una temporada para olvidar.' : 'Se acabó la temporada.', [['Competición', l.nombre], ['Puesto', `${puesto}.º de ${l.tabla.length}`], ['Partidos que has jugado', `${partidos} de ${jugados}`], ...f.cifras!.map((c, i): [string, string] => [f.media ? `${c.nombre} por partido` : c.nombre, String(cifras[i] ?? 0).replace('.', ',')]), ['Tu nivel', String(Math.round(at.nivel))]]);
+      const cerca = (nivel: number) => (l.deporte === 'futbol' ? Object.values(d.ligas).find((x) => x.deporte === l.deporte && x.paisId === l.paisId && x.nivel === nivel && x.tabla.length) : undefined), arriba = l.nivel === 2 ? cerca(1) : undefined, abajo = l.nivel === 1 ? cerca(2) : undefined, cambian = arriba ? Math.min(zonas(arriba).descenso, zonas(l).asciende) : abajo ? Math.min(zonas(l).descenso, zonas(abajo).asciende) : 0;
+      const como: ComoAcaba = l.campeon === e.clubId ? 'campeon' : arriba && puesto <= cambian ? 'ascenso' : abajo && cambian && puesto > l.tabla.length - cambian ? 'descenso' : puesto === 2 ? 'segundo' : 'fin';
+      contar(mundo, { campeon: `Campeones de ${l.nombre}`, ascenso: `Subís a ${arriba?.nombre}`, descenso: `Bajáis a ${abajo?.nombre}`, segundo: 'Os quedáis a un paso', fin: `${club.nombre}: ${puesto}.º` }[como], { campeon: arriba ? `Y el año que viene jugáis en ${arriba.nombre}.` : 'Nadie ha sumado más que vosotros en todo el año.', ascenso: 'Invasión de campo, abrazos con desconocidos y la ciudad entera en la calle.', descenso: 'El vestuario se ha quedado en silencio. Toca decidir si te quedas a remontar.', segundo: `Segundos en ${l.nombre}. Dolerá unos días y luego dará orgullo.`, fin: puesto <= 3 ? 'Habéis estado arriba hasta el final.' : 'Se acabó la temporada.' }[como], [['Competición', l.nombre], ['Puesto', `${puesto}.º de ${l.tabla.length}`], ['Partidos que has jugado', `${partidos} de ${jugados}`], ...f.cifras!.map((c, i): [string, string] => [f.media ? `${c.nombre} por partido` : c.nombre, String(cifras[i] ?? 0).replace('.', ',')]), ['Tu nivel', String(Math.round(at.nivel))]], como);
       if (e.tipo === 'pro') anotar(`Fin de temporada en ${club.nombre}: ${puesto}.º en ${l.nombre}. Has jugado ${partidos} de ${jugados} partidos${suyas ? `, con ${suyas}` : ''}.`, l.campeon === e.clubId || at.titulos.length > 0);
       else anotar(`Tu equipo, ${club.nombre}, ha terminado ${puesto}.º en la liga regional. ${puesto <= 3 ? 'Lo habéis celebrado como si fuera la Champions.' : 'Lo mejor ha sido el bar de después.'}`);
       e.debut = true;
@@ -514,7 +552,7 @@ function cerrarTemporada(ctx: Contexto) {
   else if (at.individual!.circuito === 'aficionado') {
     const puesto = Math.max(1, Math.round(24 * (1 - logistica((at.nivel * (edad < 18 ? 1.5 : 1) - 30) / 8)) + azar.normal(2)));
     if (f.formato === 'combate') at.record.antes += puesto <= 6 ? 3 : 1;
-    contar(mundo, puesto === 1 ? 'Campeonato ganado' : `Has quedado ${puesto}.º`, 'Se acabó la temporada.', [['Competición', `Campeonato de aficionados de ${f.nombre.toLowerCase()}`], ['Puesto', `${puesto}.º`], ['Tu nivel', String(Math.round(at.nivel))]]);
+    contar(mundo, puesto === 1 ? 'Campeonato ganado' : puesto === 2 ? 'A un paso del título' : `Has quedado ${puesto}.º`, 'Se acabó la temporada.', [['Competición', `Campeonato de aficionados de ${f.nombre.toLowerCase()}`], ['Puesto', `${puesto}.º`], ['Tu nivel', String(Math.round(at.nivel))]], puesto === 1 ? 'campeon' : puesto === 2 ? 'segundo' : 'fin');
     anotar(puesto === 1 ? `Has ganado el campeonato de aficionados de ${f.nombre.toLowerCase()} de tu zona. La medalla pesa más de lo que parece.` : `Has quedado ${puesto}.º en el campeonato de aficionados de ${f.nombre.toLowerCase()}.`, puesto === 1);
     if (puesto === 1) at.palmares.push({ anio: mundo.anio, texto: 'Campeonato de aficionados' });
   } else if (f.formato === 'combate') {
@@ -531,7 +569,7 @@ function cerrarTemporada(ctx: Contexto) {
   } else {
     const c = d.circuitos[f.id]!, mio = c.lista.find((x) => x.id === TU)!, puesto = tuPuesto(c), premio = premioDe(f.id, mio.pts);
     if (premio) ctx.emitir('dinero.mueve', { concepto: 'Premios deportivos', importe: premio });
-    contar(mundo, `Número ${puesto} del mundo`, 'Se acabó la temporada.', [['Competición', `Circuito profesional de ${f.nombre.toLowerCase()}`], ['Puntos', mio.pts.toLocaleString('es-ES')], ['Premios', enMoneda(mundo, premio)], ['Tu nivel', String(Math.round(at.nivel))]]);
+    contar(mundo, `Número ${puesto} del mundo`, 'Se acabó la temporada.', [['Competición', `Circuito profesional de ${f.nombre.toLowerCase()}`], ['Puntos', mio.pts.toLocaleString('es-ES')], ['Premios', enMoneda(mundo, premio)], ['Tu nivel', String(Math.round(at.nivel))]], puesto === 1 ? 'campeon' : puesto === 2 ? 'segundo' : 'fin');
     anotar(`Terminas el año en el puesto ${puesto} del mundo, con ${mio.pts.toLocaleString('es-ES')} puntos y ${enMoneda(mundo, premio)} en premios.`, puesto <= 10);
     at.historia.push({ anio: mundo.anio, deporte: f.id, club: 'Circuito profesional', liga: f.nombre, puesto, partidos: at.rondas.length, cifras: [mio.pts], nivel: Math.round(at.nivel), titulos: [...at.titulos] });
     rendido = (c.lista.length / 2 - puesto) / 8;
@@ -810,6 +848,13 @@ export const atleta: Sistema = {
         if (jefe) cerca(jefe, 5 * rinde);
         return nota('Te has quedado después del entrenamiento a que te corrigieran un gesto que llevas haciendo mal desde la infancia.', jefe ? [jefe] : undefined);
       }
+      if (id === 'descanso') { at.fatiga = limitar(at.fatiga - 16); ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 1 }); return nota('Has parado unos días. Dormir, comer bien y no mirar el reloj.'); }
+      if (id === 'mejora') {
+        const e = at.equipo!, club = clubPorId(mundo, e.clubId), vale = sueldoPro(mundo, club, enCompeticion(mundo)) / Math.max(1, e.sueldo), bien = azar.ocurre(conSuerte(mundo, limitar(0.34 + (vale - 1) * 0.6 + (e.confianza - 50) / 130, 0.05, 0.88)));
+        if (bien) { e.sueldo = Math.round((e.sueldo * limitar(1.05 + (vale - 1) * 0.4 + azar.decimal() * 0.08, 1.05, 1.35)) / 100) * 100; ctx.emitir('trabajo.ficha', { sueldo: e.sueldo }); ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 4 }); return nota(`${club.nombre} te mejora el contrato: ${enMoneda(mundo, e.sueldo)} al año.`, undefined, true); }
+        e.confianza = limitar(e.confianza - 4);
+        return nota(`Has pedido una mejora y ${club.nombre} te ha dicho que lo hablaréis más adelante.`);
+      }
       if (id === 'minutos') {
         const e = at.equipo!, bien = azar.ocurre(conSuerte(mundo, limitar(0.4 + (enCompeticion(mundo) - fuerzaDe(clubPorId(mundo, e.clubId))) / 25 + (jefe ? (vinculoCon(mundo, jefe)!.cercania - 40) / 160 : 0), 0.08, 0.85)));
         e.confianza = limitar(e.confianza + (bien ? 14 : -7));
@@ -824,6 +869,18 @@ export const atleta: Sistema = {
         if (bien) ctx.emitir('dinero.mueve', { concepto: 'Patrocinios', importe });
         return nota(bien ? `Una marca de ${azar.elegir(['zapatillas', 'yogures', 'relojes', 'colchones', 'seguros'])} te paga ${enMoneda(mundo, importe)} por salir en un anuncio. Han sido treinta y una tomas.` : 'Has cenado con una marca que al final ha elegido a un influencer con perro.');
       }
+    },
+
+    'atleta.traspaso'(ctx, { clubId }) {
+      const { mundo, azar } = ctx, at = datos(mundo), x = traspasoA(mundo, clubId), club = clubPorId(mundo, clubId), e = at.equipo!;
+      if (x.no) throw new Error(x.no);
+      hacer(ctx, TRASPASO);
+      const mio = clubPorId(mundo, e.clubId).nombre;
+      if (!azar.ocurre(conSuerte(mundo, x.quieren))) return ctx.emitir('diario.anotar', { texto: `${club.nombre} ha estudiado tu fichaje y ha dicho que no: buscan a alguien de más nivel.` });
+      if (x.dejan !== null && !azar.ocurre(conSuerte(mundo, x.dejan))) { e.confianza = limitar(e.confianza - 9); return ctx.emitir('diario.anotar', { texto: `${club.nombre} te quería, pero ${mio} no te deja salir. A tu entrenador no le ha gustado enterarse.`, importante: true }); }
+      const nivel = enCompeticion(mundo), edad = anioDe(mundo);
+      at.ofertas.push({ id: `t${mundo.anio}-${clubId}`, tipo: 'fichaje', clubId, hasta: mundo.anio + (edad > 31 ? azar.entero(1, 2) : azar.entero(2, 4)), sueldo: Math.round(Math.max(sueldoEn(paisPorId(club.paisId), 17_800), sueldoPro(mundo, club, nivel) * (0.9 + azar.decimal() * 0.2)) / 100) * 100 });
+      ctx.emitir('diario.anotar', { texto: `${club.nombre} te quiere fichar${x.dejan !== null ? ` y ${mio} acepta el traspaso` : ''}. Tienes la oferta sobre la mesa.`, importante: true });
     },
 
     'atleta.dejar'(ctx, { que, aLaFuerza }) {
@@ -866,13 +923,12 @@ export const atleta: Sistema = {
       if (sucesoId === 'contrato') { const r = at.ofertas.find((o) => o.tipo === 'renovacion'); if (opcionId === 'renovar' && r) firmar(ctx, r, 'juntos'); else if (opcionId === 'retirada' && esProfesional(mundo)) retirarse(ctx, 'No has renovado: lo dejas aquí.'); return; }
       if (sucesoId === 'retirada') { if (opcionId === 'retirada' && esProfesional(mundo)) retirarse(ctx, 'Has decidido dejarlo mientras todavía puedes subir escaleras.'); return; }
       if (!e || !at.encuentro) return;
-      if (sucesoId === 'antes') {
-        valorar(ctx, e, opcionesDe(e, mundo).find((x) => x.id === opcionId)!);
-        const m = MOMENTOS[deportePorId(at.deporte!).formato].find((x) => x.id === at.encuentro!.momento)!;
-        at.encuentro.fase = 'durante';
-        return ctx.emitir('decision.plantear', { origen: 'deporte', sucesoId: 'durante', espera: true, texto: `${at.encuentro.dicho[0]} ${m.texto}`, opciones: m.opciones.map(({ id, texto }) => ({ id, texto })) });
-      }
-      valorar(ctx, e, MOMENTOS[deportePorId(at.deporte!).formato].flatMap((x) => (x.id === at.encuentro!.momento ? x.opciones : [])).find((x) => x.id === opcionId)!);
+      // Una partida guardada antes de que los partidos se jugaran así: se prepara de nuevo.
+      if (!at.encuentro.partido) return plantear(ctx);
+      const { partido } = at.encuentro;
+      if (sucesoId === 'antes') { if (opcionId !== 'solo') aplicarPlan(partido, opcionId as Plan); else partido.plan = 'plan'; at.encuentro.fase = 'durante'; } else if (opcionId !== 'solo') jugar(ctx, partido, opcionId);
+      if (opcionId === 'solo') while (!partido.acaba) jugar(ctx, partido, 'solo');
+      if (!partido.acaba) return preguntar(ctx, partido);
       resolver(ctx);
     },
 

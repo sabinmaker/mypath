@@ -283,6 +283,7 @@ export const competir = (mundo: Mundo): Mundo => motor.enviar(mundo, 'atleta.uni
 export const hacerPruebaClub = (mundo: Mundo, clubId: string): Mundo => motor.enviar(mundo, 'atleta.probar', { clubId });
 export const responderClub = (mundo: Mundo, id: string, que: 'aceptar' | 'negociar' | 'rechazar'): Mundo => motor.enviar(mundo, 'atleta.oferta', { id, que });
 export const hacerseProfesional = (mundo: Mundo): Mundo => motor.enviar(mundo, 'atleta.profesional', {});
+export const pedirTraspaso = (mundo: Mundo, clubId: string): Mundo => motor.enviar(mundo, 'atleta.traspaso', { clubId });
 export const enElEquipo = (mundo: Mundo, id: TratoDeporte): Mundo => motor.enviar(mundo, 'atleta.trato', { id });
 export const dejarDeporte = (mundo: Mundo, que: 'equipo' | 'retirada' | 'deporte'): Mundo => motor.enviar(mundo, 'atleta.dejar', { que });
 export const doparse = (mundo: Mundo): Mundo => motor.enviar(mundo, 'dopaje.doparse', {});

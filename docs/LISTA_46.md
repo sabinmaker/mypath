@@ -53,11 +53,11 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 - [x] 41b. (0.55.0) Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
 
 ## Versión 4: deportes
-- [ ] 29. Ficha del equipo (escudo, estadio, colores, entrenador, títulos, plantilla con caras y nivel) y «Pedir el traspaso»: cuentan tu nivel, el del equipo y tu puesto (con dos mejores que tú, no); con contrato, tu club también acepta.
-- [ ] 31. Trofeos: escudos y camisetas nuevos; cuadro según el final (campeón, segundo, ascenso, descenso, fin de temporada).
-- [ ] 32. Al menos 25 acontecimientos por deporte, sin repetirse hasta varios años, en cuadro con su cancha.
-- [ ] 33. Nueva estructura (`deporte/`): cabecera; Tu temporada, Entrenar, Tu club (o Tu equipo), El mundo; abajo, discretos, otros trabajos, donde has trabajado y retirarte.
-- [ ] 34. Un juego por deporte: tres partidos importantes al año, más finales y selección; «Que se juegue solo». 4 o 5 jugadas con opciones, la habilidad que cuenta y lo fácil que es. Personajes pequeños. Motos aprobadas (`motos/`).
+- [x] 29. Ficha del equipo (escudo, estadio, colores, entrenador, títulos, plantilla con caras y nivel) y «Pedir el traspaso»: cuentan tu nivel, el del equipo y tu puesto (con dos mejores que tú, no); con contrato, tu club también acepta.
+- [x] 31. Trofeos: escudos y camisetas nuevos; cuadro según el final (campeón, segundo, ascenso, descenso, fin de temporada).
+- [x] 32. Al menos 25 acontecimientos por deporte, sin repetirse hasta varios años, en cuadro con su cancha.
+- [x] 33. Nueva estructura (`deporte/`): cabecera; Tu temporada, Entrenar, Tu club (o Tu equipo), El mundo; abajo, discretos, otros trabajos, donde has trabajado y retirarte.
+- [x] 34. Un juego por deporte: tres partidos importantes al año, más finales y selección; «Que se juegue solo». 4 o 5 jugadas con opciones, la habilidad que cuenta y lo fácil que es. Personajes pequeños. Motos aprobadas (`motos/`). **Los dibujos de los deportistas se dejan para el final del proyecto: enseñar antes de poner (`disenos-pendientes/deportistas/`).**
 
 ## Versión 5: lo grande
 - [ ] 21. Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.

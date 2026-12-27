@@ -1,3 +1,4 @@
+import { TITULOS_CANCHA } from './canchas';
 /** El título de cada acontecimiento en el que hay que decidir. Uno por línea: `id: Título`. */
 const LISTA = `
 verdura: Brócoli para cenar
@@ -374,4 +375,4 @@ n-trago: Un vaso que no has pedido
 n-amanecer: Se encienden las luces
 n-conductor: Unas llaves en la mano
 `;
-export const TITULO_SUCESO: Record<string, string> = Object.fromEntries(LISTA.trim().split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));
+export const TITULO_SUCESO: Record<string, string> = { ...TITULOS_CANCHA, ...Object.fromEntries(LISTA.trim().split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; })) };
