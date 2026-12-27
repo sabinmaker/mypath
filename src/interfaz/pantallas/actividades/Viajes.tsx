@@ -9,6 +9,9 @@ import { conQuien } from '../../../sistemas/ocio';
 import { enMoneda } from '../../../sistemas/textos';
 import { EDAD_VIAJAR, energiaViaje, motivoNoClase, motivoNoTransporte, motivoNoViajar, paisesVisitados, planCrucero, presupuestoViaje, viajeros, type Compania, type PlanViaje } from '../../../sistemas/viajes';
 import { Bandera } from '../../Bandera';
+import { destinoPais } from '../../escenas/destino';
+import { figura } from '../../escenas/Escenario';
+import { Lugar } from '../../escenas/Lugar';
 import { Postales } from '../../Postales';
 import { Opciones } from '../../Opciones';
 import { Gasto } from './piezas';
@@ -32,6 +35,7 @@ export function Viajes({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (mundo: 
         <section className="viajar">
           <h2>Organizar un viaje</h2>
           <Opciones nombre="Tipo de viaje" valor={tipo} opciones={[['viaje', 'A un país'], ['crucero', 'De crucero']]} alElegir={setTipo} />
+          <Lugar clase="a-donde" lugar={mar ? 'crucero' : 'ciudad'} destino={mar ? undefined : destinoPais(paisId, mundo.anio)} gente={[yo.id, ...viajeros(mundo, valida)].slice(0, 4).map((id) => figura(mundo, id))} />
           <div className="formulario">
             {mar ? <div>
               <h3>Crucero</h3>

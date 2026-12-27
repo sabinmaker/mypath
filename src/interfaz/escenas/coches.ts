@@ -62,7 +62,7 @@ const NOCHE = new Set(['Superdeportivos']);
 /** El vehículo entero: el sitio, el dibujo y el logo de la marca en una esquina. */
 export function dibujoVehiculo(id: string, conLogo = true): string {
   const { clase, marca, medio } = vehiculoPorId(id), sello = conLogo ? dos(logo(marca, 142, 25, 0.7)) : '', yo = todos()[id] ?? '', n = empieza(`sitio-${id}`);
-  if (medio !== 'tierra') { const [detras, delante] = fondoNave(clase, n); return LUCES_VEHICULO + detras + yo + delante + sello; }
+  if (medio !== 'tierra') { const [detras, delante] = fondoNave(clase, n, id); return LUCES_VEHICULO + detras + yo + delante + sello; }
   return LUCES_VEHICULO + carretera(1 + (n % 9), NOCHE.has(clase) || n % 5 === 0) + yo + sello;
 }
 export const LUCES_VEHICULO = `<defs>${DEF}</defs>`;

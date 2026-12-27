@@ -10,6 +10,7 @@ import { objetoPorId } from '../datos/objetos';
 import type { Momento } from './momentos';
 import { Equipacion, Escudo } from './Equipacion';
 import { Estampa } from './Estampa';
+import { CasaEntera } from './escenas/CasaEntera';
 import { DibujoVehiculo } from './escenas/Vehiculo';
 import { Retrato } from './Retrato';
 import { TEMAS, type Tema } from './temas';
@@ -30,12 +31,13 @@ function filasDeCambios(mundo: Mundo, x: Momento, cambios: Cambios | null) {
 /** El objeto del recuerdo, si lo hay. */
 function Objeto({ x }: { x: Momento }) {
   if (x.vehiculo) return <DibujoVehiculo de={x.vehiculo} sinLogo />;
+  if (x.casa) return <CasaEntera de={x.casa} />;
   if (x.club) return <div className="vestuario"><Equipacion club={x.club} /><Escudo club={x.club} grande /></div>;
   if (x.animal) return <Dibujo clase="protagonista" vista={VISTA_MASCOTA} s={dibujoMascota(x.animal[0], x.animal[1])} bulto={LUZ_MASCOTA} />;
   if (x.objeto) return <Dibujo clase="articulo" vista={VISTA_OBJETO} corte="xMidYMid slice" s={dibujoObjeto(objetoPorId(x.objeto))} bulto={LUCES_OBJETO} />;
   return <Estampa de={x.estampa!} />;
 }
-export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.club || x.animal || x.objeto || x.estampa);
+export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || x.animal || x.objeto || x.estampa);
 
 /** Algo que acaba de pasar, con su escena o con el objeto que lo recuerda, y con lo que ha cambiado. */
 export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: { mundo: Mundo; momento: Momento; cambios: Cambios | null; quedan: number; alSeguir: () => void }) {
@@ -46,7 +48,7 @@ export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: 
   const recuerdo = tieneObjeto(x), filas = filasDeCambios(mundo, x, cambios);
   return (
     <dialog ref={ref} className={recuerdo ? 'cuadro recuerdo' : 'cuadro'} data-corriente={x.corriente || undefined} aria-labelledby="momento" aria-describedby={x.frase ? 'momento-frase' : undefined} onCancel={(e) => { e.preventDefault(); alSeguir(); }}>
-      {recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : <Lugar lugar={x.lugar} gente={x.gente.map(conCara)} />}
+      {recuerdo ? <div className="vitrina" style={{ '--t': TEMAS[x.tema] } as React.CSSProperties} aria-hidden><Objeto x={x} /></div> : <Lugar lugar={x.lugar} destino={x.destino} gente={x.gente.map(conCara)} />}
       <div className="cuenta">
         {recuerdo && x.gente.length > 0 && <div className="caras" aria-hidden>{x.gente.slice(0, 4).map((id) => <Retrato key={id} mundo={mundo} id={id} tamano="pequena" />)}</div>}
         <Categoria tema={x.tema} />

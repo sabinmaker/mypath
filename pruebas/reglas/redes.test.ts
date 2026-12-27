@@ -110,7 +110,7 @@ describe('redes sociales', () => {
       if (f !== FICHAS_RED[red].formatos.at(-1)) continue;
       const o = ofertasDe(m, cuentaDe(m, red)!)[0]!;
       expect(momentosDe(m, promocionar(m, red, o.id))[0]!.titulo).toBe('Promoción publicada');
-      expect(momentosDe(m, abandonarCuenta(m, red))).toHaveLength(0);
+      expect(momentosDe(m, abandonarCuenta(m, red))[0]).toMatchObject({ corriente: true });
     }
     const p = con(crearPodcast(con(adulta, (x) => { x.datos.dinero.efectivo = 20_000; }), 'Charlas de prueba', 'humor'), (x) => { x.datos.sucesos.pendiente = null; });
     expect(momentosDe(p, grabarEpisodio(p, 'solo', 'amable'))[0]!.titulo).toBe('Nuevo episodio');

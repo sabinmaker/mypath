@@ -163,3 +163,7 @@ const CLAROS=['#d8d3cb','#dcd5ca','#cfd6da'],OSCUROS=['#2f4058','#33414b','#3b4a
 /** Una cosa sobre su paño: `forma` dice qué es y `color`, de qué color la quieres. */
 export const cosa=(forma,color)=>{N=0;const n=[...forma+color].reduce((a,x)=>(a*31+x.charCodeAt(0))%9973,7),[r,g,b]=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)),oscuro=r*.3+g*.59+b*.11<105;return LUCES+pano(oscuro||n%3===0?CLAROS[n%3]:OSCUROS[n%4])+FORMAS[forma](color)};
 export const HAY=Object.keys(FORMAS);
+/** Solo la cosa, sin su paño, para ponerla en otro sitio. */
+export const dentro=(forma,color)=>{N=100;return FORMAS[forma](color)};
+export const empieza=()=>{N=100};
+export {f,serie,lg,P,L,V,C,H,metal,madera,Q,O,bola,suelo,en,corta,luz,caja,tubo,texto,libro,paisaje,baja,ORO,PLATA,NEGRO,PAPEL,NOGAL};

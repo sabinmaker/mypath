@@ -5,6 +5,7 @@ import type { Mundo } from '../../motor/tipos';
 import type { EntradaDiario } from '../../sistemas/diario';
 import type { DecisionPendiente } from '../../sistemas/sucesos';
 import type { NombreLugar } from '../../dibujos/lugares.mjs';
+import { destinoDe, type Destino } from './destino';
 import { convivientes } from './hogar';
 
 const POR_MOMENTO: Record<Momento, NombreLugar> = {
@@ -62,7 +63,7 @@ export function genteDeDecision(mundo: Mundo, d: DecisionPendiente, lugar: Nombr
   return gente;
 }
 
-export interface Recuerdo { anio: number; edad: number; titulo: string; lugar: NombreLugar; gente: string[] }
+export interface Recuerdo { anio: number; edad: number; titulo: string; lugar: NombreLugar; destino?: Destino | undefined; gente: string[] }
 type ReglaFoto = [prueba: RegExp, lugar: NombreLugar, titulo: string | ((m: RegExpMatchArray) => string), /** Cuanto más, antes entra si hay varias el mismo año. */ peso: number];
 const corta = (s: string) => (s.length > 42 ? `${s.slice(0, 40).trimEnd()}…` : s);
 const FOTOS: ReglaFoto[] = [
@@ -84,6 +85,7 @@ const FOTOS: ReglaFoto[] = [
   [/^Has cumplido 18/, 'fiesta', 'Dieciocho años', 63], [/^Has cumplido (\d+)/, 'comedor', (m) => `${m[1]} velas`, 69], [/placa con tu nombre/, 'atril', 'Una placa con tu nombre', 66],
 ];
 /** Una foto por año como mucho, y nunca dos seguidas con el mismo título. */
+const viajeDe = (mundo: Mundo, e: EntradaDiario) => { const v = mundo.datos.ocio.viajes.find((x) => x.anio === e.anio && !x.crucero && e.texto.includes(x.lugar)) ?? mundo.datos.ocio.viajes.find((x) => x.anio === e.anio && !x.crucero); return v && destinoDe(v); };
 export function recuerdosDe(mundo: Mundo): Recuerdo[] {
   const yo = protagonista(mundo), porAnio = new Map<number, { r: Recuerdo; peso: number }>(), vistos = new Map<string, number>();
   for (const e of mundo.datos.diario) {
@@ -95,7 +97,7 @@ export function recuerdosDe(mundo: Mundo): Recuerdo[] {
     if (antes && antes.peso >= x.peso) continue;
     vistos.set(x.titulo, e.anio);
     const gente = (e.personas ?? []).filter((id) => id !== yo.id && mundo.personas[id] && mundo.datos.aspecto[id]).slice(0, 2);
-    porAnio.set(e.anio, { peso: x.peso, r: { anio: e.anio, edad: e.edad, titulo: x.titulo, lugar: x.lugar, gente: [yo.id, ...gente] } });
+    porAnio.set(e.anio, { peso: x.peso, r: { anio: e.anio, edad: e.edad, titulo: x.titulo, lugar: x.lugar, destino: x.titulo.startsWith('Viaje a ') ? viajeDe(mundo, e) : undefined, gente: [yo.id, ...gente] } });
   }
   return [...porAnio.values()].map((x) => x.r).sort((a, b) => a.anio - b.anio);
 }

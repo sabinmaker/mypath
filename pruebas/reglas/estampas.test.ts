@@ -29,7 +29,7 @@ import { CLASES_AVION, CLASES_BARCO, CLASES_HELICOPTERO } from '../../src/datos/
 import { CARNETS, CLASES_COCHE, VEHICULOS } from '../../src/datos/vehiculos';
 import { ALOJAMIENTOS, TRANSPORTES } from '../../src/datos/viajes';
 import { CASAS, type TipoCasa } from '../../src/datos/viviendas';
-import { fachada } from '../../src/interfaz/escenas/casas';
+import { dibujoCasa } from '../../src/interfaz/escenas/CasaEntera';
 import { conDibujo, dibujoVehiculo, soloVehiculo } from '../../src/interfaz/escenas/coches';
 import { logo, MARCAS } from '../../src/interfaz/escenas/logos';
 import * as t from '../../src/interfaz/estampas/tablas';
@@ -60,7 +60,7 @@ describe('cada cosa tiene su dibujo', () => {
   it('los trabajos de un mismo sector comparten dibujo', () => {
     for (const o of OFICIOS) expect(t.estampaOficio(o.id)).toBe(t.DE_SECTOR[o.sector]);
     expect(new Set(Object.values(t.DE_SECTOR)).size).toBe(Object.keys(t.DE_SECTOR).length);
-    for (const n of Object.values(t.DE_SECTOR)) { const [, s] = t.estampa(n); expect(s).toMatch(/^data:image\/svg/); expect(s).not.toMatch(/NaN|undefined/); }
+    for (const n of Object.values(t.DE_SECTOR)) expect(t.ESTAMPAS[n]).toBeTruthy();
   });
 });
 
@@ -80,20 +80,29 @@ describe('vehículos y casas variados', () => {
   });
   it('cada tipo de casa tiene varias fachadas', () => {
     for (const tipo of Object.keys(CASAS) as TipoCasa[]) for (const estado of [90, 20]) {
-      const f = Array.from({ length: 5 }, (_, i) => fachada({ id: 60 + i * 60 + i, tipo, zona: CASAS[tipo].zonas[0]!, estado, metros: 300, ciudadId: 'madrid' }));
+      const f = Array.from({ length: 5 }, (_, i) => dibujoCasa({ id: 60 + i * 60 + i, tipo, estado, ciudadId: 'madrid' }));
       expect(new Set(f).size, tipo).toBeGreaterThanOrEqual(3);
       for (const x of f) expect(x).not.toMatch(/NaN|undefined/);
     }
   });
 });
 
+it('las estampas salen enteras: cada degradado, recorte y filtro que usan existe', () => {
+  const vistas = Object.entries(t.ESTAMPAS).map(([n, { hacer }]) => [n, hacer()] as const);
+  expect(vistas.length).toBeGreaterThan(200);
+  for (const [n, x] of vistas) {
+    const ids = new Set([...x.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    expect(x, n).not.toMatch(/NaN|undefined|Infinity/);
+    expect([...x.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]).filter((id) => !ids.has(id)), n).toEqual([]);
+  }
+});
+
 it('los dibujos con volumen salen enteros: cada degradado y cada filtro que usan existe', () => {
   const dibujos: [string, string, Bulto][] = [
-    ...Object.values(t.ESTAMPAS).filter(([fondo]) => fondo).map(([, s]): [string, string, Bulto] => ['0 0 64 64', s, BULTO.estampa]),
     ...Object.values(EDIFICIOS).map((s): [string, string, Bulto] => [VISTA_EDIFICIO, s, BULTO.edificio]),
     ...VEHICULOS.map((v): [string, string, Bulto] => ['0 0 320 190', dibujoVehiculo(v.id), BULTO.vehiculo]),
   ];
-  expect(dibujos.length).toBeGreaterThan(450);
+  expect(dibujos.length).toBeGreaterThan(150);
   for (const [vista, s, b] of dibujos) {
     const x = realzar(s, b), ids = new Set([...x.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
     expect(x).not.toMatch(/NaN|undefined|Infinity/);

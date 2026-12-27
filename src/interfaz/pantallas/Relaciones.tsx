@@ -41,6 +41,7 @@ import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro, SusCualidade
 import { Hitos, Pasado } from './Pasado';
 import { Citas } from './Citas';
 import { BotonSeguir } from './CambiarVida';
+import { Articulo } from './actividades/Compras';
 import { HacerRegalo } from './HacerRegalo';
 import { PedirDinero } from './PedirDinero';
 import { aQuienRegalar } from '../../sistemas/bienes';
@@ -151,12 +152,11 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
   return (
     <Dialogo titulo={`Pedir matrimonio a ${nombre}`} alCerrar={alCerrar}>
       {anillos.length > 0 ? (
-        <label className="campo"><span>¿Con qué anillo?</span>
-          <select value={anillo} onChange={(e) => setAnillo(e.target.value)}>
-            {anillos.map((o) => <option key={o.id} value={o.id}>{objetoPorId(o.ficha).nombre}{o.de ? `, el de ${o.de}` : ''}</option>)}
-            <option value="">Sin anillo</option>
-          </select>
-        </label>
+        <div className="anillos" role="group" aria-label="¿Con qué anillo?">
+          <p>¿Con qué anillo?</p>
+          {anillos.map((o) => { const f = objetoPorId(o.ficha); return <button type="button" key={o.id} aria-pressed={anillo === String(o.id)} onClick={() => setAnillo(String(o.id))}><Articulo ficha={f} /><span><strong>{f.nombre}</strong><small>{o.de ? `Era de ${o.de}` : f.detalle}</small></span></button>; })}
+          <button type="button" aria-pressed={!anillo} onClick={() => setAnillo('')}><span><strong>Sin anillo</strong><small>Solo con palabras</small></span></button>
+        </div>
       ) : <p>No tienes ningún anillo. Puedes pedírselo igualmente, o comprar uno antes en Actividades, en Compras. Ayuda a que diga que sí.</p>}
       <div className="acciones">
         <button className="boton principal" onClick={() => { alCerrar(); alCambiar(pedirMatrimonio(mundo, id, anillo ? Number(anillo) : null)); }}>{anillo ? 'Pedir matrimonio' : 'Pedírselo sin anillo'}</button>

@@ -208,10 +208,12 @@ const DIBUJO_NAVE: Record<string, string> = {
 
 /** El sitio donde se ve: el mar, el puerto deportivo, la pista o el cielo. */
 const DE_MAR = new Set(['Motos de agua', 'Lanchas', 'Pesca y paseo', 'Veleros', 'Yates', 'Megayates', 'Barcos clásicos', 'Hidroaviones']);
-export function fondoNave(clase: string, n: number): [detras: string, delante: string] {
+/** Las que van a remo no dejan estela. */
+const A_REMO = new Set(['zodiar-mini', 'astil-ribera']);
+export function fondoNave(clase: string, n: number, id = ''): [detras: string, delante: string] {
   if (!DE_MAR.has(clase)) return [pista(1 + (n % 9)), ''];
   const tarde = n % 3 === 0;
-  return [mar(1 + (n % 9), tarde), agua(26, 292, 138, 1 + (n % 9), n % 2, tarde)];
+  return [mar(1 + (n % 9), tarde), agua(26, 292, 138, 1 + (n % 9), A_REMO.has(id) ? 0 : n % 2, tarde)];
 }
 /** Los que llevan palos se encogen para que quepan, sin sacarlos del agua. */
 const alto = (id: string, s: string) => (/^(Veleros|Barcos clásicos)$/.test(vehiculoPorId(id).clase) ? `<g transform="translate(27.2 23.5) scale(.83)">${s}</g>` : s);

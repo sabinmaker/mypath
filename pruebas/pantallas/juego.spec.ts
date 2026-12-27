@@ -560,7 +560,8 @@ test('energía, descanso e imprevistos en cualquier apartado', async ({ page }, 
   for (let i = 0; i < 300 && !(await decision(page).count()); i++) {
     const planes = page.getByRole('button', { name: /: (hacerlo|repetir)$/i, disabled: false }), plan = planes.nth((i * 5) % Math.max(1, await planes.count()));
     if (await plan.count()) await plan.click();
-    else { await envejecer(page).click(); await libre(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Planes' }).click(); }
+    else { await unAnio(page); await libre(page); await ir(page, 'Actividades'); await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Planes' }).click(); }
+    await cerrarCuadros(page);
   }
   await expect(page.locator('#pregunta')).toBeInViewport();
   await expect(envejecer(page)).toBeDisabled();
@@ -821,6 +822,7 @@ test('la gente del pasado, los sitios de siempre y seguir la vida con un hijo', 
   await ir(page, 'Este año');
   for (let i = 0; i < 3 && await envejecer(page).count(); i++) await unAnio(page);
   // Y se guarda y se recupera.
+  await libre(page);
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Ranura 1/ }).click();
   await expect(page.getByText('Partida guardada en la ranura 1')).toBeVisible();
@@ -1876,6 +1878,8 @@ test('barcos, paseos, cuidados y nombre de la mascota', async ({ page }) => {
   await page.getByRole('button', { name: 'Mascotas', exact: true }).click();
   await page.locator('.categorias button').first().click();
   await page.locator('.listado').getByRole('button', { name: /^Ver / }).and(page.locator(':enabled')).first().click();
+  if (await cuadro.locator('.razas').count()) await cuadro.locator('.razas button').first().click();
+  await cuadro.getByRole('button', { name: /^Elegir el 1/ }).click();
   await cuadro.getByLabel('Nombre').fill('Capitán Nube');
   await sinDesbordes(page);
   await cuadro.getByRole('button', { name: /^(Adoptar|Comprar)/ }).and(page.locator(':enabled')).last().click();
@@ -2108,6 +2112,7 @@ test('trío, relación abierta, celos y el trabajo en la sala', async ({ page },
   await foto('1-trio');
   await sinDesbordes(page);
   await page.getByRole('dialog').getByRole('button', { name: /^(Sí|Proponer|Confirmar|Seguir|Un trío|Proponerle)/ }).first().click();
+  await cerrarCuadros(page);
   await expect(page.getByRole('heading', { name: /Falta una persona|Una discusión de las gordas/ })).toBeVisible();
   await foto('2-responde');
   // La sala.
@@ -2165,6 +2170,7 @@ test('las barras cambian de color según su nivel', async ({ page }, info) => {
   await ir(page, 'Patrimonio');
   await page.getByRole('button', { name: /^Piso de 45/ }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Alquilar, reformar o vender' }).click();
+  await page.locator('.mis-casas button').first().click();
   await expect(page.getByRole('meter', { name: 'Estado' }).first().locator('i')).toHaveAttribute('data-nivel', 'naranja');
   await page.getByRole('meter', { name: 'Estado' }).first().scrollIntoViewIfNeeded();
   await foto('7-casa');
@@ -2212,6 +2218,7 @@ test('promociones: con muchos seguidores en TikTok pagan las marcas, no la red',
   await ir(page, 'Redes sociales');
   await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'TikTok' }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await cerrarCuadros(page);
   const aceptar = page.getByRole('button', { name: /^Aceptar la promoción de/ });
   await expect(aceptar.first()).toBeEnabled();
   await aceptar.first().click();
@@ -2235,7 +2242,9 @@ test('comprar seguidores falsos: precio, riesgo y cuenta cerrada', async ({ page
   await ir(page, 'Redes sociales');
   await page.getByRole('group', { name: 'Plataformas' }).getByRole('button', { name: 'Instagram' }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await cerrarCuadros(page);
   await page.getByRole('button', { name: 'Comprar 50.000 seguidores' }).click();
+  await cerrarCuadros(page);
   await expect(page.getByText(/Este año has comprado 50\.000/)).toBeVisible();
   await page.getByRole('heading', { name: 'Comprar seguidores' }).scrollIntoViewIfNeeded();
   await foto('1-bots');

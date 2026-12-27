@@ -15,7 +15,7 @@ import type { Objetivo, Rutina } from '../datos/justicia';
 import type { Precios, Reparto } from '../datos/negocios';
 import type { Carnet, Seguro } from '../datos/vehiculos';
 import type { CuidadoObjeto, CuidadoVehiculo } from '../datos/cuidados';
-import type { Reforma } from '../datos/viviendas';
+import type { Mejora, Reforma } from '../datos/viviendas';
 import { bienes } from './bienes';
 import { empresas } from './empresas';
 import { plantilla } from './plantilla';
@@ -335,6 +335,7 @@ export const comprarSinPreguntar = (mundo: Mundo, compra: Compra): Mundo => {
 };
 export const venderCasa = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.vender', { id });
 export const reformarCasa = (mundo: Mundo, id: number, reforma: Reforma): Mundo => motor.enviar(mundo, 'vivienda.reformar', { id, reforma });
+export const mejorarCasa = (mundo: Mundo, id: number, mejora: Mejora): Mundo => motor.enviar(mundo, 'vivienda.mejorar', { id, mejora });
 export const alquilarCasa = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'vivienda.alquilar', { ofertaId });
 export const usarCasa = (mundo: Mundo, id: number, uso: Uso, renta?: number): Mundo => motor.enviar(mundo, 'vivienda.usar', { id, uso, ...(renta !== undefined && { renta }) });
 export const cambiarRenta = (mundo: Mundo, id: number, renta: number): Mundo => motor.enviar(mundo, 'vivienda.renta', { id, renta });

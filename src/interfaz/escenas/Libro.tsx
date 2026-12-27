@@ -15,7 +15,7 @@ function Instantanea({ mundo, r, i }: { mundo: Mundo; r: Recuerdo; i: number }) 
   const gente = r.gente.flatMap((id) => { const p = mundo.personas[id]; return p && p.nacimiento.anio <= r.anio ? [figura(mundo, id, r.anio - p.nacimiento.anio)] : []; }).map((f) => f && { ...f, ausente: false, elegido: false });
   return (
     <li className="instantanea" style={{ rotate: `${GIROS[i % GIROS.length]}deg` }}>
-      <Lugar lugar={r.lugar} gente={gente} />
+      <Lugar lugar={r.lugar} destino={r.destino} gente={gente} />
       <p><strong>{r.titulo}</strong><small>{r.edad === 0 ? 'Al nacer, ' : `${enAnios(r.edad)}, `}{r.anio}</small></p>
     </li>
   );

@@ -45,12 +45,16 @@ import { corriente } from './corriente';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
 import type { NombreEstampa } from './estampas/tablas';
 import type { Gesto } from './retratos/gestos';
+import type { PorFuera } from './escenas/CasaEntera';
+import { destinoCiudad, destinoDe, viajeNuevo, type Destino } from './escenas/destino';
 import { ESPECIES, type Especie } from '../datos/mascotas';
 import type { Tema } from './temas';
 import { enAnios, enLista, mayuscula } from './textos';
 
 export interface Momento {
   tema: Tema; titulo: string; frase: string; lugar: NombreLugar; gente: string[]; datos: [string, string][];
+  /** Un viaje o una mudanza de país enseña el sitio al que se va. */
+  destino?: Destino | undefined;
   /** Un fichaje enseña la equipación en vez del lugar. */
   club?: VistaClub;
   /** Y lo que se conduce, pilota o navega, el propio vehículo. */
@@ -59,8 +63,8 @@ export interface Momento {
   animal?: [Especie, string];
   /** Algo que se ha comprado, regalado o ganado. */
   objeto?: string;
-  /** Una casa entera, con sus mejoras. */
-  casa?: number;
+  /** La casa de la que se habla, como está ahora. */
+  casa?: PorFuera;
   estampa?: NombreEstampa;
   /** La cara que ponen todos, si no es la de siempre. */
   gesto?: Gesto;
@@ -213,7 +217,7 @@ const casa: Mira = (a, m) => {
   const v = m.datos.viviendas.tuyas.find((x) => !a.datos.viviendas.tuyas.some((y) => y.id === x.id));
   if (!v) return null;
   return {
-    tema: 'Dinero', titulo: v.heredada ? 'Una casa heredada' : a.datos.viviendas.tuyas.length ? 'Otra casa' : 'Tu primera casa', frase: v.heredada ? 'Ahora es tuya.' : 'Te han dado las llaves.', lugar: 'salon', gente: [yo(m), ...(v.con && m.personas[v.con] ? [v.con] : [])],
+    tema: 'Dinero', titulo: v.heredada ? 'Una casa heredada' : a.datos.viviendas.tuyas.length ? 'Otra casa' : 'Tu primera casa', frase: v.heredada ? 'Ahora es tuya.' : 'Te han dado las llaves.', lugar: 'salon', casa: v, gente: [yo(m), ...(v.con && m.personas[v.con] ? [v.con] : [])],
     datos: [['Vivienda', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', `${ciudadPorId(v.ciudadId).nombre}, ${ZONAS[v.zona].nombre}`], ['Construida', m.anio > v.construida ? `Hace ${m.anio - v.construida} ${m.anio - v.construida === 1 ? 'año' : 'años'}` : 'Este año'], ...(v.heredada ? [] : [['Precio', enMoneda(m, v.compra)] as [string, string]]), ...(v.con && m.personas[v.con] ? [['A medias con', m.personas[v.con]!.nombre] as [string, string]] : []), ['Hipoteca', v.hipoteca ? `${enMoneda(m, v.hipoteca.cuota)} al año` : 'No tiene']],
   };
 };
@@ -223,7 +227,7 @@ const alquiler: Mira = (a, m) => {
   const v = m.datos.viviendas.tuyas.find((x) => { const y = a.datos.viviendas.tuyas.find((z) => z.id === x.id); return x.uso === 'alquilada' && y && (y.uso !== 'alquilada' || y.renta !== x.renta); });
   if (!v) return null;
   const antes = a.datos.viviendas.tuyas.find((x) => x.id === v.id)!, nueva = antes.uso !== 'alquilada', renta = rentaDe(m, v);
-  return { tema: 'Dinero', titulo: nueva ? 'Casa en alquiler' : renta > rentaDe(a, antes) ? 'Subes el alquiler' : 'Bajas el alquiler', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'portal', gente: [yo(m)], datos: [['Casa', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', ciudadPorId(v.ciudadId).nombre], ['Precio', `${enMoneda(m, renta / 12)} al mes`], ['Alquilarla', facilidadAlquiler(m, v, renta)]] };
+  return { tema: 'Dinero', titulo: nueva ? 'Casa en alquiler' : renta > rentaDe(a, antes) ? 'Subes el alquiler' : 'Bajas el alquiler', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'portal', casa: v, gente: [yo(m)], datos: [['Casa', `${CASAS[v.tipo].nombre}, ${v.metros} m²`], ['Dónde', ciudadPorId(v.ciudadId).nombre], ['Precio', `${enMoneda(m, renta / 12)} al mes`], ['Alquilarla', facilidadAlquiler(m, v, renta)]] };
 };
 const coche: Mira = (a, m) => {
   const v = m.datos.bienes.vehiculos.find((x) => !a.datos.bienes.vehiculos.some((y) => y.id === x.id || medioDe(y.modelo) === medioDe(x.modelo)));
@@ -242,7 +246,7 @@ const veraneo: Mira = (a, m) => {
 };
 const pais: Mira = (a, m) => {
   const antes = protagonista(a), p = protagonista(m);
-  return antes.paisId !== p.paisId && { tema: 'Un país nuevo', titulo: paisPorId(p.paisId).nombre, frase: 'Te vas a vivir a otro país.', lugar: 'aeropuerto', gente: [yo(m)], datos: [['Tu ciudad', ciudadPorId(p.ciudadId).nombre], ['Vienes de', `${ciudadPorId(antes.ciudadId).nombre}, ${paisPorId(antes.paisId).nombre}`], ['Llegas con', enAnios(edadDe(m, p))]] };
+  return antes.paisId !== p.paisId && { tema: 'Un país nuevo', titulo: paisPorId(p.paisId).nombre, frase: 'Te vas a vivir a otro país.', lugar: 'aeropuerto', destino: destinoCiudad(p.ciudadId, p.paisId, m.anio), gente: [yo(m)], datos: [['Tu ciudad', ciudadPorId(p.ciudadId).nombre], ['Vienes de', `${ciudadPorId(antes.ciudadId).nombre}, ${paisPorId(antes.paisId).nombre}`], ['Llegas con', enAnios(edadDe(m, p))]] };
 };
 /** Pedir la nacionalidad de un país y lo que contestan. */
 const nacional: Mira = (a, m) => {
@@ -447,12 +451,19 @@ function relevo(a: Mundo, m: Mundo): Momento[] {
   return [{ tema: 'La vida', titulo: `Ahora eres ${p.nombre}`, frase: `${antes.nombre} sigue con su vida, y tú con la tuya.`, lugar: 'salon', gente: [p.id, antes.id], datos: [['Edad', enAnios(edadDe(m, p))], ['Vives en', nombreLugar(p.ciudadId)], ['Te dedicas a', ocupacionDe(a, p.id) ?? 'Crecer']] }];
 }
 
+const DE_VIAJE = new Set<NombreLugar>(['aeropuerto', 'hotel', 'playa', 'ciudad', 'campo', 'crucero']);
+/** Si se acaba de viajar, el cuadro del viaje enseña adónde. */
+function conDestino(a: Mundo, m: Mundo, lista: Momento[]): Momento[] {
+  const v = viajeNuevo(a, m);
+  return v ? lista.map((x) => (DE_VIAJE.has(x.lugar) && !x.destino && !x.objeto ? { ...x, lugar: v.crucero ? 'crucero' : x.lugar, destino: destinoDe(v) } : x)) : lista;
+}
+
 /** Lo importante que ha pasado entre un momento y el siguiente de la misma vida. */
 export function momentosDe(antes: Mundo | null, despues: Mundo): Momento[] {
   if (antes && antes.protagonistaId !== despues.protagonistaId) return relevo(antes, despues);
   if (!antes || antes.semilla !== despues.semilla || despues.anio - antes.anio > 1 || despues.anio < antes.anio || protagonista(despues).fallecimiento) return [];
   const publicado = publicacion(antes, despues), grandes = [publicado, ...MIRADAS.map((mira) => mira(antes, despues))].filter((x) => !!x).slice(0, MAXIMO), pequeno = !grandes.length && (trato(antes, despues) || paseo(antes, despues));
-  if (pequeno) return [pequeno];
+  if (pequeno) return conDestino(antes, despues, [pequeno]);
   const diario = grandes.length ? null : corriente(antes, despues);
-  return diario ? [diario] : grandes;
+  return conDestino(antes, despues, diario ? [diario] : grandes);
 }

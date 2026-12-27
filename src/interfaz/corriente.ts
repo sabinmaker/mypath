@@ -46,10 +46,11 @@ export function corriente(a: Mundo, m: Mundo): Momento | null {
   const antes = a.datos.energia.veces, clave = Object.keys(m.datos.energia.veces).find((k) => m.datos.energia.veces[k]! > (antes[k] ?? 0)) ?? '', [que = '', cual = '', x = ''] = clave.split(':');
   const llega = m.datos.mascotas.tuyas.find((y) => !a.datos.mascotas.tuyas.some((z) => z.id === y.id)), animal = llega ?? (que === 'mascota' ? m.datos.mascotas.tuyas.find((y) => String(y.id) === x || String(y.id) === cual) : undefined);
   const cosa = m.datos.bienes.objetos.find((y) => !a.datos.bienes.objetos.some((z) => z.id === y.id));
-  const [tema, sitio, nombre] = animal ? DE.mascota! : cosa ? DE.compra! : DE[que] ?? RESTO, [titulo, frase] = partir(texto, llega ? `Llega ${llega.nombre}` : cosa ? objetoPorId(cosa.ficha).nombre : que === 'aficion' ? AFICIONES.find((y) => y.id === cual)?.nombre ?? nombre : nombre);
+  const suCasa = cosa || animal ? undefined : m.datos.viviendas.tuyas.find((v) => { const x = a.datos.viviendas.tuyas.find((y) => y.id === v.id); return !x || v.estado > x.estado || v.mejoras !== x.mejoras && Object.keys(v.mejoras ?? {}).length > Object.keys(x.mejoras ?? {}).length || v.uso !== x.uso; });
+  const [tema, sitio, nombre] = suCasa ? DE.casa! : animal ? DE.mascota! : cosa ? DE.compra! : DE[que] ?? RESTO, [titulo, frase] = partir(texto, llega ? `Llega ${llega.nombre}` : cosa ? objetoPorId(cosa.ficha).nombre : que === 'aficion' ? AFICIONES.find((y) => y.id === cual)?.nombre ?? nombre : nombre);
   const preso = !!m.datos.justicia.condena;
   return {
     corriente: true, tema: que === 'aficion' && ARTE.has(cual) ? 'Arte' : tema, titulo, frase, gente, datos: [], lugar: preso && que !== 'prision' ? 'celda' : (que === 'estudio' || que === 'trabajo' ? sitio : lugarDeTexto(texto) ?? sitio) ?? 'salon',
-    ...(animal && { animal: [animal.especie, animal.raza ?? ''] as [typeof animal.especie, string] }), ...(cosa && { objeto: cosa.ficha }),
+    ...(animal && { animal: [animal.especie, animal.raza ?? ''] as [typeof animal.especie, string] }), ...(cosa && { objeto: cosa.ficha }), ...(suCasa && { casa: suCasa }),
   };
 }

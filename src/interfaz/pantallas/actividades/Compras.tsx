@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, enLaTienda, GRUPOS_OBJETO, objetoPorId, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
@@ -12,7 +12,7 @@ import { Dialogo } from '../../Dialogo';
 import { Dibujo } from '../../escenas/Escenario';
 import { dibujoObjeto, LUCES_OBJETO, VISTA_OBJETO } from '../../escenas/objetos';
 import { Medidor } from '../../Medidor';
-import { Fila, palabraEstado } from '../patrimonio/piezas';
+import { palabraEstado } from '../patrimonio/piezas';
 import { Cuidado, TiendaVehiculos } from '../patrimonio/Vehiculos';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
@@ -94,6 +94,19 @@ export function TusCosas({ mundo, alCambiar }: Props) {
   );
 }
 
+/** Una cosa del escaparate: el dibujo grande, y debajo qué es y cuánto cuesta. */
+function Producto({ dibujo, titulo, detalle, precio, motivo, boton, etiqueta, alPulsar }: { dibujo: ReactNode; titulo: string; detalle: string; precio: string; motivo: string | null; boton: string; etiqueta: string; alPulsar: () => void }) {
+  return (
+    <li>
+      {dibujo}
+      <p className="nombre-y-precio"><strong>{titulo}</strong><b>{precio}</b></p>
+      <small>{detalle}.</small>
+      <button className="boton" disabled={!!motivo} onClick={alPulsar} aria-label={etiqueta}>{boton}</button>
+      {motivo && <small className="falta">{motivo}</small>}
+    </li>
+  );
+}
+
 type Tienda = GrupoObjeto | Medio;
 const VEHICULOS: [Tienda, string][] = [['tierra', 'Coches y motos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']];
 export function Compras({ mundo, alCambiar }: Props) {
@@ -108,8 +121,8 @@ export function Compras({ mundo, alCambiar }: Props) {
           <h2>De compras</h2>
           <div className="fichas" role="group" aria-label="Tipo de tienda">{[...(GRUPOS_OBJETO as [Tienda, string][]), ...VEHICULOS].map(([g, nombre]) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{nombre}</button>)}</div>
           {grupo === 'Accesorios' && <div className="fichas menores" role="group" aria-label="Tipo de accesorio">{CLASES_ACCESORIO.map(([c, nombre]) => <button key={c} aria-pressed={clase === c} onClick={() => setClase(c)}>{nombre}</button>)}</div>}
-          {!medio && <><ul className="listado">
-            {lista.map((o) => <Fila key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o), tienes(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
+          {!medio && <><ul className="listado escaparate">
+            {lista.map((o) => <Producto key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o), tienes(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
           </ul>
           <p className="tranquilo antes">Cada año hay cosas distintas, y puedes comprar más de una igual. Lo que compres se guarda en «Patrimonio». Con los años se desgasta: cuídalo desde allí. Al revenderlo te darán menos de lo que vale.</p></>}
         </section>
