@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CARNETS, elCarnet, vehiculoPorId, type Carnet } from '../../../datos/vehiculos';
 import { protagonista } from '../../../motor/consultas';
 import { examinarse } from '../../../sistemas';
-import { apruebaTeorico, callePractico, costeCarnet, examenTeorico, motivoNoExamen, probabilidadExamen } from '../../../sistemas/bienes';
+import { apruebaTeorico,  costeCarnet, examenTeorico, motivoNoExamen, momentosPractico, probabilidadExamen } from '../../../sistemas/bienes';
 import { enMoneda } from '../../../sistemas/textos';
 import { Estampa } from '../../Estampa';
 import { DE_CARNET } from '../../estampas/tablas';
@@ -16,7 +16,7 @@ const POR_CALLE = new Set<Carnet>(['AM', 'A', 'B']);
 /** El examen entero: las preguntas y, si es de calle, el práctico. */
 function Examen({ mundo, alCambiar, carnet, alCerrar }: PropsPatrimonio & { carnet: Carnet; alCerrar: () => void }) {
   const [respuestas, setRespuestas] = useState<number[] | null>(null);
-  if (respuestas) return <Practico calle={callePractico(mundo, carnet)} alCerrar={alCerrar} alTerminar={(n) => { alCerrar(); alCambiar(examinarse(mundo, carnet, respuestas, n)); }} />;
+  if (respuestas) return <Practico mundo={mundo} carnet={carnet} momentos={momentosPractico(mundo, carnet)} alCerrar={alCerrar} alTerminar={(n) => { alCerrar(); alCambiar(examinarse(mundo, carnet, respuestas, n)); }} />;
   return (
     <Preguntas titulo={`Examen teórico: ${CARNETS[carnet].nombre.toLowerCase()}`} preguntas={examenTeorico(mundo, carnet)} alCerrar={alCerrar}
       alTerminar={(r) => { if (POR_CALLE.has(carnet) && apruebaTeorico(mundo, carnet, r)) setRespuestas(r); else { alCerrar(); alCambiar(examinarse(mundo, carnet, r)); } }} />

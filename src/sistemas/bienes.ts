@@ -1,6 +1,6 @@
-import { calle, FALTAS_MAX } from '../datos/practico';
+import { FALTAS_MAX, sortearMomentos } from '../datos/practico';
 import { azarDe } from './aparte';
-import { PARA_APROBAR, PREGUNTAS_EXAMEN, sortear, TEORICO, TEORICO_AGUA, TEORICO_AIRE } from '../datos/examenes';
+import { type Pregunta, PARA_APROBAR, PREGUNTAS_EXAMEN, sortear, TEORICO, TEORICO_AGUA, TEORICO_AIRE } from '../datos/examenes';
 import { tiendas } from '../datos/concesionarios';
 import { CUIDADOS_OBJETO, GASTO_OBJETO, GUARDADO_GASTA, TRATO_VEHICULO, tratoDe, type CuidadoObjeto, type CuidadoVehiculo } from '../datos/cuidados';
 import { enPrision } from './ausencia';
@@ -27,7 +27,7 @@ export interface Objeto { id: number; ficha: string; /** Lo que valdría impecab
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
-    bienes: { vehiculos: Vehiculo[]; usados: Usado[]; objetos: Objeto[]; carnets: Carnet[]; examen: Partial<Record<Carnet, number>>; siguiente: number };
+    bienes: { vehiculos: Vehiculo[]; usados: Usado[]; objetos: Objeto[]; carnets: Carnet[]; examen: Partial<Record<Carnet, number>>; siguiente: number; /** Las preguntas del último examen, para no repetirlas. */ vistas?: string[] };
   }
   interface Eventos {
     'vehiculo.comprar': { modelo: string; usado: number | null; seguro: Seguro; /** Lo que pide prestado para comprarlo, y en cuántos años lo devuelve. */ financia?: { importe: number; plazo: number } };
@@ -107,13 +107,20 @@ export function motivoNoExamen(mundo: Mundo, carnet: Carnet): string | null {
   if (examen[carnet] === mundo.anio) return 'Este año ya te has presentado';
   return motivoNoHacer(mundo, reqExamen(mundo, carnet));
 }
-/** Las preguntas de este año para ese carné, con las respuestas barajadas. `buena` es la posición de la correcta. */
-export const examenTeorico = (mundo: Mundo, carnet: Carnet) => sortear(carnet === 'barco' ? TEORICO_AGUA : carnet === 'avion' || carnet === 'helicoptero' ? TEORICO_AIRE : TEORICO, PREGUNTAS_EXAMEN, `${mundo.protagonistaId}${mundo.datos.caracter[mundo.protagonistaId]!.huella}${mundo.anio}${carnet}`).map((p) => {
-  const opciones = sortear(p.opciones, p.opciones.length, `${p.texto}${mundo.anio}`);
-  return { texto: p.texto, opciones, buena: opciones.indexOf(p.opciones[0]) };
-});
+const listaTeorico = (carnet: Carnet): Pregunta[] => (carnet === 'barco' ? TEORICO_AGUA : carnet === 'avion' || carnet === 'helicoptero' ? TEORICO_AIRE : TEORICO);
+/** Las preguntas de este año para ese carné, con las respuestas barajadas. `buena` es la posición de la correcta. Nunca salen las del último examen, sea del carné que sea. */
+export const examenTeorico = (mundo: Mundo, carnet: Carnet) => {
+  const vistas = new Set(mundo.datos.bienes.vistas), lista = listaTeorico(carnet).filter((p) => !vistas.has(clavePregunta(p))), clave = `${mundo.protagonistaId}${mundo.datos.caracter[mundo.protagonistaId]!.huella}${mundo.anio}${carnet}`;
+  // Al menos una lleva dibujo.
+  const [vista] = sortear(lista.filter((p) => p.dibujo), 1, `${clave}dibujo`), resto = sortear(lista.filter((p) => p !== vista), PREGUNTAS_EXAMEN - 1, clave);
+  return sortear([vista!, ...resto], PREGUNTAS_EXAMEN, `${clave}orden`).map((p) => {
+    const opciones = sortear(p.opciones, p.opciones.length, `${p.texto}${p.dibujo ?? ''}${mundo.anio}`);
+    return { texto: p.texto, opciones, buena: opciones.indexOf(p.opciones[0]), clave: clavePregunta(p), ...(p.dibujo && { dibujo: p.dibujo }) };
+  });
+};
+const clavePregunta = (p: Pregunta) => p.dibujo ?? p.texto;
 export const apruebaTeorico = (mundo: Mundo, carnet: Carnet, respuestas: number[]) => corregir(mundo, carnet, respuestas) >= PARA_APROBAR;
-export const callePractico = (mundo: Mundo, carnet: Carnet) => calle(azarDe(mundo, `practico:${carnet}`));
+export const momentosPractico = (mundo: Mundo, carnet: Carnet) => sortearMomentos(azarDe(mundo, `practico:${carnet}`));
 const corregir = (mundo: Mundo, carnet: Carnet, respuestas: number[]) => examenTeorico(mundo, carnet).filter((p, i) => respuestas[i] === p.buena).length;
 export const probabilidadExamen = (mundo: Mundo) => {
   const { atributos } = caracterDe(mundo, mundo.protagonistaId);
@@ -302,6 +309,7 @@ export const bienes: Sistema = {
       hacer(ctx, reqExamen(mundo, carnet));
       ctx.emitir('dinero.mueve', { concepto: c.escuela, importe: -Math.round(costeCarnet(mundo, carnet) * (repite ? 0.45 : 1)) });
       const aciertos = respuestas && corregir(mundo, carnet, respuestas);
+      if (respuestas) d.vistas = examenTeorico(mundo, carnet).map((p) => p.clave);
       if (aciertos !== undefined && aciertos < PARA_APROBAR) {
         ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -4 });
         return ctx.emitir('diario.anotar', { texto: `Has suspendido el teórico (${c.nombre.toLowerCase()}): ${aciertos} aciertos de ${PREGUNTAS_EXAMEN}. Hacían falta ${PARA_APROBAR}.`, menor: true });

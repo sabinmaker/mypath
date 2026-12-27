@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TEORICO } from '../../src/datos/examenes';
+import { MANDOS, SITUACIONES } from '../../src/datos/practico';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import { accionesCon, amistades } from '../../src/sistemas/vinculos';
@@ -2030,17 +2031,23 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await ayuntamiento(page, 'Carnets');
   await page.getByRole('button', { name: 'Examinarte: carné de moto' }).click();
   for (let i = 1; i <= 3; i++) {
-    const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
+    const texto = await dialogo.locator('p strong').first().innerText(), senal = dialogo.locator('.senal-examen'), dibujo = (await senal.count()) ? await senal.getAttribute('data-senal') : null;
+    if (dibujo) { await expect(senal.locator('img')).toBeVisible(); await foto('4-senal'); }
+    const buena = TEORICO.find((q) => q.texto === texto && (q.dibujo ?? null) === dibujo)!;
     await dialogo.locator('.elecciones button').filter({ has: page.getByText(buena.opciones[0]!, { exact: true }) }).click();
   }
   await expect(dialogo.getByText('Teórico aprobado')).toBeVisible();
-  await dialogo.getByText('Ir paso a paso').click();
   await dialogo.getByRole('button', { name: 'Arrancar' }).click();
-  for (let i = 0; i < 4; i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
-  await foto('5-practico');
-  for (let i = 0; i < 40 && (await dialogo.getByRole('button', { name: 'Avanzar' }).count()); i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
+  for (let i = 1; i <= 3; i++) {
+    const orden = await dialogo.locator('.examina strong').innerText(), nombre = await dialogo.locator('.calle-vista img').getAttribute('alt'), m = SITUACIONES.find((x) => x.nombre === nombre && x.orden === orden)!;
+    await dialogo.getByRole('button', { name: MANDOS.find(([id]) => id === m.bien)![1] }).click();
+    await expect(dialogo.getByText('Perfecto')).toBeVisible();
+    if (i === 1) { await expect(dialogo.locator('.calle-vista img')).toBeVisible(); await foto('5-practico'); }
+    await dialogo.getByRole('button', { name: i < 3 ? 'Continuar' : 'Ver el resultado' }).click();
+  }
+  await expect(dialogo.getByText('Permiso de conducir')).toBeVisible();
   await foto('6-nota');
-  await dialogo.getByRole('button', { name: 'Ver la nota' }).click();
+  await dialogo.getByRole('button', { name: 'Terminar' }).click();
   await expect(dialogo).toHaveCount(0);
 });
 

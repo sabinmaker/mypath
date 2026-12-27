@@ -6,11 +6,14 @@ import { JUICIOS } from '../../src/datos/juicios';
 import { MISIONES_ESPECIALES, type Especial } from '../../src/datos/misiones';
 import { OFICIOS, oficioPorId } from '../../src/datos/oficios';
 import { comparar, descartes, leerMano } from '../../src/datos/poker';
-import { avanzar, calle, FALTAS_MAX, SALIDA } from '../../src/datos/practico';
+import { FALTAS_MAX, faltaDe, SITUACIONES } from '../../src/datos/practico';
+import { CALLES } from '../../src/dibujos/calle.mjs';
+import { SENALES } from '../../src/dibujos/senales.mjs';
+import { TEORICO, TEORICO_AGUA, TEORICO_AIRE } from '../../src/datos/examenes';
 import { deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import { acabarPartida, apostarPoker, cambiarPoker, declararseEnQuiebra, empezarMision, envejecer, examinarse, pedirTraslado, presentarseEspecial, refundarNegocio, repartirPoker, resolverCaso, trabajarDesde } from '../../src/sistemas';
-import { callePractico } from '../../src/sistemas/bienes';
+import { examenTeorico, momentosPractico } from '../../src/sistemas/bienes';
 import { fichas } from '../../src/sistemas/casino';
 import { casoDe, juicioDe, motivoNoCaso } from '../../src/sistemas/casos';
 import { modoCasa, motivoNoTraslado } from '../../src/sistemas/destinos';
@@ -184,25 +187,38 @@ describe('minijuegos', () => {
     expect(motivoNoPartida(m, 'dardos')).toBeNull();
     expect(acabarPartida(m, 'dardos', r[0]!, 'ganas', 200).datos.partidas!.dardos).toEqual({ jugadas: 1, ganadas: 1 });
   });
-  it('el práctico siempre se puede aprobar y saltárselo todo suspende', () => {
+  it('el práctico son tres momentos distintos y se puede aprobar o suspender', () => {
     const base = con('programador');
     base.datos.bienes.carnets = []; base.datos.bienes.examen = {};
     for (let n = 0; n < 60; n++) {
-      const t = callePractico({ ...base, anio: base.anio + n }, 'B');
-      let m = SALIDA, loco = SALIDA;
-      for (let i = 0; i < 200 && !m.fin; i++) {
-        const sig = t[m.en + 1]!, para = !!sig.para && m.espera < 2, mira = sig.carriles.some(Boolean) && !sig.para ? sig : t[m.en + 2] ?? sig;
-        const quiere = mira.para ? m.carril : [m.carril, m.carril - 1, m.carril + 1, 0, 2].find((c) => c >= 0 && c < 3 && !mira.carriles[c])!;
-        m = avanzar(t, { ...m, carril: m.carril + Math.sign(quiere - m.carril) }, para);
-      }
-      for (let i = 0; i < 200 && !loco.fin; i++) loco = avanzar(t, loco, false);
-      expect(m.faltas).toEqual([]);
-      if (n === 0) {
-        expect(examinarse(base, 'B', undefined, m.faltas.length).datos.bienes.carnets).toContain('B');
-        expect(examinarse(base, 'B', undefined, FALTAS_MAX + 1).datos.bienes.carnets).not.toContain('B');
-      }
+      const l = momentosPractico({ ...base, anio: base.anio + n }, 'B');
+      expect(new Set(l.map((m) => m.id)).size).toBe(3);
+      expect(new Set(l.map((m) => m.bien)).size).toBeGreaterThan(1);
     }
-    expect(calle({ entero: (a) => a, ocurre: () => true }).length).toBeGreaterThan(20);
+    for (const m of SITUACIONES) {
+      expect(CALLES).toContain(m.id);
+      expect(Object.keys(m.mal).sort()).toEqual(['derecha', 'frenar', 'izquierda', 'seguir'].filter((x) => x !== m.bien));
+      expect(faltaDe(m, m.bien)).toBe(0);
+    }
+    expect(examinarse(base, 'B', undefined, 0).datos.bienes.carnets).toContain('B');
+    expect(examinarse(base, 'B', undefined, FALTAS_MAX + 1).datos.bienes.carnets).not.toContain('B');
+  });
+  it('el teórico tiene de sobra, enseña dibujos y no repite las del último examen', () => {
+    expect(TEORICO.length).toBeGreaterThanOrEqual(100);
+    expect(TEORICO.length + TEORICO_AGUA.length + TEORICO_AIRE.length).toBeGreaterThan(200);
+    const claves = [...TEORICO, ...TEORICO_AGUA, ...TEORICO_AIRE].map((p) => p.dibujo ?? p.texto);
+    expect(new Set(claves).size).toBe(claves.length);
+    for (const p of [...TEORICO, ...TEORICO_AGUA, ...TEORICO_AIRE]) { expect(new Set(p.opciones).size).toBe(3); expect(p.opciones.every(Boolean)).toBe(true); if (p.dibujo) expect(SENALES).toContain(p.dibujo); }
+    let m = con('programador'); m.datos.bienes.carnets = []; m.datos.bienes.examen = {};
+    for (let n = 0; n < 12; n++) {
+      const antes = examenTeorico(m, 'B').map((p) => p.clave);
+      expect(antes).toHaveLength(3); expect(examenTeorico(m, 'B').some((p) => p.dibujo)).toBe(true);
+      const x = examinarse(m, 'B', examenTeorico(m, 'B').map((p) => (p.buena + 1) % 3));
+      m = { ...x, anio: x.anio + 1 }; m.datos.energia.veces = {}; m.datos.energia.valor = 100; m.datos.dinero.efectivo = 50_000;
+      expect(examenTeorico(m, 'B').some((p) => antes.includes(p.clave))).toBe(false);
+    }
+  });
+  it('el espía tiene sus misiones', () => {
     expect(oficioPorId('espia').aparte).toBe('mision');
   });
 });

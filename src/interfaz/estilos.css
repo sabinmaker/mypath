@@ -1491,14 +1491,6 @@ dialog > .auto-dibujo, dialog > div > .auto-dibujo:not(.de-cerca *) { width: 100
 .veredicto strong { display: block; margin-bottom: 4px; font-size: 1.1rem; }
 .veredicto[data-vale='2'] { background: color-mix(in oklab, var(--hueso) 74%, oklch(.6 .15 150)); }
 .veredicto[data-vale='0'] { background: color-mix(in oklab, var(--hueso) 78%, oklch(.6 .17 30)); }
-.practico { display: grid; justify-items: center; margin-top: 10px; }
-.practico svg { width: min(100%, 300px, 44dvh); height: auto; border-radius: 14px; }
-.aviso-practico { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 12px 0; }
-.mandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
-.mandos.pasos { grid-template-columns: 1fr 1fr; }
-.mandos.pasos .boton:last-child { order: -1; }
-.mandos.pasos .boton:first-child { order: -2; }
-.mandos .boton { min-height: 56px; padding-inline: 8px; touch-action: manipulation; }
 .tablero { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 460px, 62dvh); margin: 12px auto 0; border-radius: 10px; overflow: hidden; }
 .tablero button { position: relative; aspect-ratio: 1; padding: 0; border-radius: 0; background: #eedfc2; touch-action: manipulation; }
 .tablero button.oscura { background: #b78a5e; }
@@ -1832,4 +1824,53 @@ dialog:has(.ficha-equipo) { width: min(760px, 100vw - 32px); max-width: none; }
 @media (max-width: 700px) {
   .tu-deporte > .partes { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1.1fr; } .tu-deporte > .partes button { padding-inline: 2px; font-size: .88rem; white-space: nowrap; }
   .tramos b { font-size: .88rem; }
+}
+
+/* Carnets: las señales del teórico y la calle del práctico */
+.senal-examen { aspect-ratio: 8 / 5; max-width: 320px; margin: 12px auto; border-radius: 14px; overflow: hidden; background: var(--hueso); }
+.senal-examen img, .calle-vista img { display: block; width: 100%; height: 100%; object-fit: cover; }
+dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24px)); max-width: none; }
+.examina { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+.examina p { margin: 0; line-height: 1.3; }
+.examina small { display: block; }
+.cara-examen { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #c9dbe6; }
+.cara-examen .foto { object-fit: cover; object-position: 50% 12%; }
+.calle { margin-top: 14px; border-radius: 18px; overflow: hidden; background: #0f2d4c; }
+.calle-vista { position: relative; aspect-ratio: 16 / 9; background: #9cb9cf; }
+.calle-vista .examina, .faltas-examen { position: absolute; top: 14px; margin: 0; border-radius: 16px; background: oklch(.99 .004 243 / .95); color: oklch(.24 .03 243); }
+.calle-vista .examina { left: 14px; padding: 8px 16px 8px 8px; max-width: 58%; }
+.calle-vista small { color: oklch(.42 .035 243); }
+.faltas-examen { right: 14px; padding: 9px 14px; font-size: .95rem; }
+.faltas-examen i { display: flex; gap: 5px; margin-top: 5px; }
+.faltas-examen span { width: 24px; height: 7px; border-radius: 7px; background: #c5d2dc; }
+.faltas-examen span[data-si] { background: #c8372d; }
+.velocidad { position: absolute; left: 16px; bottom: 16px; display: grid; place-content: center; width: 84px; height: 84px; border: 4px solid #e8eef2; border-radius: 50%; background: #101a24ee; color: #fff; text-align: center; line-height: 1; }
+.velocidad b { font-size: 1.7rem; font-weight: 800; }
+.calle-vista .velocidad small { color: #dfe8ee; font-size: .78rem; }
+.calle-mandos { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; min-height: 92px; padding: 16px; color: #fff; }
+.calle-mandos button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 99px; background: oklch(1 0 0 / .14); font-weight: 700; }
+.calle-mandos button:hover, .calle-mandos.dicho button { background: #fff; color: #0f2d4c; }
+.calle-mandos button:focus-visible { outline-color: #fff; }
+.calle-mandos svg { width: 22px; }
+.calle-mandos.dicho { justify-content: space-between; flex-wrap: nowrap; padding-inline: 22px; }
+.calle-mandos.dicho p { margin: 0; }
+.calle-mandos.dicho strong { display: block; }
+.calle-mandos.dicho button { flex: none; }
+.nota-examen { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px 28px; align-items: center; margin: 16px 0; }
+.nota-examen li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.nota-examen b[data-falta='0'] { color: light-dark(oklch(.45 .1 152), oklch(.82 .12 152)); }
+.nota-examen b:not([data-falta='0']) { color: light-dark(oklch(.47 .15 30), oklch(.8 .11 35)); }
+.permiso { display: grid; grid-template-columns: 96px 1fr; gap: 4px 16px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(135deg, #f7dfe3, #e9c5d2 55%, #f3d9cf); color: #3a2230; box-shadow: 0 10px 24px #16324a33; }
+.permiso h3 { grid-column: 1 / -1; margin-bottom: 8px; color: inherit; }
+.permiso .retrato { width: 96px; background: #dfe9ef; }
+.permiso dt { font-size: .84rem; color: #6e4a5a; }
+.permiso dd { margin: 0 0 6px; font-weight: 700; }
+@media (max-width: 640px) {
+  .calle-vista { aspect-ratio: 1; }
+  .calle-vista img { object-position: 92% 50%; }
+  .calle-vista .examina { right: 10px; left: 10px; top: 10px; max-width: none; }
+  .faltas-examen { top: auto; bottom: 14px; right: 12px; }
+  .calle-mandos { display: grid; grid-template-columns: 1fr 1fr; }
+  .calle-mandos.dicho { display: block; }
+  .calle-mandos.dicho button { width: 100%; margin-top: 12px; }
 }

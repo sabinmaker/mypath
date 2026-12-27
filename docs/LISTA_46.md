@@ -61,7 +61,7 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 
 ## Versión 5: lo grande
 - [ ] 21. Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.
-- [ ] 22. Carnet: más de 150 preguntas, algunas con dibujo, sin repetir las del último examen; más de barco y avión. Práctico nuevo (`practico/`).
+- [x] 22. (0.57.0) Carnet: más de 150 preguntas, algunas con dibujo, sin repetir las del último examen; más de barco y avión. Práctico nuevo (`practico/`).
 - [ ] 24. Ejército: tareas por especialidad, unas 20 misiones, mando con nombres y caras; guerra con juego tipo buscaminas; heridas, secuelas, muerte, medallas; negarse tiene consecuencias. Sin escenas sangrientas.
 - [ ] 25. Astronauta e inteligencia: unas 12 misiones cada uno, algunas encadenadas.
 - [ ] 26. Política por etapas: partido, candidatura, campaña, noche electoral con pactos, gobernar.
