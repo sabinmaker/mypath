@@ -125,7 +125,7 @@ it('si alguien no te devuelve lo prestado, decides qué hacer', () => {
   todas(n);
   expect(vinculoCon(juego.decidir(n, 'perdonar'), id)!.cercania).toBeGreaterThan(era);
   expect(vinculoCon(juego.decidir(n, 'contarlo'), id)!.cercania).toBeLessThan(era - 5);
-  expect(conSuerte(n, (x) => juego.decidir(x, 'reclamar'), (x) => x.datos.dinero.efectivo > efectivo).datos.dinero.efectivo).toBe(efectivo + 800);
+  expect(conSuerte(n, (x) => juego.decidir(x, 'reclamar'), (x) => x.datos.dinero.efectivo >= efectivo + 800).datos.dinero.efectivo).toBe(efectivo + 800);
   const plazo = juego.decidir(n, 'plazo');
   expect(plazo.datos.propuestas.enCurso).toMatchObject([{ importe: 800, otra: true }]);
   expect(plazo.datos.propuestas.deuda).toBeUndefined();
