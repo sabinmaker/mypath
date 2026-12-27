@@ -12,13 +12,13 @@ import { NOMBRE_VIVIENDA } from '../../datos/precios';
 import { VIAS, type Via } from '../../datos/residencia';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { buscarFuera, emigrar, pedirNacionalidad } from '../../sistemas';
+import { buscarFuera, emigrar } from '../../sistemas';
 import { conocidosEn, nombreLugar, repartidos } from '../../sistemas/emigracion';
 import { etiqueta } from '../../sistemas/vinculos';
 import { alquilerMetro, costeVida, describirOportunidades, sueldoHabitual } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
 import {
-  aniosAqui, conDestino, costeNacionalidad, dominio, motivoNoBuscarFuera, motivoNoNacionalidad, planMudanza, probabilidadFuera, viasPara,
+  conDestino, dominio, motivoNoBuscarFuera, planMudanza, probabilidadFuera, viasPara,
 } from '../../sistemas/residencia';
 import { enMoneda } from '../../sistemas/textos';
 import { Bandera } from '../Bandera';
@@ -169,8 +169,8 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
 export function TuLugar({ mundo, alCambiar }: Props) {
   const [mudando, setMudando] = useState(false);
   const yo = protagonista(mundo), d = mundo.datos.residencia, c = ciudadPorId(yo.ciudadId), pais = paisPorId(yo.paisId), viva = !yo.fallecimiento, edad = edadDe(mundo, yo);
-  const { origen, holgura } = mundo.datos.cuna, fuera = !d.nacionalidades.includes(pais.id), idiomas = Object.entries(d.idiomas).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
-  const motivo = motivoNoNacionalidad(mundo), idiomaPendiente = dominio(mundo, pais.idioma) < 95;
+  const { origen, holgura } = mundo.datos.cuna, idiomas = Object.entries(d.idiomas).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
+  const idiomaPendiente = dominio(mundo, pais.idioma) < 95;
   if (mudando && viva) return <Mudarse mundo={mundo} alCambiar={alCambiar} alVolver={() => setMudando(false)} />;
   return (
     <>
@@ -187,15 +187,7 @@ export function TuLugar({ mundo, alCambiar }: Props) {
           {origen && <div><dt>Al nacer</dt><dd>{ORIGENES[origen].nombre}</dd></div>}
           {viva && edad < 18 && <div><dt>En casa, ahora</dt><dd>{HOLGURAS[holgura].nombre}<small>{HOLGURAS[holgura].detalle}</small></dd></div>}
           <div><dt>Nacionalidad</dt><dd>{d.nacionalidades.map((x) => <span className="con-bandera" key={x}><Bandera pais={x} />{paisPorId(x).nombre}</span>)}</dd></div>
-          {fuera && <div><dt>Tu permiso</dt><dd>{d.permiso ? VIAS[d.permiso.via].nombre : 'No lo necesitas'}{d.permiso && <small>{VIAS[d.permiso.via].explica}</small>}</dd></div>}
         </dl>
-        {fuera && viva && (
-          <div className="ajuste">
-            <h3>Nacionalidad de {pais.nombre}</h3>
-            <p className="tranquilo">Llevas {aniosAqui(mundo) === 1 ? '1 año' : `${aniosAqui(mundo)} años`} en el país. {motivo ? `${motivo}.` : 'Cumples todo lo que piden.'}</p>
-            <button className="boton" disabled={!!motivo} onClick={() => alCambiar(pedirNacionalidad(mundo))}>Pedir la nacionalidad, {enMoneda(mundo, costeNacionalidad(mundo))}</button>
-          </div>
-        )}
       </section>
       <section>
         <h2>Los idiomas que hablas</h2>

@@ -113,7 +113,7 @@ export function motivoNoBoda(mundo: Mundo, plan: PlanBoda): string | null {
 
 // ---------- Infidelidades ----------
 
-const celos = (mundo: Mundo, id: string) => (tieneRasgo(mundo, id, 'desconfiado') ? 1.8 : 1) * (tieneRasgo(mundo, id, 'tranquilo') ? 0.6 : 1);
+export const celos = (mundo: Mundo, id: string) => (tieneRasgo(mundo, id, 'desconfiado') ? 1.8 : 1) * (tieneRasgo(mundo, id, 'tranquilo') ? 0.6 : 1);
 /** Lo tentador que es para tu pareja mirar a otro lado este año. */
 export function tentacion(mundo: Mundo, id: string): number {
   const v = vinculoCon(mundo, id)!, x = (r: string, n: number) => (tieneRasgo(mundo, id, r) ? n : 1);

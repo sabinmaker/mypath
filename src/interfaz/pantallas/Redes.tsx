@@ -2,14 +2,15 @@ import { DESDE_PODCAST, oyentesTexto, tuPodcast } from '../../sistemas/podcast';
 import { Podcast } from './Podcast';
 import { BadgeCheck, BookText, Camera, Cat, ChefHat, Dog, Flower2, Gamepad2, Ghost, Mountain, Music, Rocket, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { BOTS, COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
+import { BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_CUALIDAD, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
+import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirMonetizacion, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
 import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
-import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, faltaVerificar, motivoNoAbrir, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
+import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, motivoNoAbrir, motivoNoMonetizar, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
 import { cifrasDe, tituloDe } from '../cifrasRed';
+import { enLista } from '../textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { Retrato } from '../Retrato';
@@ -117,7 +118,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
   const [alEntrar, setAlEntrar] = useState(c.total.publicaciones);
   const [visto, setVisto] = useState(mundo.datos.diario.length);
   const ficha = formatoDe(red, formato), motivo = motivoNoPublicar(mundo, red, formato), req = requisitosPublicar(mundo, red, formato), hechas = mundo.datos.energia.veces[req.clave] ?? 0;
-  const noColabora = motivoNoColaborar(mundo, red), noCobra = faltaCobrar(mundo, c), noVerifica = c.verificada ? [] : faltaVerificar(mundo, c), motivoInsignia = motivoNoVerificar(mundo, red);
+  const noColabora = motivoNoColaborar(mundo, red), noCobra = faltaCobrar(mundo, c), motivoInsignia = motivoNoVerificar(mundo, red), noMonetiza = motivoNoMonetizar(mundo, red);
   const crece = c.seguidores - c.anio.empezo, anterior = c.historial.at(-1), antes = c.historial.at(-2);
   const hacer = (nuevo: Mundo) => { setVisto(mundo.datos.diario.length); setAlEntrar(c.total.publicaciones); alCambiar(nuevo); };
   const conocidos = creadoresConocidos(mundo).sort((a, b) => creadores[b]!.seguidores - creadores[a]!.seguidores).slice(0, 6);
@@ -158,10 +159,11 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
             <div>
               <h3>{red === 'youtube' || red === 'twitch' ? 'Categoría' : 'De qué va'}</h3>
               <div className="fichas" role="group" aria-label="Tema">{f.temas.map((t) => <button type="button" key={t} aria-pressed={t === tema} onClick={() => setTema(t)}>{TEMAS[t].nombre}</button>)}</div>
+              <p className="nota">Aquí cuentan sobre todo {enLista(CUENTA_EN[tema].map(([q]) => NOMBRE_CUALIDAD[q]))}, y lo que sepas del tema.</p>
             </div>
             <div className="opciones publicar">
               <button className="boton principal" disabled={!!motivo}>{ficha.boton}</button>
-              <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${!f.cobra ? `${f.nombre} no paga por publicar: aquí se gana con promociones.` : noCobra.length ? `${f.nombre} todavía no te paga.` : 'Lo que ganes se te ingresa al momento.'}`}</p>
+              <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${!f.cobra ? `${f.nombre} no paga por publicar: aquí se gana con promociones.` : !cobra(mundo, c) ? `${f.nombre} todavía no te paga.` : 'Lo que ganes se te ingresa al momento.'}`}</p>
             </div>
           </form>
         </section>
@@ -218,10 +220,14 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
       </section>
 
       <section className="requisitos-red">
-        <div><Requisitos titulo="Ganar dinero" bien={cobra(mundo, c) ? `Ya cobras de ${f.nombre} con cada publicación.` : 'Aquí solo se gana con promociones.'} faltan={noCobra} /><p className="tranquilo">{f.paga}</p></div>
         <div>
-          <Requisitos titulo="Verificación" bien={c.verificada ? `Verificada desde ${c.verificada}.` : 'Cumples lo que piden. Aun así, pueden decirte que no.'} faltan={noVerifica} />
-          {!c.verificada && !noVerifica.length && <><button className="boton" disabled={!!motivoInsignia} onClick={() => hacer(pedirVerificacion(mundo, red))}>Pedir la verificación</button>{motivoInsignia && <p className="tranquilo">{motivoInsignia}</p>}</>}
+          <Requisitos titulo="Monetización" bien={cobra(mundo, c) ? `Ya cobras de ${f.nombre} con cada publicación.` : f.cobra ? 'Cumples lo que piden. Aun así, pueden decirte que no.' : 'Aquí solo se gana con promociones.'} faltan={noCobra} />
+          {f.cobra && !cobra(mundo, c) && !noCobra.length && <><button className="boton" disabled={!!noMonetiza} onClick={() => hacer(pedirMonetizacion(mundo, red))}>Solicitar la monetización</button>{noMonetiza && <p className="tranquilo">{/veces|vez/.test(noMonetiza) ? 'Este año ya la has pedido. Podrás volver a intentarlo el año que viene' : noMonetiza}.</p>}</>}
+          <p className="tranquilo">{f.paga}</p>
+        </div>
+        <div>
+          <Requisitos titulo="Verificación" bien={c.verificada ? `Verificada desde ${c.verificada}.` : 'Puedes solicitar la insignia una vez al año.'} faltan={[]} />
+          {!c.verificada && !c.cerrada && <><button className="boton" disabled={!!motivoInsignia} onClick={() => hacer(pedirVerificacion(mundo, red))}>Solicitar la verificación</button>{motivoInsignia && <p className="tranquilo">{/veces|vez/.test(motivoInsignia) ? 'Este año ya la has pedido' : motivoInsignia}.</p>}</>}
         </div>
       </section>
       {!c.cerrada && !protagonista(mundo).fallecimiento && <button className="boton delicado dejar-red" onClick={() => setDejando(true)}>Abandonar esta cuenta</button>}
@@ -266,7 +272,7 @@ export function Redes(props: Props) {
       <div className="plataformas" role="group" aria-label="Plataformas">
         {REDES.map((r) => {
           const c = cuentaDe(mundo, r);
-          return <button key={r} aria-pressed={!verPodcast && r === red} style={!verPodcast && r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setElegida(r)}><Logo red={r} /><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.baneada ? 'Cerrada' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
+          return <button key={r} aria-pressed={!verPodcast && r === red} style={!verPodcast && r === red ? { borderColor: FICHAS_RED[r].color } : undefined} onClick={() => setElegida(r)}><span className="con-insignia"><Logo red={r} />{c?.verificada && <BadgeCheck className="insignia" role="img" aria-label="Verificada" />}</span><strong>{FICHAS_RED[r].nombre}</strong><small>{!c ? 'Sin cuenta' : c.baneada ? 'Cerrada' : c.cerrada ? 'Abandonada' : breve(c.seguidores)}</small></button>;
         })}
         {conPodcast && <button className="de-podcast" aria-pressed={verPodcast} style={verPodcast ? { borderColor: '#d92f5b' } : undefined} onClick={() => setElegida('podcast')}><Logo red="podcast" /><strong>Pódcast</strong><small>{programa ? `${oyentesTexto(programa.oyentes)} oyentes` : 'Sin programa'}</small></button>}
       </div>

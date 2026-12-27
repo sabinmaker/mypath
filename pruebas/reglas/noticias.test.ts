@@ -105,7 +105,7 @@ describe('noticias', () => {
     expect(negocioEn(ley('abrir-facil'), 'cafeteria').inversion).toBeLessThan(negocioEn(m, 'cafeteria').inversion);
     expect(leyesDe(ley('boda-igualitaria')).bodaIgualitaria).toBe(true);
     const o = m.datos.trabajo.ofertas[0];
-    if (o) expect(probabilidadEntrevista(con('contrataciones'), o, 'natural')).toBeGreaterThanOrEqual(probabilidadEntrevista(m, o, 'natural'));
+    if (o) expect(probabilidadEntrevista(con('contrataciones'), o)).toBeGreaterThanOrEqual(probabilidadEntrevista(m, o));
   });
 
   it('algunas tienen que ver contigo y te piden decidir', () => {

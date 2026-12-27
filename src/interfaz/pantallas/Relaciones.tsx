@@ -24,7 +24,7 @@ import {
   esAutoridad,
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
-import { puedeDejarte } from '../../sistemas/propuestas';
+import { paraDinero, puedeDejarte } from '../../sistemas/propuestas';
 import { describirPopularidad, popularidadDe, tieneFama } from '../../sistemas/popularidad';
 import { FICHAS_RED, TEMAS } from '../../datos/redes';
 import { lazosDe } from '../../sistemas/sociedad';
@@ -41,7 +41,9 @@ import { ComoEs, ConQuienVive, EnPareja, HijosQueVienen, LoVuestro, SusCualidade
 import { Hitos, Pasado } from './Pasado';
 import { Citas } from './Citas';
 import { BotonSeguir } from './CambiarVida';
+import { HacerRegalo } from './HacerRegalo';
 import { PedirDinero } from './PedirDinero';
+import { aQuienRegalar } from '../../sistemas/bienes';
 import { Recuerdo } from './Recuerdo';
 import { Vecinos } from './Vecinos';
 
@@ -166,7 +168,7 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
 
 function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }: { mundo: Mundo; id: string; alSeguir: (id: string) => void; alCambiar: (mundo: Mundo) => void; alActuar: (accion: string) => void; alVolver: () => void; alElegir: (id: string) => void }) {
   const [confirmar, setConfirmar] = useState<{ id: string; nombre: string } | null>(null);
-  const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false), [extra, setExtra] = useState<'cumplido' | 'dinero' | null>(null);
+  const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false), [extra, setExtra] = useState<'cumplido' | 'dinero' | 'dar' | 'regalo' | null>(null);
   const p = persona(mundo, id);
   const v = vinculoCon(mundo, id)!;
   const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), acciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), mejores = recomendadas(mundo, id, acciones);
@@ -177,11 +179,14 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
   const pedir = dinero && <BotonIcono id="dinero" nombre="Pedirle dinero" clase="roce" onClick={() => setExtra('dinero')} />;
+  const libre = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente, puedeDar = libre && edadDe(mundo, protagonista(mundo)) >= 18 && paraDinero(mundo).includes(id), puedeRegalar = libre && edadDe(mundo, protagonista(mundo)) >= 14 && aQuienRegalar(mundo).includes(id);
+  const dar = puedeDar && <BotonIcono id="dardinero" nombre="Darle dinero" clase="detalle" onClick={() => setExtra('dar')} />, regalar = puedeRegalar && <BotonIcono id="regalar" nombre="Hacerle un regalo" clase="detalle" onClick={() => setExtra('regalo')} />;
+  const sueltos = <>{regalar}{pedir}{dar}</>, haySueltos = !!(regalar || pedir || dar);
   const variosCumplidos = cumplidos.length > 0 && acciones.length > mejores.length;
   const orientacion = orientacionDe(mundo, id), llevais = cuantoLlevais(mundo, id);
   const cercania = Math.round(v.cercania), conocidos = deQueOsConoceis(mundo, id, v), hitos = hitosDe(mundo, id);
   const { pareja, hijos } = familiaDe(mundo, id);
-  const PAREJA = { noviazgo: ['Su novio', 'Su novia'], convivencia: ['Su pareja', 'Su pareja'], matrimonio: ['Su marido', 'Su mujer'] };
+  const PAREJA = { noviazgo: ['Su novio', 'Su novia'], convivencia: ['Su pareja', 'Su pareja'], matrimonio: ['Su marido', 'Su esposa'] };
   const padres = p.progenitores.map((x) => persona(mundo, x)); const comoFamiliar = (x: Persona): Familiar => ({ id: x.id, nombre: x.nombre, completo: nombreCompleto(x), sexo: x.sexo, edad: edadDe(mundo, x), trabajo: x.id === mundo.protagonistaId ? null : ocupacionDe(mundo, x.id) });
   const yo = mundo.protagonistaId, viene = procedencia(mundo, yo, id);
   /** Qué es de ti alguien de su gente: «y tu madre». */
@@ -222,8 +227,8 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       {acciones.length > 0 && (
         <section>
           <h3>¿Qué quieres hacer?</h3>
-          {!todas ? <div className="iconos">{mejores.map(boton)}{variosCumplidos && <BotonIcono id="piropos" nombre="Hacerle un cumplido" clase="cumplido" onClick={() => setExtra('cumplido')} />}{pedir}</div> : CLASES.map(([clase, titulo]) => {
-            const suyas = acciones.filter((a) => a.clase === clase), aqui = clase === 'roce' && pedir;
+          {!todas ? <div className="iconos">{mejores.map(boton)}{variosCumplidos && <BotonIcono id="piropos" nombre="Hacerle un cumplido" clase="cumplido" onClick={() => setExtra('cumplido')} />}{sueltos}</div> : CLASES.map(([clase, titulo]) => {
+            const suyas = acciones.filter((a) => a.clase === clase), aqui = clase === 'detalle' && haySueltos && sueltos;
             return (suyas.length > 0 || aqui) && (
               <div className="por-clase" key={clase} role="group" aria-label={titulo}>
                 <h4>{titulo}</h4>
@@ -235,7 +240,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
         </section>
       )}
       {motivo && <p className="tranquilo">{motivo}</p>}
-      {!acciones.length && pedir && <div className="iconos">{pedir}</div>}
+      {!acciones.length && haySueltos && <div className="iconos">{sueltos}</div>}
       {finales.map((a) => <button key={a.id} className="boton suave ver-todas" onClick={() => setConfirmar(a)}>{a.id === 'romper' ? <HeartCrack aria-hidden size={18} /> : <UserX aria-hidden size={18} />}{a.nombre}</button>)}
       {!protagonista(mundo).fallecimiento && !p.fallecimiento && p.progenitores.includes(yo) && (
         <section>
@@ -267,7 +272,8 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       )}
       </div>
       {pedida && <Pedida mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setPedida(false)} />}
-      {extra === 'dinero' && <PedirDinero mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setExtra(null)} />}
+      {(extra === 'dinero' || extra === 'dar') && <PedirDinero mundo={mundo} id={id} que={extra === 'dar' ? 'dar' : 'pedir'} alCambiar={alCambiar} alCerrar={() => setExtra(null)} />}
+      {extra === 'regalo' && <HacerRegalo mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setExtra(null)} />}
       {extra === 'cumplido' && (
         <Dialogo titulo="¿Qué le dices?" alCerrar={() => setExtra(null)}>
           <div className="caminos">{cumplidos.map((a) => <button key={a.id} onClick={() => { setExtra(null); alActuar(a.id); }}>{a.nombre}</button>)}</div>

@@ -139,7 +139,7 @@ it('se puede bailar en una sala: prueba, nombre artístico, números, propinas y
   const lejos = structuredClone(m); lejos.personas[yo.id]!.paisId = 'sa'; expect(haySalas(lejos)).toBe(false);
   const oferta = conSuerte(m, juego.probarEspectaculo, (x) => x.datos.trabajo.ofertas.some((y) => y.oficio === 'exotico')), id = oferta.datos.trabajo.ofertas.find((y) => y.oficio === 'exotico')!.id;
   expect(oferta.datos.trabajo.ofertas[0]!.empresa).toMatch(/^(Sala|Club|Cabaret) /);
-  let n = decidirTodo(conSuerte(oferta, (x) => { const y = juego.entrevistarse(x, id, 'natural'); return es('trabajo', 'oferta')(y) ? juego.decidir(y, 'aceptar') : y; }, (x) => x.datos.trabajo.empleo?.oficio === 'exotico'));
+  let n = decidirTodo(conSuerte(oferta, (x) => { const y = juego.entrevistarse(x, id); return es('trabajo', 'oferta')(y) ? juego.decidir(y, 'aceptar') : y; }, (x) => x.datos.trabajo.empleo?.oficio === 'exotico'));
   n.datos.energia.valor = 100;
   expect(tuSala(n).nombre).toBeTruthy();
   n = juego.nombreArtistico(n, '  Cometa <b>Azul ');

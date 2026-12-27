@@ -16,7 +16,7 @@ export function Medidor({ nombre, valor, texto, tope, suma = 0, alReves = false,
   return (
     <div className="medidor">
       <span>{nombre}</span><b>{cifra === undefined && texto}</b><output>{cifra ?? valor}</output>
-      <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${cifra === '' ? texto : `${cifra ?? `${valor} de 100`}${texto && `, ${texto}`}`}${tope ? `, puede llegar a ${tope}` : ''}`}>
+      <div role="meter" aria-label={nombre} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={`${cifra === '' ? texto : `${cifra ?? `${valor} de 100`}${texto && `, ${texto}`}`}${tope ? `` : ''}`}>
         <i data-nivel={colorNivel(valor, alReves)} style={{ transform: `scaleX(${valor / 100})` }} />{suma !== 0 && <s className={suma > 0 ? 'sube' : 'baja'} style={{ left: `${Math.min(valor, valor - suma)}%`, width: `${Math.abs(suma)}%` }} />}{tope !== undefined && <u style={{ left: `${tope}%` }} />}
       </div>
     </div>

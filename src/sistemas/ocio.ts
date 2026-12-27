@@ -1,5 +1,6 @@
 import { estaPreso } from './ausencia';
 import { aficionVetada, planVetado } from './normas';
+import { FRUTOS, type Fruto } from '../datos/frutos';
 import { AFICIONES, aficionPorId, MEJORA, OFICIO_DE, type FichaAficion } from '../datos/aficiones';
 import { profesionPorId } from '../datos/autonomo';
 import { DESASTRE, EN_GRUPO, esGrupo, GRUPOS, MOMENTO_CATEGORIA, PLANES, planPorId, REDONDO, type FichaPlan } from '../datos/planes';
@@ -11,12 +12,16 @@ import { ATRIBUTO_DE, HABILIDADES, RASGOS, type Atributo, type Habilidad } from 
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { motivoNoEmpezar } from './autonomo';
-import { caracterDe, oxidar, practicarAlgo, tieneRasgo } from './caracter';
+import { caracterDe, oxidar, potencialEn, practicarAlgo, tieneRasgo } from './caracter';
 import { prestigioDe } from './carrera';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { efectoMundo, sinFiestas } from './noticias';
 import { hijosDe, parejaActual, comoLlamas } from './parentesco';
 import { aqui } from './lugar';
+import { popularidadDe } from './popularidad';
+import { limitar } from './salud';
+import { conSuerte } from './suerte';
+import { enMoneda } from './textos';
 import { reputacionDe } from './reputacion';
 import { aparecido } from '../datos/epocas';
 import { motivoFamilia } from './cuna';
@@ -33,12 +38,16 @@ declare module '../motor/tipos' {
       anios: Record<string, number>;
       logros: { aficion: string; nivel: number; anio: number }[];
       viajes: Viaje[];
+      /** Lo que ya has conseguido con una afición: tu primer cuadro, una exposición… */
+      frutos?: { aficion: string; id: string; anio: number }[];
       /** Oficios que ya te han propuesto a partir de una afición. */
       ofrecidos?: string[];
     };
   }
   interface Eventos {
     'ocio.aficion': { id: string };
+    /** Sacarle partido a una afición: vender una obra, dar clases, ir a un torneo. */
+    'ocio.fruto': { aficion: string; id: string };
     /** `con` es una persona, un grupo entero o nadie. `invita`: pagas tú lo de los demás. */
     'ocio.plan': { id: string; con: string | null; invita?: Invita; /** Quiénes se quedan. */ sin?: string[]; /** Ya está hablado: nadie se echa atrás. */ seguro?: true };
     'ocio.viaje': PlanViaje;
@@ -137,6 +146,25 @@ export function nivelAficion(mundo: Mundo, id: string): number {
   const d = deporteDe(id), suyo = soloAficion(mundo, id);
   return d && mundo.datos.atleta.tecnica[d] ? nivelDeporte(mundo, d) : d && !esHabilidad(id) ? segunEdad(mundo, suyo) : suyo;
 }
+const FRUTO = (mundo: Mundo, aficion: string, x: Fruto): Requisitos => ({ clave: `fruto:${aficion}:${x.id}`, energia: 4, porAnio: 1, coste: precio(mundo, x.coste ?? 0, 'ocio'), edad: [x.edad ?? 8, 95] });
+export const costeFruto = FRUTO;
+/** Lo que ya puedes hacer con una afición y lo siguiente que llegará. */
+export function frutosDe(mundo: Mundo, aficion: string): { ya: Fruto[]; luego: Fruto | null } {
+  const n = nivelAficion(mundo, aficion), todos = FRUTOS[aficion] ?? [], edad = edadDe(mundo, protagonista(mundo));
+  const ya = todos.filter((x) => n >= x.nivel && edad >= (x.edad ?? 0));
+  return { ya, luego: todos.find((x) => !ya.includes(x)) ?? null };
+}
+export const frutoHecho = (mundo: Mundo, aficion: string, id: string) => mundo.datos.ocio.frutos?.some((x) => x.aficion === aficion && x.id === id) ?? false;
+export function motivoNoFruto(mundo: Mundo, aficion: string, id: string): string | null {
+  const x = frutosDe(mundo, aficion).ya.find((y) => y.id === id);
+  return !x ? 'Todavía te falta práctica' : aficionVetada(mundo, aficion) ?? motivoNoHacer(mundo, FRUTO(mundo, aficion, x));
+}
+/** Hace tiempo que, por mucho que practique, no pasa de ahí. */
+export const estancado = (mundo: Mundo, id: string): boolean => {
+  const c = caracterDe(mundo, mundo.protagonistaId), a = aficionPorId(id);
+  return esDeporteTuyo(mundo, id) === 'no' && (mundo.datos.ocio.anios[id] ?? 0) >= 3 && soloAficion(mundo, id) >= potencialEn(c, a.don, id) - 2;
+};
+
 /** Una afición que también es un deporte: jugando por gusto se sube despacio y no se llega tan alto. */
 export const esDeporteTuyo = (mundo: Mundo, id: string): 'no' | 'jugando' | 'entrenando' => { const d = deporteDe(id); return !d ? 'no' : mundo.datos.atleta.tecnica[d] ? 'entrenando' : esHabilidad(id) ? 'no' : 'jugando'; };
 
@@ -212,6 +240,21 @@ export const ocio: Sistema = {
       const nivel = mejorar(ctx, a, repetido);
       if (!hito(ctx, a, nivel)) ctx.emitir('diario.anotar', { texto: primera ? `Has dedicado parte del año a ${a.hacer}.` : `Has vuelto a ${a.hacer} en cuanto has tenido un rato.`, menor: true });
       despues();
+    },
+
+    'ocio.fruto'(ctx, { aficion, id }) {
+      const { mundo, azar } = ctx, motivo = motivoNoFruto(mundo, aficion, id), yo = mundo.protagonistaId;
+      if (motivo) throw new Error(motivo);
+      const x = FRUTOS[aficion]!.find((y) => y.id === id)!, r = FRUTO(mundo, aficion, x), primera = !frutoHecho(mundo, aficion, id);
+      gastar(ctx, r, 'Aficiones');
+      const bien = azar.ocurre(conSuerte(mundo, limitar(x.base + (nivelAficion(mundo, aficion) - x.nivel) / 110, 0.05, 0.95)));
+      const cobra = x.paga ? Math.round((aqui(mundo, x.paga) * (0.75 + azar.decimal() * 0.6) * (bien ? 1 + popularidadDe(mundo) / 120 : 0.25)) / 5) * 5 : 0;
+      if (cobra) ctx.emitir('dinero.mueve', { concepto: 'Lo que sacas de tus aficiones', importe: cobra });
+      ctx.emitir('persona.efecto', { personaId: yo, felicidad: bien ? (primera ? 6 : 3) : -1 });
+      if (bien && x.fama) ctx.emitir('popularidad.cambia', { personaId: yo, puntos: x.fama });
+      if (bien && x.prestigio) ctx.emitir('reputacion.cambia', { puntos: x.prestigio });
+      if (bien && primera) (mundo.datos.ocio.frutos ??= []).push({ aficion, id, anio: mundo.anio });
+      ctx.emitir('diario.anotar', { texto: `${bien ? x.bien : x.mal}${cobra ? ` Has cobrado ${enMoneda(mundo, cobra)}.` : ''}`, importante: bien && primera && x.nivel >= 60, menor: !bien || !primera });
     },
 
     'habilidad.mejora'(ctx, { habilidad, nivel }) { hito(ctx, aficionPorId(habilidad), nivel); },

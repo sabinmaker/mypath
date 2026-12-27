@@ -12,7 +12,8 @@ import { conviviente, costeVivienda } from '../../src/sistemas/dinero';
 import { aqui, costeVida, sueldoHabitual } from '../../src/sistemas/lugar';
 import { motivoNoAficion } from '../../src/sistemas/ocio';
 import { rentaFamiliar } from '../../src/sistemas/ocupaciones';
-import { dominio, motivoNoBuscarFuera, motivoNoNacionalidad, planMudanza, viasPara } from '../../src/sistemas/residencia';
+import { dominio, motivoNoBuscarFuera, planMudanza, viasPara } from '../../src/sistemas/residencia';
+import { examenPais, viasNacionalidad } from '../../src/sistemas/nacionalidad';
 import { enMoneda } from '../../src/sistemas/textos';
 import { accionesCon } from '../../src/sistemas/vinculos';
 
@@ -29,6 +30,7 @@ function de(edad: number, opciones: OpcionesVida = {}, semilla = 1): Mundo {
 }
 const con = (m: Mundo, cambio: (m: Mundo) => void): Mundo => { const copia = structuredClone(m); cambio(copia); return copia; };
 const listo = (m: Mundo, dinero = 80_000) => con(m, (x) => { x.datos.dinero.efectivo = dinero; x.datos.energia.valor = 100; x.datos.enfermedades.baja = 0; });
+const porAnios = (m: Mundo) => viasNacionalidad(m, 'jp').find((v) => v.via === 'anios')!;
 const oferta = (m: Mundo, ciudadId: string) => con(m, (x) => { x.datos.residencia.oferta = { ciudadId, oficio: 'camarero', puesto: 0, empresa: 'Hotel Prueba', sueldo: 26_000, hasta: m.anio + 1 }; });
 
 describe('nacer en cualquier lugar', () => {
@@ -132,14 +134,13 @@ describe('cambiar de residencia', () => {
     expect(viasPara(m, 'de-berlin')).toEqual([{ via: 'libre', motivo: null }]);
     expect(viasPara(m, 'barcelona')).toEqual([{ via: 'libre', motivo: null }]);
     const vias = viasPara(m, 'us-nueva-york');
-    expect(vias.map((v) => v.via)).toEqual(['trabajo', 'estudios', 'familia', 'ahorros', 'buscar']);
+    expect(vias.map((v) => v.via)).toEqual(['trabajo', 'estudios', 'familia', 'buscar']);
     expect(vias.filter((v) => !v.motivo).map((v) => v.via)).toEqual(['buscar']);
     const alli = emigrar(m, 'us-nueva-york', 'buscar', false);
     expect(protagonista(alli).paisId).toBe('us'); expect(alli.datos.trabajo.empleo).toBeNull(); expect(dominio(alli, 'inglés')).toBeLessThan(100);
     expect(planMudanza(con(m, (x) => { x.datos.residencia.idiomas = { español: 100 }; }), 'jp-tokio', 'buscar', false).motivo).toBeNull();
     expect(() => emigrar(m, 'us-nueva-york', 'trabajo', false)).toThrow('oferta');
     expect(() => emigrar(m, 'us-nueva-york', 'libre', false)).toThrow();
-    expect(viasPara(listo(ana, 400_000), 'us-nueva-york').find((v) => v.via === 'ahorros')!.motivo).toBeNull();
     expect(planMudanza(listo(de(12)), 'barcelona', 'libre', false).motivo).toMatch('18');
     expect(planMudanza(listo(ana, 10), 'barcelona', 'libre', false).motivo).toBeTruthy();
     expect(motivoNoBuscarFuera(listo(ana), 'jp-tokio') ?? '').not.toMatch('japonés');
@@ -187,9 +188,18 @@ describe('cambiar de residencia', () => {
     let largo = m;
     for (let i = 0; i < 6; i++) largo = paso(con(listo(largo), (x) => { x.datos.residencia.irregular = 0; }));
     expect(dominio(largo, 'japonés')).toBeGreaterThan(35);
-    expect(motivoNoNacionalidad(m)).toBeTruthy();
+    expect(porAnios(m).motivo).toBeTruthy();
     const apta = con(listo(largo), (x) => { x.datos.residencia.desde = x.anio - 12; x.datos.residencia.idiomas['japonés'] = 80; x.datos.sucesos.pendiente = null; });
-    expect(pedirNacionalidad(apta).datos.residencia).toMatchObject({ nacionalidades: ['es', 'jp'], permiso: null });
+    const bien = examenPais(apta, 'jp').map((p) => p.buena), pedida = pedirNacionalidad(apta, 'jp', 'anios', bien);
+    expect(pedida.datos.residencia.tramite?.paisId).toBe('jp');
+    let espera = con(pedida, (x) => { x.datos.residencia.tramite!.responden = x.anio + 1; });
+    espera = paso(espera);
+    expect(espera.datos.sucesos.pendiente?.sucesoId).toBe('renuncia');
+    expect(decidir(espera, 'renunciar').datos.residencia).toMatchObject({ nacionalidades: ['jp'], permiso: null });
+    // Con dos fallos se suspende, y hasta el año siguiente no se repite.
+    const mal = pedirNacionalidad(apta, 'jp', 'anios', bien.map((b) => (b + 1) % 3));
+    expect(mal.datos.residencia.tramite).toBeUndefined();
+    expect(porAnios(mal).motivo).toContain('suspendido');
     // Sin trabajo ni paro se sigue allí, y el dinero va bajando.
     let sin = con(m, (x) => { x.datos.trabajo.empleo = null; x.datos.trabajo.paro = null; });
     const habia = sin.datos.dinero.efectivo;

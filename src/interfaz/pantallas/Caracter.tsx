@@ -3,7 +3,7 @@ import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { detalleOrientacion, EDAD_ORIENTACION, nombreOrientacion } from '../../sistemas/armario';
 import { aparienciaDe } from '../../sistemas/apariencia';
-import { atleticoEn, atleticoParaEdad, atleticoPosible, caracterDe, descubierto, describirAtletico, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
+import { atleticoEn, atleticoParaEdad, caracterDe, descubierto, describirAtletico, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
 import { describirPopularidad, motivosFama, popularidadDe } from '../../sistemas/popularidad';
 import { Medidor, palabra } from '../Medidor';
@@ -25,25 +25,24 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
     const n = atleticoEn(c);
     return (
       <div key="deporte">
-        <Medidor nombre={NOMBRE_HABILIDAD.deporte} valor={n} tope={descubierto(c, 'deporte') && !yo.fallecimiento ? atleticoPosible(c) : undefined} texto={describirAtletico(yo.fallecimiento ? n : atleticoParaEdad(c, edad))} />
+        <Medidor nombre={NOMBRE_HABILIDAD.deporte} valor={n} texto={describirAtletico(yo.fallecimiento ? n : atleticoParaEdad(c, edad))} />
         <p>La palabra te compara con la gente de tu edad. Sube practicando un deporte o moviéndote: correr, nadar, ir al gimnasio, pasear. Cuanto más alto, más fácil es que te acepten en un deporte, y empiezas con más nivel y mejoras antes. Cuál se te da bien solo lo sabrás probando.</p>
       </div>
     );
   };
   const capacidad = (h: Habilidad) => {
     if (h === 'deporte') return atletico();
-    const sabe = descubierto(c, h), nivel = Math.round(c.habilidades[h] ?? 0), tope = potencialEn(c, h);
+    const sabe = descubierto(c, h), nivel = Math.round(c.habilidades[h] ?? 0), tope = nivel >= 20 && nivel >= potencialEn(c, h) - 2;
     return (
       <div key={h}>
-        <Medidor nombre={NOMBRE_HABILIDAD[h]} valor={nivel} tope={sabe ? tope : undefined} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
+        <Medidor nombre={NOMBRE_HABILIDAD[h]} valor={nivel} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
         {sabe ? (
           <dl className="capacidad">
             <div><dt>Talento</dt><dd>{describirTalento(c.talentos[h])}</dd></div>
-            <div><dt>Puedes llegar a</dt><dd>{tope}</dd></div>
-            <div><dt>Aprendes</dt><dd>{ritmo(velocidadEn(c, h))}</dd></div>
+            <div><dt>Aprendes</dt><dd>{tope ? 'Llevas tiempo sin mejorar' : ritmo(velocidadEn(c, h))}</dd></div>
             <div><dt>Experiencia</dt><dd>{experienciaEn(c, h)} de 100</dd></div>
           </dl>
-        ) : <p>Todavía no sabes hasta dónde puedes llegar. Practícalo más.</p>}
+        ) : <p>Todavía no sabes cómo se te da. Practícalo más.</p>}
       </div>
     );
   };

@@ -4,7 +4,9 @@ import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { hacerTravesura, juntarse, molestar, pedirPerdonClase, responderAcoso } from '../../sistemas';
 import { encajarEn, enElColegio, motivoNoGrupo, motivoNoMolestar, motivoNoPerdon, motivoNoResponder, motivoNoTravesura, travesurasPosibles, victimasClase } from '../../sistemas/colegio';
+import { vinculoCon } from '../../sistemas/vinculos';
 import { Dialogo } from '../Dialogo';
+import { Retrato } from '../Retrato';
 import { Fila } from './actividades/piezas';
 import { Estampa } from '../Estampa';
 import { DE_GRUPO_CLASE, DE_RESPUESTA, DE_TRAVESURA } from '../estampas/tablas';
@@ -32,7 +34,13 @@ export function Patio({ mundo, alCambiar, alAbrirPersona }: Props) {
         {d.haces && <p className="situacion">Le estás haciendo la vida imposible a {nombre(d.haces.a)}. <button className="boton suave" disabled={!!motivoNoPerdon(mundo)} onClick={() => alCambiar(pedirPerdonClase(mundo))}>Pedirle perdón</button></p>}
         {edad >= EDAD_GRUPO ? (
           <>
-            <p className="tranquilo">{d.grupo ? `Vas con ${GRUPOS_CLASE[d.grupo.id].con}: ` : 'Todavía no vas con nadie en concreto.'}{d.grupo?.gente.map((id, i) => <span key={id}>{i > 0 && ', '}<button className="enlace-texto" onClick={() => alAbrirPersona(id)}>{nombre(id)}</button></span>)}</p>
+            {d.grupo ? (
+              <div className="tu-grupo">
+                <p><small>Tu grupo</small><strong>{GRUPOS_CLASE[d.grupo.id].nombre}</strong><span>{d.grupo.desde === mundo.anio ? 'Desde este año' : `Desde ${d.grupo.desde}`}</span></p>
+                <ul>{d.grupo.gente.filter((id) => mundo.personas[id]).map((id) => <li key={id}><button onClick={() => alAbrirPersona(id)} aria-label={`Ver a ${nombre(id)}`}><Retrato mundo={mundo} id={id} tamano="media" /><strong>{nombre(id)}</strong><small>{Math.round(vinculoCon(mundo, id)?.cercania ?? 0)} de 100</small></button></li>)}</ul>
+              </div>
+            ) : <p className="tranquilo">Todavía no vas con nadie en concreto.</p>}
+            <h3>{d.grupo ? 'Cambiar de grupo' : 'Con quién ir'}</h3>
             <ul className="listado">{(Object.keys(GRUPOS_CLASE) as Grupo[]).filter((g) => g !== d.grupo?.id).map((g) => <Fila key={g} dibujo={<Estampa de={DE_GRUPO_CLASE[g]!} />} titulo={GRUPOS_CLASE[g].nombre} detalle={`${GRUPOS_CLASE[g].detalle}. ${facil(encajarEn(mundo, g))}`} motivo={motivoNoGrupo(mundo, g)} boton="Acercarte" etiqueta={`Acercarte a ${GRUPOS_CLASE[g].con}`} alPulsar={() => alCambiar(juntarse(mundo, g))} />)}</ul>
           </>
         ) : <p className="tranquilo">A tu edad se juega con quien esté más cerca.</p>}

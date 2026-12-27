@@ -4,13 +4,15 @@ import { VECES } from '../../datos/energia';
 import { aparecido } from '../../datos/epocas';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { caracterDe, descubierto, describirTalento, potencialEn } from '../../sistemas/caracter';
+import { caracterDe, descubierto, describirTalento } from '../../sistemas/caracter';
 import { costeEnergia, vecesHecho } from '../../sistemas/energia';
-import { costeOcio, esDeporteTuyo, motivoNoAficion, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
+import { aprovecharAficion } from '../../sistemas';
+import { costeFruto, costeOcio, esDeporteTuyo, estancado, frutoHecho, frutosDe, motivoNoAficion, motivoNoFruto, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
 import { Medidor, palabra } from '../Medidor';
 import { CasaPorDentro } from '../escenas/CasaPorDentro';
 import { Ciudad } from '../escenas/Ciudad';
+import { Ayuntamiento } from './actividades/Ayuntamiento';
 import { Casino } from './actividades/Casino';
 import { Compras } from './actividades/Compras';
 import { Concursos } from './actividades/Concursos';
@@ -21,7 +23,7 @@ import { Energia, Fila, Gasto, propio } from './actividades/piezas';
 import { Planes } from './actividades/Planes';
 import { Viajes } from './actividades/Viajes';
 import { Deportes } from './Deportes';
-import { Redes } from './Redes';
+import { TuSalud } from './Salud';
 import { AvisoPendiente } from './LoUltimo';
 import { Casa } from './patrimonio/Casa';
 import { Inversion } from './patrimonio/Inversion';
@@ -31,7 +33,7 @@ import type { Descanso } from '../../datos/descanso';
 import { Estampa } from '../Estampa';
 import { DE_AFICION, DE_GRUPO_AFICION } from '../estampas/tablas';
 
-export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'idiomas' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'redes' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
+export type ParteActividades = 'casa' | 'planes' | 'aficiones' | 'idiomas' | 'deporte' | 'viajes' | 'compras' | 'mascotas' | 'hospital' | 'ayuntamiento' | 'inversiones' | 'loteria' | 'casino' | 'concursos' | 'justicia';
 /** Las que mueven dinero y no gastan energía. */
 const DE_DINERO: ParteActividades[] = ['casa', 'inversiones', 'loteria'];
 const CON_ENERGIA: ParteActividades[] = ['planes', 'aficiones', 'idiomas', 'deporte', 'viajes', 'casino', 'concursos'];
@@ -43,7 +45,7 @@ export interface AccionesActividades {
 }
 type Props = AccionesActividades & { mundo: Mundo };
 
-function Aficiones({ mundo, alPracticar }: Props) {
+function Aficiones({ mundo, alPracticar, alCambiar }: Props) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
   const c = caracterDe(mundo, yo.id), { ocio } = mundo.datos;
   // Los idiomas tienen su propio apartado.
@@ -52,7 +54,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   const [grupo, setGrupo] = useState<FichaAficion['grupo']>('Cuerpo');
   const grupos = ['Cuerpo', 'Arte', 'Mente', 'Casa', 'Aire libre'] as const;
   // Cuánto falta para descubrirlo no se dice: lo rápido que se nota ya sería una pista.
-  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : descubierto(c, don) ? `${describirTalento(c.talentos[don])}. Puedes llegar a ${potencialEn(c, don, id)}` : 'Sigue practicando para saber si tienes talento');
+  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : estancado(mundo, id) ? 'Llevas tiempo sin mejorar. Puede que hayas llegado a tu tope' : descubierto(c, don) ? describirTalento(c.talentos[don]) : 'Sigue practicando para saber si tienes talento');
   return (
     <>
       {tuyas.length > 0 && (
@@ -61,13 +63,22 @@ function Aficiones({ mundo, alPracticar }: Props) {
           <div className="habilidades">
             {tuyas.map((a) => {
               const nivel = Math.round(nivelAficion(mundo, a.id)), motivo = motivoNoAficion(mundo, a.id);
+              const { ya, luego } = frutosDe(mundo, a.id);
               const logro = ocio.logros.findLast((l) => l.aficion === a.id);
               return (
                 <div key={a.id} className="con-estampa">
                   <Estampa de={DE_AFICION[a.id]!} />
-                  <Medidor nombre={a.nombre} valor={nivel} tope={descubierto(c, a.don) && esDeporteTuyo(mundo, a.id) === 'no' ? potencialEn(c, a.don, a.id) : undefined} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
+                  <Medidor nombre={a.nombre} valor={nivel} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
                   {logro && <p>{logro.anio}: {segunGenero(a.logros[[25, 50, 75].indexOf(logro.nivel)]!, yo.sexo).replace('{ciudad}', 'tu ciudad')}</p>}
                   <p>{talento(a)}</p>
+                  {!yo.fallecimiento && ya.length > 0 && (
+                    <div className="frutos" role="group" aria-label={`Lo que puedes hacer con ${a.nombre.toLowerCase()}`}>
+                      {ya.map((x) => { const no = motivoNoFruto(mundo, a.id, x.id), r = costeFruto(mundo, a.id, x); return (
+                        <button key={x.id} className="boton" disabled={!!no} onClick={() => alCambiar(aprovecharAficion(mundo, a.id, x.id))}>{x.nombre}{!frutoHecho(mundo, a.id, x.id) && !no && <em>Nuevo</em>}<small>{no ? (vecesHecho(mundo, r.clave) ? 'Hecho este año' : propio(no) ?? 'Ahora no') : r.coste ? `Cuesta ${enMoneda(mundo, r.coste)}` : x.paga ? 'Se cobra' : 'Por gusto'}</small></button>
+                      ); })}
+                    </div>
+                  )}
+                  {!yo.fallecimiento && luego && <p className="nota">{luego.edad && edad < luego.edad ? `Desde los ${luego.edad} años` : 'Si sigues mejorando'} podrás {luego.nombre.replace(/^./, (l) => l.toLowerCase())}.</p>}
                   {!yo.fallecimiento && <button className="boton" disabled={!!motivo} onClick={() => alPracticar(a.id)} aria-label={`Practicar ${a.nombre.toLowerCase()}`}>{motivo && vecesHecho(mundo, `aficion:${a.id}`) >= VECES.aficion! ? 'Por este año, ya está bien' : propio(motivo) ?? (vecesHecho(mundo, `aficion:${a.id}`) ? 'Dedicarle más tiempo' : 'Dedicarle tiempo')}<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, a.id))} /></button>}
                 </div>
               );
@@ -97,7 +108,7 @@ function Aficiones({ mundo, alPracticar }: Props) {
   );
 }
 
-interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'salud' | 'cosas' | 'relaciones') => void; alMudarse: () => void; alSubastas: () => void }
+interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'cosas' | 'relaciones') => void; alMudarse: () => void; alSubastas: () => void }
 export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas, ...acciones }: Props & Salidas & { inicio?: ParteActividades | null }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
   // Solo se cuenta lo que ha ocurrido desde que se abrió esta parte.
@@ -108,7 +119,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
   return (
     <div className="lista actividades">
       <Ciudad mundo={mundo} elegida={parte} alElegir={abrir} alIr={alIr} />
-      {ultimas.length > 0 && parte !== 'redes' && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
+      {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
       {(!parte || CON_ENERGIA.includes(parte)) && !protagonista(mundo).fallecimiento && <Energia mundo={mundo} alDescansar={acciones.alDescansar} />}
       {parte && DE_DINERO.includes(parte) && (
         <div className="lista patrimonio">
@@ -117,7 +128,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'redes' ? <Redes {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'aficiones' ? <Aficiones {...props} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'hospital' ? <TuSalud {...props} /> : parte === 'ayuntamiento' ? <Ayuntamiento {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

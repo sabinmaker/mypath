@@ -99,7 +99,8 @@ import { ocupaciones } from './ocupaciones';
 import { personas } from './personas';
 import { salud } from './salud';
 import { sucesos } from './sucesos';
-import { trabajo, type EstiloEntrevista, type Gestion } from './trabajo';
+import { trabajo, type Gestion } from './trabajo';
+import type { ViaNacional } from './nacionalidad';
 import { carrera } from './carrera';
 import { autonomo } from './autonomo';
 import { ejercito } from './ejercito';
@@ -231,7 +232,9 @@ export const pedirPerdonClase = (mundo: Mundo): Mundo => motor.enviar(mundo, 'co
 export const repetirAcceso = (mundo: Mundo): Mundo => motor.enviar(mundo, 'estudios.acceso', {});
 export const abandonarEstudios = (mundo: Mundo): Mundo => motor.enviar(mundo, 'estudios.abandonar', {});
 export const esforzarse = (mundo: Mundo, en: 'estudios' | 'trabajo', esfuerzo: Esfuerzo): Mundo => motor.enviar(mundo, `${en}.esfuerzo`, { esfuerzo });
-export const entrevistarse = (mundo: Mundo, ofertaId: number, estilo: EstiloEntrevista, respuestas?: number[]): Mundo => motor.enviar(mundo, 'trabajo.entrevista', { ofertaId, estilo, ...(respuestas && { respuestas }) });
+export const buscarOficio = (mundo: Mundo, oficio: string): Mundo => motor.enviar(mundo, 'trabajo.buscarOficio', { oficio });
+export const dejarCurriculum = (mundo: Mundo, oficio: string): Mundo => motor.enviar(mundo, 'trabajo.curriculum', { oficio });
+export const entrevistarse = (mundo: Mundo, ofertaId: number, respuestas?: number[]): Mundo => motor.enviar(mundo, 'trabajo.entrevista', { ofertaId, ...(respuestas && { respuestas }) });
 export const gestionarTrabajo = (mundo: Mundo, tipo: Gestion): Mundo => motor.enviar(mundo, 'trabajo.gestion', { tipo });
 export const solicitar = (mundo: Mundo, ofertaId: number): Mundo => motor.enviar(mundo, 'trabajo.solicitar', { ofertaId });
 export const buscarSector = (mundo: Mundo, sector: Sector): Mundo => motor.enviar(mundo, 'trabajo.buscar', { sector });
@@ -311,7 +314,7 @@ export const tratarVecino = (mundo: Mundo, personaId: string, que: AccionVecino)
 export const resolverDemanda = (mundo: Mundo, id: number, que: 'dejar' | 'pactar' | 'juicio', defensa?: number): Mundo => motor.enviar(mundo, 'demanda.resolver', { id, que, ...(defensa !== undefined && { defensa }) });
 export const cambiarRutina = (mundo: Mundo, rutina: Rutina): Mundo => motor.enviar(mundo, 'justicia.rutina', { rutina });
 export const hablarDeMarcharse = (mundo: Mundo): Mundo => motor.enviar(mundo, 'limites.hablar', {});
-export const pedirNacionalidad = (mundo: Mundo): Mundo => motor.enviar(mundo, 'residencia.nacionalidad', {});
+export const pedirNacionalidad = (mundo: Mundo, paisId: string, via: ViaNacional, respuestas?: number[]): Mundo => motor.enviar(mundo, 'residencia.nacionalidad', { paisId, via, ...(respuestas && { respuestas }) });
 export const estudiarIdioma = (mundo: Mundo, idioma: string): Mundo => motor.enviar(mundo, 'residencia.idioma', { idioma });
 
 export const comprarCasa = (mundo: Mundo, compra: Compra): Mundo => motor.enviar(mundo, 'vivienda.comprar', compra);
@@ -350,6 +353,8 @@ export const cuidarObjeto = (mundo: Mundo, id: number, que: CuidadoObjeto): Mund
 export const guardarObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.guardar', { id });
 export const comprarObjeto = (mundo: Mundo, ficha: string): Mundo => motor.enviar(mundo, 'objeto.comprar', { ficha });
 export const venderObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.vender', { id });
+export const aprovecharAficion = (mundo: Mundo, aficion: string, id: string): Mundo => motor.enviar(mundo, 'ocio.fruto', { aficion, id });
+export const comprarRegalo = (mundo: Mundo, ficha: string, personaId: string): Mundo => motor.enviar(mundo, 'objeto.comprarregalo', { ficha, personaId });
 export const regalarObjeto = (mundo: Mundo, id: number, personaId: string): Mundo => motor.enviar(mundo, 'objeto.regalar', { id, personaId });
 export const invertir = (mundo: Mundo, id: string, importe: number): Mundo => motor.enviar(mundo, 'inversion.comprar', { id, importe });
 export const desinvertir = (mundo: Mundo, id: string, parte: number): Mundo => motor.enviar(mundo, 'inversion.vender', { id, parte });
@@ -362,6 +367,7 @@ export const volverCuenta = (mundo: Mundo, red: Red): Mundo => motor.enviar(mund
 export const comprarBots = (mundo: Mundo, red: Red, cantidad: number): Mundo => motor.enviar(mundo, 'redes.bots', { red, cantidad });
 export const publicar = (mundo: Mundo, red: Red, formato: FormatoId, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.publicar', { red, formato, tema, titulo });
 export const promocionar = (mundo: Mundo, red: Red, oferta: number): Mundo => motor.enviar(mundo, 'redes.promo', { red, oferta });
+export const pedirMonetizacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.monetizar', { red });
 export const pedirVerificacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.verificar', { red });
 export const colaborar = (mundo: Mundo, red: Red, con: string | number, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.colaborar', { red, con, tema, titulo });
 export const jugarLoteria = (mundo: Mundo, boletos: number): Mundo => motor.enviar(mundo, 'loteria.jugar', { boletos });

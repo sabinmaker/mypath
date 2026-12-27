@@ -9,7 +9,7 @@ import { arbol, nube, p, r, revuelto, vehiculo } from './formas';
 import { BULTO } from './realce';
 import { preparar } from './revelado';
 
-const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['redes', 'Redes'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia']];
+const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['hospital', 'Hospital'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia'], ['ayuntamiento', 'Ayuntamiento']];
 
 const LEJOS = (() => {
   const az = revuelto(4242);
@@ -24,10 +24,10 @@ const PARQUE = arbol(40, 108, 0.9) + arbol(118, 110, 1.1) + arbol(84, 104, 0.6) 
 const Parque = () => <span className="parque" aria-hidden><Dibujo vista="0 0 160 110" s={PARQUE} bulto={BULTO.edificio} /></span>;
 
 /** Lo que pide atención en cada sitio, dicho con palabras. */
-function avisos(mundo: Mundo): Partial<Record<ParteActividades | 'salud', string>> {
+function avisos(mundo: Mundo): Partial<Record<ParteActividades, string>> {
   const { atleta, justicia, prision, concursos } = mundo.datos, yo = protagonista(mundo);
   return {
-    ...(expediente(mundo, yo.id).activas.length > 0 && { salud: 'No te encuentras bien' }),
+    ...(expediente(mundo, yo.id).activas.length > 0 && { hospital: 'No te encuentras bien' }),
     ...(atleta.ofertas.length > 0 && { deporte: 'Tienes ofertas' }),
     ...((justicia.condena || prision.fuga) && { justicia: prision.fuga ? 'Te están buscando' : 'Cumples una condena' }),
     ...(concursos.actual && { concursos: 'Estás en un programa' }),
@@ -35,7 +35,7 @@ function avisos(mundo: Mundo): Partial<Record<ParteActividades | 'salud', string
 }
 
 /** Tu ciudad: cada edificio abre una parte. Con un sitio elegido se encoge para dejar hueco a lo que hay dentro. */
-export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegida: ParteActividades | null; alElegir: (p: ParteActividades | null) => void; alIr: (destino: 'profesional' | 'salud') => void }) {
+export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegida: ParteActividades | null; alElegir: (p: ParteActividades | null) => void; alIr: (destino: 'profesional') => void }) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), { curso } = mundo.datos.estudios, aviso = avisos(mundo), grupo = useRef<HTMLDivElement>(null);
   const oficio = curso ? (edad < 18 ? 'colegio' : 'universidad') : edad < 16 ? 'colegio' : 'trabajo';
   // En el móvil la calle encogida se desliza: que se vea el sitio en el que estás, sin mover la página.
@@ -62,7 +62,6 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
           {edificio(NOMBRES[0]!)}
           {!elegida && sitio('oficio', EDIFICIOS[oficio], oficio === 'colegio' ? 'Tu colegio' : oficio === 'universidad' ? 'Tus estudios' : 'Tu trabajo', () => alIr('profesional'))}
           {NOMBRES.slice(1).map(edificio)}
-          {!elegida && sitio('salud', EDIFICIOS.salud, 'Hospital', () => alIr('salud'), { nota: aviso.salud })}
           {!elegida && <><Parque /><Parque /></>}
         </div>
         {!elegida && <><Dibujo clase="trafico uno" vista="0 -10 130 72" s={vehiculo('coche', '#d8434e')} bulto={BULTO.vehiculo} /><Dibujo clase="trafico dos" vista="0 -22 136 84" s={vehiculo('furgoneta', '#f8fbfe')} bulto={BULTO.vehiculo} /></>}

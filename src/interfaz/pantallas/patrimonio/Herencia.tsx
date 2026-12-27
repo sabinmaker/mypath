@@ -1,4 +1,3 @@
-import { REGIMENES } from '../../../datos/familia';
 import { TESTAMENTO } from '../../../datos/testamentos';
 import { useState } from 'react';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../../motor/consultas';
@@ -8,11 +7,11 @@ import { patrimonioNeto } from '../../../sistemas/dinero';
 import { costeTestamento, herederosDe, legado, motivoNoContarlo, motivoNoTestar, type Dejado } from '../../../sistemas/herencias';
 import { hijosDe, parejaActual } from '../../../sistemas/parentesco';
 import { enMoneda } from '../../../sistemas/textos';
-import { aQuien, cosasTuyas, motivoNoRepartir, type Testamento } from '../../../sistemas/testamentos';
+import { aQuien, cosasTuyas, motivoNoRepartir, type Testamento as Firmado } from '../../../sistemas/testamentos';
 import { etiqueta } from '../../../sistemas/vinculos';
 import type { PropsPatrimonio } from './piezas';
 
-type Borrador = Pick<Testamento, 'partes' | 'cosas'>;
+type Borrador = Pick<Firmado, 'partes' | 'cosas'>;
 const PASO = 5;
 
 /** Para empezar, a partes iguales entre quienes heredarían sin testamento. */
@@ -27,7 +26,7 @@ function Reparto({ mundo, reparto, t }: { mundo: Mundo; reparto: Dejado[]; t: Bo
   const cosas = cosasTuyas(mundo);
   return (
     <ul className="listado">{reparto.map((x) => {
-      const suyas = cosas.filter((c) => x.id && t && aQuien(t as Testamento, reparto, c.clave) === x.id), valen = suyas.reduce((n, c) => n + c.valor, 0);
+      const suyas = cosas.filter((c) => x.id && t && aQuien(t as Firmado, reparto, c.clave) === x.id), valen = suyas.reduce((n, c) => n + c.valor, 0);
       return (
         <li key={x.nombre + x.id}>
           <span><strong>{x.nombre}</strong>{x.id && mundo.datos.vinculos.con[x.id] && <small>Tu {etiqueta(mundo, x.id)}</small>}{suyas.length > 0 && <small>Se queda con: {suyas.map((c) => c.nombre).join('; ')}</small>}{valen > x.importe && <small className="falta">Vale más que su parte: tendrá que poner la diferencia, o se venderá</small>}</span>
@@ -76,7 +75,7 @@ function Escribir({ mundo, alCambiar, inicio, alCerrar }: PropsPatrimonio & { in
           <ul className="listado">{cosas.map((c) => (
             <li key={c.clave}>
               <span><strong>{c.nombre}</strong>{c.valor > 0 && <small>{enMoneda(mundo, c.valor)}</small>}</span>
-              <select aria-label={`Quién se queda con ${c.nombre}`} value={aQuien(t as Testamento, reparto, c.clave) ?? ''} onChange={(e) => { const cosasNuevas = { ...t.cosas }; if (e.target.value) cosasNuevas[c.clave] = e.target.value; else delete cosasNuevas[c.clave]; setT({ ...t, cosas: cosasNuevas }); }}>
+              <select aria-label={`Quién se queda con ${c.nombre}`} value={aQuien(t as Firmado, reparto, c.clave) ?? ''} onChange={(e) => { const cosasNuevas = { ...t.cosas }; if (e.target.value) cosasNuevas[c.clave] = e.target.value; else delete cosasNuevas[c.clave]; setT({ ...t, cosas: cosasNuevas }); }}>
                 <option value="">Sin decidir</option>
                 {reciben.map((x) => <option key={x.id} value={x.id!}>{x.nombre}</option>)}
               </select>
@@ -94,37 +93,43 @@ function Escribir({ mundo, alCambiar, inicio, alCerrar }: PropsPatrimonio & { in
   );
 }
 
-export function Herencia({ mundo, alCambiar }: PropsPatrimonio) {
-  const { testamento, recibido, matrimonio, dejado } = mundo.datos.herencias, { con } = mundo.datos.vinculos, [escribe, setEscribe] = useState(false);
+/** Hacerlo, cambiarlo, contarlo o anularlo. Se hace en el ayuntamiento. */
+export function Testamento({ mundo, alCambiar }: PropsPatrimonio) {
+  const { testamento } = mundo.datos.herencias, { con } = mundo.datos.vinculos, [escribe, setEscribe] = useState(false), yo = protagonista(mundo);
+  const motivo = motivoNoTestar(mundo), noContar = motivoNoContarlo(mundo), hijos = hijosDe(mundo, yo.id).some((h) => !h.fallecimiento);
+  if (yo.fallecimiento) return null;
+  if (escribe) return <Escribir mundo={mundo} alCambiar={alCambiar} inicio={testamento ?? propuesta(mundo, Object.keys(con).find((id) => !persona(mundo, id).fallecimiento))} alCerrar={() => setEscribe(false)} />;
+  return (
+    <section>
+      <h2>Testamento</h2>
+      {edadDe(mundo, yo) < 18 ? <p className="tranquilo">Podrás hacerlo a los 18 años.</p> : (
+        <>
+          <p className="tranquilo">{testamento ? `Lo firmaste en ${testamento.anio}. ${testamento.contado ? 'Los tuyos ya saben lo que pone.' : 'Nadie sabe lo que pone.'}` : 'No tienes testamento: decide la ley.'} {hijos ? 'La ley guarda dos tercios para tu familia; tú decides el otro tercio.' : 'Sin hijos, puedes dejarlo todo a quien quieras.'} Un reparto desigual puede acabar en pelea.</p>
+          <div className="opciones">
+            <button className="boton principal" disabled={!!motivo} onClick={() => setEscribe(true)}>{testamento ? 'Cambiar el testamento' : 'Hacer testamento'}</button>
+            {testamento && !testamento.contado && <button className="boton" disabled={!!noContar} onClick={() => alCambiar(contarTestamento(mundo))}>Contárselo a los tuyos</button>}
+            {testamento && <button className="boton suave" disabled={!!motivo} onClick={() => alCambiar(hacerTestamento(mundo, null))}>Anularlo</button>}
+          </div>
+          {testamento && !testamento.contado && <p className="tranquilo antes">Si se lo cuentas, a quien salga perdiendo le dolerá ahora, pero habrá menos peleas después.</p>}
+          {motivo && <p className="tranquilo antes">{motivo}.</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Lo que dejarías hoy y lo que has heredado. */
+export function Herencia({ mundo }: { mundo: Mundo }) {
+  const { testamento, recibido, dejado } = mundo.datos.herencias;
   const yo = protagonista(mundo), viva = !yo.fallecimiento;
-  const reparto = dejado ?? legado(mundo), motivo = motivoNoTestar(mundo), noContar = motivoNoContarlo(mundo), hijos = hijosDe(mundo, yo.id).some((h) => !h.fallecimiento);
-  if (escribe && viva) return <Escribir mundo={mundo} alCambiar={alCambiar} inicio={testamento ?? propuesta(mundo, Object.keys(con).find((id) => !persona(mundo, id).fallecimiento))} alCerrar={() => setEscribe(false)} />;
+  const reparto = dejado ?? legado(mundo);
   return (
     <>
       <section>
         <h2>{viva ? 'Si murieras hoy' : 'A quién le quedó'}</h2>
         {viva && patrimonioNeto(mundo) <= 0 ? <p className="tranquilo">No tienes nada que dejar.</p> : <Reparto mundo={mundo} reparto={reparto} t={testamento} />}
+        {viva && <p className="tranquilo antes">{testamento ? 'Se reparte según tu testamento.' : 'No tienes testamento: decide la ley.'} Se cambia en Actividades, en el ayuntamiento.</p>}
       </section>
-      {viva && (
-        <section>
-          <h2>Testamento</h2>
-          {edadDe(mundo, yo) < 18 ? <p className="tranquilo">Podrás hacerlo a los 18 años.</p> : (
-            <>
-              <p className="tranquilo">{testamento ? `Lo firmaste en ${testamento.anio}. ${testamento.contado ? 'Los tuyos ya saben lo que pone.' : 'Nadie sabe lo que pone.'}` : 'No tienes testamento: decide la ley.'} {hijos ? 'La ley guarda dos tercios para tu familia; tú decides el otro tercio.' : 'Sin hijos, puedes dejarlo todo a quien quieras.'} Un reparto desigual puede acabar en pelea.</p>
-              <div className="opciones">
-                <button className="boton principal" disabled={!!motivo} onClick={() => setEscribe(true)}>{testamento ? 'Cambiar el testamento' : 'Hacer testamento'}</button>
-                {testamento && !testamento.contado && <button className="boton" disabled={!!noContar} onClick={() => alCambiar(contarTestamento(mundo))}>Contárselo a los tuyos</button>}
-                {testamento && <button className="boton suave" disabled={!!motivo} onClick={() => alCambiar(hacerTestamento(mundo, null))}>Anularlo</button>}
-              </div>
-              {testamento && !testamento.contado && <p className="tranquilo antes">Si se lo cuentas, a quien salga perdiendo le dolerá ahora, pero habrá menos peleas después.</p>}
-              {motivo && <p className="tranquilo antes">{motivo}.</p>}
-            </>
-          )}
-        </section>
-      )}
-      {matrimonio && viva && (
-        <section><h2>Tu matrimonio</h2><p className="situacion">{REGIMENES[matrimonio.regimen].nombre}. {REGIMENES[matrimonio.regimen].detalle}</p></section>
-      )}
       {recibido.length > 0 && (
         <section><h2>Lo que has heredado</h2>
           <ul className="listado">{recibido.map((x, i) => <li key={i}><span><strong>{mundo.personas[x.de] ? nombreCompleto(persona(mundo, x.de)) : 'Un familiar'}</strong><small>{x.anio}</small></span><span className="cifra"><b>{x.importe > 0 ? enMoneda(mundo, x.importe) : 'Una casa'}</b></span></li>)}</ul>

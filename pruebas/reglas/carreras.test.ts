@@ -72,7 +72,7 @@ describe('catálogo y acceso', () => {
     m = juego.motor.enviar(m, 'trabajo.oportunidad', {});
     const o = m.datos.trabajo.ofertas.at(-1)!;
     delete o.llaman;
-    expect(() => juego.entrevistarse(m, o.id, 'natural')).toThrow();
+    expect(() => juego.entrevistarse(m, o.id)).toThrow();
     expect(motivoNoSolicitar(m, o)).toBeNull();
     const veterano = con(m, (x) => void (x.datos.trabajo.experiencia[o.oficio] = 12));
     expect(probabilidadLlamada(veterano, o)).toBeGreaterThan(probabilidadLlamada(con(m, (x) => void (x.datos.trabajo.experiencia = {})), o) - 0.001);

@@ -135,7 +135,7 @@ function ganarseLaVida(m: Mundo, semilla: number, turno: number, soloEmpleo = fa
     if (!o) break;
     if (!o.llaman) m = juego.solicitar(m, o.id);
     if (!m.datos.trabajo.ofertas.some((x) => x.id === o.id && x.llaman) || motivoNoTrabajar(m)) continue;
-    m = juego.entrevistarse(m, o.id, (['preparada', 'natural', 'exagerada'] as const)[turno++ % 3]!);
+    m = juego.entrevistarse(m, o.id);
     // Un puesto que se ha buscado casi siempre se coge, a veces negociando.
     if (m.datos.sucesos.pendiente?.origen === 'trabajo') m = decidir(m, turno % 4 ? 'aceptar' : 'negociar');
     m = resolver(m);

@@ -6,13 +6,13 @@ import { oficioPorId, SECTORES, type Oficio, type Sector } from '../../datos/ofi
 import type { Mundo } from '../../motor/tipos';
 import { buscarSector, enElTrabajo, solicitar } from '../../sistemas';
 import { ACCIONES_TRABAJO, motivoNoAccion, prestigioDe, probabilidadAccion } from '../../sistemas/carrera';
-import { ambienteDe, causasSatisfaccion, describirAmbiente, describirCarga, describirFirmeza, describirSolidez, experienciaEn, experienciaPedida, fichaOficio, satisfaccionDe, vacacionesDe } from '../../sistemas/condiciones';
+import { ambienteDe, causasSatisfaccion, describirAmbiente, describirCarga, describirFirmeza, describirSolidez, fichaOficio, satisfaccionDe, vacacionesDe } from '../../sistemas/condiciones';
 import { esProfesional } from '../../sistemas/atleta';
 import { costeEnergia } from '../../sistemas/energia';
 import { paisDe } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
 import { decimal } from '../../sistemas/textos';
-import { motivoNoBuscarSector, motivoNoSolicitar, notaIdioma, probabilidadLlamada, type MiEmpleo, type Oferta } from '../../sistemas/trabajo';
+import { leFalta, motivoNoBuscarSector, motivoNoSolicitar, notaIdioma, probabilidadLlamada, razonesOferta, type MiEmpleo, type Oferta } from '../../sistemas/trabajo';
 import { protagonista } from '../../motor/consultas';
 import { Medidor, palabra } from '../Medidor';
 import { mayuscula } from '../textos';
@@ -70,19 +70,23 @@ export function EnElTrabajo({ mundo, alCambiar }: Props) {
 }
 
 /** Una oferta con todo lo que hay que mirar antes de presentarse. */
-export function FilaOferta({ mundo, o, alMes, alEntrevista, alCambiar, motivo }: Props & { o: Oferta; alMes: string; alEntrevista: () => void; motivo: string | null }) {
-  const yo = protagonista(mundo), oficio = oficioPorId(o.oficio), nombre = nombrePuesto(o.oficio, o.puesto, yo), pide = experienciaPedida(paisDe(mundo), oficio, o.puesto), falta = pide - experienciaEn(mundo, oficio), habla = notaIdioma(mundo, o), no = o.llaman ? motivo : motivoNoSolicitar(mundo, o);
+export function FilaOferta({ mundo, o, alMes, alEntrevista, alEstudiar, alCambiar, motivo }: Props & { o: Oferta; alMes: string; alEntrevista: () => void; alEstudiar: () => void; motivo: string | null }) {
+  const yo = protagonista(mundo), oficio = oficioPorId(o.oficio), nombre = nombrePuesto(o.oficio, o.puesto, yo) , razones = razonesOferta(mundo, o), sinTitulo = leFalta(mundo, o)?.startsWith('Te falta estudiar'), clave = razones.find((r) => r.clave), habla = notaIdioma(mundo, o), no = o.llaman ? motivo : motivoNoSolicitar(mundo, o);
   return (
     <li className="con-dibujo">
       <Estampa de={DE_SECTOR[oficio.sector]} />
       <div>
-        <strong>{nombre}</strong>
-        <small>{o.empresa}. {JORNADA[o.jornada]}{o.jornada === 'verano' ? '' : `, ${horasDe(o)}, ${TURNOS[o.turno].nombre.toLowerCase()}`}. {o.jornada === 'verano' ? '' : o.indefinido ? 'Contrato indefinido.' : 'Empiezas con contrato temporal.'}{o.ventajas.length > 0 && ` ${mayuscula(ventajas(o.ventajas).join(', '))}.`}</small>
-        <small>{o.aspirantes} personas la quieren.{!o.llaman && !no && ` Que te llamen: ${probable(probabilidadLlamada(mundo, o)).toLowerCase()}.`}</small>
-        {pide > 0 && falta > 0 && <small className="falta">Piden {anios(pide)} de experiencia</small>}
-        {habla && <small className={habla.bien ? 'cumple' : 'falta'}>{habla.texto}</small>}
-        {no && no !== motivo && <small className="falta">{no}</small>}
+        <strong>{nombre}{o.nueva && <span className="etiqueta">Nueva</span>}</strong>
+        <small>{o.empresa}. {JORNADA[o.jornada]}.</small>
+        {!o.llaman && !no && <small>Que te llamen: {probable(probabilidadLlamada(mundo, o)).toLowerCase()}.</small>}
+        {no && no !== motivo ? <small className="falta">{no}</small> : clave && !o.llaman && <small className="falta">{clave.texto}</small>}
         {o.llaman && <small className="cumple">Quieren conocerte</small>}
+        <details className="motivos"><summary>Ver la oferta</summary>
+        <small>{JORNADA[o.jornada]}{o.jornada === 'verano' ? '' : `, ${horasDe(o)}, ${TURNOS[o.turno].nombre.toLowerCase()}`}. {o.jornada === 'verano' ? '' : o.indefinido ? 'Contrato indefinido.' : 'Empiezas con contrato temporal.'}{o.ventajas.length > 0 && ` ${mayuscula(ventajas(o.ventajas).join(', '))}.`}</small>
+        {razones.map((r) => <small key={r.texto} className={r.bien ? 'cumple' : 'falta'}>{r.texto}</small>)}
+        {habla && <small className={habla.bien ? 'cumple' : 'falta'}>{habla.texto}</small>}
+        {sinTitulo && <button className="boton pequeno" onClick={alEstudiar}>Ver cómo estudiarlo</button>}
+        </details>
       </div>
       <div className="cifra"><b>{alMes}</b><small>{o.jornada === 'verano' ? 'todo el verano' : 'al mes'}</small></div>
       {o.llaman ? <button className="boton principal" disabled={!!no} onClick={alEntrevista} aria-label={`Ir a la entrevista: ${nombre}`}>Entrevista</button>
@@ -100,7 +104,7 @@ export function BuscarEnSector({ mundo, alCambiar }: Props) {
         <select value={sector} onChange={(x) => setSector(x.target.value as Sector)}>{Object.entries(SECTORES).filter(([id]) => id !== 'ejercito' && id !== 'politica').map(([id, s]) => <option key={id} value={id}>{s.nombre}</option>)}</select>
       </label></div>
       <button className="boton" disabled={!!no} onClick={() => alCambiar(buscarSector(mundo, sector))}>Buscar ofertas</button>
-      <p className="tranquilo">{no ?? 'Preguntas, miras anuncios y mueves tu currículum. Algo suele salir.'}</p>
+      <p className="tranquilo">{no ?? 'Preguntas, miras anuncios y mueves tu currículum. Se añaden a las que ya tienes.'}</p>
     </div>
   );
 }

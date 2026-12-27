@@ -1,12 +1,13 @@
 /** Redes sociales: tus cuentas, lo que publicas, lo que ganas y los demás que también lo hacen. */
 import { enPrision } from './ausencia';
 import { teAfecta } from './normas';
-import { APODOS, BOTS, COLORES_PERFIL, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, MARCAS_PROMO, REDES, RITMO_REDES, TIRON, TEMAS, TEMAS_IDS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../datos/redes';
+import { APODOS, BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, MARCAS_PROMO, REDES, RITMO_REDES, TIRON, TEMAS, TEMAS_IDS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../datos/redes';
 import type { Azar } from '../motor/azar';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { tuProfesion, soloRatos } from './autonomo';
-import { caracterDe, soltura } from './caracter';
+import { aparienciaDe } from './apariencia';
+import { caracterDe, humorDe, soltura } from './caracter';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { aqui } from './lugar';
 import { nivelAficion } from './ocio';
@@ -44,6 +45,8 @@ export interface Cuenta {
   pago: number;
   /** Año en que la verificaron. */
   verificada: number | null;
+  /** Si la red reparte contigo lo que gana: hay que pedirlo. Sin esto, es una cuenta de antes, que ya cobraba. */
+  monetiza?: boolean;
   /** Último año en que publicaste. */
   ultima: number;
   renombrada: number | null;
@@ -89,6 +92,8 @@ declare module '../motor/tipos' {
     /** Una marca te paga por salir en lo que publicas: el número de su oferta. */
     'redes.promo': { red: Red; oferta: number };
     'redes.verificar': { red: Red };
+    /** Pedir que la red te pague por lo que publicas. */
+    'redes.monetizar': { red: Red };
     /** `con`: alguien a quien conoces o el número de un creador disponible. */
     'redes.colaborar': { red: Red; con: string | number; tema: Tema; titulo?: string };
     /** Publicáis juntos por iniciativa de la otra persona. */
@@ -145,7 +150,7 @@ export const requisitosPublicar = (mundo: Mundo, red: Red, formato: FormatoId): 
   clave: `redes:${red}${formato === 'story' ? ':story' : ''}`, porAnio: ritmo(mundo), edad: [edadParaRedes(mundo), 130],
 });
 /** Si la propia red te paga por lo que publicas. */
-export const cobra = (mundo: Mundo, c: Cuenta) => !!FICHAS_RED[c.red].cobra && faltaCobrar(mundo, c).length === 0;
+export const cobra = (mundo: Mundo, c: Cuenta) => !!FICHAS_RED[c.red].cobra && c.monetiza !== false && faltaCobrar(mundo, c).length === 0;
 /** Desde cuántos seguidores de verdad se interesan las marcas. */
 export const SEGUIDORES_PROMO = 2000;
 /** Si esta cuenta deja dinero, porque paga la red o porque pagan las marcas. */
@@ -173,9 +178,16 @@ export function faltaVerificar(mundo: Mundo, c: Cuenta): string[] {
   return lista;
 }
 const VERIFICAR = (red: Red): Requisitos => ({ clave: `redes:verificar:${red}`, porAnio: 1 });
+const MONETIZAR = (red: Red): Requisitos => ({ clave: `redes:monetizar:${red}`, porAnio: 1 });
+export function motivoNoMonetizar(mundo: Mundo, red: Red): string | null {
+  const c = cuentaDe(mundo, red);
+  return !c || c.cerrada ? 'No tienes esta cuenta activa' : !FICHAS_RED[red].cobra ? 'Esta red no paga por publicar' : c.monetiza !== false ? 'Ya te la han aprobado' : faltaCobrar(mundo, c).length ? 'Todavía no cumples lo que piden' : motivoNoHacer(mundo, MONETIZAR(red));
+}
+/** Miran que la gente sea de verdad y que no haya líos. */
+export const probabilidadMonetizar = (mundo: Mundo, c: Cuenta) => limitar(0.78 + (reputacionDe(mundo) - 50) / 200 - (c.falsos ? 0.2 + (c.falsos / Math.max(1, c.seguidores)) * 0.6 : 0) - c.publicaciones.slice(0, 8).filter((x) => x.polemica).length * 0.18, 0.05, 0.95);
 export function motivoNoVerificar(mundo: Mundo, red: Red): string | null {
   const c = cuentaDe(mundo, red);
-  return !c || c.cerrada ? 'No tienes esta cuenta activa' : c.verificada ? 'Ya está verificada' : faltaVerificar(mundo, c).length ? 'Todavía no cumples lo que piden' : motivoNoHacer(mundo, VERIFICAR(red));
+  return !c || c.cerrada ? 'No tienes esta cuenta activa' : c.verificada ? 'Ya está verificada' : motivoNoHacer(mundo, VERIFICAR(red));
 }
 export function motivoNoAbrir(mundo: Mundo, red: Red): string | null {
   const yo = protagonista(mundo);
@@ -231,15 +243,17 @@ export function dominio(mundo: Mundo, tema: Tema): number {
 }
 /** Lo bien que sale lo que haces, sin contar cómo tengas el día. */
 export function calidad(mundo: Mundo, c: Cuenta, tema: Tema): number {
-  const { atributos: a } = caracterDe(mundo, mundo.protagonistaId), p = tuProfesion(mundo);
+  const { atributos: a } = caracterDe(mundo, mundo.protagonistaId), p = tuProfesion(mundo), yo = mundo.protagonistaId;
+  // Cada tema pide lo suyo: hacer reír, saber explicarse, estar en forma…
+  const encaja = CUENTA_EN[tema].reduce((n, [q, peso]) => n + (q === 'humor' ? humorDe(mundo, yo) : q === 'apariencia' ? aparienciaDe(mundo, yo) : a[q]) * peso, 0);
   const suyas = c.publicaciones.filter((x) => x.tema === tema).length / Math.max(1, c.publicaciones.length);
-  return limitar(dominio(mundo, tema) * 0.36 + a.creatividad * 0.24 + a.carisma * 0.2 + a.inteligencia * 0.08 + Math.min(12, Math.log2(1 + c.total.publicaciones) * 1.8)
+  return limitar(dominio(mundo, tema) * 0.36 + encaja * 0.4 + a.creatividad * 0.06 + a.carisma * 0.06 + Math.min(12, Math.log2(1 + c.total.publicaciones) * 1.8)
     + (p?.id === 'creador' ? (soloRatos(mundo) || p.dedicacion === 'ratos' ? 2 : 6) : 0) + (c.publicaciones.length > 3 ? (suyas - 0.4) * 5 : 0));
 }
 
 /** Publica en una cuenta y devuelve cómo ha ido. Aquí está todo el cálculo de crecimiento e ingresos. */
 function publicar(ctx: Contexto, c: Cuenta, formato: FormatoId, tema: Tema, titulo: string, junto?: { nombre: string; seguidores: number }, promo?: Oferta): Publicacion {
-  const { mundo, azar } = ctx, red = FICHAS_RED[c.red], f = formatoDe(c.red, formato), yo = mundo.protagonistaId, cobraba = cobra(mundo, c), fama = popularidadDe(mundo);
+  const { mundo, azar } = ctx, red = FICHAS_RED[c.red], f = formatoDe(c.red, formato), yo = mundo.protagonistaId, cobraba = cobra(mundo, c), faltaba = !faltaCobrar(mundo, c).length, fama = popularidadDe(mundo);
   const q = limitar(calidad(mundo, c, tema) + azar.normal(9));
   // Aparecer en lo que se lleva ayuda un poco, y en TikTok más. No se dice: hay que dar con ello.
   const moda = mundo.datos.redes.tendencias.includes(tema) ? (c.red === 'tiktok' ? 1.4 : 1.2) : 1;
@@ -285,7 +299,7 @@ function publicar(ctx: Contexto, c: Cuenta, formato: FormatoId, tema: Tema, titu
   if (viral) ctx.emitir('diario.anotar', { texto: `Algo que has publicado en ${red.nombre} se ha hecho viral: ${mil(vistas)} ${formato === 'directo' ? 'personas a la vez' : 'visualizaciones'}. Has mirado el teléfono hasta que se ha apagado.`, importante: vistas > 100_000 });
   else if (polemica) ctx.emitir('diario.anotar', { texto: 'Una opinión tuya en X ha hecho enfadar a mucha gente a la vez. Dos bandos opuestos están de acuerdo en que te equivocas.' });
   else if (c.total.publicaciones === 1) ctx.emitir('diario.anotar', { texto: `Has publicado por primera vez en ${red.nombre}. ${vistas < 40 ? 'Lo ha visto tu familia, varias veces.' : `Lo han visto ${mil(vistas)} personas.`}`, menor: true });
-  if (cobra(mundo, c) && !cobraba) ctx.emitir('diario.anotar', { texto: `Tu cuenta de ${red.nombre} ya cobra de la propia red. A partir de ahora, lo que publiques se paga.`, importante: true, tipo: 'dinero' });
+  if (red.cobra && c.monetiza === false && !faltaba && !faltaCobrar(mundo, c).length) ctx.emitir('diario.anotar', { texto: `Tu cuenta de ${red.nombre} ya puede pedir la monetización.`, menor: true, tipo: 'dinero' });
   celebrar(ctx, c);
   return x;
 }
@@ -354,7 +368,7 @@ function juntos(ctx: Contexto, c: Cuenta, id: string, tema: Tema, titulo: string
 }
 const tituloDe = (azar: Azar, tema: Tema, titulo?: string) => limpiar(titulo ?? '', 80) || azar.elegir(TEMAS[tema].titulos);
 const nueva = (mundo: Mundo, azar: Azar, d: Pick<Cuenta, 'red' | 'usuario' | 'nombre' | 'foto'>): Cuenta => ({
-  ...d, desde: mundo.anio, seguidores: 0, pago: 0, verificada: null, ultima: mundo.anio, renombrada: null, gancho: Math.round(lognormal(azar, 0.55) * 100) / 100, hito: 0,
+  ...d, desde: mundo.anio, seguidores: 0, pago: 0, verificada: null, monetiza: false, ultima: mundo.anio, renombrada: null, gancho: Math.round(lognormal(azar, 0.55) * 100) / 100, hito: 0,
   total: { publicaciones: 0, vistas: 0, ingresos: 0 }, anio: { publicaciones: 0, vistas: 0, ingresos: 0, empezo: 0 }, historial: [], publicaciones: [],
 });
 const fotoValida = (f: FotoPerfil): FotoPerfil => ({ que: FOTOS_PERFIL.includes(f.que) ? f.que : 'retrato', color: COLORES_PERFIL[f.color] ? f.color : 0 });
@@ -456,12 +470,14 @@ export const redes: Sistema = {
       if (motivo) throw new Error(motivo);
       const c = nueva(mundo, azar, { red, usuario, nombre: limpiar(nombre, 30) || nombreCompleto(protagonista(mundo)), foto: fotoValida(foto) });
       // Quien ya es famoso no empieza de cero; el resto, con la familia y los amigos.
-      c.seguidores = Math.round(azar.entero(4, 40) + Math.max(0, popularidadDe(mundo) - 15) ** 2.4 * 8 + audienciaDe(mundo).total * 0.05 + porFama(mundo, c) * 0.1);
+      // La gente que ya te sigue en otra red se viene en cuanto lo anuncias.
+      const mejor = Math.max(0, ...cuentasActivas(mundo).map(reales)), traes = Math.round(mejor * (0.1 + azar.decimal() * 0.18) * limitar(tiron(mundo, red), 0.6, 1.5));
+      c.seguidores = traes + Math.round(azar.entero(4, 40) + Math.max(0, popularidadDe(mundo) - 15) ** 2.4 * 8 + porFama(mundo, c) * 0.2);
       c.anio.empezo = c.seguidores;
       // La que te cerraron deja sitio a la nueva.
       mundo.datos.redes.cuentas = [...mundo.datos.redes.cuentas.filter((x) => x.red !== red), c];
       if (!mundo.datos.redes.disponibles.length) sortearDisponibles(ctx);
-      ctx.emitir('diario.anotar', { texto: `Te has abierto una cuenta en ${FICHAS_RED[red].nombre}: @${usuario}.`, menor: true });
+      ctx.emitir('diario.anotar', { texto: `Te has abierto una cuenta en ${FICHAS_RED[red].nombre}: @${usuario}.${c.seguidores >= 1000 ? ` Empiezas con ${mil(c.seguidores)} ${FICHAS_RED[red].publico}: ${traes > c.seguidores / 2 ? 'gran parte de tu público ha venido detrás' : 'tu nombre ya suena'}.` : ''}`, menor: c.seguidores < 10_000 });
     },
     'redes.editar'(ctx, { red, usuario, nombre, foto }) {
       const { mundo } = ctx, c = cuentaDe(mundo, red);
@@ -526,10 +542,19 @@ export const redes: Sistema = {
       const { mundo, azar } = ctx, motivo = motivoNoVerificar(mundo, red), c = cuentaDe(mundo, red)!, f = FICHAS_RED[red];
       if (motivo) throw new Error(motivo);
       hacer(ctx, VERIFICAR(red));
-      const si = azar.ocurre(conSuerte(mundo, limitar(0.4 + (popularidadDe(mundo) - f.verifica.popularidad) / 70 + (reputacionDe(mundo) - 50) / 250, 0.1, 0.9)));
+      const si = !faltaVerificar(mundo, c).length && azar.ocurre(conSuerte(mundo, limitar(0.4 + (popularidadDe(mundo) - f.verifica.popularidad) / 70 + (reputacionDe(mundo) - 50) / 250, 0.1, 0.9)));
       if (si) c.verificada = mundo.anio;
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 6 : -2 });
-      ctx.emitir('diario.anotar', { texto: si ? `${f.nombre} ha verificado tu cuenta. Es una insignia minúscula y la has mirado con lupa.` : `${f.nombre} no te ha dado la verificación. La respuesta tenía tres párrafos y ningún motivo.`, importante: si });
+      ctx.emitir('diario.anotar', { texto: si ? `${f.nombre} ha verificado tu cuenta. Es una insignia minúscula y la has mirado con lupa.` : `Ups, no se puede verificar tu cuenta de ${f.nombre}. No dicen por qué.`, importante: si });
+    },
+    'redes.monetizar'(ctx, { red }) {
+      const { mundo, azar } = ctx, motivo = motivoNoMonetizar(mundo, red), c = cuentaDe(mundo, red)!, f = FICHAS_RED[red];
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, MONETIZAR(red));
+      const si = azar.ocurre(probabilidadMonetizar(mundo, c)), lio = c.falsos ? 'Dicen que parte de tu público no es real.' : c.publicaciones.slice(0, 8).some((x) => x.polemica) ? 'Dicen que has publicado cosas que no gustan a los anunciantes.' : 'Dicen que tu contenido todavía no es lo bastante propio.';
+      if (si) c.monetiza = true;
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 6 : -2 });
+      ctx.emitir('diario.anotar', { texto: si ? `${f.nombre} ha aceptado tu monetización. A partir de ahora, lo que publiques se paga.` : `${f.nombre} ha rechazado tu monetización. ${lio} Podrás volver a pedirla el año que viene.`, importante: si, tipo: 'dinero' });
     },
     'redes.colaborar'(ctx, { red, con, tema, titulo }) {
       const { mundo, azar } = ctx, motivo = motivoNoColaborar(mundo, red), x = suFicha(mundo, con), c = cuentaDe(mundo, red)!;

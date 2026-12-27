@@ -50,6 +50,8 @@ export interface Curso {
   especialidad?: string;
   /** Matrículas de honor y premios. */
   honores?: number;
+  /** Ya has decidido qué hacer con el trabajo de todo el día. */
+  compagina?: true;
   /** Quién quedó en pagarlo. Si no se habló, la familia si puede. */
   paga?: 'familia' | 'tu';
 }
@@ -117,7 +119,7 @@ export function opcionesOposicion(mundo: Mundo): number {
   if (c?.etapa !== 'oposicion') return 0;
   const { atributos, talentos } = caracterDe(mundo, mundo.protagonistaId);
   const nivel = atributos.inteligencia * 0.45 + atributos.disciplina * 0.55 + { poco: -14, normal: 0, mucho: 10 }[esfuerzo] + Math.min(4, c.anio) * 7 + (talentos.intelecto - 50) * 0.12 - Math.max(0, (mundo.datos.estres[mundo.protagonistaId] ?? 0) - 60) * 0.2
-    - (mundo.datos.trabajo.empleo?.jornada === 'completa' ? 10 : 0);
+    - (mundo.datos.trabajo.empleo?.jornada === 'completa' ? (c?.etapa === 'oposicion' ? 12 : 18) : mundo.datos.trabajo.empleo?.jornada === 'parcial' ? 3 : 0);
   return limitar(0.3 + (nivel - oficioPorId(c.id!).oposicion! - 8) / 75, 0.01, 0.75);
 }
 
@@ -593,6 +595,7 @@ function matricular(ctx: Contexto, id: string, privado = false, paga?: 'familia'
     texto: id.startsWith('oposicion:') ? `Has empezado a preparar ${plazaDe(mundo).con} de ${o.nombre.toLowerCase()}.` : `Has ${antes && o.convalida ? 'retomado' : 'empezado'} ${o.nombre === 'Doctorado' ? 'el doctorado' : o.nombre} en ${elCentro(centro.nombre)}.${o.convalida ? ` Te han convalidado ${o.convalida === 1 ? 'un curso' : `${o.convalida} cursos`}.` : ''}`,
     importante: true,
   });
+  ctx.emitir('estudios.empieza', {});
 }
 
 /** Estudios obligatorios: hasta qué edad lo dice cada país. */

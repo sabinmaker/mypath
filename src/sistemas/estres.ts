@@ -43,6 +43,10 @@ export function causasEstres(mundo: Mundo): [texto: string, puntos: number][] {
   if (politica.escandalo) suma('Te están investigando', 14);
   if (jubilacion && !empleo) suma('Ya no trabajas', -8);
   if (estudios.curso) suma('Los estudios', { poco: 2, normal: 6, mucho: 14 }[estudios.esfuerzo] + (estudios.curso.etapa === 'oposicion' ? 8 : 0));
+  if (estudios.curso && empleo && empleo.jornada !== 'verano' && edad >= 14) {
+    const pequenos = hijosDe(mundo, yo.id).some((h) => !h.fallecimiento && edadDe(mundo, h) < 10), oposita = estudios.curso.etapa === 'oposicion';
+    suma('Estudias y trabajas a la vez', empleo.jornada === 'completa' ? (oposita ? 12 : 20) + (estudios.esfuerzo === 'mucho' ? 5 : 0) + (empleo.turno === 'noches' ? 5 : 0) + (pequenos ? 5 : 0) : 5);
+  }
   const llevas = tuyas.filter((e) => !e.director).length, apurada = tuyas.some((e) => e.caja < 0);
   if (tuyas.length) suma(apurada ? 'Una de tus empresas pierde dinero' : 'Llevar un negocio', apurada ? 20 : llevas ? 4 + llevas * 5 : Math.min(8, 1 + tuyas.length));
   if (dinero.vivienda !== 'familia') {

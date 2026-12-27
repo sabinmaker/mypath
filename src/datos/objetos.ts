@@ -26,13 +26,15 @@ export interface FichaObjeto {
   aficion?: string;
   /** Para quién acierta más, si es un regalo. */
   para?: 'ninos' | 'pareja';
+  /** Aficiones de quien lo recibiría encantado. */
+  gusta?: string[];
   /** Se estropea si no lo regalas pronto. */
   dura?: 1;
   /** Cómo es, para dibujarlo: forma, metal y piedra. */
   forma?: FormaJoya;
 }
 export interface FormaJoya { estilo: string; metal: Metal; gema?: Gema }
-type Extra = Partial<Pick<FichaObjeto, 'aficion' | 'para' | 'dura'>>;
+type Extra = Partial<Pick<FichaObjeto, 'aficion' | 'para' | 'dura' | 'gusta'>>;
 const animoPor = (precio: number) => Math.round(Math.min(9, 0.5 + Math.log10(precio) * 1.35) * 2) / 2;
 /** Los accesorios pierden al salir de la tienda y los muy buenos aguantan mejor. */
 const joya = (clase: ClaseObjeto, id: string, nombre: string, marca: string, detalle: string, calidad: number, precio: number, tendencia = [0, -0.03, -0.008, 0.004, 0.012][calidad]!, oscila = 0.03 + calidad * 0.018): FichaObjeto => ({ id, nombre, grupo: 'Accesorios', clase, marca, detalle, calidad, precio, tendencia, oscila, animo: animoPor(precio) });
@@ -115,7 +117,22 @@ export const OBJETOS: FichaObjeto[] = [
   cosa('Coleccionables', 'primera-edicion', 'Primera edición de una gran novela', undefined, 'Firmada por el autor', 3, 7500, 0.015, 0.1, { aficion: 'lectura' }),
   cosa('Coleccionables', 'moneda-oro', 'Moneda de oro romana', undefined, 'Se distingue hasta la nariz del emperador', 4, 13_500, 0.012, 0.1),
 
+  cosa('Regalos', 'rosas', 'Docena de rosas', 'Floristería Brisa', 'Rojas, con el tallo largo', 2, 48, -0.9, 0.02, { para: 'pareja', dura: 1 }),
   cosa('Regalos', 'flores', 'Ramo de flores', 'Floristería Brisa', 'Flores de temporada', 1, 28, -0.9, 0.02, { para: 'pareja', dura: 1 }),
+  cosa('Regalos', 'comic', 'Cómic', undefined, 'Historia completa, en tapa dura', 1, 24, -0.1, 0.02, { gusta: ['lectura', 'videojuegos', 'dibujo'] }),
+  cosa('Regalos', 'novela', 'Novela', undefined, 'De las que no se sueltan', 1, 22, -0.15, 0.02, { gusta: ['lectura', 'escritura', 'debate'] }),
+  cosa('Regalos', 'disco', 'Disco de vinilo', 'Surco Lento', 'Doble, con el libreto dentro', 2, 34, -0.04, 0.04, { gusta: ['musica', 'coro', 'baile'] }),
+  cosa('Regalos', 'videojuego', 'Videojuego', 'Mandovivo', 'El que todo el mundo está comentando', 2, 65, -0.35, 0.02, { gusta: ['videojuegos', 'ajedrez', 'inventos'] }),
+  cosa('Regalos', 'balon', 'Balón de reglamento', 'Trotín', 'Cosido, para jugar de verdad', 1, 32, -0.25, 0.02, { gusta: ['futbol', 'baloncesto', 'voleibol', 'rugby', 'deporte'] }),
+  cosa('Regalos', 'zapatillas', 'Zapatillas de correr', 'Trotín', 'Ligeras y con buena suela', 2, 110, -0.4, 0.02, { gusta: ['correr', 'gimnasio', 'deporte', 'senderismo', 'tenis', 'padel'] }),
+  cosa('Regalos', 'pinturas', 'Maletín de pinturas', 'Carmín Viejo', 'Óleo, acuarela y cuatro pinceles', 2, 58, -0.2, 0.02, { gusta: ['dibujo', 'manualidades', 'fotografia'] }),
+  cosa('Regalos', 'juego-mesa', 'Juego de mesa', 'Osadía', 'De tres a seis personas, y alguna discusión', 2, 38, -0.1, 0.02, { gusta: ['ajedrez', 'magia', 'debate', 'idiomas'] }),
+  cosa('Regalos', 'cuchillos', 'Juego de cocina', 'Fogonia', 'Sartén, cazo y tabla de olivo', 2, 85, -0.15, 0.02, { gusta: ['cocina'] }),
+  cosa('Regalos', 'planta', 'Planta de interior', 'Floristería Brisa', 'Pide poca agua y mucha luz', 1, 26, -0.2, 0.02, { gusta: ['huerto', 'aves', 'senderismo'] }),
+  cosa('Regalos', 'mochila', 'Mochila de montaña', 'Rodalía', 'Treinta litros y mil bolsillos', 2, 78, -0.15, 0.02, { gusta: ['senderismo', 'exploradores', 'pesca', 'esqui', 'ciclismo', 'aves'] }),
+  cosa('Regalos', 'esterilla', 'Esterilla y cojín', 'Alba Suave', 'Para estirarse en el salón', 1, 36, -0.2, 0.02, { gusta: ['yoga', 'baile', 'gimnasio'] }),
+  cosa('Regalos', 'entradas', 'Entradas para un concierto', undefined, 'Dos, y bastante cerca del escenario', 3, 130, -0.9, 0.02, { dura: 1, gusta: ['musica', 'coro', 'baile', 'teatro'] }),
+  cosa('Regalos', 'jersey', 'Jersey de lana', 'Alba Suave', 'Calentito y del color que le gusta', 2, 55, -0.3, 0.02),
   cosa('Regalos', 'bombones', 'Caja de bombones', 'Cacaolina', 'Veinticuatro, y nadie sabe de qué es cada uno', 1, 22, -0.9, 0.02, { dura: 1 }),
   cosa('Regalos', 'peluche', 'Peluche gigante', 'Osadía', 'Más grande que quien lo recibe', 1, 35, -0.2, 0.02, { para: 'ninos' }),
   cosa('Regalos', 'juguete', 'Tren de madera', 'Osadía', 'Con doce metros de vía', 2, 65, -0.12, 0.02, { para: 'ninos' }),

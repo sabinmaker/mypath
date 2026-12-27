@@ -19,8 +19,8 @@ import { gruposDe } from './Relaciones';
 interface Props {
   mundo: Mundo;
   alAbrirPersona: (id: string) => void;
-  alActividades: (parte: 'deporte' | 'justicia' | null) => void;
-  alIr: (apartado: 'profesional' | 'patrimonio' | 'salud') => void;
+  alActividades: (parte: 'deporte' | 'justicia' | 'hospital' | null) => void;
+  alIr: (apartado: 'profesional' | 'patrimonio') => void;
 }
 
 export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) {
@@ -53,7 +53,7 @@ export function EsteAnio({ mundo, alAbrirPersona, alIr, alActividades }: Props) 
             {edad >= 5 && <button onClick={() => alActividades(null)}><Compass aria-hidden size={20} /><span><strong>{energia >= 60 ? 'Tienes energía de sobra' : energia >= 25 ? 'Te queda energía' : energia >= 8 ? 'Te queda poca energía' : 'Estás sin fuerzas'}</strong><small>Actividades</small></span></button>}
             {mundo.datos.justicia.condena || mundo.datos.prision.fuga ? <button onClick={() => alActividades('justicia')}><Scale aria-hidden size={20} /><span><strong>{mundo.datos.prision.fuga ? 'Te están buscando' : 'Cumples una condena'}</strong><small>{mundo.datos.prision.fuga ? 'Te fugaste de prisión' : 'Tu vida dentro y cuándo sales'}</small></span></button> : mundo.datos.demandas.tuyas.length > 0 && <button onClick={() => alActividades('justicia')}><Scale aria-hidden size={20} /><span><strong>Puedes poner una demanda</strong><small>{mundo.datos.demandas.tuyas[0]!.contra}</small></span></button>}
             {deporte.deporte && <button onClick={() => (esProfesional(mundo) ? alIr('profesional') : alActividades('deporte'))}><Trophy aria-hidden size={20} /><span><strong>{deporte.ofertas.length ? (deporte.ofertas.length === 1 ? 'Tienes una oferta' : `Tienes ${deporte.ofertas.length} ofertas`) : deportePorId(deporte.deporte).nombre}</strong><small>{deporte.equipo?.clubId ? clubPorId(mundo, deporte.equipo.clubId).nombre : 'Deporte'}</small></span></button>}
-            {activas.length > 0 && <button onClick={() => alIr('salud')}><HeartPulse aria-hidden size={20} /><span><strong>{sabidas.length ? mayuscula(sabidas.map((d) => enfermedadPorId(d.id).nombre).join(', ')) : 'No te encuentras bien'}</strong><small>Salud</small></span></button>}
+            {activas.length > 0 && <button onClick={() => alActividades('hospital')}><HeartPulse aria-hidden size={20} /><span><strong>{sabidas.length ? mayuscula(sabidas.map((d) => enfermedadPorId(d.id).nombre).join(', ')) : 'No te encuentras bien'}</strong><small>Salud</small></span></button>}
             {edad >= edadCuentas(mundo) && <button onClick={() => alIr('patrimonio')}><Wallet aria-hidden size={20} /><span><strong>{enMoneda(mundo, efectivo)}</strong><small>{efectivo < 0 ? 'Estás en números rojos' : 'Dinero'}</small></span></button>}
           </div>
         </section>

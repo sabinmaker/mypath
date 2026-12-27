@@ -132,6 +132,7 @@ export function recuperacion(mundo: Mundo): { valor: number; motivos: [string, n
   const tuyas = aTuCargo(mundo);
   if (tuyas.length) suma(tuyas.length > 1 ? 'Llevas varios negocios' : 'Llevas un negocio', tuyas.length > 1 ? ENERGIA.variosNegocios : ENERGIA.negocio);
   if (estudios.curso && edad >= 12) suma('Estudias', ENERGIA.estudios);
+  if (estudios.curso && empleo?.jornada === 'completa') suma('Estudias y trabajas a la vez', -8);
   if (estudios.curso && edad >= 12 && estudios.esfuerzo === 'mucho') suma('Estudias a fondo', ENERGIA.estudiarAFondo);
   const pequenos = hijosDe(mundo, yo.id).filter((h) => !h.fallecimiento && edadDe(mundo, h) < 10).map((h) => mundo.datos.descendencia.custodia[h.id] ?? 'tu').filter((c) => c !== 'otro');
   if (pequenos.length) suma('Tienes hijos pequeños', ENERGIA.hijosPequenos * (pequenos.includes('tu') ? 1 : 0.5));

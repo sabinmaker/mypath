@@ -11,7 +11,7 @@ export const ICONOS: Record<string, readonly [LucideIcon, string]> = {
   discutir: [Angry, 'Cuatro verdades'], insultar: [MessageCircleWarning, 'Insultarle'], pelearse: [Swords, 'Pegarte'], burlarse: [Annoyed, 'Burlarte'], ignorar: [BellOff, 'No contestarle'], mentir: [VenetianMask, 'Mentirle'],
   cuidar: [HeartPulse, 'Cuidarle'], amistad: [UserPlus, 'Ser amigos'], mejoramigo: [Medal, 'Mejores amigos'], salir: [Heart, 'Pedirle salir'], suegros: [Users, 'Su familia'], convivir: [House, 'Vivir juntos'], casarse: [Gem, 'Matrimonio'], intimidad: [BedDouble, 'Noche, con protección'], intimidadSin: [BedDouble, 'Noche, sin protección'], hijo: [Baby, 'Buscar un hijo'], aventura: [VenetianMask, 'Una aventura'], dejaraventura: [Ban, 'Dejar la aventura'], confesar: [Speech, 'Confesarlo'], trio: [Users, 'Un trío'], abrir: [KeyRound, 'Relación abierta'], cerrar: [Lock, 'Solo dos'], volver: [Undo2, 'Intentar volver'], custodia: [Scale, 'La custodia'], volverjuntos: [House, 'Volver a casa'], separarse: [Milestone, 'Daros un tiempo'], romper: [HeartCrack, 'Romper'], bloquear: [ShieldOff, 'Bloquear'], desbloquear: [Shield, 'Desbloquear'], alejarse: [UserX, 'Cortar contacto'], finamistad: [UserX, 'Dejar de ser amigos'],
   independizar: [KeyRound, 'Irse de casa'], daradopcion: [HandHeart, 'Dar en adopción'], contarsecreto: [Lock, 'Contarle la verdad'],
-  piropos: [MessageCircleHeart, 'Un cumplido'], dinero: [HandCoins, 'Pedir dinero'],
+  piropos: [MessageCircleHeart, 'Un cumplido'], dinero: [HandCoins, 'Pedir dinero'], dardinero: [Banknote, 'Dar dinero'],
 };
 
 /** Un botón cuadrado con su dibujo, el nombre corto debajo y, si cuesta algo, el precio. */

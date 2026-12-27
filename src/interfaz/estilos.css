@@ -956,7 +956,7 @@ dialog h3.antes { margin: 18px 0 10px; }
 .ciudad.encogida .boton { justify-self: start; margin-left: -18px; }
 .encogida .manzana { background: linear-gradient(#a9d6f0 55%, #8fc58b 55%) top / 100% 50% repeat-y; }
 .encogida .manzana button { padding-top: 6px; background: none; grid-template-columns: minmax(0, 1fr); }
-.encogida .manzana { grid-template-columns: repeat(14, minmax(0, 1fr)); background-size: 100% 100%; }
+.encogida .manzana { grid-template-columns: repeat(15, minmax(0, 1fr)); background-size: 100% 100%; }
 .encogida .manzana button::after { display: none; }
 .encogida .acera { font-size: .8rem; }
 @media (hover: hover) { .manzana button:hover .solar { transform: scale(1.06); } .manzana button:hover .acera { text-decoration: underline; text-underline-offset: 3px; } }
@@ -1519,3 +1519,12 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .ficha-atleta .tu-juego { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; }
 .ficha-atleta .situacion .club { vertical-align: middle; }
 @media (max-width: 700px) { .ficha-atleta { flex-direction: column; align-items: flex-start; gap: 14px; } .ficha-atleta > div:last-child { flex: none; width: 100%; } }
+
+/* Elegir un regalo */
+.regalos { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin: 14px 0 18px; max-height: min(52vh, 460px); overflow-y: auto; padding: 2px; }
+.regalos button { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 10px 8px 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--hueso); color: var(--texto); text-align: center; }
+.regalos button:hover:not(:disabled) { border-color: currentColor; }
+.regalos .articulo { width: 84px; height: 84px; }
+.regalos strong { font-size: .92rem; font-weight: 650; line-height: 1.25; }
+.regalos small { color: var(--texto-2); line-height: 1.3; }
+.regalos button:disabled { opacity: .62; }

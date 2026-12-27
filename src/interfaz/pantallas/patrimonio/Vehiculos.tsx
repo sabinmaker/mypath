@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { TRATO_VEHICULO } from '../../../datos/cuidados';
-import { CARNETS, CARNETS_DE, elCarnet, medioDe, vehiculoPorId, type Carnet, type Medio, type Seguro } from '../../../datos/vehiculos';
+import { elCarnet, medioDe, vehiculoPorId, type Medio, type Seguro } from '../../../datos/vehiculos';
 import { persona, protagonista } from '../../../motor/consultas';
-import { asegurarVehiculo, comprarVehiculo, cuidarVehiculo, examinarse, pasearVehiculo, revisarVehiculo, venderVehiculo } from '../../../sistemas';
+import { asegurarVehiculo, comprarVehiculo, cuidarVehiculo, pasearVehiculo, revisarVehiculo, venderVehiculo } from '../../../sistemas';
 import {
-  alVenderVehiculo, apruebaTeorico, callePractico, conQuienPasear, costeCarnet, costeCuidadoVehiculo, costePaseo, costeRevision, costeSeguro, costeVehiculo, examenTeorico, motivoNoCuidarVehiculo, motivoNoExamen, motivoNoPaseo, motivoNoRevisar, motivoNoVehiculo, probabilidadExamen,
+  alVenderVehiculo, conQuienPasear, costeCuidadoVehiculo, costePaseo, costeRevision, costeSeguro, costeVehiculo, motivoNoCuidarVehiculo, motivoNoPaseo, motivoNoRevisar, motivoNoVehiculo,
   sabeLlevarlo, tiendasDe, vehiculoEn, type Usado, type Vehiculo,
 } from '../../../sistemas/bienes';
 import { PLAZOS_VEHICULO } from '../../../datos/precios';
@@ -14,18 +14,12 @@ import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
 import { Opciones } from '../../Opciones';
-import { Preguntas } from '../Preguntas';
-import { Practico } from './Practico';
+import { SinCarnet } from './Carnets';
 import { Datos, Estado, Fila, propio, type PropsPatrimonio } from './piezas';
 import { Dibujo } from '../../escenas/Escenario';
 import { BULTO } from '../../escenas/realce';
 import { escaparate } from '../../escenas/escaparates';
 import { DibujoVehiculo } from '../../escenas/Vehiculo';
-import { Estampa } from '../../Estampa';
-import { DE_CARNET } from '../../estampas/tablas';
-
-/** Los que se examinan en la calle; barcos y aviones tienen su propio práctico. */
-const POR_CALLE = new Set<Carnet>(['AM', 'A', 'B']);
 
 export const anios = (n: number) => (n === 0 ? 'Recién estrenado' : n === 1 ? '1 año' : `${n} años`);
 interface Eleccion { modelo: string; usado: Usado | null }
@@ -41,6 +35,7 @@ function ComprarVehiculo({ mundo, alCambiar, eleccion: { modelo, usado }, alCerr
       <div className="formulario"><div><h3>Seguro</h3><Opciones nombre="Seguro" valor={seguro} opciones={[['terceros', 'A terceros'], ['todo', 'A todo riesgo']]} alElegir={setSeguro} /></div>
         <div><h3>Cómo lo pagas</h3><Opciones nombre="Cómo lo pagas" valor={String(plazo)} opciones={[['0', 'De una vez'], ...PLAZOS_VEHICULO.map((n): [string, string] => [String(n), `${n} años`])]} alElegir={(n) => setPlazo(Number(n))} /></div></div>
       <Datos datos={[['Precio', enMoneda(mundo, precio)], ...(plazo ? [['Al recogerlo', enMoneda(mundo, precio - presta)], ['Cuota', `${enMoneda(mundo, cuotaDe(presta, plazo, interesPrestamo(mundo, true)))} al año`]] as [string, string][] : []), ['Seguro', `${enMoneda(mundo, costeSeguro(mundo, modelo, seguro))} al año`], ['En total, moverlo cuesta', `${enMoneda(mundo, costeVehiculo(mundo, { modelo, seguro }))} al año`]]} />
+      {!sabeLlevarlo(mundo, vehiculoPorId(modelo)) && <SinCarnet mundo={mundo} alCambiar={alCambiar} modelo={modelo} frase="Te falta {carnet}. Puedes comprarlo, pero no usarlo, y pagarás el seguro igual." />}
       {motivo && <p className="impide">{motivo}.</p>}
       <div className="acciones">
         <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(comprarVehiculo(mundo, modelo, usado?.id ?? null, seguro, financia)); alCerrar(); }}>Comprar</button>
@@ -81,6 +76,7 @@ export function AccionesVehiculo({ mundo, alCambiar, v }: PropsPatrimonio & { v:
   return (
     <>
       <Estado n={v.estado} />
+      {!sabeLlevarlo(mundo, f) && <SinCarnet mundo={mundo} alCambiar={alCambiar} modelo={v.modelo} frase="Está parado: te falta {carnet}. El seguro lo pagas igual." />}
       <div className="opciones">
         <Cuidado principal nombre={t.salir} de={f.nombre} motivo={motivoNoPaseo(mundo, v)} alPulsar={() => setPaseo(true)} />
         <Cuidado nombre={t.lavar} de={f.nombre} coste={enMoneda(mundo, costeCuidadoVehiculo(mundo, v, 'lavar'))} motivo={motivoNoCuidarVehiculo(mundo, v, 'lavar')} alPulsar={() => alCambiar(cuidarVehiculo(mundo, v.id, 'lavar'))} />
@@ -98,13 +94,13 @@ export function AccionesVehiculo({ mundo, alCambiar, v }: PropsPatrimonio & { v:
 export const comoVaVehiculo = (mundo: PropsPatrimonio['mundo'], v: Vehiculo) => `${anios(v.edad)}. Cuesta ${enMoneda(mundo, costeVehiculo(mundo, v))} al año, con seguro ${v.seguro === 'todo' ? 'a todo riesgo' : 'a terceros'}.${v.revisado ? ' Este año ya ha pasado la revisión.' : ''}`;
 
 const COMPRAR: Record<Medio, string> = { tierra: 'Comprar un vehículo', agua: 'Comprar un barco', aire: 'Comprar un helicóptero o un avión' };
-/** Los concesionarios de este año, los anuncios de segunda mano y los carnés. Sale en Compras y en Dinero. */
+/** Los concesionarios de este año, los anuncios de segunda mano . Sale en Compras. */
 export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPatrimonio & { medio?: Medio }) {
   const suyas = tiendasDe(mundo).filter((t) => t.medio === medio);
-  const [donde, setDonde] = useState<IdTienda | 'usados'>(suyas[0]!.id), [clase, setClase] = useState(''), [examen, setExamen] = useState<Carnet | null>(null), [practico, setPractico] = useState<{ carnet: Carnet; respuestas: number[] } | null>(null), [eleccion, setEleccion] = useState<Eleccion | null>(null);
-  const viva = !protagonista(mundo).fallecimiento, { carnets } = mundo.datos.bienes, usados = mundo.datos.bienes.usados.filter((u) => medioDe(u.modelo) === medio), facil = probabilidadExamen(mundo);
+  const [donde, setDonde] = useState<IdTienda | 'usados'>(suyas[0]!.id), [clase, setClase] = useState(''), [eleccion, setEleccion] = useState<Eleccion | null>(null);
+  const viva = !protagonista(mundo).fallecimiento, usados = mundo.datos.bienes.usados.filter((u) => medioDe(u.modelo) === medio);
   const tienda = suyas.find((t) => t.id === donde), modelos = (tienda?.modelos ?? []).map((id) => vehiculoEn(mundo, id)), clases = [...new Set(modelos.map((v) => v.clase as string))], vista = clases.includes(clase) ? clase : clases[0];
-  const falta = (modelo: string) => { const f = vehiculoPorId(modelo); return sabeLlevarlo(mundo, f) ? null : `Necesitas ${elCarnet(f.carnet!)}`; };
+  const falta = (modelo: string) => { const f = vehiculoPorId(modelo); return sabeLlevarlo(mundo, f) ? null : `Para usarlo te falta ${elCarnet(f.carnet!)}`; };
   const luce = (modelosDe: string[]) => [...modelosDe].sort((a, b) => vehiculoPorId(b).animo - vehiculoPorId(a).animo)[mundo.anio % 3] ?? modelosDe[0];
   if (!viva) return null;
   return (
@@ -123,18 +119,7 @@ export function TiendaVehiculos({ mundo, alCambiar, medio = 'tierra' }: PropsPat
         </ul>
         <p className="tranquilo antes">{tienda ? 'Cada año cambian los modelos expuestos. Si hoy no está el que buscas, puede llegar otro año.' : usados.length ? 'Los anuncios se renuevan cada año.' : 'Los anuncios de segunda mano llegarán el año que viene.'}</p>
       </section>
-      <section>
-        <h2>{medio === 'tierra' ? 'Carnés' : 'Carnés y licencias'}</h2>
-        <p className="tranquilo">Prepararse y examinarse gasta 12 de energía. Primero hay tres preguntas, y con dos aciertos pasas al práctico. {facil >= 0.7 ? 'Se te dará bien.' : facil >= 0.5 ? 'Tienes buenas posibilidades de aprobar.' : 'Es probable que necesites más de un intento.'}</p>
-        <ul className="listado">
-          {CARNETS_DE[medio].map((c) => carnets.includes(c)
-            ? <Fila key={c} dibujo={<Estampa de={DE_CARNET[c]!} />} titulo={CARNETS[c].nombre} detalle="Lo tienes" />
-            : <Fila key={c} dibujo={<Estampa de={DE_CARNET[c]!} />} titulo={CARNETS[c].nombre} detalle={CARNETS[c].detalle} precio={enMoneda(mundo, costeCarnet(mundo, c))} motivo={motivoNoExamen(mundo, c)} boton="Examinarte" etiqueta={`Examinarte: ${CARNETS[c].nombre.toLowerCase()}`} alPulsar={() => setExamen(c)} />)}
-        </ul>
-      </section>
       {eleccion && <ComprarVehiculo mundo={mundo} alCambiar={alCambiar} eleccion={eleccion} alCerrar={() => setEleccion(null)} />}
-      {examen && <Preguntas titulo={`Examen teórico: ${CARNETS[examen].nombre.toLowerCase()}`} preguntas={examenTeorico(mundo, examen)} alCerrar={() => setExamen(null)} alTerminar={(r) => { setExamen(null); if (POR_CALLE.has(examen) && apruebaTeorico(mundo, examen, r)) setPractico({ carnet: examen, respuestas: r }); else alCambiar(examinarse(mundo, examen, r)); }} />}
-      {practico && <Practico calle={callePractico(mundo, practico.carnet)} alCerrar={() => setPractico(null)} alTerminar={(n) => { setPractico(null); alCambiar(examinarse(mundo, practico.carnet, practico.respuestas, n)); }} />}
     </>
   );
 }

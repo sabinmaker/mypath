@@ -8,7 +8,7 @@ import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consu
 import type { Mundo } from '../../motor/tipos';
 import * as juego from '../../sistemas';
 import {
-  costeEntrenar, costePrueba, deportesOrdenados, describirNivel, describirPosible, esProfesional, posibilidadEmpezar, motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoTrato, motivoNoUnirse, nivelPara, nivelPosible, pruebasPosibles, techoFisico, techoTecnica, TRATOS,
+  costeEntrenar, costePrueba, deportesOrdenados, describirNivel, describirPosible, esProfesional, posibilidadEmpezar, motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoTrato, motivoNoUnirse, nivelPara, nivelPosible, pruebasPosibles, TRATOS,
 } from '../../sistemas/atleta';
 import { caracterDe, descubierto } from '../../sistemas/caracter';
 import { alineacion, clubPorId, conferencia, fuerzaDe, hayClub, ligaDeClub, pesosDe, puestoEn, rankingDe, TU, tuPuesto, zonas, type Club, type Liga, type Rival, paisDeClub } from '../../sistemas/deportes';
@@ -78,7 +78,7 @@ function Entrenar({ mundo, alCambiar }: Props) {
               <p>{falta ?? <>Cada una gasta {costeEnergia(mundo, r)} de energía.</>}</p>
               <ul className="por-entrenar">{lista.map(([id, nombre], k) => (
                 <li key={id}>
-                  <Medidor nombre={nombre} valor={Math.round((tipo === 'fisico' ? at.fisico[id] : t[id]) ?? 0)} tope={conocido ? (tipo === 'fisico' ? techoFisico(mundo, id) : techoTecnica(mundo, f.id, id)) : undefined} texto={clave.includes(id) ? 'De tu puesto' : ''} />
+                  <Medidor nombre={nombre} valor={Math.round((tipo === 'fisico' ? at.fisico[id] : t[id]) ?? 0)} texto={clave.includes(id) ? 'De tu puesto' : ''} />
                   <button className="boton" disabled={!!motivos[k]} aria-label={`Entrenar ${nombre.toLowerCase()}`} onClick={() => alCambiar(juego.entrenar(mundo, tipo, id))}>{hecha(id) ? 'Hecho' : 'Entrenar'}</button>
                 </li>
               ))}</ul>
@@ -86,7 +86,7 @@ function Entrenar({ mundo, alCambiar }: Props) {
           );
         })}
       </div>
-      <p className="tranquilo">{conocido ? `La marca de cada barra es hasta dónde puedes llegar. ${describirPosible(nivelPosible(mundo))}.` : 'Entrena un par de años y sabrás hasta dónde puedes llegar.'}</p>
+      <p className="tranquilo">{conocido ? `${describirPosible(nivelPosible(mundo))}.` : 'Entrena un par de años y sabrás si se te da bien.'}</p>
     </section>
   );
 }

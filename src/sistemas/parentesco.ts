@@ -84,8 +84,8 @@ export function afinidad(mundo: Mundo, yo: string, otro: string): string | null 
   const mias = mundo.datos.parejas.filter((x) => (x.a === yo && x.b === otro) || (x.b === yo && x.a === otro));
   const mia = mias.at(-1);
   if (mia) {
-    if (mia.fin === 'ruptura') return mia.tipo === 'matrimonio' ? ['exmarido', 'exmujer'][sexo]! : 'expareja';
-    return mia.tipo === 'matrimonio' ? ['marido', 'mujer'][sexo]! : mia.tipo === 'convivencia' ? 'pareja' : ['novio', 'novia'][sexo]!;
+    if (mia.fin === 'ruptura') return mia.tipo === 'matrimonio' ? ['exmarido', 'exesposa'][sexo]! : 'expareja';
+    return mia.tipo === 'matrimonio' ? ['marido', 'esposa'][sexo]! : mia.tipo === 'convivencia' ? 'pareja' : ['novio', 'novia'][sexo]!;
   }
   for (const x of mundo.datos.parejas) {
     if (x.fin === 'ruptura' || (x.a !== otro && x.b !== otro)) continue;
@@ -119,14 +119,14 @@ export const fuePadrastro = (mundo: Mundo, a: string, b: string): boolean => {
 };
 
 /** Alguien con quien tuviste una relación que se acabó. */
-export const esEx = (mundo: Mundo, id: string): boolean => /^ex(pareja|marido|mujer)$/.test(afinidad(mundo, mundo.protagonistaId, id) ?? '');
+export const esEx = (mundo: Mundo, id: string): boolean => /^ex(pareja|marido|esposa)$/.test(afinidad(mundo, mundo.protagonistaId, id) ?? '');
 
 /** De dónde os viene el parentesco: «hermano de tu madre, Carmen», y por cuál de tus padres llega. */
 export function procedencia(mundo: Mundo, yo: string, otro: string): { frase: string; lado: string | null } | null {
   const p = persona(mundo, otro), segun = (hombre: string, mujer: string) => (p.sexo === 'hombre' ? hombre : mujer);
   const tuyo = (id: string) => {
     const que = parentesco(mundo, yo, id) ?? afinidad(mundo, yo, id), { nombre } = persona(mundo, id);
-    return que ? `tu ${que}${/^(padre|madre|pareja|expareja|marido|mujer|novi[oa])$/.test(que) ? ',' : ''} ${nombre}` : nombre;
+    return que ? `tu ${que}${/^(padre|madre|pareja|expareja|marido|esposa|novi[oa])$/.test(que) ? ',' : ''} ${nombre}` : nombre;
   };
   const porLado = (id: string) => { const g = grado(mundo, yo, id); return g && g[0] > 0 && !g.every((n) => n === 1) ? persona(mundo, yo).progenitores.find((x) => { const suyo = grado(mundo, x, id); return suyo && suyo[0] === g[0] - 1 && suyo[1] === g[1]; }) ?? null : null; };
   const g = grado(mundo, yo, otro);
@@ -148,7 +148,7 @@ export function procedencia(mundo: Mundo, yo: string, otro: string): { frase: st
   }
   const que = afinidad(mundo, yo, otro);
   if (!que || mundo.datos.parejas.some((x) => (x.a === yo && x.b === otro) || (x.b === yo && x.a === otro))) return null;
-  const union = (x: Pareja) => (x.tipo === 'matrimonio' ? segun('marido', 'mujer') : x.tipo === 'convivencia' ? 'pareja' : segun('novio', 'novia'));
+  const union = (x: Pareja) => (x.tipo === 'matrimonio' ? segun('marido', 'esposa') : x.tipo === 'convivencia' ? 'pareja' : segun('novio', 'novia'));
   const suya = mundo.datos.parejas.find((x) => x.fin !== 'ruptura' && (x.a === otro || x.b === otro) && POLITICOS[grado(mundo, yo, elOtro(x, otro))?.join() ?? '']);
   if (suya) return { frase: `${union(suya)} de ${tuyo(elOtro(suya, otro))}`, lado: porLado(elOtro(suya, otro)) };
   for (const x of mundo.datos.parejas) {

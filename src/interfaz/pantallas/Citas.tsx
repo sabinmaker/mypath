@@ -9,7 +9,7 @@ import { buscarCitas, citaACiegas, perfilCitas, quedarCita, responderCita } from
 import { aparienciaDe } from '../../sistemas/apariencia';
 import { enMetros, estatura } from '../../sistemas/aspecto';
 import { caracterDe, humorDe } from '../../sistemas/caracter';
-import { motivoNoApp, motivoNoBuscarCita, motivoNoCiegas, motivoNoCita, motivoNoFamosos } from '../../sistemas/citas';
+import { aEscondidas, motivoNoApp, motivoNoBuscarCita, motivoNoCiegas, motivoNoCita, motivoNoFamosos } from '../../sistemas/citas';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
 import { describirPopularidad, popularidadDe, tieneFama } from '../../sistemas/popularidad';
 import { encaje, enComun, interesesDe, nombreInteres, objetivoDe } from '../../sistemas/preferencias';
@@ -77,8 +77,7 @@ function PerfilCita({ mundo, id, pie, alCerrar }: { mundo: Mundo; id: string; pi
 export function Citas({ mundo, alCambiar, alElegir }: Props) {
   const [editando, setEditando] = useState(false), [viendo, setViendo] = useState<string | null>(null);
   const yo = protagonista(mundo), d = mundo.datos.citas, motivo = motivoNoApp(mundo);
-  // Quien tiene pareja o no tiene edad no necesita verlo.
-  if (yo.fallecimiento || edadDe(mundo, yo) < 18 || motivo === 'Ya tienes pareja' || motivo === 'En prisión no puedes') return null;
+  if (yo.fallecimiento || edadDe(mundo, yo) < 18 || motivo === 'En prisión no puedes') return null;
   const buscar = motivoNoBuscarCita(mundo), ciegas = motivoNoCiegas(mundo), conFama = tieneFama(mundo), famosos = motivoNoFamosos(mundo);
   const tarjeta = (id: string, botones: ReactNode) => {
     const p = persona(mundo, id), rasgo = RASGOS[caracterDe(mundo, id).rasgos[0]!]!;
@@ -102,6 +101,7 @@ export function Citas({ mundo, alCambiar, alElegir }: Props) {
       <div className="cabecera-grupo"><h2><Heart aria-hidden size={24} />Citas</h2>{!motivo && d.perfil && <button className="boton pequeno" onClick={() => setEditando(true)}>Tus preferencias</button>}</div>
       {motivo ? <p className="tranquilo">{motivo}.</p> : (
         <>
+          {aEscondidas(mundo) && <p className="tranquilo">Tienes pareja. Si quedas con alguien, tú decides si se lo dices, y tu pareja puede enterarse.</p>}
           {!d.perfil && <p className="tranquilo">Puedes apuntarte a una aplicación para ligar o pedirle a una amistad que te prepare algo.</p>}
           <div className="acciones">
             {d.perfil ? <button className="boton principal" disabled={!!buscar} onClick={() => alCambiar(buscarCitas(mundo))}>{d.ven.length ? 'Ver a otras personas' : 'Ver quién hay'}</button> : <button className="boton principal" onClick={() => setEditando(true)}>Apuntarte a la aplicación</button>}

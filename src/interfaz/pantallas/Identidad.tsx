@@ -15,7 +15,8 @@ import { DE_CIRUGIA } from '../estampas/tablas';
 
 interface Props { mundo: Mundo; alCambiar: (m: Mundo) => void }
 
-function Nombre({ mundo, alCambiar }: Props) {
+/** El cambio de nombre o de apellidos. Se hace en el ayuntamiento. */
+export function Nombre({ mundo, alCambiar }: Props) {
   const yo = protagonista(mundo), [abierto, setAbierto] = useState(false), [nombre, setNombre] = useState(yo.nombre), [apellidos, setApellidos] = useState(yo.apellidos);
   const no = motivoNoNombre(mundo), listo = !!limpiarNombre(nombre) && !!limpiarNombre(apellidos) && (limpiarNombre(nombre) !== yo.nombre || limpiarNombre(apellidos) !== yo.apellidos), { nombres } = mundo.datos.identidad;
   return (
@@ -88,7 +89,7 @@ function Cirugias({ mundo, alCambiar }: Props) {
   );
 }
 
-/** Quién te gusta, cómo te llamas y lo que cambias de tu cuerpo. */
+/** Quién te gusta y lo que cambias de tu cuerpo. */
 export function Identidad({ mundo, alCambiar }: Props) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), noGustar = motivoNoGustar(mundo), noContar = motivoNoContar(mundo), { contado } = mundo.datos.identidad;
   if (yo.fallecimiento || noGustar) return null;
@@ -106,8 +107,8 @@ export function Identidad({ mundo, alCambiar }: Props) {
         )}
         {contado && <p className="tranquilo">En casa lo saben desde {contado}.</p>}
       </div>
-      {edad >= Math.min(NOMBRE.edad, TATUAJE.edad, CIRUGIA.edad) ? <><Nombre key={`${yo.nombre}${yo.apellidos}`} mundo={mundo} alCambiar={alCambiar} /><Tatuajes mundo={mundo} alCambiar={alCambiar} /><Cirugias mundo={mundo} alCambiar={alCambiar} /></>
-        : <p className="tranquilo antes">A los {NOMBRE.edad} años podrás cambiar de nombre, tatuarte y pasar por el quirófano.</p>}
+      {edad >= Math.min(TATUAJE.edad, CIRUGIA.edad) ? <><Tatuajes mundo={mundo} alCambiar={alCambiar} /><Cirugias mundo={mundo} alCambiar={alCambiar} /></>
+        : <p className="tranquilo antes">A los {Math.min(TATUAJE.edad, CIRUGIA.edad)} años podrás tatuarte y pasar por el quirófano.</p>}
     </section>
   );
 }

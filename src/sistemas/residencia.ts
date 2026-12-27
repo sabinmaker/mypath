@@ -14,17 +14,17 @@ import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { tusTitulos } from './estudios';
 import { avanzarPareja, elOtro, terminarPareja } from './familias';
 import { valorInversiones } from './inversiones';
-import { alquilerMetro, aqui, costeVida, mundial, oportunidades, paisDe, redondo } from './lugar';
+import { alquilerMetro, costeVida, mundial, oportunidades, paisDe, redondo } from './lugar';
 import { nombreLocal } from './nombres';
 import { nombrePuesto, encaje, sueldoDe } from './ocupaciones';
 import { hijosDe, parejaActual } from './parentesco';
 import { reubicar } from './ocupaciones';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
-import { enMoneda } from './textos';
 import { conocidosEn } from './emigracion';
 import { vinculoCon } from './vinculos';
 import { nivelQueFalta } from './condiciones';
+import { aniosAqui, pedir, responder, trasRenuncia, type Tramite, type ViaNacional } from './nacionalidad';
 
 /** Qué pasa con tu pareja cuando te vas. `siPuede`: viene si quiere y, si no, seguís a distancia. */
 export type ModoPareja = 'juntos' | 'distancia' | 'dejarlo' | 'siPuede';
@@ -48,6 +48,10 @@ declare module '../motor/tipos' {
       oferta: OfertaFuera | null;
       /** Ya no se usa: quedarse sin trabajo no obliga a irse (D-213). Sigue por las partidas guardadas. */
       irregular: number;
+      /** La nacionalidad que has pedido y todavía no han contestado. */
+      tramite?: Tramite;
+      /** El último examen suspendido. */
+      suspenso?: { paisId: string; anio: number };
       /** Idioma que has elegido estudiar en la afición de idiomas. Sin elegir, el inglés. */
       estudia?: string;
     };
@@ -60,7 +64,7 @@ declare module '../motor/tipos' {
     'residencia.fichar': { ciudadId: string; pareja: ModoPareja; oferta: Omit<OfertaFuera, 'hasta' | 'ciudadId'> };
     /** Escapar a otro país sin esperar papeles. */
     'residencia.huir': { ciudadId: string };
-    'residencia.nacionalidad': Record<string, never>;
+    'residencia.nacionalidad': { paisId: string; via: ViaNacional; respuestas?: number[] };
     'residencia.idioma': { idioma: string };
     /** Ya vives en otra ciudad. Cada sistema deja atrás lo que no puede viajar. */
     'residencia.cambia': { antes: { paisId: string; ciudadId: string }; acompanan: string[]; oferta: OfertaFuera | null };
@@ -135,16 +139,14 @@ export function viasPara(mundo: Mundo, ciudadId: string): OpcionVia[] {
   const pais = paisEn(mundo, ciudadId), yo = protagonista(mundo), { efectivo } = mundo.datos.dinero;
   if (pais.id === yo.paisId || libreEn(mundo, pais.id)) return [{ via: 'libre', motivo: null }];
   const antes = antecedentesDe(mundo, 2).length ? 'No dan permiso a quien tiene antecedentes graves' : null;
-  const { visado } = pais.leyes, edad = edadDe(mundo, yo), anio = costeVida(ciudadId, mundo.anio) * 12;
+  const edad = edadDe(mundo, yo), anio = costeVida(ciudadId, mundo.anio) * 12;
   const pareja = parejaActual(mundo, yo.id), otro = pareja && pareja.tipo !== 'noviazgo' ? elOtro(pareja, yo.id) : null;
   const curso = redondo(anio * PERMISOS.ahorrosMinimos + pais.universidad[0]);
-  const reserva = redondo(anio * PERMISOS.ahorros[visado]!);
-  const faltaDinero = (n: number) => (efectivo + (n === reserva ? valorInversiones(mundo) : 0) < n ? `Piden demostrar ${conDestino(pais, n)}` : null);
+  const faltaDinero = (n: number) => (efectivo < n ? `Piden demostrar ${conDestino(pais, n)}` : null);
   return [
     { via: 'trabajo', motivo: antes ?? (ofertaEn(mundo, ciudadId) ? null : 'Necesitas una oferta de trabajo allí') },
     { via: 'estudios', motivo: antes ?? (edad > PERMISOS.edadEstudios ? `Hasta los ${PERMISOS.edadEstudios} años` : RANGO[tusTitulos(mundo).nivel] < RANGO.bach ? 'Necesitas haber terminado la secundaria' : faltaDinero(curso)) },
     { via: 'familia', motivo: !otro ? 'Necesitas vivir con una pareja de ese país' : origenDe(mundo, otro) !== pais.id ? `${persona(mundo, otro).nombre} no es de ese país` : null },
-    { via: 'ahorros', motivo: antes ?? faltaDinero(reserva) },
     // Sin trabajo y sin hablar el idioma también se puede ir uno.
     { via: 'buscar', motivo: antes ?? motivoViaje(mundo) },
     ...(puedePedirAsilo(mundo) ? [{ via: 'asilo' as const, motivo: vecesHecho(mundo, 'asilo') ? 'Este año ya lo has pedido' : null }] : []),
@@ -216,20 +218,6 @@ export function probabilidadFuera(mundo: Mundo, ciudadId: string): number {
   const posibles = oficiosFuera(mundo, pais.id), entiendes = posibles.reduce((n, x) => n + x.peso * entiendesEn(mundo, pais.id, x.o), 0) / (posibles.reduce((n, x) => n + x.peso, 0) || 1);
   return limitar(0.5 + (RANGO[tusTitulos(mundo).nivel] - 2) * 0.05 + Math.min(0.18, experiencia(mundo) * 0.02) + (oportunidades(ciudad) - 1) * 0.5
     - (pais.paro - 6) / 100 + (marchaDe(mundo, pais.id) - 1) * 0.2 - (1 - entiendes / 100) * 0.28 - (libre ? 0 : pais.leyes.visado * 0.06) + (conocidosEn(mundo, ciudadId).length ? 0.08 : 0) - Math.max(0, edadDe(mundo, protagonista(mundo)) - 50) * 0.02, 0.04, 0.9);
-}
-
-/** Años que llevas en el país y los que piden para la nacionalidad. */
-export const aniosAqui = (mundo: Mundo) => mundo.anio - datos(mundo).desde;
-export const aniosNacionalidad = (mundo: Mundo) => {
-  const pais = paisDe(mundo);
-  return pais.id === 'es' && datos(mundo).nacionalidades.some((n) => paisPorId(n).idioma === 'español') ? PERMISOS.hispanosEnEspana : pais.leyes.nacionalidad;
-};
-export const costeNacionalidad = (mundo: Mundo) => aqui(mundo, PERMISOS.tasaNacionalidad);
-export function motivoNoNacionalidad(mundo: Mundo): string | null {
-  const { nacionalidades, permiso } = datos(mundo), pais = paisDe(mundo), faltan = aniosNacionalidad(mundo) - aniosAqui(mundo);
-  if (nacionalidades.includes(pais.id)) return 'Ya la tienes';
-  return general(mundo) ?? (permiso?.via === 'estudios' ? 'El permiso de estudios no cuenta' : faltan > 0 ? `Tienes que vivir aquí ${faltan} ${faltan === 1 ? 'año más' : 'años más'}` : dominioAqui(mundo) < PERMISOS.idiomaNacionalidad ? `Hay un examen de ${pais.idioma}: te falta nivel`
-    : mundo.datos.dinero.efectivo < costeNacionalidad(mundo) ? `Los papeles cuestan ${enMoneda(mundo, costeNacionalidad(mundo))}` : null);
 }
 
 /** Lleva a unas personas a otra ciudad. Al salir de su país se apunta de dónde son. */
@@ -354,6 +342,7 @@ export const residencia: Sistema = {
     if (yo.fallecimiento) return;
     if (d.oferta && d.oferta.hasta < mundo.anio) d.oferta = null;
     vivirLejos(ctx);
+    responder(ctx);
     const { curso } = mundo.datos.estudios;
     // En casi todas partes se da inglés en el colegio.
     if (curso && ['primaria', 'eso', 'bach'].includes(curso.etapa) && pais.idioma !== 'inglés' && (d.idiomas['inglés'] ?? 0) < 48) aprender(mundo, 'inglés', 2.2 + Math.min(1.3, pais.sueldos));
@@ -441,18 +430,9 @@ export const residencia: Sistema = {
       instalarse(ctx, ciudadId, 'trabajo', { ...plan, vivienda: plan.vivienda === 'compartido' ? 'alquiler' : plan.vivienda }, false, pareja === 'distancia' || (pareja === 'siPuede' && !previo.pareja?.acepta));
     },
 
-    'decision.respondida'(ctx, { origen, sucesoId, opcionId }) { if (origen === 'residencia' && sucesoId === 'distancia') resolverDistancia(ctx, opcionId); },
+    'decision.respondida'(ctx, { origen, sucesoId, opcionId }) { if (origen !== 'residencia') return; if (sucesoId === 'distancia') resolverDistancia(ctx, opcionId); else if (sucesoId === 'renuncia') trasRenuncia(ctx, opcionId); },
 
-    'residencia.nacionalidad'(ctx) {
-      const { mundo } = ctx, motivo = motivoNoNacionalidad(mundo), pais = paisDe(mundo);
-      if (motivo) throw new Error(motivo);
-      datos(mundo).nacionalidades.push(pais.id);
-      datos(mundo).permiso = null;
-      datos(mundo).irregular = 0;
-      ctx.emitir('dinero.mueve', { concepto: 'Papeles de nacionalidad', importe: -costeNacionalidad(mundo) });
-      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 10 });
-      ctx.emitir('diario.anotar', { texto: `Ya tienes la nacionalidad de ${pais.nombre}. Has jurado, has firmado y habéis salido todos en la foto con los ojos cerrados.`, importante: true });
-    },
+    'residencia.nacionalidad': (ctx, { paisId, via, respuestas }) => pedir(ctx, paisId, via, respuestas),
 
     /** Se practica el idioma que has elegido. Si no has elegido o ya lo hablas, el de donde vives, el de donde vas o el inglés. */
     'actividad.hecha'({ mundo }, { clave }) {

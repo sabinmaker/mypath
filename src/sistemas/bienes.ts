@@ -13,6 +13,7 @@ import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { caracterDe, porRasgos } from './caracter';
 import type { Linea } from './dinero';
+import { interesesDe, nombreInteres } from './preferencias';
 import { COSTE } from '../datos/energia';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { aqui, factorMundial, leyesDe, mundial, paisDe, redondo, renta } from './lugar';
@@ -44,6 +45,8 @@ declare module '../motor/tipos' {
     /** Meterlo en su caja o volver a sacarlo. */
     'objeto.guardar': { id: number };
     'objeto.regalar': { id: number; personaId: string };
+    /** Lo compras para esa persona y se lo das. */
+    'objeto.comprarregalo': { ficha: string; personaId: string };
     /** El anillo con el que has pedido matrimonio pasa a tu pareja. */
     'objeto.entregar': { id: number; personaId: string };
   }
@@ -122,7 +125,6 @@ export function motivoNoVehiculo(mundo: Mundo, modelo: string, precio: number, f
   const f = vehiculoPorId(modelo), { vehiculos } = mundo.datos.bienes;
   const comun = general(mundo, f.carnet ? edadCarnet(mundo, f.carnet) : 14);
   if (comun) return comun;
-  if (!sabeLlevarlo(mundo, f)) return `Te falta ${elCarnet(f.carnet!)}`;
   if (!aparecido('vehiculo', modelo, mundo.anio)) return 'Todavía no existe';
   if (vehiculos.filter((v) => medioDe(v.modelo) === f.medio).length >= MAXIMO_VEHICULOS[f.medio]) return { tierra: 'No te cabe ni uno más', agua: 'No te quedan amarres', aire: 'No te queda sitio en el hangar' }[f.medio];
   const pones = precio - (financia?.importe ?? 0);
@@ -170,7 +172,23 @@ export const porAnillo = (mundo: Mundo, o: Objeto) => Math.min(0.2, 0.08 + Math.
 /** Lo bien que has elegido para esa persona. */
 export function acierto(mundo: Mundo, ficha: string, id: string): number {
   const f = objetoPorId(ficha), edad = edadDe(mundo, persona(mundo, id)), pareja = esMiPareja(mundo, id);
-  return (f.para === 'ninos' ? (edad <= 12 ? 3 : edad < 18 ? -1 : 0) : f.para === 'pareja' ? (pareja ? 3 : 0) : f.grupo === 'Regalos' ? 1 : 0) + (f.clase === 'anillo' && !pareja && !esFamilia(mundo, id) ? -1 : 0) + (f.aficion && practicaDe(mundo, id, f.aficion) ? 3 : 0);
+  return (f.para === 'ninos' ? (edad <= 12 ? 3 : edad < 18 ? -1 : 0) : f.para === 'pareja' ? (pareja ? 3 : 0) : f.grupo === 'Regalos' ? 1 : 0) + (f.clase === 'anillo' && !pareja && !esFamilia(mundo, id) ? -1 : 0) + (f.aficion && practicaDe(mundo, id, f.aficion) ? 3 : 0) + (leGusta(mundo, f, id) ? 5 : f.gusta && edad >= 12 ? -2 : 0);
+}
+/** Coincide con alguna de sus aficiones. */
+export const leGusta = (mundo: Mundo, f: FichaObjeto, id: string) => { const suyas = interesesDe(mundo, id); return !!(f.gusta ?? (f.aficion ? [f.aficion] : [])).some((x) => suyas.includes(x)); };
+/** Lo que se puede comprar para regalar, de más barato a más caro. */
+export const regalosPara = (mundo: Mundo, id: string) => OBJETOS.filter((o) => (o.grupo === 'Regalos' || (o.grupo !== 'Accesorios' && o.precio <= 400 && leGusta(mundo, o, id))) && aparecido('objeto', o.id, mundo.anio) && (o.para !== 'pareja' || esMiPareja(mundo, id) || o.id === 'flores' || o.id === 'perfume') && (o.para !== 'ninos' || edadDe(mundo, persona(mundo, id)) < 13)).map((o) => objetoEn(mundo, o.id)).sort((a, b) => a.precio - b.precio);
+export const motivoNoRegalo = (mundo: Mundo, ficha: string, id: string) => general(mundo, 14) ?? (!aQuienRegalar(mundo).includes(id) ? 'Este año ya le has hecho bastantes regalos' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? 'No te llega' : null);
+/** Lo que ocurre al abrirlo. */
+function entregarRegalo(ctx: Contexto, ficha: string, valor: number, personaId: string, de?: string) {
+  const { mundo } = ctx, v = vinculoCon(mundo, personaId)!, f = objetoPorId(ficha), bien = acierto(mundo, ficha, personaId), suya = leGusta(mundo, f, personaId) && interesesDe(mundo, personaId).find((x) => (f.gusta ?? [f.aficion]).includes(x));
+  // El segundo regalo del año ya no sorprende igual.
+  const parte = hacer(ctx, { clave: `regalo:${personaId}`, porAnio: 3 });
+  ctx.emitir('vinculo.cambia', { personaId, cercania: Math.max(1, Math.round((cercaniaRegalo(mundo, valor) + bien + (de ? 3 : 0)) * parte)) });
+  ctx.emitir('persona.efecto', { personaId, felicidad: Math.max(1, Math.round((5 + bien) * parte)) });
+  if (f.aficion === 'musica') ctx.emitir('persona.aprende', { personaId, habilidad: ['musica', 3] });
+  ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 3 });
+  ctx.emitir('diario.anotar', { texto: `Le has hecho un regalo a {persona}: ${uno(f.nombre)}. ${suya ? `Has acertado de lleno: le encanta ${suya === 'huerto' ? 'cuidar plantas' : nombreInteres(suya)}.` : bien >= 3 ? 'Has acertado de lleno.' : bien < 0 ? 'Ha puesto cara de no saber muy bien qué hacer con ello.' : v.cercania > 60 ? 'Te ha abrazado antes de terminar de abrirlo.' : 'No sabía qué decir.'}`, personas: [personaId], tipo: esMiPareja(mundo, personaId) ? 'amor' : esFamilia(mundo, personaId) ? 'familia' : 'amistad', menor: valor < renta(mundo, 1500) });
 }
 const practicaDe = (mundo: Mundo, id: string, aficion: string) => (HABILIDADES as readonly string[]).includes(aficion) && (caracterDe(mundo, id).habilidades[aficion as Habilidad] ?? 0) >= 25;
 export const cercaniaRegalo = (mundo: Mundo, valor: number) => Math.round(Math.min(16, 2 + Math.log2(1 + valor / renta(mundo, 60)) * 2));
@@ -404,14 +422,14 @@ export const bienes: Sistema = {
       d.objetos = d.objetos.filter((x) => x !== o);
       const r = mundo.datos.riqueza[personaId];
       if (r) r.ahorros += valorObjeto(o);
-      const v = vinculoCon(mundo, personaId)!, f = objetoPorId(o.ficha), bien = acierto(mundo, o.ficha, personaId);
-      // El segundo regalo del año ya no sorprende igual.
-      const parte = hacer(ctx, { clave: `regalo:${personaId}`, porAnio: 3 });
-      ctx.emitir('vinculo.cambia', { personaId, cercania: Math.max(1, Math.round((cercaniaRegalo(mundo, valorObjeto(o)) + bien + (o.de ? 3 : 0)) * parte)) });
-      ctx.emitir('persona.efecto', { personaId, felicidad: Math.max(1, Math.round((5 + bien) * parte)) });
-      if (f.aficion === 'musica') ctx.emitir('persona.aprende', { personaId, habilidad: ['musica', 3] });
-      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 3 });
-      ctx.emitir('diario.anotar', { texto: `Le has hecho un regalo a {persona}: ${uno(f.nombre)}. ${bien >= 3 ? 'Has acertado de lleno.' : bien < 0 ? 'Ha puesto cara de no saber muy bien qué hacer con ello.' : v.cercania > 60 ? 'Te ha abrazado antes de terminar de abrirlo.' : 'No sabía qué decir.'}`, personas: [personaId], tipo: esMiPareja(mundo, personaId) ? 'amor' : esFamilia(mundo, personaId) ? 'familia' : 'amistad', menor: o.valor < renta(mundo, 1500) });
+      entregarRegalo(ctx, o.ficha, valorObjeto(o), personaId, o.de);
+    },
+    'objeto.comprarregalo'(ctx, { ficha, personaId }) {
+      const { mundo } = ctx, motivo = motivoNoRegalo(mundo, ficha, personaId);
+      if (motivo) throw new Error(motivo);
+      const { precio } = objetoEn(mundo, ficha);
+      ctx.emitir('dinero.mueve', { concepto: 'Regalos', importe: -precio });
+      entregarRegalo(ctx, ficha, precio, personaId);
     },
 
     'objeto.entregar'({ mundo }, { id, personaId }) {

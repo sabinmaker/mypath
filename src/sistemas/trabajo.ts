@@ -20,10 +20,11 @@ import { FAMOSO, popularidadDe, porFama } from './popularidad';
 import { conSuerte } from './suerte';
 import { COSTE } from '../datos/energia';
 import { tusTitulos, type Esfuerzo } from './estudios';
-import { type CambioLaboral, colocar, encaje, nombrePuesto, pensionEn, rachaParo, sueldoDe } from './ocupaciones';
+import { type CambioLaboral, colocar, cumpleRequisitos, encaje, nombrePuesto, pensionEn, rachaParo, sueldoDe } from './ocupaciones';
 import { hijosDe } from './parentesco';
-import { ciudadDe, edadTrabajar, jubilacionDe, oportunidades, paisDe, renta, subsidio, sueldoAqui, sueldoEn } from './lugar';
-import { RANGO } from '../datos/titulos';
+import { ciudadDe, edadTrabajar, escuelaDe, jubilacionDe, leyesDe, oportunidades, paisDe, renta, subsidio, sueldoAqui, sueldoEn } from './lugar';
+import { RANGO, tituloPorId } from '../datos/titulos';
+import { nombreNivel } from '../datos/lugares/escuelas';
 import { SALARIO_MINIMO } from '../datos/precios';
 import { valorFormacion } from './formacion';
 import { sinHablar } from '../datos/idiomas';
@@ -57,6 +58,8 @@ export interface Oferta extends Condiciones {
   aspirantes: number;
   /** Has enviado tu candidatura y te llaman para una entrevista. */
   llaman?: true;
+  /** Acaba de aparecer en tu última búsqueda. */
+  nueva?: true;
 }
 /** Lo mínimo para empezar en un puesto; lo que falte se sortea. */
 export type Entrada = Pick<Oferta, 'oficio' | 'puesto' | 'empresa' | 'sueldo' | 'jornada'> & Partial<Condiciones>;
@@ -71,7 +74,6 @@ export interface MiEmpleo extends Required<Entrada> {
   /** Veces que te han llamado la atención por rendir poco. */
   avisos: number;
 }
-export type EstiloEntrevista = 'preparada' | 'natural' | 'exagerada';
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -84,6 +86,8 @@ declare module '../motor/tipos' {
       entrevistas: number;
       /** Candidaturas enviadas este año. */
       solicitudes: number;
+      /** El trabajo que buscaste y no encontraste, por si el año que viene sale algo. */
+      busco?: { oficio: string; curriculum?: true } | null;
       /** Puesto que te han ofrecido y sobre el que tienes que decidir. */
       enMano: { oferta: Oferta; rendimiento: number } | null;
       /** Último año en que pediste un aumento o un ascenso. */
@@ -100,10 +104,15 @@ declare module '../motor/tipos' {
     };
   }
   interface Eventos {
-    'trabajo.entrevista': { ofertaId: number; estilo: EstiloEntrevista; /** Qué has contestado, en el orden de `preguntasEntrevista`. */ respuestas?: number[] };
+    'trabajo.entrevista': { ofertaId: number; /** Qué has contestado, en el orden de `preguntasEntrevista`. */ respuestas?: number[] };
     'trabajo.gestion': { tipo: Gestion };
     'trabajo.solicitar': { ofertaId: number };
     'trabajo.buscar': { sector: Sector };
+    /** Buscar justo ese trabajo, y dejar el currículum por si sale. */
+    'trabajo.buscarOficio': { oficio: string };
+    'trabajo.curriculum': { oficio: string };
+    /** Has empezado unos estudios. */
+    'estudios.empieza': Record<string, never>;
     /** Otro sistema te da un puesto: una oferta aceptada, el ejército, un cargo. */
     'trabajo.entra': { entrada: Omit<Entrada, 'sueldo'> & { sueldo?: number }; fijo: boolean; rendimiento?: number };
     /** Dejas el puesto porque lo decide otro sistema. */
@@ -203,7 +212,16 @@ const PROYECTO: Requisitos = { clave: 'proyecto', energia: COSTE.proyecto };
 export function motivoNoSolicitar(mundo: Mundo, oferta: Oferta): string | null {
   const { solicitudes } = mundo.datos.trabajo, comun = motivoNoTrabajar(mundo);
   if (comun) return comun;
-  return (SECTORES_VIGILADOS.has(oficioPorId(oferta.oficio).sector) ? motivoAntecedentes(mundo) : null) ?? motivoIdioma(mundo, oferta) ?? (oferta.llaman ? 'Ya te han llamado' : solicitudes >= SOLICITUDES_POR_ANIO ? 'Este año ya has enviado todas las candidaturas que podías' : motivoNoHacer(mundo, SOLICITUD));
+  return leFalta(mundo, oferta) ?? (SECTORES_VIGILADOS.has(oficioPorId(oferta.oficio).sector) ? motivoAntecedentes(mundo) : null) ?? motivoIdioma(mundo, oferta) ?? (oferta.llaman ? 'Ya te han llamado' : solicitudes >= SOLICITUDES_POR_ANIO ? 'Este año ya has enviado todas las candidaturas que podías' : motivoNoHacer(mundo, SOLICITUD));
+}
+/** Estudias en clase, con horario. Una oposición se prepara a tu ritmo. */
+export const enClase = (mundo: Mundo): boolean => { const c = mundo.datos.estudios.curso; return !!c && c.etapa !== 'oposicion' && c.etapa !== 'infantil'; };
+/** Lo que te impide optar a esa oferta por mucho que quieras: la edad, los estudios o el horario de clase. */
+export function leFalta(mundo: Mundo, oferta: Pick<Oferta, 'oficio' | 'jornada'>): string | null {
+  const o = oficioPorId(oferta.oficio), { nivel, titulos } = tusTitulos(mundo);
+  if (!cumpleRequisitos(o, nivel, titulos, paisDe(mundo))) return `Te falta estudiar: ${o.titulos ? o.titulos.map((t) => tituloPorId(t).nombre).join(' o ') : nombreNivel(escuelaDe(mundo), o.nivel)}`;
+  if (oferta.jornada === 'completa' && edadDe(mundo, protagonista(mundo)) < 18) return 'A jornada completa, desde los 18 años';
+  return oferta.jornada === 'completa' && enClase(mundo) ? 'No puedes: estás estudiando' : null;
 }
 const SOLICITUD: Requisitos = { clave: 'candidatura', energia: 1, porAnio: 99 };
 const BUSQUEDA: Requisitos = { clave: 'buscarSector', energia: 4, porAnio: 2 };
@@ -211,8 +229,51 @@ export const motivoNoBuscarSector = (mundo: Mundo, sector: Sector): string | nul
   const comun = motivoNoTrabajar(mundo);
   return comun ?? (!posiblesOficios(mundo, sector).length ? 'Con tus estudios y tu nivel, ahora no hay nada para ti en ese sector' : motivoNoHacer(mundo, BUSQUEDA));
 };
-/** Que tu candidatura pase la primera criba. */
+/** Buscar un trabajo concreto. */
+export const BUSCAR_OFICIO = (id: string): Requisitos => ({ clave: `buscarOficio:${id}`, energia: 3, porAnio: 1 });
+export const oficiosBuscables = () => OFICIOS.filter((o) => !o.oposicion && !o.aparte);
+export function motivoNoBuscarOficio(mundo: Mundo, id: string): string | null {
+  const comun = motivoNoTrabajar(mundo), o = oficioPorId(id), edad = edadDe(mundo, protagonista(mundo));
+  if (comun) return comun;
+  if (oficioVetado(mundo, protagonista(mundo), o)) return 'Aquí no te dejarían trabajar en eso';
+  if (o.hasta && edad >= o.hasta - 4) return 'A tu edad ya no se empieza en eso';
+  if (edad < 18 && !o.parcial) return 'Podrás buscarlo a los 18 años';
+  return motivoNoHacer(mundo, BUSCAR_OFICIO(id)) && 'Ya lo has buscado este año: prueba el que viene';
+}
+/** Lo fácil que es que haya algo de lo que buscas: depende del trabajo, de la ciudad y del paro. */
+export const probabilidadHaya = (mundo: Mundo, o: Oficio): number =>
+  limitar(1.02 - (o.gusto ?? 0) * 0.13 - RANGO[o.nivel] * 0.035 - mundo.datos.ocupaciones.paroPais / 75 + (oportunidades(ciudadDe(mundo)) - 1) * 0.6 + empleoEnSector(mundo, o.sector), 0.12, 0.95);
+/** El motivo de más peso para que no te cojan, con lo que de verdad ha contado. */
+export function porQueNo(mundo: Mundo, oferta: Oferta): string {
+  const o = oficioPorId(oferta.oficio), edad = edadDe(mundo, protagonista(mundo)), falta = Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o));
+  const pesos: [number, string][] = [
+    [falta * 0.2, `Pedían ${falta === 1 ? 'un año más' : `${Math.ceil(falta)} años más`} de experiencia de la que tienes.`], [nivelQueFalta(mundo, o) / 45, 'Buscaban a alguien con más nivel en lo suyo.'],
+    [antecedentesDe(mundo).reduce((n, a) => Math.max(n, a.gravedad * 0.14), 0), 'Han preguntado por tus antecedentes y ahí se ha acabado.'], [faltaIdiomaEn(mundo, o) * 0.15, `Necesitan a alguien que hable mejor ${paisDe(mundo).idioma}.`],
+    [Math.max(0, edad - 52) * 0.012, 'Nadie lo dice en voz alta, pero buscaban a alguien más joven.'], [(oferta.aspirantes - 10) / 240 + 0.03, `Se habían presentado ${oferta.aspirantes} personas y han elegido a otra.`],
+  ];
+  return pesos.sort((a, b) => b[0] - a[0])[0]![1];
+}
+export interface Razon { texto: string; bien: boolean; /** Por sí sola te deja casi fuera. */ clave?: true }
+/** Lo que juega a favor y en contra en esa oferta. */
+export function razonesOferta(mundo: Mundo, oferta: Oferta): Razon[] {
+  const o = oficioPorId(oferta.oficio), pide = experienciaPedida(paisDe(mundo), o, oferta.puesto), tienes = experienciaEn(mundo, o), falta = pide - tienes, contacto = contactoEn(mundo, o.sector), lista: Razon[] = [];
+  const de = (n: number) => (Math.round(n) <= 1 ? 'un año' : `${Math.round(n)} años`);
+  if (falta >= 0.8) lista.push({ texto: `Piden ${de(pide)} de experiencia y tienes ${tienes < 0.5 ? 'ninguna' : de(tienes)}`, bien: false, ...(!contacto && { clave: true as const }) });
+  else if (tienes >= 1) lista.push({ texto: `Tienes ${de(tienes)} de experiencia`, bien: true });
+  if (o.titulos && !leFalta(mundo, oferta)) lista.push({ texto: 'Tienes el título que piden', bien: true });
+  if (contacto) lista.push({ texto: `${persona(mundo, contacto).nombre} trabaja en esto y puede hablar bien de ti`, bien: true });
+  if (nivelQueFalta(mundo, o) >= 8) lista.push({ texto: 'Te falta nivel para este trabajo', bien: false, ...(nivelQueFalta(mundo, o) >= 20 && { clave: true as const }) });
+  if (antecedentesDe(mundo).length) lista.push({ texto: 'Tus antecedentes no ayudan', bien: false });
+  lista.push(oferta.aspirantes >= 45 ? { texto: `Se presentan ${oferta.aspirantes} personas`, bien: false } : { texto: `Se presentan solo ${oferta.aspirantes} personas`, bien: true });
+  return lista;
+}
+/** Que tu candidatura pase la primera criba. Sin la experiencia que piden es difícil, salvo que alguien hable por ti. */
 export function probabilidadLlamada(mundo: Mundo, oferta: Oferta): number {
+  const o = oficioPorId(oferta.oficio), contacto = !!contactoEn(mundo, o.sector), falta = Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o));
+  const tope = falta >= 2 ? 0.22 : falta >= 0.8 ? 0.42 : 1;
+  return Math.min(0.98, tope + (contacto ? 0.25 : 0), criba(mundo, oferta) + (contacto ? 0.08 : 0));
+}
+function criba(mundo: Mundo, oferta: Oferta): number {
   const o = oficioPorId(oferta.oficio), falta = Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)), edad = edadDe(mundo, protagonista(mundo));
   return limitar(0.93 - falta * 0.12 - nivelQueFalta(mundo, o) / 45 - (oferta.aspirantes - 10) / 240 + mundo.datos.carrera.prestigio / 420 + valorFormacion(mundo, o) * 0.6 - faltaIdiomaEn(mundo, o) * 0.15 - Math.max(0, edad - 52) * 0.012 - antecedentesDe(mundo).reduce((n, a) => Math.max(n, a.gravedad * 0.14), 0), 0.04, 0.97);
 }
@@ -230,13 +291,13 @@ export function motivoNoProyecto(mundo: Mundo): string | null {
 
 /** Lo que te preguntan en esa entrevista. Siempre lo mismo, por muchas veces que se abra. */
 export const preguntasEntrevista = (mundo: Mundo, ofertaId: number) => sortear(PREGUNTAS_TRABAJO, PREGUNTAS_POR_ENTREVISTA, `${mundo.anio}${ofertaId}${mundo.datos.caracter[mundo.protagonistaId]!.huella}`);
-export function probabilidadEntrevista(mundo: Mundo, oferta: Oferta, estilo: EstiloEntrevista): number {
+export function probabilidadEntrevista(mundo: Mundo, oferta: Oferta): number {
   const yo = mundo.protagonistaId, o = oficioPorId(oferta.oficio);
   const c = caracterDe(mundo, yo), { atributos } = c;
   const experiencia = mundo.datos.trabajo.experiencia[o.id] ?? 0;
-  const estiloSuma = estilo === 'preparada' ? 0.02 + atributos.disciplina / 500 : estilo === 'natural' ? atributos.carisma / 420 : 0.2;
+  const presencia = 0.02 + atributos.disciplina / 1000 + atributos.carisma / 900;
   return limitar(
-    (oferta.jornada === 'completa' ? 0.25 : 0.4) + mundo.datos.carrera.prestigio / 900 + (contactoEn(mundo, o.sector) ? 0.06 : 0) - Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)) * 0.05 + estiloSuma + (o.titulos ? 0.1 : 0.06) + Math.min(0.22, experiencia * 0.05) + (atributos[o.atributo] - 50) / 260
+    (oferta.jornada === 'completa' ? 0.25 : 0.4) + mundo.datos.carrera.prestigio / 900 + (contactoEn(mundo, o.sector) ? 0.06 : 0) - Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)) * 0.06 + presencia + (o.titulos ? 0.1 : 0.06) + Math.min(0.22, experiencia * 0.05) + (atributos[o.atributo] - 50) / 260
     + (o.habilidad ? (soltura(c, o.habilidad) - 16) / 420 : 0) + porRasgos(mundo, yo, 'entrevista') + (aparienciaDe(mundo, yo) - 50) / 900 + (atributos.social - 50) / 900
     - (mundo.datos.ocupaciones.paroPais - 12) / (mundo.datos.ocupaciones.paroPais > 20 ? 90 : 60) - (oferta.puesto > 0 ? 0.08 : 0) + porReputacion(mundo) + (o.sector === 'arte' || o.sector === 'comunicacion' ? porFama(mundo) * 1.2 : 0) + valorFormacion(mundo, o) - faltaIdiomaEn(mundo, o) * (o.titulos || RANGO[o.nivel] >= 2 ? 0.32 : 0.16) + efectoMundo(mundo, 'empleo') + empleoEnSector(mundo, o.sector), 0.05, 0.93);
 }
@@ -306,7 +367,7 @@ function nuevasOfertas(ctx: Contexto) {
   // En una ciudad pequeña hay menos donde elegir; en una grande, más.
   const ciudad = oportunidades(ciudadDe(mundo)), abundancia = (rachaParo(mundo) > 1.4 ? 1 : 0) + (ciudad < 0.72 ? 2 : ciudad < 0.85 ? 1 : ciudad > 1.08 ? -1 : 0);
   if (jubilado) poner(4 - Math.min(2, Math.max(0, abundancia)), 'parcial');
-  else if (estudiante) { poner(2, 'verano'); poner(2, 'parcial'); poner(3 - abundancia, 'completa'); }
+  else if (estudiante) { poner(2, 'verano'); poner(4 - Math.min(2, Math.max(0, abundancia)), 'parcial'); poner(1, 'completa'); }
   else if (edad < 18) { poner(4, 'parcial'); poner(2, 'verano'); }
   else { poner(6 - abundancia, 'completa'); poner(2, 'parcial'); }
 }
@@ -325,6 +386,67 @@ function oportunidad(ctx: Contexto, { empresa, oficio }: { empresa?: string; ofi
   d.entrevistas = Math.min(hechas, ENTREVISTAS_POR_ANIO - 1);
 }
 
+/** Lo que puedes hacer ahora: unas horas si eres menor, estudias en clase o ya cobras una pensión. */
+const jornadaPosible = (mundo: Mundo): Jornada => (mundo.datos.trabajo.jubilacion || edadDe(mundo, protagonista(mundo)) < 18 || enClase(mundo) ? 'parcial' : 'completa');
+/** Lo que encuentras se añade a lo que ya había. */
+function sumarOfertas(mundo: Mundo, nuevas: Oferta[]) {
+  const d = mundo.datos.trabajo;
+  for (const x of d.ofertas) delete x.nueva;
+  d.ofertas = [...nuevas.map((x) => ({ ...x, nueva: true as const })), ...d.ofertas];
+}
+/** Lo que buscaste el año pasado y no había. */
+function avisoBusqueda(ctx: Contexto) {
+  const { mundo, azar } = ctx, d = mundo.datos.trabajo, b = d.busco;
+  if (!b || motivoNoTrabajar(mundo) || motivoNoBuscarOficio(mundo, b.oficio)) return;
+  const o = oficioPorId(b.oficio), jornada = jornadaPosible(mundo), nombre = nombrePuesto(o.id, 0, protagonista(mundo)).toLowerCase();
+  if ((jornada === 'parcial' && !o.parcial) || !azar.ocurre(probabilidadHaya(mundo, o) * (b.curriculum ? 0.85 : 0.6))) return;
+  const oferta = crearOferta(ctx, o, jornada), llaman = !!b.curriculum && !leFalta(mundo, oferta) && !motivoIdioma(mundo, oferta) && azar.ocurre(probabilidadLlamada(mundo, oferta) + 0.15);
+  sumarOfertas(mundo, [{ ...oferta, ...(llaman && { llaman: true as const }) }]);
+  d.busco = null;
+  ctx.emitir('diario.anotar', { texto: llaman ? `${oferta.empresa} ha encontrado tu currículum y quiere verte: buscan a alguien de ${nombre}.` : `Ha salido una oferta de ${nombre}, lo que buscabas el año pasado.`, importante: true });
+}
+
+/** Trabajo de todo el día y clases a la vez: hay que decidir. */
+const chocan = (mundo: Mundo) => mundo.datos.trabajo.empleo?.jornada === 'completa' && enClase(mundo);
+function compaginar(ctx: Contexto) {
+  const { mundo } = ctx, c = mundo.datos.estudios.curso, e = mundo.datos.trabajo.empleo;
+  if (!c || !e || c.compagina || !chocan(mundo) || protagonista(mundo).fallecimiento) return;
+  c.compagina = true;
+  const o = oficioPorId(e.oficio);
+  ctx.emitir('decision.plantear', {
+    origen: 'trabajo', sucesoId: 'compaginar', espera: true,
+    texto: 'Trabajas a jornada completa y tienes clases. No hay horas para las dos cosas: algo tendrá que ceder.',
+    opciones: [
+      ...(o.aparte ? [] : [{ id: 'media', texto: 'Pedir media jornada', detalle: 'La empresa puede decir que no' }]),
+      { id: 'dejarTrabajo', texto: 'Dejar el trabajo' },
+      ...(edadDe(mundo, protagonista(mundo)) < leyesDe(mundo).escolar ? [] : [{ id: 'dejarEstudios', texto: 'Dejar los estudios', detalle: 'Se guardan los cursos aprobados' }]),
+      { id: 'seguir', texto: 'Seguir con las dos cosas', detalle: 'Mucho más estrés y peores notas' },
+    ],
+  });
+}
+function trasCompaginar(ctx: Contexto, opcion: string) {
+  const { mundo, azar } = ctx, e = mundo.datos.trabajo.empleo, nota = (texto: string, importante = false) => ctx.emitir('diario.anotar', { texto, importante });
+  if (!e) return;
+  if (opcion === 'dejarTrabajo') { const { empresa } = e; salir(ctx); return nota(`Has dejado ${empresa} para estudiar. El primer lunes te has despertado a la hora de siempre.`, true); }
+  if (opcion === 'dejarEstudios') return ctx.emitir('estudios.deja', { texto: 'Has dejado los estudios para seguir trabajando. Los cursos aprobados se guardan.' });
+  if (opcion === 'media') {
+    if (azar.ocurre(conSuerte(mundo, limitar(0.5 + (e.rendimiento - 50) / 130 + (cercaniaJefe(mundo) - 40) / 200 + (e.fijo ? 0.12 : -0.1), 0.1, 0.92)))) { e.jornada = 'parcial'; return nota(`${e.empresa} te ha dado media jornada para que puedas estudiar. La mitad de sueldo y las tardes para los apuntes.`, true); }
+    ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -3 });
+    ctx.emitir('decision.plantear', { origen: 'trabajo', sucesoId: 'compaginar', espera: true, texto: `${e.empresa} te ha dicho que no: te necesitan todo el día. ¿Qué haces?`, opciones: [{ id: 'dejarTrabajo', texto: 'Dejar el trabajo' }, ...(edadDe(mundo, protagonista(mundo)) < leyesDe(mundo).escolar ? [] : [{ id: 'dejarEstudios', texto: 'Dejar los estudios' }]), { id: 'seguir', texto: 'Seguir con las dos cosas', detalle: 'Mucho más estrés y peores notas' }] });
+    return;
+  }
+  nota('Vas a trabajar todo el día y a estudiar a la vez. Has comprado una cafetera más grande.');
+}
+/** Un año entero con las dos cosas pasa factura. */
+function desgaste(ctx: Contexto) {
+  const { mundo, azar } = ctx, estres = mundo.datos.estres[mundo.protagonistaId] ?? 0;
+  if (!chocan(mundo) || estres < 60 || !azar.ocurre((estres - 45) / 90)) return;
+  ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -6, salud: -3 });
+  ctx.emitir('estudios.refuerza', { puntos: -0.5 });
+  ctx.emitir('trabajo.rinde', { puntos: -6 });
+  ctx.emitir('diario.anotar', { texto: azar.elegir(['Te has dormido en clase, con el uniforme del trabajo puesto. No puedes con todo.', 'Has entregado un trabajo de clase a tu jefe y un informe del trabajo a tu profesor. Necesitas parar.', 'Llevas meses durmiendo cinco horas. El cuerpo te ha dado un aviso y te has tenido que sentar en la calle.']) });
+}
+
 function entrar(ctx: Contexto, oferta: Entrada, fijo: boolean, rendimiento = 50) {
   const { mundo, azar } = ctx;
   const datos = mundo.datos.trabajo;
@@ -339,6 +461,7 @@ function entrar(ctx: Contexto, oferta: Entrada, fijo: boolean, rendimiento = 50)
   renovarEntorno(ctx, 'trabajo', [{ papel: 'jefe', edad: azar.entero(32, 62) }, ...(jornada === 'completa' && azar.ocurre(0.5) ? [{ papel: 'directivo' as const, edad: azar.entero(40, 64) }] : []), ...(jornada === 'completa' && CON_CLIENTES.has(ficha.sector) && azar.ocurre(0.6) ? [{ papel: 'cliente' as const, edad: azar.entero(25, 70) }] : []), deEquipo(), ...Array.from({ length: azar.entero(EQUIPO[jornada][0], EQUIPO[jornada][1]) - 1 }, deEquipo)]);
   emplear(ctx, datos.empleo);
   ctx.emitir('trabajo.empieza', { empresa });
+  compaginar(ctx);
 }
 
 const COMPITEN = new Set(['futbolista', 'deportista']);
@@ -650,6 +773,9 @@ export const trabajo: Sistema = {
     }
     if (!negocio && !datos.empleo && !mundo.datos.estudios.curso && edad >= 20 && edad < jubilacionDe(mundo)) ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -3 });
     nuevasOfertas(ctx);
+    avisoBusqueda(ctx);
+    desgaste(ctx);
+    compaginar(ctx);
 
     const tope = jubilacionDe(mundo) + 2;
     // Un cargo público no tiene edad de retiro.
@@ -706,26 +832,26 @@ export const trabajo: Sistema = {
       if (e) e.rendimiento = Math.round(limitar(e.rendimiento + puntos));
     },
 
-    'trabajo.entrevista'(ctx, { ofertaId, estilo, respuestas }) {
+    'trabajo.entrevista'(ctx, { ofertaId, respuestas }) {
       const { mundo, azar } = ctx;
       const datos = mundo.datos.trabajo;
       const oferta = datos.ofertas.find((o) => o.id === ofertaId);
-      const motivo = motivoNoTrabajar(mundo) ?? (oferta ? motivoIdioma(mundo, oferta) ?? (oferta.llaman ? null : 'Antes tienes que enviar tu candidatura') : 'Esa oferta ya no existe');
+      const motivo = motivoNoTrabajar(mundo) ?? (oferta ? motivoIdioma(mundo, oferta) ?? leFalta(mundo, oferta) ?? (oferta.llaman ? null : 'Antes tienes que enviar tu candidatura') : 'Esa oferta ya no existe');
       if (motivo || !oferta) throw new Error(motivo ?? '');
       datos.entrevistas += 1;
       datos.ofertas = datos.ofertas.filter((o) => o !== oferta);
       const yo = protagonista(mundo), puesto = nombrePuesto(oferta.oficio, oferta.puesto, yo).toLowerCase();
       hacer(ctx, ENTREVISTA);
       const puntos = respuestas ? preguntasEntrevista(mundo, ofertaId).reduce((n, p, i) => n + (p.opciones[respuestas[i]!]?.vale ?? 0), 0) : 0;
-      if (!azar.ocurre(conSuerte(mundo, limitar(probabilidadEntrevista(mundo, oferta, estilo) + puntos * VALE_RESPUESTA, 0.03, 0.97)))) {
+      if (!azar.ocurre(conSuerte(mundo, limitar(probabilidadEntrevista(mundo, oferta) + puntos * VALE_RESPUESTA, 0.03, 0.97)))) {
         ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -3 });
         ctx.emitir('diario.anotar', {
-          texto: `Has ido a una entrevista de ${puesto} en ${oferta.empresa}. ${estilo === 'exagerada' ? 'Te han hecho dos preguntas sobre tu currículum y se ha notado el adorno.' : azar.elegir(['Han elegido a otra persona.', '«Ya te llamaremos», han dicho. No han llamado.', 'Buscaban a alguien con más experiencia.'])}`,
+          texto: `Has ido a una entrevista de ${puesto} en ${oferta.empresa}. ${puntos < 0 ? 'Tus respuestas no les han convencido.' : porQueNo(mundo, oferta)}`,
           menor: true,
         });
         return ctx.emitir('actividad.hecha', { clave: 'entrevista', momentos: ['entrevista'] });
       }
-      const rendimiento = estilo === 'exagerada' ? 34 : estilo === 'preparada' ? 54 : 50;
+      const rendimiento = 50 + puntos * 2;
       // Un trabajo de unas horas se acepta sobre la marcha; uno de verdad se piensa.
       if (oferta.jornada !== 'completa') return empezar(ctx, oferta, rendimiento);
       datos.enMano = { oferta, rendimiento };
@@ -742,24 +868,49 @@ export const trabajo: Sistema = {
       hacer(ctx, SOLICITUD);
       datos.solicitudes += 1;
       const puesto = nombrePuesto(oferta.oficio, oferta.puesto, protagonista(mundo)).toLowerCase(), contacto = contactoEn(mundo, oficioPorId(oferta.oficio).sector);
-      if (azar.ocurre(conSuerte(mundo, Math.min(0.98, probabilidadLlamada(mundo, oferta) + (contacto ? 0.08 : 0))))) {
+      if (azar.ocurre(conSuerte(mundo, probabilidadLlamada(mundo, oferta)))) {
         oferta.llaman = true;
         return ctx.emitir('diario.anotar', { texto: `${oferta.empresa} ha leído tu candidatura y quiere verte: entrevista para trabajar como ${puesto}.${contacto && azar.ocurre(0.5) ? ` ${persona(mundo, contacto).nombre} había hablado bien de ti.` : ''}`, menor: true });
       }
       datos.ofertas = datos.ofertas.filter((o) => o !== oferta);
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -1 });
-      ctx.emitir('diario.anotar', { texto: `Tu candidatura en ${oferta.empresa} no ha pasado la primera criba. ${experienciaPedida(paisDe(mundo), oficioPorId(oferta.oficio), oferta.puesto) > experienciaEn(mundo, oficioPorId(oferta.oficio)) ? 'Pedían más experiencia.' : `Se habían presentado ${oferta.aspirantes} personas.`}`, menor: true });
+      ctx.emitir('diario.anotar', { texto: `Tu candidatura en ${oferta.empresa} no ha pasado la primera criba. ${porQueNo(mundo, oferta)}`, menor: true });
     },
 
     'trabajo.buscar'(ctx, { sector }) {
-      const { mundo, azar } = ctx, datos = mundo.datos.trabajo, motivo = motivoNoBuscarSector(mundo, sector);
+      const { mundo, azar } = ctx, motivo = motivoNoBuscarSector(mundo, sector);
       if (motivo) throw new Error(motivo);
       hacer(ctx, BUSQUEDA);
-      const lista = posiblesOficios(mundo, sector), jornada: Jornada = datos.jubilacion || edadDe(mundo, protagonista(mundo)) < 18 ? 'parcial' : 'completa', nuevas: Oferta[] = [];
-      while (lista.length && nuevas.length < 3) { const x = azar.elegirPorPeso(lista); lista.splice(lista.indexOf(x), 1); if (jornada === 'completa' || x.o.parcial) nuevas.push(crearOferta(ctx, x.o, jornada)); }
-      datos.ofertas = [...nuevas, ...datos.ofertas.filter((x) => x.llaman || !nuevas.some((n) => n.oficio === x.oficio))].slice(0, 14);
+      const lista = posiblesOficios(mundo, sector), jornada = jornadaPosible(mundo), nuevas: Oferta[] = [], cuantas = azar.entero(2, 3);
+      while (lista.length && nuevas.length < cuantas) { const x = azar.elegirPorPeso(lista); lista.splice(lista.indexOf(x), 1); if (jornada === 'completa' || x.o.parcial) nuevas.push(crearOferta(ctx, x.o, jornada)); }
+      sumarOfertas(mundo, nuevas);
       ctx.emitir('diario.anotar', { texto: nuevas.length ? `Has buscado por tu cuenta en ${SECTORES[sector].nombre.toLowerCase()} y has encontrado ${nuevas.length === 1 ? 'una oferta' : `${nuevas.length} ofertas`}.` : `Has buscado en ${SECTORES[sector].nombre.toLowerCase()} y no había nada de unas horas.`, menor: true });
     },
+
+    'trabajo.buscarOficio'(ctx, { oficio }) {
+      const { mundo, azar } = ctx, datos = mundo.datos.trabajo, motivo = motivoNoBuscarOficio(mundo, oficio), o = oficioPorId(oficio), nombre = nombrePuesto(oficio, 0, protagonista(mundo)).toLowerCase();
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, BUSCAR_OFICIO(oficio));
+      const p = probabilidadHaya(mundo, o), jornada = jornadaPosible(mundo);
+      if (jornada === 'parcial' && !o.parcial && !enClase(mundo) || !azar.ocurre(conSuerte(mundo, p))) {
+        datos.busco = { oficio };
+        return ctx.emitir('diario.anotar', { texto: `Has buscado trabajo de ${nombre} en ${ciudadDe(mundo).nombre} y este año no hay nada. ${mundo.datos.ocupaciones.paroPais > 14 ? 'Hay mucho paro y cada puesto se lo rifan.' : (o.gusto ?? 0) >= 2 ? 'Es un trabajo que quiere mucha gente y casi no salen plazas.' : 'Puede que el año que viene salga algo.'}`, menor: true });
+      }
+      const n = Math.max(1, Math.min(4, Math.round(p * 3 + azar.decimal() * 1.6 - 0.4)));
+      sumarOfertas(mundo, Array.from({ length: n }, () => crearOferta(ctx, o, jornada === 'parcial' && !o.parcial ? 'completa' : jornada)));
+      if (datos.busco?.oficio === oficio) datos.busco = null;
+      ctx.emitir('diario.anotar', { texto: `Has buscado trabajo de ${nombre} en ${ciudadDe(mundo).nombre} y has encontrado ${n === 1 ? 'una oferta' : `${n} ofertas`}.`, menor: true });
+    },
+
+    'trabajo.curriculum'(ctx, { oficio }) {
+      const { mundo } = ctx, { busco } = mundo.datos.trabajo;
+      if (busco?.oficio !== oficio || busco.curriculum) throw new Error('Ya no es posible');
+      busco.curriculum = true;
+      ctx.emitir('diario.anotar', { texto: `Has dejado tu currículum para trabajar de ${nombrePuesto(oficio, 0, protagonista(mundo)).toLowerCase()}. Si sale algo, te llamarán a ti antes.`, menor: true });
+    },
+
+    /** Has empezado a estudiar con un trabajo de todo el día. */
+    'estudios.empieza': (ctx) => compaginar(ctx),
 
     'trabajo.entra'(ctx, { entrada, fijo, rendimiento }) {
       const { mundo, azar } = ctx;
@@ -859,6 +1010,7 @@ export const trabajo: Sistema = {
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       if (origen !== 'trabajo') return;
       if (sucesoId === 'oferta') return decidirOferta(ctx, opcionId);
+      if (sucesoId === 'compaginar') return trasCompaginar(ctx, opcionId);
       if (opcionId === 'jubilarse') jubilarse(ctx);
       else if (opcionId === 'activa') jubilarse(ctx, true);
       else ctx.emitir('diario.anotar', { texto: 'Has decidido seguir trabajando. Podrás jubilarte cuando quieras.', menor: true });

@@ -193,12 +193,6 @@ export const ACCIONES: FichaAccion[] = [
     regular: ['Le has hecho un regalo a {persona}. Ha dicho que es muy original.'],
     mal: { cercania: 1, textos: ['Le has hecho un regalo a {persona}. Ha preguntado, con mucho tacto, qué era.'] },
   },
-  {
-    id: 'regalar', nombre: 'Comprar un regalo', clase: 'detalle', edad: [16, 1], base: 0.8, ayuda: ['generoso'], coste: 55,
-    bien: { cercania: 8, felicidad: 2, trato: { roce: -3 }, textos: ['Le has comprado a {persona} justo lo que quería y no se atrevía a pedir.', 'Has acertado con el regalo de {persona} a la primera.'] },
-    regular: ['Le has regalado algo a {persona}. Era su segunda opción.'],
-    mal: { cercania: 0, textos: ['Le has comprado un regalo a {persona}. Ya lo tenía, y en mejor color.'] },
-  },
 
   // Pareja
   {

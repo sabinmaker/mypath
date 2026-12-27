@@ -19,8 +19,8 @@ import { cumpleRequisitos, nombrePuesto } from '../../sistemas/ocupaciones';
 import { edadTrabajar, escuelaDe, paisDe, redondo, sueldoAqui } from '../../sistemas/lugar';
 import { decimal, enMoneda } from '../../sistemas/textos';
 import {
-  edadJubilacion, ENTREVISTAS_POR_ANIO, motivoNoActiva, motivoNoJornada, pensionCobrada, SOLICITUDES_POR_ANIO, TOPE_ACTIVO, FRACCION, motivoNoPedir, motivoNoProyecto, energiaProyecto, motivoNoTrabajar, pensionEstimada, pensionMinima, probabilidadEntrevista, probabilidadPeticion,
-  type EstiloEntrevista, type Gestion, type Oferta,
+  edadJubilacion, ENTREVISTAS_POR_ANIO, motivoNoActiva, motivoNoJornada, pensionCobrada, SOLICITUDES_POR_ANIO, TOPE_ACTIVO, FRACCION, motivoNoPedir, motivoNoProyecto, energiaProyecto, motivoNoTrabajar, pensionEstimada, pensionMinima, probabilidadPeticion,
+  type Gestion, type Oferta,
 } from '../../sistemas/trabajo';
 import { conPapel } from '../../sistemas/vinculos';
 import { especialidadDe } from '../../datos/formacion';
@@ -39,7 +39,8 @@ import { hayRealeza } from '../../sistemas/realeza';
 import { DespuesDeCompetir, OfertasClub, TrabajoDeportivo } from './Deportes';
 import { AvisoPendiente, LoUltimo } from './LoUltimo';
 import { Negocios } from './patrimonio/Negocios';
-import { BuscarEnSector, Condiciones, DetalleOficio, EnElTrabajo, FilaOferta, JORNADA, probable } from './Empleo';
+import { Condiciones, DetalleOficio, EnElTrabajo, JORNADA, probable } from './Empleo';
+import { Ofertas } from './Ofertas';
 import { CursosLibres, EsteCurso, nombreCentro, PorQueEsaNota } from './Formacion';
 import { Opciones } from '../Opciones';
 import { Plegable } from '../Plegable';
@@ -53,7 +54,7 @@ export interface AccionesProfesionales {
   alMatricular: (id: string, privado: boolean) => void;
   alAbandonar: () => void;
   alEsforzarse: (en: 'estudios' | 'trabajo', esfuerzo: Esfuerzo) => void;
-  alEntrevistarse: (ofertaId: number, estilo: EstiloEntrevista, respuestas: number[]) => void;
+  alEntrevistarse: (ofertaId: number, respuestas: number[]) => void;
   alProyecto: () => void;
   alGestionar: (tipo: Gestion) => void;
   alAbrirPersona: (id: string) => void;
@@ -74,30 +75,11 @@ function Novedades({ mundo, de }: { mundo: Mundo; de: keyof typeof NOTICIAS }) {
   return ultimas.length ? <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={i}>{e.texto}</p>)}</section> : null;
 }
 
-function Entrevista({ mundo, oferta, alElegir, alCerrar }: { mundo: Mundo; oferta: Oferta; alElegir: (e: EstiloEntrevista, respuestas: number[]) => void; alCerrar: () => void }) {
-  const estilos: [EstiloEntrevista, string, string][] = [
-    ['preparada', 'Prepararla a fondo', 'Estudias la empresa y ensayas respuestas. Cuenta tu disciplina.'],
-    ['natural', 'Ir con naturalidad', 'Te muestras como eres. Cuenta tu carisma.'],
-    ['exagerada', 'Adornar el currículum', 'Impresionas más, pero si entras tendrás que demostrarlo.'],
-  ];
-  const [estilo, setEstilo] = useState<EstiloEntrevista | null>(null);
-  if (estilo) return <Preguntas titulo={`Entrevista en ${oferta.empresa}`} preguntas={preguntasEntrevista(mundo, oferta.id).map((p) => ({ texto: p.texto, opciones: p.opciones.map((o) => o.texto) }))} alTerminar={(r) => alElegir(estilo, r)} alCerrar={alCerrar} />;
-  return (
-    <Dialogo titulo={`Entrevista: ${nombrePuesto(oferta.oficio, oferta.puesto, protagonista(mundo))}`} alCerrar={alCerrar}>
-      <p>{oferta.empresa}. ¿Cómo quieres afrontarla?</p>
-      <div className="elecciones">
-        {estilos.map(([id, nombre, detalle]) => (
-          <button key={id} onClick={() => setEstilo(id)}>
-            <strong>{nombre}</strong><small>{detalle}</small><b>{probable(probabilidadEntrevista(mundo, oferta, id))}</b>
-          </button>
-        ))}
-      </div>
-      <div className="acciones"><button className="boton suave" onClick={alCerrar}>Cancelar</button></div>
-    </Dialogo>
-  );
+function Entrevista({ mundo, oferta, alTerminar, alCerrar }: { mundo: Mundo; oferta: Oferta; alTerminar: (respuestas: number[]) => void; alCerrar: () => void }) {
+  return <Preguntas titulo={`Entrevista en ${oferta.empresa}`} preguntas={preguntasEntrevista(mundo, oferta.id).map((p) => ({ texto: p.texto, opciones: p.opciones.map((o) => o.texto) }))} alTerminar={alTerminar} alCerrar={alCerrar} />;
 }
 
-function Trabajo({ mundo, ...a }: Props) {
+function Trabajo({ mundo, ...a }: Props & { alEstudiar: () => void }) {
   const [mirando, setMirando] = useState<Oferta | null>(null);
   const [confirmar, setConfirmar] = useState<'dimitir' | 'jubilarse' | 'jubilarseActiva' | null>(null);
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
@@ -152,14 +134,7 @@ function Trabajo({ mundo, ...a }: Props) {
           <p className="tranquilo">
             {jubilacion && 'Solo media jornada. '}{motivo ? `${motivo}.` : `Te ${ENTREVISTAS_POR_ANIO - entrevistas === 1 ? 'queda una entrevista' : `quedan ${ENTREVISTAS_POR_ANIO - entrevistas} entrevistas`} y ${SOLICITUDES_POR_ANIO - solicitudes} candidaturas este año.`} Paro en el país: {decimal(mundo.datos.ocupaciones.paroPais)} %.
           </p>
-          {ofertas.length > 0 ? (
-            <ul className="listado">
-              {ofertas.map((o) => (
-                <FilaOferta key={o.id} mundo={mundo} o={o} motivo={motivo} alCambiar={a.alCambiar} alEntrevista={() => setMirando(o)} alMes={o.jornada === 'verano' ? enMoneda(mundo, o.sueldo * FRACCION.verano) : alMes(mundo, o.sueldo * FRACCION[o.jornada])} />
-              ))}
-            </ul>
-          ) : <p className="tranquilo">No quedan ofertas. El año que viene habrá otras.</p>}
-          {!jubilacion && edad >= 18 && <BuscarEnSector mundo={mundo} alCambiar={a.alCambiar} />}
+          <Ofertas mundo={mundo} motivo={motivo} alCambiar={a.alCambiar} alEntrevista={setMirando} alEstudiar={a.alEstudiar} />
           {!jubilacion && <PruebaSala mundo={mundo} alCambiar={a.alCambiar} />}
         </Plegable>
       )}
@@ -229,7 +204,7 @@ function Trabajo({ mundo, ...a }: Props) {
       {otros}
       </div>
       </>}
-      {mirando && <Entrevista mundo={mundo} oferta={mirando} alCerrar={() => setMirando(null)} alElegir={(estilo, respuestas) => { setMirando(null); a.alEntrevistarse(mirando.id, estilo, respuestas); }} />}
+      {mirando && <Entrevista mundo={mundo} oferta={mirando} alCerrar={() => setMirando(null)} alTerminar={(respuestas) => { setMirando(null); a.alEntrevistarse(mirando.id, respuestas); }} />}
       {confirmar && (
         <Dialogo titulo={confirmar === 'dimitir' ? '¿Dejar tu trabajo?' : confirmar === 'jubilarseActiva' ? '¿Jubilarte y seguir unas horas?' : '¿Jubilarte ahora?'} alCerrar={() => setConfirmar(null)}>
           <p>{confirmar === 'dimitir' ? 'Te quedarás sin sueldo y, al irte por tu cuenta, no cobrarás paro.' : confirmar === 'jubilarseActiva' ? `Seguirás a media jornada y cobrarás ${Math.round(laboralDe(paisDe(mundo)).compatible * 100)} % de tu pensión: ${enMoneda(mundo, pension * laboralDe(paisDe(mundo)).compatible)} al año, además del sueldo.` : `Dejarás tu puesto y cobrarás ${enMoneda(mundo, pension || pensionMinima(mundo))} al año.`}</p>
@@ -393,7 +368,7 @@ export function VidaProfesional({ empresas = false, ...props }: Props & { /** Ab
   return (
     <div className="perfil">
       <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
-      {parte === 'trabajo' ? <Trabajo {...props} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
+      {parte === 'trabajo' ? <Trabajo {...props} alEstudiar={() => setParte('estudios')} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
     </div>
   );
 }

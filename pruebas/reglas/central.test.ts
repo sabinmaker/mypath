@@ -217,9 +217,9 @@ describe('suerte y mundo', () => {
     const antes = presupuestoViaje(m, { ...ESCAPADA, paisId: 'fr' }).total;
     m.datos.noticias.activas = [{ id: 'combustible', desde: m.anio }];
     expect(presupuestoViaje(m, { ...ESCAPADA, paisId: 'fr' }).total).toBeGreaterThan(antes);
-    const oferta = m.datos.trabajo.ofertas[0]!, p = probabilidadEntrevista(m, oferta, 'natural');
+    const oferta = m.datos.trabajo.ofertas[0]!, p = probabilidadEntrevista(m, oferta);
     m.datos.noticias.activas.push({ id: 'contrataciones', desde: m.anio });
-    expect(probabilidadEntrevista(m, oferta, 'natural')).toBeGreaterThan(p);
+    expect(probabilidadEntrevista(m, oferta)).toBeGreaterThan(p);
     let d = m;
     for (let i = 0; i < 3; i++) d = envejecer(resolver(d));
     expect(d.datos.noticias.activas.some((x) => x.desde === m.anio)).toBe(false);
@@ -259,8 +259,8 @@ describe('resumen y guardado', () => {
     const d = motor.enviar(m, 'trabajo.oportunidad', {});
     expect(d.datos.trabajo.ofertas).toHaveLength(1);
     const { id } = d.datos.trabajo.ofertas[0]!;
-    expect(() => entrevistarse(d, id, 'natural')).toThrow('candidatura');
+    expect(() => entrevistarse(d, id)).toThrow('candidatura');
     d.datos.trabajo.ofertas[0]!.llaman = true;
-    expect(() => entrevistarse(d, id, 'natural')).not.toThrow();
+    expect(() => entrevistarse(d, id)).not.toThrow();
   });
 });

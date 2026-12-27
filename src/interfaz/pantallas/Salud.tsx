@@ -5,7 +5,7 @@ import { GENES, NOMBRE_GEN } from '../../datos/genes';
 import { ADICCIONES, type Adiccion } from '../../datos/habitos';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { cambiarCobertura, consultar, cuidarMente, hacerPrueba, mirarseLaVista, operarse, practicar, rehabilitar, revisarseSiempre, seguirTratamiento } from '../../sistemas';
+import { cambiarCobertura, consultar, cuidarMente, dejarAdiccion, hacerPrueba, irAlMedico, mirarseLaVista, operarse, practicar, rehabilitar, revisarseSiempre, seguirTratamiento, tratarse } from '../../sistemas';
 import {
   coberturas, costeCompleta, costeConsulta, costeOperacion, costePrueba, costeRehabilitar, costeSeguimiento, motivoNoCobertura, motivoNoConsulta, motivoNoOperar, motivoNoPrueba, motivoNoRehabilitar, motivoNoSeguimiento, probabilidadOperacion,
 } from '../../sistemas/atencion';
@@ -24,15 +24,11 @@ import { Opciones } from '../Opciones';
 import { Tarjeta } from '../Tarjeta';
 import { mayuscula } from '../textos';
 import type { Metodo } from '../../sistemas/habitos';
-import { useState } from 'react';
 import { Estampa } from '../Estampa';
 import { DE_CUIDADO, DE_DOLENCIA, DE_PRUEBA } from '../estampas/tablas';
 
 interface Props {
   mundo: Mundo;
-  alDejar: (adiccion: Adiccion, metodo: Metodo) => void;
-  alRevisar: (privada: boolean) => void;
-  alTratar: (enfermedad: string, via: Via | null) => void;
   alAbrirPersona: (id: string) => void;
   alCambiar: (mundo: Mundo) => void;
 }
@@ -75,18 +71,9 @@ function PorDentro({ mundo, alCambiar }: Pick<Props, 'mundo' | 'alCambiar'>) {
 
 const GRAVEDAD = ['Avanzada', 'Seria', 'Moderada', 'Leve'] as [string, string, string, string];
 
-/** Tu salud, con lo que ha pasado desde que la abriste. */
-export function TuSalud(props: Props) {
-  const { diario } = props.mundo.datos, [desde] = useState(diario.length), ultimas = diario.slice(desde).slice(-3);
-  return (
-    <div className="lista actividades">
-      {ultimas.length > 0 && <section className="lo-ultimo" aria-live="polite">{ultimas.map((e, i) => <p key={`${desde}-${i}`}>{e.texto}</p>)}</section>}
-      <Salud {...props} />
-    </div>
-  );
-}
-
-function Salud({ mundo, alRevisar, alTratar, alDejar, alAbrirPersona, alCambiar }: Props) {
+/** Tu salud, en el hospital. */
+export function TuSalud({ mundo, alAbrirPersona, alCambiar }: Props) {
+  const alDejar = (a: Adiccion, m: Metodo) => alCambiar(dejarAdiccion(mundo, a, m)), alRevisar = (privada: boolean) => alCambiar(irAlMedico(mundo, privada)), alTratar = (id: string, via: Via | null) => alCambiar(tratarse(mundo, id, via));
   const { atencion: { cobertura, periodicas, pruebas, lesiones, ingresos } } = mundo.datos;
   const hacer = (nuevo: Mundo) => alCambiar(nuevo);
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), viva = !yo.fallecimiento;

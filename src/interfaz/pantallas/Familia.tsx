@@ -44,7 +44,8 @@ export function LoVuestro({ mundo, id }: { mundo: Mundo; id: string }) {
 /** Sus características, de 0 a 100. La apariencia está a la vista; lo demás se sabe al conocerse un poco. */
 export function SusCualidades({ mundo, id }: { mundo: Mundo; id: string }) {
   const p = persona(mundo, id), edad = edadDe(mundo, p);
-  if (p.fallecimiento || edad < 4) return null;
+  // De los tuyos se ve desde que nacen; de los demás, cuando empiezan a dejarse conocer.
+  if (p.fallecimiento || (edad < 4 && !esFamilia(mundo, id))) return null;
   const { atributos } = caracterDe(mundo, id), laConoces = vinculoCon(mundo, id)!.cercania >= 25 || esFamilia(mundo, id);
   const dato = (nombre: string, n: number, palabras: [string, string, string, string]) => <Medidor key={nombre} nombre={nombre} valor={Math.round(n)} texto={palabra(n, palabras)} />;
   const NIVEL: [string, string, string, string] = ['Muy alta', 'Alta', 'Media', 'Baja'], CUANTO: [string, string, string, string] = ['Muchísimo', 'Mucho', 'Lo normal', 'Poco'];
@@ -61,6 +62,7 @@ export function SusCualidades({ mundo, id }: { mundo: Mundo; id: string }) {
           {dato('Físico', atributos.fisico, NIVEL)}
         </>}
       </div>
+      {laConoces && edad < 6 && <p className="nota">Es lo que apunta desde tan {p.sexo === 'hombre' ? 'pequeño' : 'pequeña'}. Cambiará según crezca y según cómo le eduquéis.</p>}
       {!laConoces && <p className="nota">Lo demás lo sabrás cuando os conozcáis un poco más.</p>}
     </section>
   );
@@ -80,7 +82,7 @@ export function ComoEs({ mundo, id }: { mundo: Mundo; id: string }) {
   return frases.length ? <p className="nota">{frases.join('. ')}.</p> : null;
 }
 
-function Boda({ mundo, alCambiar, alCerrar }: Props & { alCerrar: () => void }) {
+export function Boda({ mundo, alCambiar, alCerrar }: Props & { alCerrar: () => void }) {
   const [plan, setPlan] = useState<PlanBoda>({ estilo: 'sencilla', lugar: 'ayuntamiento', tipo: 'civil', invitados: 40, regimen: regimenHabitual(mundo) });
   const p = presupuestoBoda(mundo, plan), motivo = motivoNoBoda(mundo, plan), poner = (x: Partial<PlanBoda>) => setPlan({ ...plan, ...x }), $ = (n: number) => enMoneda(mundo, n);
   return (

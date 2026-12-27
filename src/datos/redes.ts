@@ -37,6 +37,16 @@ export const TEMAS: Record<Tema, FichaTema> = {
   opinion: { nombre: 'Actualidad y opinión', habilidad: 'escritura', aficiones: ['escritura', 'lectura'], valor: 0.8, titulos: ['Una opinión que nadie me ha pedido', 'Hilo: lo que está pasando, contado fácil', 'Esto no lo va a leer nadie', 'He cambiado de idea y explico por qué'] },
 };
 
+/** Lo que más cuenta en cada tema, además de saber de ello. Suma siempre 1. */
+export type Cualidad = 'humor' | 'apariencia' | 'carisma' | 'inteligencia' | 'fisico' | 'creatividad' | 'social' | 'disciplina';
+export const NOMBRE_CUALIDAD: Record<Cualidad, string> = { humor: 'el humor', apariencia: 'la apariencia', carisma: 'el carisma', inteligencia: 'la inteligencia', fisico: 'el físico', creatividad: 'la creatividad', social: 'el don de gentes', disciplina: 'la disciplina' };
+export const CUENTA_EN: Record<Tema, [Cualidad, number][]> = {
+  videojuegos: [['humor', 0.4], ['carisma', 0.35], ['disciplina', 0.25]], tecnologia: [['inteligencia', 0.6], ['carisma', 0.4]], viajes: [['apariencia', 0.35], ['carisma', 0.35], ['social', 0.3]],
+  deportes: [['fisico', 0.6], ['disciplina', 0.25], ['apariencia', 0.15]], musica: [['creatividad', 0.55], ['carisma', 0.45]], entretenimiento: [['carisma', 0.45], ['humor', 0.35], ['creatividad', 0.2]],
+  humor: [['humor', 0.8], ['carisma', 0.2]], educacion: [['inteligencia', 0.65], ['carisma', 0.35]], cocina: [['creatividad', 0.5], ['disciplina', 0.25], ['carisma', 0.25]], reacciones: [['humor', 0.5], ['carisma', 0.5]],
+  vida: [['apariencia', 0.4], ['carisma', 0.35], ['social', 0.25]], arte: [['creatividad', 0.75], ['disciplina', 0.25]], opinion: [['inteligencia', 0.5], ['carisma', 0.3], ['humor', 0.2]],
+};
+
 export type FormatoId = 'video' | 'directo' | 'foto' | 'story' | 'reel' | 'corto' | 'mensaje' | 'texto' | 'imagen';
 export interface FichaFormato {
   id: FormatoId;
