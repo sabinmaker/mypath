@@ -408,8 +408,8 @@ function avisoBusqueda(ctx: Contexto) {
   ctx.emitir('diario.anotar', { texto: llaman ? `${oferta.empresa} ha encontrado tu currículum y quiere verte: buscan a alguien de ${nombre}.` : `Ha salido una oferta de ${nombre}, lo que buscabas el año pasado.`, importante: true });
 }
 
-/** Trabajo de todo el día y clases a la vez: hay que decidir. */
-const chocan = (mundo: Mundo) => mundo.datos.trabajo.empleo?.jornada === 'completa' && enClase(mundo);
+/** Trabajo de todo el día y clases a la vez: hay que decidir. Los clubes cuadran los entrenamientos de sus menores con el instituto. */
+const chocan = (mundo: Mundo) => mundo.datos.trabajo.empleo?.jornada === 'completa' && !mundo.datos.atleta.equipo?.menor && enClase(mundo);
 function compaginar(ctx: Contexto) {
   const { mundo } = ctx, c = mundo.datos.estudios.curso, e = mundo.datos.trabajo.empleo;
   if (!c || !e || c.compagina || !chocan(mundo) || protagonista(mundo).fallecimiento) return;
@@ -419,8 +419,8 @@ function compaginar(ctx: Contexto) {
     origen: 'trabajo', sucesoId: 'compaginar', espera: true,
     texto: 'Trabajas a jornada completa y tienes clases. No hay horas para las dos cosas: algo tendrá que ceder.',
     opciones: [
-      ...(o.aparte ? [] : [{ id: 'media', texto: 'Pedir media jornada', detalle: 'La empresa puede decir que no' }]),
-      { id: 'dejarTrabajo', texto: 'Dejar el trabajo' },
+      // Un contrato con un club, el ejército o un cargo no se deja de un día para otro: se hace desde su apartado.
+      ...(o.aparte ? [] : [{ id: 'media', texto: 'Pedir media jornada', detalle: 'La empresa puede decir que no' }, { id: 'dejarTrabajo', texto: 'Dejar el trabajo' }]),
       ...(edadDe(mundo, protagonista(mundo)) < leyesDe(mundo).escolar ? [] : [{ id: 'dejarEstudios', texto: 'Dejar los estudios', detalle: 'Se guardan los cursos aprobados' }]),
       { id: 'seguir', texto: 'Seguir con las dos cosas', detalle: 'Mucho más estrés y peores notas' },
     ],

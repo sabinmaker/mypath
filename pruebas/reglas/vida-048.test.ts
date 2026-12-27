@@ -62,7 +62,7 @@ it('con 16 años y mucho nivel te hacen contrato, sin irte de casa hasta los 18,
   m = structuredClone(m); persona(m, equipo[0]!).sexo = 'hombre'; m.datos.atleta.equipo!.hasta = m.anio + 4;
   // Nada de horarios ni propuestas de oficina.
   expect(motivoNoAccion(m, 'condiciones')).toMatch(/compitiendo/); expect(motivoNoAccion(m, 'idea')).toMatch(/compitiendo/); expect(motivoNoProyecto(m)).toMatch(/compitiendo/);
-  const antes = m; m = decidirTodo(juego.envejecer(m));
+  const antes = m; m = decidirTodo(juego.envejecer(decidirTodo(m)));
   for (const id of conPapel(m, 'trabajo')) expect(persona(m, id).sexo).toBe('mujer');
   const fin = m.datos.atleta.fin!; expect(fin.datos.some(([n]) => n === 'Puesto')).toBe(true);
   const cuadros = momentosDe(antes, m); expect(cuadros.some((x) => x.titulo === fin.titulo || x.frase === 'Otro para la vitrina.' || x.frase.startsWith('Temporada redonda'))).toBe(true);

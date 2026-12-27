@@ -58,7 +58,7 @@ describe('creación de una vida', () => {
       }
     }
     if (process.env.VER) console.log([...frases].sort().join('\n'));
-    expect([...frases]).toEqual(expect.arrayContaining(['abuela: madre de tu madre,', 'abuelo: padre de tu padre,', 'tía: hermana de tu madre,', 'tío: hermano de tu padre,', 'tía política: mujer de tu tío', 'prima: hija de tu tía']));
+    expect([...frases]).toEqual(expect.arrayContaining(['abuela: madre de tu madre,', 'abuelo: padre de tu padre,', 'tía: hermana de tu madre,', 'tío: hermano de tu padre,', 'tía política: esposa de tu tío', 'prima: hija de tu tía']));
   });
 
   it('lo que no se elige queda al azar', () => {

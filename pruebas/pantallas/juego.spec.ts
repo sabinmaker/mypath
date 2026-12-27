@@ -293,6 +293,9 @@ test('trabajo, estudios y dinero', async ({ page }, info) => {
   await desplegar(page, 'Qué puedes estudiar');
   await page.getByRole('group', { name: 'Tipo de estudios' }).getByRole('button', { name: 'FP de grado medio' }).click();
   await page.getByRole('button', { name: /^Empezar .*(?<!privado)$/ }).first().click();
+  // Con el trabajo a jornada completa, hay que elegir.
+  await decision(page).getByRole('button', { name: /^Seguir con las dos cosas/ }).click();
+  await libre(page);
   await expect(page.getByRole('button', { name: 'Dejar estos estudios' })).toBeVisible();
   await page.getByRole('button', { name: 'Dejar estos estudios' }).click();
   await page.getByRole('button', { name: 'Dejarlo' }).click();
@@ -1999,7 +2002,7 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await libre(page);
 
   await ayuntamiento(page, 'Carnets');
-  await page.getByRole('button', { name: /^Examinarte:/ }).and(page.locator(':enabled')).last().click();
+  await page.getByRole('button', { name: 'Examinarte: carné de moto' }).click();
   for (let i = 1; i <= 3; i++) {
     const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
     await dialogo.locator('.elecciones button').filter({ has: page.getByText(buena.opciones[0]!, { exact: true }) }).click();

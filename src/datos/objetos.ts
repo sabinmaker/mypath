@@ -124,7 +124,7 @@ export const OBJETOS: FichaObjeto[] = [
   cosa('Regalos', 'disco', 'Disco de vinilo', 'Surco Lento', 'Doble, con el libreto dentro', 2, 34, -0.04, 0.04, { gusta: ['musica', 'coro', 'baile'] }),
   cosa('Regalos', 'videojuego', 'Videojuego', 'Mandovivo', 'El que todo el mundo está comentando', 2, 65, -0.35, 0.02, { gusta: ['videojuegos', 'ajedrez', 'inventos'] }),
   cosa('Regalos', 'balon', 'Balón de reglamento', 'Trotín', 'Cosido, para jugar de verdad', 1, 32, -0.25, 0.02, { gusta: ['futbol', 'baloncesto', 'voleibol', 'rugby', 'deporte'] }),
-  cosa('Regalos', 'zapatillas', 'Zapatillas de correr', 'Trotín', 'Ligeras y con buena suela', 2, 110, -0.4, 0.02, { gusta: ['correr', 'gimnasio', 'deporte', 'senderismo', 'tenis', 'padel'] }),
+  cosa('Regalos', 'mancuernas', 'Par de mancuernas', 'Trotín', 'De peso regulable y con buen agarre', 2, 110, -0.4, 0.02, { gusta: ['correr', 'gimnasio', 'deporte', 'senderismo', 'tenis', 'padel'] }),
   cosa('Regalos', 'pinturas', 'Maletín de pinturas', 'Carmín Viejo', 'Óleo, acuarela y cuatro pinceles', 2, 58, -0.2, 0.02, { gusta: ['dibujo', 'manualidades', 'fotografia'] }),
   cosa('Regalos', 'juego-mesa', 'Juego de mesa', 'Osadía', 'De tres a seis personas, y alguna discusión', 2, 38, -0.1, 0.02, { gusta: ['ajedrez', 'magia', 'debate', 'idiomas'] }),
   cosa('Regalos', 'cuchillos', 'Juego de cocina', 'Fogonia', 'Sartén, cazo y tabla de olivo', 2, 85, -0.15, 0.02, { gusta: ['cocina'] }),
