@@ -1,3 +1,4 @@
+import type { DeporteId } from '../deportes/deportes';
 import type { Trato } from '../../sistemas/trato';
 import type { Fechado } from '../epocas';
 import type { Atributo, Habilidad } from '../caracter';
@@ -119,6 +120,8 @@ export interface Opcion {
 }
 
 export interface FichaSuceso extends Efecto, Fechado {
+  /** Solo le pasa a quien vive de ese deporte; `solo`, a quien compite sin equipo. */
+  deporte?: DeporteId | 'solo';
   id: string;
   /** Edad mínima y máxima. */
   edad: [number, number];

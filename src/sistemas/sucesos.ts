@@ -220,6 +220,7 @@ export function puedeOcurrir(mundo: Mundo, s: FichaSuceso): boolean {
     (!s.familiar || (!!familiar && !familiar.fallecimiento)) &&
     // Una petición de boda no tiene sentido si ya hay matrimonio.
     (s.id !== 'pareja-boda' || (parejaActual(mundo, yo.id)?.tipo === 'convivencia' && !mundo.datos.romance.prometidos && puedenCasarse(mundo, parejaActual(mundo, yo.id)!))) &&
+    (!s.deporte || s.deporte === mundo.datos.atleta.deporte || (s.deporte === 'solo' && mundo.datos.atleta.equipo?.tipo !== 'pro')) &&
     (!s.si || [s.si].flat().every((x) => enSituacion(mundo, x))) &&
     (!s.con || companias(mundo, s.con).length > 0)
   );

@@ -1,6 +1,5 @@
 /** Competir con tu país: quién te llama, los torneos y lo que decides en ellos. También decide quién gana los que se juegan sin ti. */
-import { MOMENTOS } from '../datos/deportes/encuentros';
-import { deportePorId, DEPORTES, FISICO, type DeporteId } from '../datos/deportes/deportes';
+import { deportePorId, DEPORTES, type DeporteId } from '../datos/deportes/deportes';
 import { conSeleccion, EDAD_FUTBOL_OLIMPICO, esOlimpico, fuerzaSeleccion, nombreSeleccion, paisDeSeleccion, regionDe, RONDA, sedeDe, seleccionDe, selecciones, torneosDe, type Region, type TorneoSeleccion } from '../datos/deportes/selecciones';
 import { edadDe, nombreCompleto, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sexo, Sistema } from '../motor/tipos';
@@ -8,17 +7,16 @@ import { Azar } from '../motor/azar';
 import { motivoAusente } from './ausencia';
 import { lesionQueLimita } from './atencion';
 import { enCompeticion, esProfesional, sancionado } from './atleta';
-import { caracterDe } from './caracter';
 import { marcador, TU } from './deportes';
 import { equipoEscolar } from './escolares';
 import { renta } from './lugar';
 import { teAfecta } from './normas';
 import { ciudadNatal } from './personas';
 import { limitar } from './salud';
-import { conSuerte } from './suerte';
+import { jugar, notaDe, prepararPartido, preguntas, resultadoDe, textoJugada, type Partido } from './partido';
 
 interface Llamada { pais: string; torneos: string[]; absoluta: boolean }
-interface EnJuego { id: string; vivos: string[]; ronda: number; ventaja: number; guarda: boolean; marcas: string[]; momento?: string; dicho?: string }
+interface EnJuego { id: string; vivos: string[]; ronda: number; ventaja: number; guarda: boolean; marcas: string[]; partido?: Partido; dicho?: string }
 export interface TorneoJugado { anio: number; id: string; nombre: string; puesto: string; gana?: true; medalla?: 1 | 2 | 3; marcas: string[]; pais: string }
 export interface TuSeleccion {
   /** Vacío mientras no hayas aceptado ninguna. */
@@ -42,7 +40,6 @@ declare module '../motor/tipos' {
 
 const datos = (mundo: Mundo) => mundo.datos.atleta;
 const sexoDe = (mundo: Mundo): Sexo => mundo.datos.deportes.sexo;
-const media = (n: number[]) => (n.length ? n.reduce((a, b) => a + b, 0) / n.length : 50);
 const logistica = (x: number) => 1 / (1 + Math.exp(-x));
 const porCruces = (t: TorneoSeleccion) => !!(t.cruces || t.fijos);
 export const nombreEquipo = (id: string, deporte: DeporteId, torneo = '') => (esOlimpico(torneo) ? nombreSeleccion(paisDeSeleccion(id), 'atletismo') : nombreSeleccion(id, deporte));
@@ -221,15 +218,15 @@ function empezar(ctx: Contexto, t: TorneoSeleccion, ventaja: number, guarda: boo
   avanzar(ctx);
 }
 /** Los cruces: el primero y la final los decides tú, y los de en medio van seguidos. */
-function avanzar(ctx: Contexto, extra?: number) {
+function avanzar(ctx: Contexto, jugado?: ReturnType<typeof partido>) {
   const { mundo, azar } = ctx, at = datos(mundo), s = at.seleccion!, j = s.enJuego!, t = actual(mundo, j.id)!, deporte = at.deporte!, sexo = sexoDe(mundo), nombre = (id: string) => nombreEquipo(id, deporte, t.id);
   while (j.ronda >= 2) {
     const decide = t.grande && (j.ronda === t.cruces || j.ronda === 2);
     // Cuanto más lejos, mejores rivales quedan.
-    const rival = extra !== undefined ? j.vivos[0]! : masFuerte(ctx, j.vivos, deporte, sexo, j.ronda >= 16 ? 14 : j.ronda >= 8 ? 9 : 6);
-    if (decide && extra === undefined) { j.vivos = [rival, ...j.vivos.filter((x) => x !== rival)]; return plantear(ctx, t, `${j.ronda === 2 ? '' : 'En '}${j.ronda === 2 ? 'La final' : RONDA[j.ronda]}, contra ${nombre(rival)}.`); }
-    const r = partido(ctx, rival, j.ventaja + (extra ?? 0), false), fase = RONDA[j.ronda]!.replace(/^la /, '').replace(/^./, (l) => l.toUpperCase());
-    extra = undefined;
+    const rival = jugado ? j.vivos[0]! : masFuerte(ctx, j.vivos, deporte, sexo, j.ronda >= 16 ? 14 : j.ronda >= 8 ? 9 : 6);
+    if (decide && !jugado) { j.vivos = [rival, ...j.vivos.filter((x) => x !== rival)]; return plantear(ctx, `${t.nombre}: ${RONDA[j.ronda]!.replace(/^la /, '')}`, nombre(rival), conmigo(mundo, j.ventaja), fuerzaSeleccion(deporte, rival, sexo)); }
+    const r: ReturnType<typeof partido> = jugado ?? partido(ctx, rival, j.ventaja, false), fase = RONDA[j.ronda]!.replace(/^la /, '').replace(/^./, (l) => l.toUpperCase());
+    jugado = undefined;
     j.marcas.push(cuenta(r, nombre(rival), fase));
     j.vivos = j.vivos.filter((x) => x !== rival);
     if (!r.gana) {
@@ -257,27 +254,20 @@ function prueba(ctx: Contexto, t: TorneoSeleccion, ventaja: number, guarda: bool
   const { mundo, azar } = ctx, s = datos(mundo).seleccion!, mio = enCompeticion(mundo) + ventaja - (guarda ? 1.5 : 0) + azar.normal(5), puesto = rivales(ctx, t).filter((x) => x.v + azar.normal(5) > mio).length + 1;
   if (puesto > 8) return terminar(ctx, t, `${puesto}.º puesto`, { marcas: ['No has llegado a la final'] });
   s.enJuego = { id: t.id, vivos: [], ronda: 2, ventaja: ventaja + (guarda ? 2.5 : 0), guarda, marcas: [`Pasas a la final con el ${puesto}.º mejor resultado`] };
-  plantear(ctx, t, 'Estás en la final.');
+  const finalistas = rivales(ctx, t).sort((a, b) => b.v - a.v).slice(0, 7);
+  plantear(ctx, `${t.nombre}: la final`, finalistas[0]!.n || nombreEquipo(finalistas[0]!.pais, datos(mundo).deporte!, t.id), enCompeticion(mundo) + s.enJuego.ventaja, finalistas[0]!.v, finalistas.map((x) => x.v));
 }
-function finalIndividual(ctx: Contexto, extra: number) {
-  const { mundo, azar } = ctx, j = datos(mundo).seleccion!.enJuego!, t = actual(mundo, j.id)!, mio = enCompeticion(mundo) + j.ventaja + extra + azar.normal(4.5);
-  const otros = rivales(ctx, t).sort((a, b) => b.v - a.v).slice(0, 7).map((x) => ({ ...x, r: x.v + azar.normal(4.5) })).sort((a, b) => b.r - a.r), puesto = otros.filter((x) => x.r > mio).length + 1;
+function finalIndividual(ctx: Contexto, puesto: number) {
+  const { mundo, azar } = ctx, j = datos(mundo).seleccion!.enJuego!, t = actual(mundo, j.id)!;
+  const otros = rivales(ctx, t).sort((a, b) => b.v - a.v).slice(0, 7).map((x) => ({ ...x, r: x.v + azar.normal(4.5) })).sort((a, b) => b.r - a.r);
   terminar(ctx, t, puesto === 1 ? 'Oro' : puesto === 2 ? 'Plata' : puesto === 3 ? 'Bronce' : `${puesto}.º puesto`, { gana: puesto === 1, ...(puesto < 4 && { medalla: puesto as 1 | 2 | 3 }), marcas: j.marcas, ...(puesto > 1 && { campeon: otros[0]!.pais, quien: otros[0]!.n }) });
 }
-function plantear(ctx: Contexto, t: TorneoSeleccion, donde: string) {
-  const { mundo, azar } = ctx, at = datos(mundo), f = deportePorId(at.deporte!), m = azar.elegir(MOMENTOS[f.formato].filter((x) => !x.solo || x.solo.includes(f.id)));
-  at.seleccion!.enJuego!.momento = m.id;
-  ctx.emitir('decision.plantear', { origen: 'seleccion', sucesoId: 'momento', ya: true, texto: `${t.nombre}. ${donde} ${m.texto}`, opciones: m.opciones.map(({ id, texto }) => ({ id, texto })) });
+function plantear(ctx: Contexto, nombre: string, rival: string, tuyo: number, suyo: number, campo?: number[]) {
+  const { mundo } = ctx, j = datos(mundo).seleccion!.enJuego!;
+  j.partido = prepararPartido(ctx, { deporte: datos(mundo).deporte!, nombre, rival, tuyo, suyo, sets: 3, plan: j.guarda ? 'reservar' : 'plan', ...(campo && { campo }) });
+  preguntar(ctx, j.partido);
 }
-/** Lo que aporta tu decisión, según lo que sepas hacer. */
-function jugada({ mundo, azar }: Contexto, opcionId: string): number {
-  const at = datos(mundo), j = at.seleccion!.enJuego!, o = MOMENTOS[deportePorId(at.deporte!).formato].find((x) => x.id === j.momento)?.opciones.find((x) => x.id === opcionId);
-  if (!o) return 0;
-  const { atributos } = caracterDe(mundo, mundo.protagonistaId), t = at.tecnica[at.deporte!] ?? {}, sabe = o.clave.map((k) => t[k] ?? (FISICO.some(([x]) => x === k) ? at.fisico[k] : k === 'cabeza' ? atributos.disciplina : k === 'labia' ? atributos.carisma : undefined)).filter((x) => x !== undefined);
-  const bien = azar.ocurre(conSuerte(mundo, limitar(0.5 + (media(sabe) - 60) / 110 - at.fatiga / 420, 0.15, 0.85)));
-  j.dicho = bien ? o.bien : o.mal;
-  return bien ? o.riesgo * (0.8 + azar.decimal() * 0.6) : -o.riesgo * (0.5 + azar.decimal() * 0.5);
-}
+const preguntar = (ctx: Contexto, p: Partido) => ctx.emitir('decision.plantear', { origen: 'seleccion', sucesoId: `jugada:${p.paso}`, ya: true, texto: `${p.nombre}, contra ${p.rival}. ${textoJugada(p)}`, opciones: preguntas(ctx.mundo, p) });
 
 /** En los torneos femeninos, campeonas. */
 const enFemenino = (x: string) => x.replace(/ones$/, 'onas').replace(/^(Tercer)os$/, '$1as').replace('Eliminados', 'Eliminadas');
@@ -351,8 +341,19 @@ export const seleccion: Sistema = {
       }
       const t = s.enJuego && actual(mundo, s.enJuego.id);
       if (!t) return;
-      const extra = jugada(ctx, opcionId);
-      if (porCruces(t)) avanzar(ctx, extra); else finalIndividual(ctx, extra);
+      const p = s.enJuego!.partido;
+      // De una partida guardada antes de que los partidos se jugaran así.
+      if (!p) return porCruces(t) ? avanzar(ctx, partido(ctx, s.enJuego!.vivos[0]!, s.enJuego!.ventaja, false)) : finalIndividual(ctx, azar.entero(1, 8));
+      do jugar(ctx, p, opcionId); while (opcionId === 'solo' && !p.acaba);
+      if (!p.acaba) return preguntar(ctx, p);
+      const r = resultadoDe(ctx, p);
+      s.enJuego!.dicho = p.hechas.at(-1)!.dicho;
+      delete s.enJuego!.partido;
+      if (!porCruces(t)) return finalIndividual(ctx, r.puesto ?? (r.gana === false ? 2 : 1));
+      const gana = r.gana ?? azar.ocurre(limitar(0.5 + (p.tuyo - p.suyo) / 60, 0.2, 0.8));
+      s.partidos += 1; s.goles += p.goles;
+      at.partidos = [...(at.partidos ?? []).filter((x) => x.anio === mundo.anio), { anio: mundo.anio, tipo: 'final', nombre: p.nombre, rival: p.rival, rivalId: '', motivo: '', gana, marca: `${r.gf}-${r.gc}`, nota: notaDe(p, gana), goles: p.goles, pases: p.pases, grande: true, frase: `${gana ? 'Habéis ganado' : 'Habéis perdido'} contra ${p.rival} (${r.gf}-${r.gc}${r.gana === null ? ', en el desempate' : ''}).`, jugadas: p.hechas }];
+      avanzar(ctx, { gf: r.gf, gc: r.gc, gana });
     },
   },
 };

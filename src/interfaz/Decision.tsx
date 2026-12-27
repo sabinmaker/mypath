@@ -9,6 +9,7 @@ import { Estampa } from './Estampa';
 import { dibujoDeOpcion } from './estampas/tablas';
 import { Medidor, palabra } from './Medidor';
 import { Categoria } from './Momento';
+import { CuadroPartido, partidoEnMarcha, Pista } from './Partido';
 import { FILAS } from '../datos/vista';
 import { borroso } from '../sistemas/vista';
 import { medidasDecision, temaDecision, tituloDecision } from './temas';
@@ -20,20 +21,32 @@ const DONDE: Record<Momento, string> = {
   estudio: 'Ha surgido por tu afición.', naturaleza: 'Ha surgido al aire libre.', casa: 'Ha surgido en casa.', solidario: 'Ha surgido mientras ayudabas.', juego: 'Ha surgido en plena partida.', descanso: 'Ha surgido mientras descansabas.', mascota: 'Ha surgido en pleno paseo.', redes: 'Ha surgido mientras publicabas.', compras: 'Ha surgido mientras comprabas.',
 };
 
+const ABRIR = 'mypath:decidir';
+/** Vuelve a abrir lo que se dejó para luego. */
+export const abrirDecision = () => void window.dispatchEvent(new Event(ABRIR));
+
 /** Lo que hay que decidir, en un cuadro en el centro. Se puede dejar para luego y mirar lo que haga falta. `paso` es lo que acaba de contar la decisión anterior, si iban seguidas. */
 export function Decision({ mundo, espera, paso, alDecidir }: { mundo: Mundo; /** Antes hay otra cosa que ver. */ espera: boolean; paso: string | null; alDecidir: (opcionId: string) => void }) {
   const { pendiente } = mundo.datos.sucesos, caja = useRef<HTMLDialogElement>(null), titulo = useRef<HTMLHeadingElement>(null);
   const clave = pendiente ? `${mundo.anio}-${pendiente.sucesoId}-${pendiente.texto}` : null, [luego, setLuego] = useState<string | null>(null), abierta = !!pendiente && !espera && luego !== clave;
   useEffect(() => { const d = caja.current; if (!abierta || !d) return; if (!d.open) d.showModal(); return () => d.close(); }, [abierta]);
+  useEffect(() => { const abre = () => setLuego(null); window.addEventListener(ABRIR, abre); return () => window.removeEventListener(ABRIR, abre); }, []);
   // En cada paso se empieza a leer por el título, y ninguna respuesta queda pulsada sin querer.
   useEffect(() => { if (abierta) { caja.current?.scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); } }, [clave, abierta]);
   if (!pendiente) return null;
   if (!abierta) return espera ? null : <section className="por-decidir"><p><strong>{tituloDecision(pendiente)}</strong>Queda por decidir. Hasta entonces no se puede pasar de año.</p><button className="boton principal" onClick={() => setLuego(null)}>Decidir ahora</button></section>;
   const letra = pendiente.origen === 'vista' ? /^letra:(\d):(.)$/.exec(pendiente.sucesoId) : null;
-  const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente), dejar = () => setLuego(clave);
+  const lugar = lugarDeDecision(mundo, pendiente), medidas = medidasDecision(mundo, pendiente), dejar = () => setLuego(clave), partido = partidoEnMarcha(mundo);
+  if (partido) return (
+    <dialog ref={caja} className="cuadro decidir en-juego" aria-labelledby="pregunta" aria-describedby="suceso" onCancel={(e) => { e.preventDefault(); dejar(); }}>
+      <CuadroPartido mundo={mundo} partido={partido} titulo={titulo} texto={pendiente.texto} alDecidir={alDecidir} />
+      <div className="al-pie"><button className="boton suave" onClick={() => alDecidir('solo')}>Que se juegue solo</button><button className="boton suave" onClick={dejar}>Seguir luego</button></div>
+    </dialog>
+  );
   return (
     <dialog ref={caja} className="cuadro decidir" aria-labelledby="pregunta" aria-describedby="suceso" onCancel={(e) => { e.preventDefault(); dejar(); }}>
       {letra ? <div className="cartel"><b style={{ fontSize: FILAS[Number(letra[1])]!, filter: `blur(${borroso(mundo, Number(letra[1]))}em)` }} role="img" aria-label={`Una letra del cartel, en la fila ${Number(letra[1]) + 1}`}>{letra[2]}</b></div>
+        : pendiente.sucesoId.startsWith('cancha-') && mundo.datos.atleta.deporte ? <Pista mundo={mundo} deporte={mundo.datos.atleta.deporte} final={null} />
         : <Lugar key={lugar} lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />}
       <section className="cuenta decision" key={clave}>
       <Categoria tema={temaDecision(mundo, pendiente)} />

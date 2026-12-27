@@ -1,6 +1,6 @@
 /** Escudos y equipaciones, dibujados aquí con los colores y el estilo de cada club. No reproducen los oficiales. */
 import { useId } from 'react';
-import { estiloDe, type Campo, type Emblema, type Estilo, type Forma, type Patron } from '../datos/deportes/estilos';
+import { estiloDe, type Campo, type Emblema, type Forma, type Patron } from '../datos/deportes/estilos';
 
 export interface VistaClub { id: string; nombre: string; colores: [string, string]; deporte?: string }
 const TINTA = '#17212e';
@@ -33,65 +33,72 @@ const EMBLEMAS: Record<Emblema, string> = {
   cruz: 'M9 0h6v9h9v6h-9v9H9v-9H0V9h9z', pico: 'M2 3c8-4 16 0 17 6l5 3-6 1c-1 6-5 9-10 11 1-4 0-6-3-8 3 0 5-1 6-3-5 0-8-4-9-10z', luna: 'M15 1a11.500 11.500 0 1 0 8 15A10 10 0 0 1 15 1z',
 };
 
-/** El de tamaño pequeño, para las tablas, deja fuera las letras. */
+/** Con relieve y borde de metal. El de tamaño pequeño, para las tablas, deja fuera las letras. */
 export function Escudo({ club, grande }: { club: VistaClub; grande?: boolean }) {
   const id = useId(), e = estiloDe(club), forma = FORMAS[e.forma], jefe = e.campo === 'jefe', fondo = e.cuerpo, otro = e.segundo;
-  const borde = queSeVea(fondo, e.detalle, otro), disco = e.campo === 'liso' ? fondo : claridad(fondo) < claridad(otro) ? fondo : otro, signo = queSeVea(disco, otro, e.detalle, fondo), cinta = queSeVea(disco, e.detalle, otro, fondo);
+  const disco = e.campo === 'liso' ? fondo : claridad(fondo) < claridad(otro) ? fondo : otro, signo = queSeVea(disco, otro, e.detalle, fondo), cinta = queSeVea(disco, e.detalle, otro, fondo);
   return (
     <svg className={`escudo ${grande ? 'grande' : ''}`} viewBox="-2 -1 84 98" aria-hidden>
-      <clipPath id={id}><path d={forma} /></clipPath>
-      <g clipPath={`url(#${id})`}>
-        <path d="M0 0h80v96H0z" fill={fondo} />
-        <path d={CAMPOS[e.campo]} fill={otro} />
-        {grande && <path d="M40 0h40v96H40z" fill="#000" opacity=".07" />}
-        <path d={forma} fill="none" stroke={borde} strokeWidth={grande ? 9 : 11} />
+      <defs>
+        <clipPath id={id}><path d={forma} /></clipPath>
+        <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".38" /></linearGradient>
+        <linearGradient id={`${id}o`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7e6a8" /><stop offset=".5" stopColor="#b98a2e" /><stop offset="1" stopColor="#f1d98c" /></linearGradient>
+      </defs>
+      <path d={forma} fill={`url(#${id}o)`} stroke={`url(#${id}o)`} strokeWidth="3" strokeLinejoin="round" />
+      <g transform="translate(40 48) scale(.9) translate(-40 -48)">
+        <g clipPath={`url(#${id})`}>
+          <path d="M0 0h80v96H0z" fill={fondo} />
+          <path d={CAMPOS[e.campo]} fill={otro} stroke="#000" strokeOpacity=".25" strokeWidth="1" />
+          {grande && (jefe ? <text x="40" y="29" textAnchor="middle" fill={queSeVea(otro, fondo, e.detalle)}>{e.iniciales}</text> : <>
+            <path d="M0 15h80v20H0z" fill={cinta} stroke="#000" strokeOpacity=".3" /><text x="40" y="30.500" textAnchor="middle" fill={queSeVea(cinta, disco, fondo, otro)}>{e.iniciales}</text>
+            {e.campo !== 'liso' && <circle cx="40" cy="59" r="17.500" fill={disco} stroke={`url(#${id}o)`} strokeWidth="2.500" />}
+          </>)}
+          <path d={EMBLEMAS[e.emblema]} transform={grande ? 'translate(27.500 46.500) scale(1.040)' : 'translate(22 28) scale(1.500)'} fill={jefe && grande ? queSeVea(fondo, otro, e.detalle) : signo} stroke={grande ? '#000' : disco} strokeOpacity={grande ? 0.25 : 1} strokeWidth={grande ? 0.8 : e.campo === 'liso' ? 0 : 3.6} paintOrder="stroke" fillRule="evenodd" />
+          <path d="M0 0h80v96H0z" fill={`url(#${id}l)`} />
+        </g>
+        <path d={forma} fill="none" stroke="#000" strokeOpacity=".42" strokeWidth={grande ? 1.4 : 2.4} strokeLinejoin="round" />
       </g>
-      <path d={forma} fill="none" stroke={TINTA} strokeWidth={grande ? 2.6 : 4} strokeLinejoin="round" />
-      {grande ? (
-        <>
-          {!jefe && e.campo !== 'liso' && <circle cx="40" cy="57" r="17.500" fill={disco} stroke={borde} strokeWidth="2.500" />}
-          <path d={EMBLEMAS[e.emblema]} transform="translate(27.500 44.500) scale(1.040)" fill={jefe ? queSeVea(fondo, otro, e.detalle) : signo} fillRule="evenodd" />
-          {jefe ? <text x="40" y="28" textAnchor="middle" fill={queSeVea(otro, fondo, e.detalle)}>{e.iniciales}</text> : (
-            <><path d="M14 17h52v18H14z" fill={cinta} stroke={TINTA} strokeWidth="1.600" /><text x="40" y="31.500" textAnchor="middle" fill={queSeVea(cinta, disco, fondo, otro)}>{e.iniciales}</text></>
-          )}
-        </>
-      ) : <path d={EMBLEMAS[e.emblema]} transform="translate(23 29) scale(1.450)" fill={signo} stroke={disco} strokeWidth={e.campo === 'liso' ? 0 : 4} paintOrder="stroke" fillRule="evenodd" />}
     </svg>
   );
 }
 
-// ───────── Equipación ─────────
-const MANGA = 'M58 12 102 12 124 20 152 52 134 74 120 62V148Q80 156 40 148V62L26 74 8 52 36 20z';
-const CORTA = MANGA.replace('M58 12 102 12', 'M58 12C66 25 94 25 102 12L'), TIRANTES = 'M54 10C56 44 104 44 106 10L118 12C116 40 122 54 132 62L130 152Q80 160 30 152L28 62C38 54 44 40 42 12z';
-const MANGAS = 'M36 20 8 52 26 74 40 62V50L47 16zM124 20 152 52 134 74 120 62V50L113 16z';
+// ───────── Camiseta ─────────
+const CORTA = 'M78 14C90 28 130 28 142 14L172 25Q190 44 210 84L176 102L165 84Q163 150 168 204Q110 214 52 204Q57 150 55 84L44 102L10 84Q30 44 48 25Z';
+const TIRANTES = 'M74 12C78 64 142 64 146 12L166 16C162 54 170 78 188 90L182 206Q110 216 38 206L32 90C50 78 58 54 54 16Z';
+const MANGAS = 'M165 0h60v110l-49-8-11-18zM0 0h55v84l-11 18-44 8z';
+const veces = (n: number, d: (i: number) => string) => Array.from({ length: n }, (_, i) => d(i)).join('');
 const DIBUJO: Record<Patron, string> = {
-  liso: '', rayas: 'M17 0h14v160H17zM45 0h14v160H45zM73 0h14v160H73zM101 0h14v160h-14zM129 0h14v160h-14z', finas: Array.from({ length: 12 }, (_, i) => `M${13 + i * 12} 0h2v160h-2z`).join(''), aros: 'M0 30h160v17H0zM0 64h160v17H0zM0 98h160v17H0zM0 132h160v17H0z',
-  franja: 'M0 66h160v30H0z', banda: 'M30 0h34l76 160h-36z', mitades: 'M80 0h80v160H80z', diagonal: 'M0 0l160 160H0z', cuartos: 'M80 0h80v80H80zM0 80h80v80H0z', mangas: MANGAS, faja: 'M62 0h36v160H62z', cruz: 'M72 0h16v160H72zM0 62h160v16H0z', pico: 'M20 36 80 82l60-46v24L80 106 20 60z', lado: 'M0 40h42v120H30zM160 40h-42v120h12z',
+  liso: '', rayas: veces(6, (i) => `M${23 + i * 38} 0h19v220h-19z`), finas: veces(13, (i) => `M${17 + i * 15.5} 0h3v220h-3z`), aros: veces(5, (i) => `M0 ${42 + i * 44}h220v22H0z`),
+  franja: 'M0 92h220v42H0z', banda: 'M42 0h44l100 220h-46z', mitades: 'M110 0h110v220H110z', diagonal: 'M0 0l220 220H0z', cuartos: 'M110 0h110v112H110zM0 112h110v108H0z', mangas: MANGAS, faja: 'M84 0h52v220H84z', cruz: 'M100 0h20v220h-20zM0 86h220v20H0z', pico: 'M36 44 110 108l74-64v34l-74 64L36 78z', lado: 'M0 78h60q14 70-4 142H0zM220 78h-60q-14 70 4 142h56z',
 };
-const bandas = (e: Estilo) => (e.patron === 'faja' ? 'M56 0h6v160h-6zM98 0h6v160h-6z' : '');
 
-export function Equipacion({ club }: { club: VistaClub }) {
+/** La camiseta de un club, con su tela y sus pliegues. */
+export function Equipacion({ club, numero }: { club: VistaClub; numero?: number }) {
   const id = useId(), e = estiloDe(club), cancha = club.deporte === 'baloncesto' || club.deporte === 'voleibol', beisbol = club.deporte === 'beisbol', prenda = cancha ? TIRANTES : CORTA;
-  const enFranja = e.patron === 'franja', cartel = enFranja ? e.segundo : e.cuerpo, letra = queSeVea(e.cuerpo, e.detalle, e.segundo), linea = { stroke: TINTA, strokeWidth: 2.4, strokeLinejoin: 'round' as const, fill: 'none' };
-  const abajo = beisbol ? 'M168 56h56l10 140h-27l-11-92-11 92h-27z' : cancha ? 'M164 62h64l11 78h-37l-6-44-6 44h-37z' : 'M164 62h64l9 66h-35l-6-34-6 34h-35z', raya = queSeVea(e.pantalon, e.detalle, e.segundo, e.cuerpo), vuelta = queSeVea(e.medias, e.detalle, e.segundo, e.cuerpo);
+  // El número va sobre lo que haya en el pecho.
+  const pecho = e.patron === 'franja' || e.patron === 'faja' ? e.segundo : e.cuerpo, letra = queSeVea(pecho, e.detalle, e.segundo, e.cuerpo), dorsal = numero ?? (e.iniciales.charCodeAt(0) + (e.iniciales.charCodeAt(1) || 0)) % 23 + 1, clara = claridad(e.cuerpo) > 0.5;
   return (
-    <svg className="equipacion" viewBox="2 2 242 200" aria-hidden>
-      <clipPath id={`${id}c`}><path d={prenda} /></clipPath><clipPath id={`${id}p`}><path d={abajo} /></clipPath>
+    <svg className="equipacion" viewBox="4 6 212 204" aria-hidden>
+      <defs>
+        <clipPath id={`${id}c`}><path d={prenda} /></clipPath><filter id={`${id}b`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.600" /></filter>
+        <linearGradient id={`${id}t`} x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stopColor="#000" stopOpacity=".2" /><stop offset=".3" stopColor="#fff" stopOpacity={clara ? 0.35 : 0.14} /><stop offset=".62" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".3" /></linearGradient>
+      </defs>
+      <path d={prenda} fill={e.cuerpo} />
       <g clipPath={`url(#${id}c)`}>
-        <path d="M0 0h160v164H0z" fill={e.cuerpo} />
-        <path d={cancha && enFranja ? 'M0 54h160v26H0z' : DIBUJO[e.patron]} fill={e.segundo} /><path d={bandas(e)} fill={e.detalle} />
-        <path d="M120 60v100h40V40zM44 100q10 24 2 60H30V90zM96 160q14-20 26-26v26z" fill="#000" opacity=".1" />
-        {cancha ? <path d="M54 8C56 44 104 44 106 8M42 10C44 40 38 54 28 62M118 10C116 40 122 54 132 62" fill="none" stroke={e.detalle} strokeWidth="9" /> : <path d="M58 10C66 25 94 25 102 10M7 50 27 76M153 50 133 76" fill="none" stroke={e.detalle} strokeWidth="9" />}
-        {beisbol && <path d="M80 20v136" stroke={queSeVea(e.cuerpo, e.detalle, e.segundo)} strokeWidth="3" strokeDasharray="3 13" />}
+        <path d="M0 0h220v220H0z" fill={e.cuerpo} /><path d={DIBUJO[e.patron]} fill={e.segundo} />
+        {e.patron === 'faja' && <path d="M76 0h8v220h-8zM136 0h8v220h-8z" fill={e.detalle} />}
+        {cancha ? <path d="M74 8C78 64 142 64 146 8M54 12C58 54 50 78 30 92M166 12C162 54 170 78 190 92" fill="none" stroke={e.detalle} strokeWidth="13" /> : <><path d="M172 25Q160 50 165 90M48 25Q60 50 55 90" stroke={e.detalle} strokeWidth="4" fill="none" /><path d="M8 80L46 100M212 80L174 100" stroke={e.detalle} strokeWidth="11" /></>}
+        <path d="M50 199Q110 209 170 199" stroke={e.detalle} strokeWidth="6" fill="none" />
+        {beisbol && <path d="M110 26v186" stroke={letra} strokeWidth="4" strokeDasharray="4 18" />}
+        <path d="M0 0h220v220H0z" fill={`url(#${id}t)`} />
+        <g filter={`url(#${id}b)`} fill="none" stroke="#1b2230" strokeOpacity={clara ? 0.36 : 0.5}><path d="M62 92Q84 120 70 200M158 92Q138 126 152 200" strokeWidth="7" /><path d="M96 60Q104 130 92 206M126 70Q118 140 130 206" strokeWidth="4" />{!cancha && <path d="M58 88Q80 80 88 60M162 88Q142 80 134 60" strokeWidth="5" />}</g>
+        <g filter={`url(#${id}b)`} stroke="#fff" strokeOpacity={clara ? 0.7 : 0.26} fill="none"><path d="M80 96Q94 140 82 200M144 100Q132 140 142 200M24 62Q34 52 42 38" strokeWidth="4" /></g>
       </g>
-      {cancha ? <g fill={letra} stroke={e.cuerpo} strokeWidth="5" paintOrder="stroke" textAnchor="middle"><text x="80" y="74" fontSize="19" fill={queSeVea(cartel, e.detalle, e.cuerpo)} stroke={cartel}>{e.iniciales}</text><text x="80" y="124" fontSize="46">{(e.iniciales.charCodeAt(0) + e.iniciales.charCodeAt(1)) % 23 + 1}</text></g> : (
-        <svg x="96" y="42" width="17" height="20" viewBox="-2 -1 84 98"><path d={FORMAS[e.forma]} fill={queSeVea(e.cuerpo, e.detalle, e.segundo)} stroke={TINTA} strokeWidth="6" /><path d={EMBLEMAS[e.emblema]} transform="translate(20 26) scale(1.700)" fill={e.cuerpo} fillRule="evenodd" /></svg>
-      )}
-      <path d={prenda} {...linea} />
-      {!cancha && <path d="M40 62 42 46M120 62 118 46" {...linea} strokeWidth={1.6} />}
-      <g clipPath={`url(#${id}p)`}><path d="M150 50h100v150H150z" fill={e.pantalon} /><path d="M150 50h100v14H150z" fill="#000" opacity=".12" /><path d={beisbol ? 'M170 56 160 196M222 56l10 140' : 'M166 62l-10 78M226 62l10 78'} stroke={raya} strokeWidth="7" /></g>
-      <path d={abajo} {...linea} />
-      {!beisbol && !cancha && [168, 202].map((x) => <g key={x} transform={`translate(${x} 138)`}><path d="M0 0h18v32c0 6 8 8 10 14v8H4C-1 50 0 40 0 34z" fill={e.medias} /><path d="M0 0h18v9H0z" fill={vuelta} /><path d="M0 0h18v32c0 6 8 8 10 14v8H4C-1 50 0 40 0 34z" {...linea} /></g>)}
+      {!cancha && <><path d="M78 14C90 32 130 32 142 14" fill="none" stroke={e.detalle} strokeWidth="7" /><path d="M80 12Q110 24 140 12Q110 5 80 12" fill="#000" opacity=".45" />
+        <svg x="130" y="52" width="22" height="26" viewBox="-2 -1 84 98"><path d={FORMAS[e.forma]} fill={queSeVea(e.cuerpo, e.detalle, e.segundo)} stroke="#0006" strokeWidth="5" /><path d={EMBLEMAS[e.emblema]} transform="translate(20 26) scale(1.700)" fill={e.cuerpo} fillRule="evenodd" /></svg></>}
+      {cancha && <text x="110" y="100" textAnchor="middle" fontSize="24" fill={letra} stroke={pecho} strokeWidth="4" paintOrder="stroke">{e.iniciales}</text>}
+      <text x="110" y={cancha ? 160 : 148} textAnchor="middle" fontSize="56" fill={letra} stroke={pecho} strokeWidth="5" paintOrder="stroke">{dorsal}</text>
+      <path d={prenda} fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="1.400" strokeLinejoin="round" />
     </svg>
   );
 }
