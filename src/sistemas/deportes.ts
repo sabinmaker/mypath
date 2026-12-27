@@ -198,6 +198,9 @@ export function asegurarLigas(mundo: Mundo, deporte: DeporteId, paisId: string) 
     for (const c of l.equipos) delete d.clubes[c];
     delete d.ligas[l.id];
   }
+  // Una oferta de un club que ya no se sigue no se puede contestar.
+  const at = mundo.datos.atleta;
+  if (at?.ofertas.some((o) => o.clubId && !d.clubes[o.clubId])) at.ofertas = at.ofertas.filter((o) => !o.clubId || d.clubes[o.clubId]);
 }
 export const tuClub = (mundo: Mundo): string | null => { const e = mundo.datos.atleta?.equipo; return e && (e.tipo === 'pro' || e.tipo === 'amateur') ? e.clubId : null; };
 export const ligaDeClub = (mundo: Mundo, clubId: string | null): Liga | undefined => (clubId ? Object.values(datos(mundo).ligas).find((l) => l.equipos.includes(clubId)) : undefined);
