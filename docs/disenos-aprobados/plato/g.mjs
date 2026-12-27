@@ -1,0 +1,7 @@
+import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire('C:/Users/tghht/juego bitlife/package.json')('playwright'),D=import.meta.dirname,C=D+'/../cuadro';
+const base={raices:{},genes:{pelo:['negro','negro'],ojos:['marronOscuro','marronOscuro']},ojos:'marronOscuro',rizo:0,barba:'afeitado',ceja:10,pecas:0,gafas:0,calvicie:0,gracia:80,peso:-10};
+const r=(a)=>Array(30).fill(0).map((_,i)=>a[i%6]);
+const yo={...base,altura:180,origen:[70,10,20],piel:40,pelo:'negro',peinado:'corto',rasgos:r([12,-20,18,25,-10,30]),semilla:12,estilo:'informal'},pr={...base,altura:170,origen:[100,0,0],piel:16,pelo:'castano',ojos:'verde',peinado:'largaAtras',rasgos:r([-10,12,8,-20,15,-5]),semilla:41,estilo:'elegante'},ma={...base,altura:166,origen:[70,10,20],piel:42,pelo:'castano',peinado:'cola',rasgos:r([-14,15,-8,20,5,-20]),semilla:33,estilo:'informal'};
+const G={yo:[yo,'hombre',28,null],yob:[yo,'hombre',28,'bien'],yos:[yo,'hombre',28,'triste'],pre:[pr,'mujer',45,'bien'],prs:[pr,'mujer',45,'sorpresa'],madre:[ma,'mujer',58,'bien']};
+const b=await chromium.launch({channel:'chrome'}),p=await b.newPage();await p.addScriptTag({path:C+'/sal/x.js'});for(const[n,a]of Object.entries(G))fs.writeFileSync(`${D}/${n}.png`,Buffer.from((await p.evaluate(a=>window.pinta(...a),a)).split(',')[1],'base64'));
+fs.writeFileSync('v.html','<body style="margin:0;background:#345">'+Object.keys(G).map(n=>`<img src="${n}.png" width=230>`).join(''));await b.close();

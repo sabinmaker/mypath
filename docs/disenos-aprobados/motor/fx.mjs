@@ -1,0 +1,1 @@
+import fs from 'fs'; let s=fs.readFileSync('v.mjs','utf8');const a="V${y+18}H${x0-16}Z`,g,'filter=\"url(#v1)\" opacity=\".85\"')"; if(!s.includes(a))throw 1; s=s.replace(a,"Q${x1-20} ${y+15} ${(x0+x1)/2} ${y+16}T${x0-16} ${y}Z`,g,'filter=\"url(#v3)\" opacity=\".55\"')"); fs.writeFileSync('v.mjs',s);

@@ -1,0 +1,2 @@
+import fs from 'fs';import {R,una,DEF} from './h.mjs';
+const h=`<body style="margin:0;background:#c9d9e2;display:grid;grid-template-columns:repeat(3,560px);gap:10px"><svg width=0 height=0 style="position:absolute">${DEF}</svg><style>svg{display:block;width:100%}</style>${Object.keys(R).map(n=>una(n,{salon:4.4,cocina:3.1,dormitorio:3.7,ninos:3.7,despacho:3.2,garaje:3.7}[n]||3.2)).join('')}`;fs.writeFileSync('t.html',h);console.log((h.match(/NaN|undefined/g)||[]).length)

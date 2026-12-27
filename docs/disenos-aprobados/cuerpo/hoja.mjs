@@ -1,0 +1,2 @@
+import fs from 'fs'; const d=import.meta.dirname,[,,f,c='7',w='1540',...a]=process.argv; const l=fs.readdirSync(d+'/out').filter(x=>x.endsWith('.png')&&(!a.length||a.some(q=>x.startsWith(q))));
+fs.writeFileSync(`${d}/${f}.html`,`<meta charset=utf8><body style="margin:10px;width:${w-20}px;background:#fff;font:600 12px 'Segoe UI'"><div style="display:grid;grid-template-columns:repeat(${c},1fr);gap:6px;text-align:center">${l.map(x=>`<div><img src="out/${x}?${Date.now()}" style="width:100%"><br>${x.slice(0,-4)}</div>`).join('')}</div>`);

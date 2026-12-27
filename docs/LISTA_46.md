@@ -1,0 +1,69 @@
+# Los 46 puntos acordados
+
+Lista cerrada con el usuario antes de «empieza a trabajar». Los dibujos aprobados están en `docs/disenos-aprobados`.
+Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
+
+## Normas que valen para todos
+- Todo en español llano. Nada de botones sin función. Cada cosa en un solo sitio (excepción pedida: boda y divorcio).
+- Interacciones con personas, mascotas, redes y médico: sin energía.
+- Escudos, marcas, partidos y personas: siempre inventados.
+- Sin contenido sexual explícito, sin violencia gráfica, sin tácticas de combate, sin cómo se hace un delito ni nombres de sustancias.
+- Dibujos: nada infantil ni «figuras básicas»; personajes y motos pequeños dentro de la escena. Las caras de los personajes no se cambian.
+- No enseñar el dinero de los demás (solo barra), ni qué tema es tendencia, ni los cambios al envejecer un año.
+
+## Versión 1: fallos y vida diaria
+- [ ] 1. Casados: «esposa» o «marido» en vez de «mujer» u «hombre» en la ficha y descripción de tu pareja.
+- [ ] 2. Publicar la 0.52.0 (redes, promociones, cuadro al publicar) y actualizar el programa.
+- [ ] 5. Permisos al mudarse: quitar «Permiso por ahorros»; dejar solo «Por tu cuenta».
+- [ ] 6. Características de los hijos visibles desde que nacen.
+- [ ] 10. Regalo: dar algo que ya tienes o comprar uno de una lista con precio (rosas, cómic, disco…). Cuentan los gustos de la persona.
+- [ ] 11. Famoso en una red: la cuenta nueva en otra empieza con bastantes seguidores. Los atributos cuentan según el contenido (humor, inteligencia, físico…).
+- [ ] 12. Insignia de verificado junto al icono de cada red. La monetización se solicita y pueden decir que no (requisitos a la vista). Los requisitos de verificación no se enseñan: si no llegas, «Ups, no se puede verificar tu cuenta».
+- [ ] 16. Patio: al entrar en un grupo, cuadro con su nombre y las caras; después «Tu grupo» en grande con su gente.
+- [ ] 27. Aficiones: fuera el máximo y «Puedes llegar a X» (también en Tú/Carácter); solo una pista («Se te da muy bien», «Te cuesta») y, al llegar, «Llevas tiempo sin mejorar». Subir de nivel sirve para algo (pintura: primer cuadro, exposición, vender obra, dar clases…).
+- [ ] 28. Ofertas de trabajo: probabilidad realista (falta 1 año, «Difícil»; 2 o más, «Muy difícil», salvo contacto). Buscar en un sector mantiene lo que había y añade 2 o 3 nuevas marcadas «Nueva». «Encajas» arriba y «Te falta algo» debajo diciendo qué; tarjeta que se abre; filtros de sector, sueldo y jornada. «Buscar un trabajo concreto»: escribir o elegir; puede no haber según trabajo, ciudad y paro (repetir al año siguiente); si hay, 1 a 4 con empresa, sueldo, horario, posibilidades y por qué, con botón para estudiar el título que falte. Rechazo en cuadro con el motivo real. Extras: aviso si al año siguiente sale una oferta de ese trabajo; dejar el currículum.
+- [ ] 35. Entrevistas: fuera «¿Cómo quieres afrontarla?»; directo a las preguntas. Cuentan respuestas, experiencia y estudios. «Cuánto te esfuerzas» del trabajo se queda.
+- [ ] 36. Estudiar y trabajar: con estudios presenciales solo media jornada o verano; la completa sale bloqueada con «No puedes: estás estudiando». Con las dos cosas en conflicto, cuadro: pedir media jornada (pueden negarse), dejar el trabajo, dejar los estudios o seguir como estás. Estrés propio y mayor «Estudias y trabajas a la vez», menos energía, peores notas, más riesgo. Oposiciones sí con jornada completa, con más estrés. Sin estudio a distancia ni de noche.
+- [ ] 37. Citas siempre visibles, también con pareja o casado; decir o no que tienes pareja; si sigue, es una aventura; puede enterarse, salvo relación abierta.
+- [ ] 40. Botón «Darle dinero» junto a «Pedirle dinero», también con los planes del año agotados.
+- [ ] 41. Hospital: la salud sale de «Tú» y se abre en el hospital, con pestañas Salud y Fertilidad (ver 39). El aviso de «Este año» lleva allí.
+- [ ] 42. Quitar el edificio «Redes» y volver a la pestaña «Redes sociales» junto a «Qué hacer».
+- [ ] 43. Ayuntamiento en el hueco de Redes: nacionalidad y permisos, carnets, cambio de nombre o apellidos, testamento, boda civil y divorcio. Se mueven de donde estaban. «Mudarte» y elegir permiso se quedan en «Lugar». Boda y divorcio en los dos sitios (ayuntamiento y ficha de tu pareja). Se puede comprar coche, barco o avión sin carnet (con aviso), pero no usarlo; botón en su ficha; pagan seguro igual; sin que lo conduzca la pareja. En la tienda, botón «Sacarte el carnet» que lleva al examen. En Dinero → Herencia, solo lo heredado y lo que dejarías.
+- [ ] 23. Nacionalidad en el ayuntamiento: todos los países y lo que falta en cada uno, vivas donde vivas. Vías: años, matrimonio, padres o abuelos, gran inversión donde se permita. Espera y respuesta; algunos obligan a renunciar a la otra. Examen de 3 preguntas fáciles, ninguna de idioma, se aprueba con 2; si fallas, al año siguiente. Quitar el requisito de idioma.
+- [ ] 44. Alquilar tus casas: tú eliges el precio dentro de un rango (metros, tipo, zona, ciudad, país, estado, mejoras). Barra con mínimo, máximo y habitual; ves lo que cobrarías al año y lo fácil que es (Muy fácil, Normal, Difícil). Barato: se alquila enseguida y se quedan años. Caro: meses vacía y se van antes. Se cambia cada año (si sube mucho, puede irse). El rango sigue al mercado; aviso si cobras poco; con ley de alquiler, el máximo baja y se explica.
+
+## Versión 2: diseños
+- [ ] 3. Los 196 dibujos de animales (`plano/`).
+- [ ] 4. Al COMPRAR mascota (no al adoptar): pantalla con todas las razas; al pulsar una, unos 5 ejemplares con edad, sexo, descripción, salud, felicidad, inteligencia y locura.
+- [ ] 9. Todos los cuadros de acontecimiento: diseño 1 «Escena de verdad» (personajes, sitio realista desenfocado, categoría en color, texto a la izquierda, filas de datos, botón ancho) y diseño 3 «El recuerdo» (objeto protagonista grande y caras en círculos) cuando haya un objeto importante. El nacimiento conserva su foto.
+- [ ] 13. Tiendas: comprar repetido, muchos más productos con precios variados y artículos distintos cada año.
+- [ ] 14. Tus casas: cada una en su cuadrito con la casa entera; ficha con vivir, alquilar, vender, arreglos (de pintar a renovación completa al 100 %) y mejoras (cocina, baños, piscina, jardín, garaje, placas solares…) que suben su valor; las exteriores se ven.
+- [ ] 15. Rediseño de todas las imágenes: vehículos, joyas, lujo, instrumentos, coleccionables, regalos, inversiones, edificios, actividades, viajes, trabajos, estudios, redes, subastas. No las caras ni los iconos de botones.
+- [ ] 17. Fondos por situación: salón, oficina, aeropuerto, celda, consulta, restaurante, playa (hechos), colegio, juzgado, boda, estadio, casa…
+- [ ] 18. Decisiones que surgen, en cuadro en el centro. Muerte de una mascota en cuadro, con cuánto baja la felicidad y su dibujo.
+- [ ] 19. Pedir matrimonio: cada anillo con su dibujo.
+- [ ] 20. Toda decisión, acción o interacción en su cuadro, con fondo, objeto y lo que cambia; sigue quedando en «Este año». Varias cosas de una acción, en un cuadro. Ajustes pequeños, sin cuadro.
+- [ ] 30. Viajes: fondo propio para las ciudades más conocidas; el resto, paisajes según país, clima y época.
+- [ ] 46. Tu casa por dentro (`hogar/`): habitaciones realistas según la casa; acciones en cada una (salón: película, invitar, fiesta, sofá; cocina: cocinar; dormitorio: descansar, pareja; niños: jugar, deberes; jardín: barbacoa, huerto); decorar con estilos; muebles de varias calidades que se gastan; habitación libre (gimnasio, música, invitados, despacho, biblioteca, bebé); quién vive contigo; comodidad, decoración y espacio que influyen en felicidad y estrés; sucesos de casa. De alquiler, las obras las acepta el dueño; con tus padres, solo tu cuarto. Con gente o mascotas no gasta energía; entrenar sí.
+
+## Versión 3: familia
+- [ ] 7. Nacimiento: cuadro con «Su primera foto»; escribes el nombre (u «Otro al azar») y eliges apellidos (lo habitual del país entre paréntesis). La pareja puede no estar de acuerdo: insistir, ceder o los dos. De mayor, el hijo puede cambiárselo.
+- [ ] 8. Apellidos al casarse: cada uno el suyo, uno toma el del otro, o los dos; lo habitual entre paréntesis. La pareja opina. Al divorciarse, recuperarlo o quedárselo. Sin reacción de suegros ni efecto en la fama.
+- [ ] 39. Fertilidad en todos los personajes; cuenta la de los dos, edad y salud. Oculta hasta una prueba médica VOLUNTARIA (18+). Con protección, sin ella e ir a por un bebé: hasta 3 veces al año cada una, repartiendo la probabilidad.
+- [ ] 41b. Pestaña Fertilidad: prueba, mejorarla, anticonceptivo de larga duración, reproducción asistida, donante, congelar óvulos o esperma, operarse. NO el embarazo ni gestación subrogada.
+
+## Versión 4: deportes
+- [ ] 29. Ficha del equipo (escudo, estadio, colores, entrenador, títulos, plantilla con caras y nivel) y «Pedir el traspaso»: cuentan tu nivel, el del equipo y tu puesto (con dos mejores que tú, no); con contrato, tu club también acepta.
+- [ ] 31. Trofeos: escudos y camisetas nuevos; cuadro según el final (campeón, segundo, ascenso, descenso, fin de temporada).
+- [ ] 32. Al menos 25 acontecimientos por deporte, sin repetirse hasta varios años, en cuadro con su cancha.
+- [ ] 33. Nueva estructura (`deporte/`): cabecera; Tu temporada, Entrenar, Tu club (o Tu equipo), El mundo; abajo, discretos, otros trabajos, donde has trabajado y retirarte.
+- [ ] 34. Un juego por deporte: tres partidos importantes al año, más finales y selección; «Que se juegue solo». 4 o 5 jugadas con opciones, la habilidad que cuenta y lo fácil que es. Personajes pequeños. Motos aprobadas (`motos/`).
+
+## Versión 5: lo grande
+- [ ] 21. Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.
+- [ ] 22. Carnet: más de 150 preguntas, algunas con dibujo, sin repetir las del último examen; más de barco y avión. Práctico nuevo (`practico/`).
+- [ ] 24. Ejército: tareas por especialidad, unas 20 misiones, mando con nombres y caras; guerra con juego tipo buscaminas; heridas, secuelas, muerte, medallas; negarse tiene consecuencias. Sin escenas sangrientas.
+- [ ] 25. Astronauta e inteligencia: unas 12 misiones cada uno, algunas encadenadas.
+- [ ] 26. Política por etapas: partido, candidatura, campaña, noche electoral con pactos, gobernar.
+- [ ] 38. Concursos: casting de pago (30 a 150 €). «Fuego lento» y «La casa de al lado» con unas 40 pruebas y rivales con cara. «La última respuesta» (`plato/`): 10 preguntas (300, 800, 1.500, 3.000 seguro, 5.000, 8.000, 14.000 seguro, 24.000, 40.000, 60.000), más de 300 preguntas, tema, «¿Es tu última respuesta?», tres ayudas (dos fuera, público, llamar a alguien de tu vida) y plantarse.
+- [ ] 45. Realeza dentro de «Trabajo»: cabecera con palacio, título, escudo y popularidad; Tu agenda, Reinar, La Casa, Tu familia; unos 25 actos y 40 situaciones; coronación, bodas y abdicación en cuadro. Gala benéfica (`gala/`) en Planes para todos desde los 18: invitación o 350 €, 3 momentos, finales distintos, ropa de gala. Los de la realeza organizan la suya.

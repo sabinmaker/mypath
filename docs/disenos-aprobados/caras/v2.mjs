@@ -1,0 +1,3 @@
+import {hoja} from './hoja.mjs'; import {PERROS,can} from './perros.mjs'; import * as o from './otros.mjs';
+const l=(t,f)=>Object.entries(t).map(([n,x])=>[n,f(x)]); const d=import.meta.dirname;
+hoja(d+'/v2.html',[['Perros a revisar',['Caniche','Shih tzu','Yorkshire','Bichón maltés','Perro de agua','Schnauzer','Samoyedo','Chow chow','Pomerania','Labrador'].map(n=>[n,can(PERROS[n])])],['Gatos',l(o.GATOS,o.gato)],['Conejos',l(o.CONEJOS,o.conejo)],['Pequeños',[...l(o.HAMSTERS,o.hamster),...l(o.COBAYAS,o.cobaya),...l(o.CHINCHILLAS,o.chinchilla),...l(o.HURONES,o.huron)]],['Exóticos',[...l(o.ERIZOS,o.erizo),...l(o.PETAUROS,o.petauro),...l(o.CERDITOS,o.cerdito),['Fénec',o.fenec()],['Capibara',o.capibara()],['Lémur',o.lemur()],...l(o.CABALLOS,o.caballo)]]]);

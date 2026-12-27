@@ -1,0 +1,3 @@
+import { build } from 'file:///C:/Users/tghht/juego%20bitlife/node_modules/vite/dist/node/index.js';
+await build({ logLevel:'error', configFile:false, root:'C:/Users/tghht/juego bitlife', build:{ outDir: import.meta.dirname+'/lib', emptyOutDir:false, minify:false, lib:{ entry:['src/datos/mascotas.ts','src/interfaz/escenas/mascotas.ts','src/interfaz/escenas/formas.ts'].map(x=>'C:/Users/tghht/juego bitlife/'+x)[0], formats:['es'], fileName:'datos' } } });
+await build({ logLevel:'error', configFile:false, root:'C:/Users/tghht/juego bitlife', build:{ outDir: import.meta.dirname+'/lib', emptyOutDir:false, minify:false, lib:{ entry:'C:/Users/tghht/juego bitlife/src/interfaz/escenas/mascotas.ts', formats:['es'], fileName:'dib' } } });

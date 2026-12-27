@@ -1,0 +1,2 @@
+import fs from 'fs'; import {DEFS} from './base.mjs';
+export const hoja=(f,g,{w=1500,t=130,fondo='#fff'}={})=>fs.writeFileSync(f,`<meta charset=utf8><body style="margin:14px;width:${w}px;background:${fondo};font:600 12px 'Segoe UI';color:#1f3550">${DEFS}<style>.g{display:flex;flex-wrap:wrap;gap:8px 6px}.g div{width:${t+14}px;text-align:center}svg{overflow:visible}h2{font-size:22px;margin:16px 0 6px}</style>${g.map(([n,l])=>`<h2>${n}</h2><div class=g>${l.map(([m,s])=>`<div><svg viewBox="0 0 120 120" width=${t}>${s}</svg><br>${m}</div>`).join('')}</div>`).join('')}`);
