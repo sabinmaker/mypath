@@ -70,13 +70,13 @@ export const Jugadas = ({ lista }: { lista: JugadaHecha[] }) => <ol className="j
 /** El cuadro entero de una jugada: se elige una de tres cosas. */
 export function CuadroPartido({ mundo, partido: p, titulo, texto, alDecidir }: { mundo: Mundo; partido: Partido; titulo: React.RefObject<HTMLHeadingElement | null>; texto: string; alDecidir: (id: string) => void }) {
   const { pendiente } = mundo.datos.sucesos, antes = pendiente!.sucesoId === 'antes', ultima = p.hechas.at(-1), [tu, otro] = bandos(mundo, p), motor = conRuedas(p.deporte), carrera = p.cuenta === 'puesto';
-  const hueco = carrera && p.yo > 1 && p.campo ? Math.max(0.1, (p.campo[p.yo - 2]! - p.tuyo - p.aire - p.ventaja) * 0.12) : 0, final: Final = ultima ? (ultima.bien ? 'bien' : 'mal') : null;
+  const hueco = carrera && p.yo > 1 && p.campo ? Math.max(0.1, (p.campo[p.yo - 2]! - p.tuyo - p.aire - p.ventaja) * 0.4) : 0, final: Final = ultima ? (ultima.bien ? 'bien' : 'mal') : null;
   const cartas = antes ? pendiente!.opciones.filter((o) => o.id !== 'solo').map((o) => ({ id: o.id, texto: o.texto, detalle: o.detalle, pie: '', facil: '' })) : opcionesPartido(mundo, p).map((o) => ({ id: o.id, texto: o.texto, detalle: o.repetida ? `${o.detalle} Ya lo has hecho: se lo esperan.` : o.detalle, pie: `${o.habilidad}: ${o.nivel}`, facil: o.facil as string }));
   return (
     <>
       <Pista mundo={mundo} deporte={p.deporte} final={final} puesto={p.yo}>
         {carrera ? <dl className="marcador carrera"><div><dt>Puesto</dt><dd>{p.yo}.º</dd></div><div><dt>{antes ? 'Falta' : 'Vas por'}</dt><dd>{antes ? p.pasos[0] : p.pasos[p.paso]}</dd></div>{motor && hueco > 0 && <div><dt>Al de delante</dt><dd>{hueco.toFixed(1).replace('.', ',')} s</dd></div>}</dl>
-          : <div className="marcador"><span>{tu.club && <Escudo club={tu.club} />}{tu.nombre}</span><b>{p.yo} - {p.otro}</b><span>{otro.club && <Escudo club={otro.club} />}{otro.nombre}</span><small>{antes ? 'Aún no ha empezado' : `${p.pasos[p.paso]}${p.cuenta === 'marcador' ? '' : p.cuenta === 'sets' ? ', en sets' : ', en asaltos'}`}</small></div>}
+          : <div className="marcador"><span>{tu.club && <Escudo club={tu.club} />}{tu.nombre}</span><b>{p.yo} - {p.otro}</b><span>{otro.club && <Escudo club={otro.club} />}{otro.nombre}</span><small>{antes ? 'Aún no ha empezado' : `${p.pasos[p.paso]}${p.cuenta === 'marcador' ? '' : p.cuenta === 'sets' ? '' : ', en asaltos'}`}</small></div>}
         {motor && <Mapa p={p} />}
         <div className="llevas">{motor && <Barra nombre="Neumáticos" valor={p.ruedas} color="#f0b429" />}<Barra nombre="Fuerzas" valor={p.fuerzas} color="#3ecb78" /></div>
       </Pista>

@@ -1027,6 +1027,9 @@ for (const [partida, titulo, boton] of [['autonomo', 'Tus precios', 'Dejarlo'], 
   });
 }
 
+/** Una de las cuatro partes de vivir del deporte. */
+const parteDeporte = (page: Page, nombre: string | RegExp) => page.getByRole('group', { name: 'Partes de tu deporte' }).getByRole('button', { name: nombre }).click();
+
 test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-${nombre}.png`, fullPage: true });
   await page.evaluate((texto) => localStorage.setItem('mi-vida-1', texto), fs.readFileSync('pruebas/partidas/v17.json', 'utf8'));
@@ -1037,21 +1040,27 @@ test('deporte: tu carrera, entrenar, competiciones y ficha de un club', async ({
   await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Deporte' }).click();
   await page.getByRole('button', { name: 'Ir a tu trabajo' }).click();
-  await desplegar(page, 'Entrenamiento');
-  await expect(page.getByRole('heading', { name: 'Entrenamiento físico' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /^Tu vestuario/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tus números' })).toBeVisible();
   await sinDesbordes(page);
   await foto('70-deporte');
+  await parteDeporte(page, 'Tu club');
+  await expect(page.getByRole('heading', { name: 'Quién juega en tu puesto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu vestuario' })).toBeVisible();
+  await sinDesbordes(page);
+  await parteDeporte(page, 'Entrenar');
+  await expect(page.getByRole('heading', { name: 'Entrenamiento físico' })).toBeVisible();
+  await sinDesbordes(page);
   // Cada habilidad se entrena por separado, gratis y una vez al año.
   const entrenar = page.getByRole('button', { name: /^Entrenar / }), una = entrenar.first();
   if (await una.isEnabled()) { await una.click(); await libre(page); await expect(una).toBeDisabled(); await expect(una).toHaveText('Hecho'); }
-  await desplegar(page, 'Premios que puedes ganar');
-  await expect(page.getByText(/^Ver cómo se dan en/)).toBeVisible();
+  await parteDeporte(page, 'El mundo');
+  await expect(page.getByRole('heading', { name: 'Premios a tu alcance' })).toBeVisible();
   await sinDesbordes(page);
-  await desplegar(page, 'Competiciones');
+  await page.getByRole('button', { name: 'Otros deportes', exact: true }).click();
   for (const que of ['NBA', 'Copas y Europa', 'Tenis', 'Boxeo', 'Premios', 'Premier League']) { await page.getByRole('button', { name: que, exact: true }).click(); await sinDesbordes(page); }
   await page.locator('.tabla button.club').first().click();
-  await expect(page.getByRole('columnheader', { name: 'Jugador' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Plantilla' })).toBeVisible();
+  await sinDesbordes(page);
   await foto('71-club');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Envejecer un año' }).click();
@@ -1095,7 +1104,8 @@ test('la selección y el dopaje: torneo, lo jugado con tu país, control y sanci
   await expect(page.getByRole('dialog', { name: 'Sanción por dopaje' })).toBeVisible();
   await foto('76-sancion');
   await deporte();
-  await expect(page.getByRole('heading', { name: 'Tu sanción' })).toBeVisible();
+  if (await page.getByRole('group', { name: 'Partes de tu deporte' }).count()) await parteDeporte(page, 'Entrenar');
+  await expect(page.getByText('Tu sanción').first()).toBeVisible();
   await sinDesbordes(page);
 });
 
@@ -2379,8 +2389,6 @@ test('el dinero sale junto al nombre, sin «Cómo vives», y un deportista tiene
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-048-1-dinero.png` });
   await ir(page, 'Trabajo');
-  await desplegar(page, 'Tu vestuario');
-  await expect(page.getByRole('heading', { name: 'Con tu equipo' })).toBeVisible();
   await desplegar(page, 'Qué hacer este año');
   await expect(page.getByText('Hablar de tu horario')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Un caso para ti' })).toHaveCount(0);

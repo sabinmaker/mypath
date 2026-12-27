@@ -77,10 +77,11 @@ export const nombreHabilidad = (deporte: DeporteId, clave: string): string => (c
 
 export interface OpcionLista { id: string; texto: string; detalle: string; clave: string; habilidad: string; nivel: number; probable: number; facil: 'Difícil' | 'Probable' | 'Muy probable'; repetida: boolean }
 export const etiqueta = (x: number): OpcionLista['facil'] => (x < 0.42 ? 'Difícil' : x < 0.66 ? 'Probable' : 'Muy probable');
+/** Tu habilidad frente al nivel del rival: contra alguien de tu altura, ni fácil ni imposible. */
 export function probabilidad(mundo: Mundo, p: Partido, o: OpcionJugada): number {
   const at = mundo.datos.atleta, tramo = p.paso / Math.max(1, p.jugadas.length - 1), veces = p.usadas.filter((c) => c === o.clave).length;
   const plan = (p.plan === 'atacar' ? 0.06 - tramo * 0.12 : p.plan === 'reservar' ? tramo * 0.13 - 0.05 : 0.02) + (PLANES.find((x) => x.id === p.plan)?.contra === p.debil ? 0.05 : 0);
-  return limitar(conSuerte(mundo, 0.56 + (nivelEn(mundo, p.deporte, o.clave) - 62) / 125 - o.dif / 80 - (p.suyo - p.tuyo) / 170 - at.merma / 70 - veces * 0.11 - Math.max(0, 40 - p.fuerzas) / 220 - (MOTOR.has(p.deporte) ? Math.max(0, 45 - p.ruedas) / 200 : 0) + plan), 0.07, 0.93);
+  return limitar(conSuerte(mundo, 0.55 + limitar((nivelEn(mundo, p.deporte, o.clave) - p.suyo) / 75, -0.35, 0.3) - o.dif / 80 - at.merma / 70 - veces * 0.11 - Math.max(0, 40 - p.fuerzas) / 220 - (MOTOR.has(p.deporte) ? Math.max(0, 45 - p.ruedas) / 200 : 0) + plan), 0.07, 0.93);
 }
 export const opcionesPartido = (mundo: Mundo, p: Partido): OpcionLista[] => jugadaDe(p).opciones.map((o) => { const n = probabilidad(mundo, p, o); return { id: o.id, texto: o.texto, detalle: o.detalle, clave: o.clave, habilidad: nombreHabilidad(p.deporte, o.clave), nivel: nivelEn(mundo, p.deporte, o.clave), probable: n, facil: etiqueta(n), repetida: p.usadas.includes(o.clave) }; });
 
@@ -113,7 +114,9 @@ export function resultadoDe({ azar }: Contexto, p: Partido): Resultado {
   return { gana: yo === otro ? null : yo > otro, gf: yo, gc: otro, via: p.cuenta === 'asaltos' && azar.ocurre(dif >= 5 ? 0.85 : dif >= 3 ? 0.5 : 0.12) ? 'antes' : 'puntos' };
 }
 export const notaDe = (p: Partido, gana: boolean | null) => Math.round(limitar(p.nota + (gana ? 0.5 : gana === false ? -0.3 : 0), 3, 10) * 10) / 10;
+/** Cómo va, sin repetir «en sets» detrás de «Segundo set». */
+const vaCorto = (p: Partido) => comoVa(p).replace(/ en .*/, '');
 /** Cómo se cuenta cada jugada al preguntarla. */
-export const textoJugada = (p: Partido) => { const h = p.hechas.at(-1); return `${h ? `${h.dicho} ` : ''}${p.pasos[p.paso]}, ${p.cuenta === 'puesto' ? `vas ${p.yo}.º` : comoVa(p)}. ${jugadaDe(p).texto}.`; };
+export const textoJugada = (p: Partido) => { const h = p.hechas.at(-1); return `${h ? `${h.dicho} ` : ''}${p.pasos[p.paso]}, ${p.cuenta === 'puesto' ? `vas ${p.yo}.º` : vaCorto(p)}. ${jugadaDe(p).texto}.`; };
 export const SOLO = { id: 'solo', texto: 'Que se juegue solo', detalle: 'Haces lo de siempre, sin pensarlo' };
 export const preguntas = (mundo: Mundo, p: Partido) => [...opcionesPartido(mundo, p).map((o) => ({ id: o.id, texto: o.texto, detalle: `${o.detalle} ${o.habilidad}: ${o.nivel}. ${o.facil}` })), SOLO];
