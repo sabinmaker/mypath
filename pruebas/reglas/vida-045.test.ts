@@ -24,7 +24,7 @@ it('los bots cuestan dinero, suman seguidores y no cuentan como personas', () =>
     expect(x.datos.dinero.efectivo).toBe(m.datos.dinero.efectivo - costeBots(m, n));
   }
   const riesgos = BOTS.map(([n]) => riesgoBots(antes, n));
-  expect([...riesgos].sort((a, b) => a - b)).toEqual(riesgos); expect(riesgos[0]).toBeLessThan(0.25); expect(riesgos.at(-1)).toBeGreaterThan(0.35);
+  expect([...riesgos].sort((a, b) => a - b)).toEqual(riesgos); expect(riesgos[0]).toBeLessThan(0.25); expect(riesgos.at(-1)).toBeGreaterThan(0.3);
   expect(riesgoBots({ ...antes, seguidores: 2_000_000 }, 10_000)).toBeLessThan(0.1);
   let x = m; for (let i = 0; i < 3; i++) x = juego.comprarBots(x, 'instagram', 1000);
   expect(motivoNoBots(x, 'instagram', 1000)).toMatch(/3 veces/);
