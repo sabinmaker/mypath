@@ -636,6 +636,8 @@ function anioDeTrabajo(ctx: Contexto, e: MiEmpleo) {
     emplear(ctx, e);
     ctx.emitir('diario.anotar', { texto: 'Ha llegado {persona} al equipo.', tipo: 'amistad', personas: [nuevo.id], menor: true });
   }
+  // Quien ha cambiado de empresa por su cuenta mientras seguía a tu lado vuelve a tener su puesto aquí.
+  emplear(ctx, e);
   e.rendimiento = Math.round(limitar(e.rendimiento + (rendimientoPrevisto(mundo) - e.rendimiento) * 0.5 - baja * 8 + azar.normal(5)));
   const animo = (e.rendimiento - 50) / 22 + (cercaniaJefe(mundo) - 40) / 25 - o.estres * 0.8 + 0.5 + (satisfaccionDe(mundo) - 54) / 18 + { poco: 1, normal: 0, mucho: -1.8 }[datos.esfuerzo];
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: Math.round(animo * 10) / 10, salud: o.estres === 3 && datos.esfuerzo === 'mucho' ? -1 : 0 });
