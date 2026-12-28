@@ -22,6 +22,7 @@ import { ciudadPorId, paisPorId } from '../datos/paises';
 import { NOTAS } from '../datos/viajes';
 import { tituloPorId } from '../datos/titulos';
 import { CARNETS, medioDe, vehiculoPorId, type Carnet } from '../datos/vehiculos';
+import { HISTORIAS, misionEspecial } from '../datos/misiones';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Cuarto, Estilo } from '../datos/interior';
 import type { Mundo } from '../motor/tipos';
@@ -321,6 +322,13 @@ const vuelta: Mira = (a, m) => {
   const pareja = parejaActual(m, yo(m)), con = pareja ? [elOtro(pareja, yo(m))] : [], suyos = [...con, ...hijosDe(m, yo(m)).filter((h) => !h.fallecimiento).map((h) => h.id), ...sangreDe(protagonista(m)).filter((id) => m.personas[id] && !m.personas[id]!.fallecimiento)].slice(0, 3), medalla = s!.medallas.length > (a.datos.ejercito.actual?.medallas.length ?? 0) ? s!.medallas.at(-1) : undefined;
   return { tema: 'Trabajo', titulo: 'Has vuelto a casa', frase: g.como === 'salvo' ? 'Tu unidad está a salvo, y tú también.' : g.como === 'retirada' ? 'Habéis dado la vuelta a tiempo. Estáis todos.' : 'Has vuelto, que es lo que pedían todos.', lugar: 'aeropuerto', gente: [yo(m), ...suyos], datos: [['La guerra', `Entre ${g.a} y ${g.b}`], ['Cómo vuelves', NACE_DE[g.como]!], ...(medalla ? [['Te han dado', medalla.nombre] as [string, string]] : [])] };
 };
+/** Cumplir una misión del espacio, o la última de una historia larga. */
+const regreso: Mira = (a, m) => {
+  const c = m.datos.misiones?.carrera, h = c?.hechas.at(-1), f = h && misionEspecial(h.id);
+  if (!c || !h || !f || c.hechas.length <= (a.datos.misiones?.carrera?.hechas.length ?? 0) || !h.salio) return null;
+  const final = HISTORIAS[c.de].misiones.at(-1) === h.id;
+  return { tema: 'Trabajo', titulo: h.id === 'marte' && h.salio === 2 ? 'Has pisado Marte' : final ? `El final de ${HISTORIAS[c.de].nombre}` : c.de === 'astronauta' ? (h.id === 'desierto' ? 'Se abre la puerta' : 'De vuelta en la Tierra') : 'Misión cumplida', frase: h.salio === 2 ? f.bien : f.regular, lugar: c.de === 'astronauta' ? 'nave' : 'ciudad', gente: [yo(m)], datos: [['Misión', f.nombre], ['Cómo ha salido', h.salio === 2 ? 'Muy bien' : 'Regular'], ['Misiones cumplidas', String(c.hechas.filter((x) => x.salio).length)]] };
+};
 const jubilacion: Mira = (a, m) => {
   const j = m.datos.trabajo.jubilacion;
   if (!j || a.datos.trabajo.jubilacion) return null;
@@ -391,7 +399,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

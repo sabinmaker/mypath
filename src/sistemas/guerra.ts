@@ -56,7 +56,7 @@ export const motivoNoVoluntario = (mundo: Mundo): string | null => { const s = s
 
 /** Mandan los suboficiales a partir de su tercer rango y los oficiales a partir del segundo. */
 export const mandas = (mundo: Mundo) => { const s = servicioDe(mundo), e = mundo.datos.trabajo.empleo; return !!s && !!e && s.fase === 'servicio' && e.puesto >= (s.escala === 'tropa' ? 2 : 1); };
-function recluta(mundo: Mundo, clave: string, usados: string[]): Soldado {
+export function recluta(mundo: Mundo, clave: string, usados: string[]): Soldado {
   const azar = azarDe(mundo, `soldado:${clave}`), { paisId } = protagonista(mundo), cultura = sortearCultura(azar, paisId), sexo: Sexo = azar.ocurre(0.4) ? 'mujer' : 'hombre', edad = azar.entero(19, 38);
   let nombre = sortearNombre(azar, nombresDe(cultura, sexo, mundo.anio - edad));
   for (let i = 0; i < 8 && usados.includes(nombre); i++) nombre = sortearNombre(azar, nombresDe(cultura, sexo, mundo.anio - edad));
@@ -65,7 +65,7 @@ function recluta(mundo: Mundo, clave: string, usados: string[]): Soldado {
 const CUANTOS = 5;
 function completar(mundo: Mundo, s: Servicio) {
   s.unidad ??= [];
-  for (let i = 0; s.unidad.length < CUANTOS; i++) s.unidad.push(recluta(mundo, `${i}:${s.unidad.length}`, [protagonista(mundo).nombre, ...s.unidad.map((x) => x.nombre)]));
+  for (let i = 0; s.unidad.length < CUANTOS; i++) { const x = recluta(mundo, `${i}:${s.unidad.length}`, [protagonista(mundo).nombre, ...s.unidad.map((y) => y.nombre)]), manias = s.unidad.map((y) => y.mania); s.unidad.push(manias.includes(x.mania) ? { ...x, mania: MANIAS.find((y) => !manias.includes(y))! } : x); }
 }
 export const sanos = (mundo: Mundo, u: Soldado[]) => u.filter((x) => (x.herido ?? -1) < mundo.anio);
 export const mediaUnidad = (u: Soldado[] | undefined, que: 'animo' | 'prep') => (u?.length ? u.reduce((n, x) => n + x[que], 0) / u.length : 0);

@@ -1067,6 +1067,10 @@ Partido (el tuyo o uno que ya existe), candidatura con primarias, campaña de ci
 
 Cada especialidad tiene sus tareas; hay veinte misiones y en cada una se decide algo. Con rango mandas a cinco personas con nombre y cara. Solo se va a la guerra si tu país participa en un conflicto inventado, y te llaman más o menos según tu especialidad y tu rango. El tablero siempre tiene un camino seguro (se comprueba al crearlo). Al tercer aviso te sacan de allí con una secuela o no vuelves. Si dejas pasar el año sin jugarlo se resuelve solo y ahí nunca se muere: morir solo pasa por algo que haces tú. Negarse quita rango o cuesta el puesto. No se describe ningún combate.
 
+### D-276. Astronauta e inteligencia
+
+Doce misiones de cada uno; tres forman una historia y van por orden («Camino de Marte» y «Golondrina»). Para entrar hay tres pruebas. Quien va al espacio entrena cuatro cosas y se lleva mejor o peor con su tripulación. Quien trabaja en inteligencia elige nombre y oficio falsos, cuida contactos y tiene una barra de sospechas: si sube mucho, preguntan por él. Todo lo que ayuda o falta se dice al lado de cada misión.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

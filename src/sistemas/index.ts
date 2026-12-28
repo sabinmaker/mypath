@@ -138,10 +138,10 @@ import type { AccionEspectaculo, Estilo } from '../datos/espectaculo';
 import { faenas } from './faenas';
 import { casos } from './casos';
 import { partidas, type FinPartida, type JuegoMesa } from './partidas';
-import { misiones } from './misiones';
+import { misiones, type AccionMision } from './misiones';
 import { destinos } from './destinos';
 import type { Pena } from '../datos/juicios';
-import type { Especial } from '../datos/misiones';
+import type { Entreno, Especial } from '../datos/misiones';
 import { obras } from './obras';
 import { armario } from './armario';
 import { campus } from './campus';
@@ -264,6 +264,8 @@ export const enElTrabajo = (mundo: Mundo, id: AccionTrabajo): Mundo => motor.env
 /** Lo propio de cada oficio. */
 export const resolverCaso = (mundo: Mundo, oficio: string, opcion: number, pena?: Pena): Mundo => motor.enviar(mundo, 'caso.resolver', { oficio, opcion, ...(pena && { pena }) });
 export const presentarseEspecial = (mundo: Mundo, de: Especial): Mundo => motor.enviar(mundo, 'mision.presentarse', { de });
+export const accionMision = (mundo: Mundo, que: AccionMision, extra: { quien?: number; entreno?: Entreno } = {}): Mundo => motor.enviar(mundo, 'mision.accion', { que, ...extra });
+export const cambiarIdentidad = (mundo: Mundo, oficio: string, nombre: string): Mundo => motor.enviar(mundo, 'mision.identidad', { oficio, nombre });
 export const empezarMision = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'mision.empezar', { id });
 export const dejarMisiones = (mundo: Mundo): Mundo => motor.enviar(mundo, 'mision.dejar', {});
 export const trabajarDesde = (mundo: Mundo, cuanto: 'casa' | 'remoto' | 'oficina'): Mundo => motor.enviar(mundo, 'destino.casa', { cuanto });

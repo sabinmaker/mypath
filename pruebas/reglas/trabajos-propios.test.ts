@@ -84,7 +84,7 @@ describe('astronauta y espía', () => {
       m = sano(structuredClone(m));
       const no = motivoNoPresentarse(m, de);
       expect(no).toBeNull();
-      m = presentarseEspecial(m, de);
+      m = todo(presentarseEspecial(m, de));
       entra = !!tuCarrera(m);
       if (!entra) m = todo(envejecer(m));
     }

@@ -2021,3 +2021,9 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
   .unidad .foto { max-width: 92px; height: auto; }
   .guerra-estado .caras { margin-left: 0; }
 }
+.nota-unidad { font-size: .78rem; line-height: 1.3; }
+.barra-fina { display: block; width: 100%; height: 6px; margin-top: 8px; overflow: hidden; border-radius: 9px; background: var(--linea); }
+.barra-fina i { display: block; height: 100%; border-radius: inherit; background: var(--vivo); }
+.etapas:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.etapas li[data-hecha] { border-color: light-dark(#2c8a4b, #4cc274); }
+.tras-medidor { margin-top: 18px; }
