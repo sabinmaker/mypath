@@ -64,6 +64,8 @@ export interface AccionesProfesionales {
 type Props = AccionesProfesionales & { mundo: Mundo };
 
 const ESFUERZOS: [Esfuerzo, string][] = [['poco', 'Lo justo'], ['normal', 'Normal'], ['mucho', 'A fondo']];
+/** Los trabajos con pantalla propia, en «Otros caminos». */
+const APARTE: Record<string, string> = { militar: 'Tus misiones y tu unidad', oficialMilitar: 'Tus misiones y tu unidad', astronauta: 'Tus misiones y tu tripulación', espia: 'Tus misiones y tu otra vida', politico: 'Gobernar y tu partido' };
 const alMes = (mundo: Mundo, alAnio: number) => enMoneda(mundo, alAnio / 12);
 
 /** Lo que ha pasado este año con lo que haces en esta pantalla. */
@@ -80,7 +82,7 @@ function Entrevista({ mundo, oferta, alTerminar, alCerrar }: { mundo: Mundo; ofe
   return <Preguntas titulo={`Entrevista en ${oferta.empresa}`} preguntas={preguntasEntrevista(mundo, oferta.id).map((p) => ({ texto: p.texto, opciones: p.opciones.map((o) => o.texto) }))} alTerminar={alTerminar} alCerrar={alCerrar} />;
 }
 
-function Trabajo({ mundo, ...a }: Props & { alEstudiar: () => void }) {
+function Trabajo({ mundo, ...a }: Props & { alEstudiar: () => void; alCaminos: () => void }) {
   const [mirando, setMirando] = useState<Oferta | null>(null);
   const [confirmar, setConfirmar] = useState<'dimitir' | 'jubilarse' | 'jubilarseActiva' | null>(null);
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
@@ -167,6 +169,7 @@ function Trabajo({ mundo, ...a }: Props & { alEstudiar: () => void }) {
         <section>
           <h2 className="con-mini"><Estampa de={DE_SECTOR[oficio.sector]} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
           <p className="situacion">{e.empresa}, desde {e.desde}. {oficio.oposicion ? 'Plaza fija' : e.fijo ? 'Contrato indefinido' : 'Contrato temporal'}, {JORNADA[e.jornada].toLowerCase()}.</p>
+          {APARTE[e.oficio] && <button className="boton ir-camino" onClick={a.alCaminos}>{APARTE[e.oficio]}</button>}
           <dl className="datos">
             <div><dt>Sueldo al año</dt><dd>{enMoneda(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
             <div><dt>Te llega al mes</dt><dd>{alMes(mundo, e.sueldo * FRACCION[e.jornada])}</dd></div>
@@ -364,12 +367,12 @@ function Explorar({ mundo }: { mundo: Mundo }) {
 
 export function VidaProfesional({ empresas = false, ...props }: Props & { /** Abrir por las empresas. */ empresas?: boolean }) {
   const { mundo } = props;
-  const [elegida, setParte] = useState<'trabajo' | 'arte' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (empresas ? 'empresas' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
+  const [elegida, setParte] = useState<'trabajo' | 'arte' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (empresas ? 'empresas' : mundo.datos.ejercito.actual?.guerra ? 'caminos' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
   const hayCorona = hayRealeza(mundo), hayArte = tusArtes(mundo).length > 0, parte = (elegida === 'arte' && !hayArte) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
   return (
     <div className="perfil">
       <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'Realeza'] as ['realeza', string]] : [])]} alElegir={setParte} />
-      {parte === 'trabajo' ? <Trabajo {...props} alEstudiar={() => setParte('estudios')} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
+      {parte === 'trabajo' ? <Trabajo {...props} alEstudiar={() => setParte('estudios')} alCaminos={() => setParte('caminos')} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
     </div>
   );
 }

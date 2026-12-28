@@ -35,7 +35,7 @@ import { TORNEO } from '../datos/deportes/escolares';
 import { idCurso, nombreEstudio } from '../sistemas/estudios';
 import { escuelaDe } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
-import { hijosDe } from '../sistemas/parentesco';
+import { elOtro, hijosDe, parejaActual, sangreDe } from '../sistemas/parentesco';
 import { motivosFama, popularidadDe } from '../sistemas/popularidad';
 import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
@@ -313,6 +313,14 @@ const cargo: Mira = (a, m) => {
   const partido = m.datos.partidos.lista.find((p) => p.id === m.datos.politica.partidoId), e = m.datos.trabajo.empleo;
   return { tema: 'Política', titulo: nombrePuesto('politico', c.puesto, protagonista(m)), frase: 'Ocupas un cargo nuevo. Ya hay quien te pide una foto y quien te pide cuentas.', lugar: 'atril', gente: [yo(m)], datos: [...(partido ? [['Partido', partido.nombre] as [string, string]] : []), ['Desde', String(c.desde)], ...(e?.oficio === 'politico' ? [['Sueldo al año', enMoneda(m, e.sueldo)] as [string, string]] : [])] };
 };
+const NACE_DE = { salvo: 'Sin un rasguño', leve: 'Con una herida leve', grave: 'Con una herida grave', retirada: 'Antes de tiempo', evacuado: 'En helicóptero' } as Record<string, string>;
+/** Volver de la guerra: los tuyos, en la estación. */
+const vuelta: Mira = (a, m) => {
+  const s = m.datos.ejercito.actual, g = s?.guerras?.at(-1);
+  if (!g || g.como === 'muerto' || (a.datos.ejercito.actual?.guerras?.length ?? 0) >= s!.guerras!.length) return null;
+  const pareja = parejaActual(m, yo(m)), con = pareja ? [elOtro(pareja, yo(m))] : [], suyos = [...con, ...hijosDe(m, yo(m)).filter((h) => !h.fallecimiento).map((h) => h.id), ...sangreDe(protagonista(m)).filter((id) => m.personas[id] && !m.personas[id]!.fallecimiento)].slice(0, 3), medalla = s!.medallas.length > (a.datos.ejercito.actual?.medallas.length ?? 0) ? s!.medallas.at(-1) : undefined;
+  return { tema: 'Trabajo', titulo: 'Has vuelto a casa', frase: g.como === 'salvo' ? 'Tu unidad está a salvo, y tú también.' : g.como === 'retirada' ? 'Habéis dado la vuelta a tiempo. Estáis todos.' : 'Has vuelto, que es lo que pedían todos.', lugar: 'aeropuerto', gente: [yo(m), ...suyos], datos: [['La guerra', `Entre ${g.a} y ${g.b}`], ['Cómo vuelves', NACE_DE[g.como]!], ...(medalla ? [['Te han dado', medalla.nombre] as [string, string]] : [])] };
+};
 const jubilacion: Mira = (a, m) => {
   const j = m.datos.trabajo.jubilacion;
   if (!j || a.datos.trabajo.jubilacion) return null;
@@ -383,7 +391,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

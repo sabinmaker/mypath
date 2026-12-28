@@ -51,6 +51,8 @@ declare module '../motor/tipos' {
     'salud.cuidar': { personaId: string };
     /** Algo que has hecho te ha dejado una enfermedad. */
     'salud.aparece': { enfermedad: string };
+    /** Algo que se queda para siempre. */
+    'salud.secuela': { nombre: string; puntos: number };
   }
 }
 
@@ -329,6 +331,7 @@ export const enfermedades: Sistema = {
   escucha: {
     'salud.cuidar': ({ mundo }, { personaId }) => void (mundo.datos.enfermedades.cuidados[personaId] = mundo.anio),
     'salud.aparece'(ctx, { enfermedad }) { const yo = protagonista(ctx.mundo); if (!yo.fallecimiento && !expediente(ctx.mundo, yo.id).activas.some((d) => d.id === enfermedad)) enfermar(ctx, yo, enfermedadPorId(enfermedad)); },
+    'salud.secuela'({ mundo }, { nombre, puntos }) { const { secuelas } = abrir(mundo, mundo.protagonistaId), e = mundo.datos.salud[mundo.protagonistaId]!; e.constitucion = Math.round((e.constitucion - puntos) * 10) / 10; if (!secuelas.includes(nombre)) secuelas.push(nombre); },
     'salud.accidente'(ctx, { lugar }) {
       const { id, texto } = lesionEn(ctx, lugar), yo = protagonista(ctx.mundo);
       if (!yo.fallecimiento) enfermar(ctx, yo, { ...enfermedadPorId(id), texto });

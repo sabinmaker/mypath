@@ -10,7 +10,9 @@ import { RANGO } from '../datos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { guerraAbierta } from './noticias';
+import type { ComoVuelves, Guerra, Soldado } from './guerra';
 import { caracterDe } from './caracter';
+import { azarDe } from './aparte';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { tusTitulos } from './estudios';
 import { elOtro } from './familias';
@@ -36,6 +38,12 @@ export interface Servicio {
   mision: string | null;
   misiones: { anio: number; id: string }[];
   medallas: { anio: number; nombre: string }[];
+  /** Lo que decidiste en la misión: 2 acertaste, 0 no. */
+  va?: 0 | 1 | 2;
+  /** Quienes están a tus órdenes. */
+  unidad?: Soldado[];
+  guerra?: Guerra | null;
+  guerras?: { anio: number; a: string; b: string; como: ComoVuelves; dureza: number }[];
 }
 declare module '../motor/tipos' {
   interface DatosSistemas { ejercito: { actual: Servicio | null; antes: (Pick<Servicio, 'cuerpo' | 'escala' | 'desde' | 'medallas'> & { hasta: number; puesto: number })[]; intento: number | null } }
@@ -45,6 +53,8 @@ declare module '../motor/tipos' {
     'ejercito.ascenso': Record<string, never>;
     'ejercito.destino': Record<string, never>;
     'ejercito.dejar': { aLaFuerza?: true };
+    'ejercito.sale': { id: string };
+    'ejercito.expulsa': { motivo: string };
   }
 }
 
@@ -82,7 +92,7 @@ export function probabilidadAlistarse(mundo: Mundo, escala: Escala): number {
 const requisito = (id: AccionMilitar): Requisitos => { const a = ACCIONES_MILITARES.find((x) => x.id === id)!; return { clave: `ejercito:${id}`, energia: a.energia, fisica: a.fisica, porAnio: a.porAnio }; };
 export const motivoNoAccionMilitar = (mundo: Mundo, id: AccionMilitar): string | null => {
   const s = servicioDe(mundo);
-  return !s ? 'No estás en el ejército' : s.mision ? 'Estás en una misión' : id === 'companeros' && !conPapel(mundo, 'trabajo').length ? 'No tienes compañeros' : motivoNoHacer(mundo, requisito(id));
+  return !s ? 'No estás en el ejército' : s.guerra ? 'Estás en zona de guerra' : s.mision ? 'Estás en una misión' : id === 'companeros' && !conPapel(mundo, 'trabajo').length ? 'No tienes compañeros' : motivoNoHacer(mundo, requisito(id));
 };
 
 /** Lo que falta para el siguiente rango. */
@@ -105,14 +115,14 @@ const DESTINO: Requisitos = { clave: 'ejercito:destino', energia: 3 };
 export const motivoNoDestino = (mundo: Mundo) => { const s = servicioDe(mundo); return !s ? 'No estás en el ejército' : !s.lejos ? 'Ya estás cerca de casa' : s.mision ? 'Estás en una misión' : motivoNoHacer(mundo, DESTINO); };
 
 const base = (ctx: Contexto, cuerpo: Cuerpo) => `${CUERPOS[cuerpo].base} ${nombreLocal(ctx.azar, paisDe(ctx.mundo))}`;
-function condecorar(ctx: Contexto, s: Servicio, nombre: string) {
+export function condecorar(ctx: Contexto, s: Servicio, nombre: string) {
   s.medallas.push({ anio: ctx.mundo.anio, nombre });
   ctx.emitir('persona.efecto', { personaId: ctx.mundo.protagonistaId, felicidad: 7 });
   ctx.emitir('reputacion.cambia', { puntos: 4 });
   ctx.emitir('carrera.prestigio', { puntos: 4 });
   ctx.emitir('diario.anotar', { texto: `Te han dado la ${nombre[0]!.toLowerCase()}${nombre.slice(1)}. Pesa menos de lo que parece y te has puesto más [recto|recta] de lo normal.`.replace(/\[([^|]*)\|([^\]]*)\]/, protagonista(ctx.mundo).sexo === 'hombre' ? '$1' : '$2'), importante: true });
 }
-function losTuyos(ctx: Contexto, puntos: number) {
+export function losTuyos(ctx: Contexto, puntos: number) {
   const { mundo } = ctx, yo = mundo.protagonistaId, p = parejaActual(mundo, yo);
   if (p) ctx.emitir('vinculo.cambia', { personaId: elOtro(p, yo), cercania: puntos, suceso: true });
   for (const h of hijosDe(mundo, yo)) if (!h.fallecimiento && vinculoCon(mundo, h.id)) ctx.emitir('vinculo.cambia', { personaId: h.id, cercania: puntos * 0.8, suceso: true });
@@ -128,18 +138,20 @@ function archivar(mundo: Mundo) {
 
 function volver(ctx: Contexto, s: Servicio) {
   const { mundo, azar } = ctx, m = misionPorId(s.mision!), yo = mundo.protagonistaId;
+  const va = s.va ?? 1;
   s.mision = null;
+  delete s.va;
   s.misiones.push({ anio: mundo.anio, id: m.id });
   s.formacion = limitar(s.formacion + 4 + m.dureza);
   ctx.emitir('dinero.mueve', { concepto: 'Plus de misión', importe: renta(mundo, 2200 + m.dureza * 1500) });
-  ctx.emitir('trabajo.rinde', { puntos: 4 + m.dureza });
+  ctx.emitir('trabajo.rinde', { puntos: 2 + m.dureza + va * 2 });
   ctx.emitir('estres.cambia', { puntos: m.dureza * 6 });
   losTuyos(ctx, -1.5 - m.dureza);
   ctx.emitir('diario.anotar', { texto: azar.elegir(m.vuelta), importante: true });
-  const mal = azar.ocurre([0, 0.03, 0.07, 0.15][m.dureza]!);
+  const mal = azar.ocurre([0, 0.03, 0.07, 0.15][m.dureza]! * [1.9, 1, 0.5][va]!);
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: mal ? -12 : m.dureza === 3 ? -3 : 3, salud: mal ? -9 : -m.dureza });
   if (mal) ctx.emitir('diario.anotar', { texto: 'La misión se complicó y has vuelto con una lesión. Te han dado unos meses para recuperarte, y los médicos preguntan también por cómo duermes.', tipo: 'salud', importante: true });
-  if (azar.ocurre(0.24 + m.dureza * 0.12)) condecorar(ctx, s, m.id === 'paz' ? MEDALLAS.paz : azar.ocurre(0.2) ? MEDALLAS.merito : MEDALLAS.solidaria);
+  if (azar.ocurre(0.1 + m.dureza * 0.1 + va * 0.13)) condecorar(ctx, s, m.id === 'paz' ? MEDALLAS.paz : azar.ocurre(0.2) ? MEDALLAS.merito : MEDALLAS.solidaria);
 }
 
 export const ejercito: Sistema = {
@@ -177,8 +189,8 @@ export const ejercito: Sistema = {
     // Los ascensos llegan también sin pedirlos.
     if (!motivoNoRango(mundo) && azar.ocurre(probabilidadRango(mundo) * 0.35)) ctx.emitir('trabajo.sube', {});
     // Con un conflicto abierto en el mundo, llaman más.
-    if (azar.ocurre(guerraAbierta(mundo) ? 0.27 : 0.17) && edad < 54) {
-      const m = azar.elegir(MISIONES.filter((x) => x.cuerpos.includes(s.cuerpo) && (x.dureza < 3 || azar.ocurre(0.5)) || x.id === 'humanitaria'));
+    if (azar.ocurre(guerraAbierta(mundo) ? 0.32 : 0.24) && edad < 54 && !s.guerra) {
+      const hechas = new Set(s.misiones.slice(-6).map((x) => x.id)), van = MISIONES.filter((x) => x.cuerpos.includes(s.cuerpo) && (x.dureza < 3 || azar.ocurre(0.5)) || x.id === 'humanitaria'), m = azar.elegir(van.filter((x) => !hechas.has(x.id)).length ? van.filter((x) => !hechas.has(x.id)) : van);
       return ctx.emitir('decision.plantear', { origen: 'ejercito', sucesoId: `mision:${m.id}`, espera: true, texto: m.propuesta, opciones: [{ id: 'ir', texto: 'Ir con tu unidad' }, { id: 'pedir', texto: 'Pedir quedarte por motivos familiares' }, { id: 'apoyo', texto: 'Ofrecerte para el apoyo desde aquí' }] });
     }
     if (azar.ocurre(0.09)) ctx.emitir('decision.plantear', { origen: 'ejercito', sucesoId: 'destino', espera: true, texto: `Te cambian de destino: a partir de ahora servirás en ${base(ctx, s.cuerpo)}, a varias horas de aquí.`, opciones: [{ id: 'ir', texto: 'Ir y venir los fines de semana' }, ...(paisDe(mundo).ciudades.length > 1 && !mundo.datos.residencia.oferta ? [{ id: 'mudar', texto: 'Pedir un destino en otra ciudad y mudarte' }] : []), { id: 'recurrir', texto: 'Pedir quedarte donde estás' }] });
@@ -237,9 +249,21 @@ export const ejercito: Sistema = {
       ctx.emitir('diario.anotar', { texto: 'Te han concedido un destino cerca de casa. Vuelves a dormir en tu cama entre semana.' });
     },
 
+    'ejercito.sale'(ctx, { id }) {
+      const { mundo } = ctx, s = servicioDe(mundo), { caso, nombre } = misionPorId(id), azar = azarDe(mundo, `paso:${id}`), orden = [0, 1, 2];
+      if (!s) return;
+      for (let i = 2; i > 0; i--) { const j = azar.entero(0, i); [orden[i], orden[j]] = [orden[j]!, orden[i]!]; }
+      s.mision = id;
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -2 });
+      ctx.emitir('diario.anotar', { texto: `Sales de misión: ${nombre.toLowerCase()}. En casa te han hecho la maleta entre todos, y no cabía nada más.`, importante: true });
+      ctx.emitir('decision.plantear', { origen: 'ejercito', sucesoId: `paso:${id}`, ya: true, texto: `${caso.historia} ${caso.pistas.map((x) => `${x}.`).join(' ')}`, opciones: orden.map((i) => ({ id: String(i), texto: caso.opciones[i]!.texto })) });
+    },
+    'ejercito.expulsa'(ctx, { motivo }) { if (!servicioDe(ctx.mundo)) return; archivar(ctx.mundo); ctx.emitir('trabajo.deja', { despido: motivo }); },
+
     'ejercito.dejar'(ctx, { aLaFuerza }) {
       const { mundo } = ctx, s = servicioDe(mundo);
       if (!s) throw new Error('No estás en el ejército');
+      if (s.guerra && !aLaFuerza) throw new Error('Estás en zona de guerra');
       if (mundo.datos.sucesos.pendiente && !aLaFuerza) throw new Error('Antes tienes que tomar la decisión pendiente');
       archivar(mundo);
       ctx.emitir('trabajo.deja', {});
@@ -257,7 +281,7 @@ export const ejercito: Sistema = {
 
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       const { mundo, azar } = ctx, s = servicioDe(mundo);
-      if (origen !== 'ejercito' || !s) return;
+      if (origen !== 'ejercito' || !s || sucesoId === 'guerra') return;
       const yo = mundo.protagonistaId, e = mundo.datos.trabajo.empleo!;
       if (sucesoId === 'especialidad') {
         s.especialidad = opcionId;
@@ -286,11 +310,10 @@ export const ejercito: Sistema = {
         return ctx.emitir('diario.anotar', { texto: `Nuevo destino: ${s.destino}. Los viernes conoces a todo el autobús por su nombre.` });
       }
       const id = sucesoId.split(':')[1]!;
+      if (sucesoId.startsWith('paso:')) { const o = misionPorId(id).caso.opciones[Number(opcionId)]!; s.va = o.vale; return ctx.emitir('diario.anotar', { texto: o.pasa, menor: true }); }
       if (opcionId === 'pedir' && azar.ocurre(conSuerte(mundo, limitar(0.4 + (e.rendimiento - 50) / 130 + (hijosDe(mundo, yo).some((h) => edadDe(mundo, h) < 6) ? 0.25 : 0), 0.1, 0.9)))) { ctx.emitir('trabajo.rinde', { puntos: -3 }); return ctx.emitir('diario.anotar', { texto: 'Has pedido quedarte y lo han entendido. Has despedido a tu unidad en el andén.' }); }
       if (opcionId === 'apoyo') { ctx.emitir('trabajo.rinde', { puntos: 1 }); s.formacion = limitar(s.formacion + 2); return ctx.emitir('diario.anotar', { texto: 'Has ayudado desde aquí a que todo saliera a tiempo. Alguien tenía que contar las mantas.' }); }
-      s.mision = id;
-      ctx.emitir('persona.efecto', { personaId: yo, felicidad: -2 });
-      ctx.emitir('diario.anotar', { texto: `Sales de misión: ${misionPorId(id).nombre.toLowerCase()}. En casa te han hecho la maleta entre todos, y no cabía nada más.`, importante: true });
+      ctx.emitir('ejercito.sale', { id });
     },
   },
 };

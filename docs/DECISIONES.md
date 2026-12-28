@@ -1059,6 +1059,14 @@ Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 añ
 
 Todo son campos opcionales de la empresa: una partida anterior funciona igual que antes. Cada artículo aguanta una subida de precio distinta, que no se dice y se descubre con las ventas. La previsión es un margen, más estrecho cuanto más se sabe de negocios. Al cerrar el año se compara cada cosa con lo corriente y se cuentan las que más han pesado. Los competidores salen de una semilla propia hasta que cambian. No hay franquicias ni bolsa.
 
+### D-274. Política por etapas
+
+Partido (el tuyo o uno que ya existe), candidatura con primarias, campaña de cinco semanas, noche electoral y gobernar. Prometer da votos y al acabar el mandato se repasa lo cumplido. Sin mayoría hay que pactar. Las leyes salen o no según la mayoría y las ideas de cada uno. Todos los partidos son inventados.
+
+### D-275. El ejército y la guerra
+
+Cada especialidad tiene sus tareas; hay veinte misiones y en cada una se decide algo. Con rango mandas a cinco personas con nombre y cara. Solo se va a la guerra si tu país participa en un conflicto inventado, y te llaman más o menos según tu especialidad y tu rango. El tablero siempre tiene un camino seguro (se comprueba al crearlo). Al tercer aviso te sacan de allí con una secuela o no vuelves. Si dejas pasar el año sin jugarlo se resuelve solo y ahí nunca se muere: morir solo pasa por algo que haces tú. Negarse quita rango o cuesta el puesto. No se describe ningún combate.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

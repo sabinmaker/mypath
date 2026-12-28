@@ -62,8 +62,8 @@ Marcas: `[ ]` pendiente, `[x]` hecho y publicado (con su versión).
 ## Versión 5: lo grande
 - [x] 21. (0.57.0) Empresas: más tipos y tamaños con reforma; precios tuyos; publicidad por medios; previsión aproximada y cuadro a fin de año con el porqué; calidad; competidores con nombre. Sin franquicias ni bolsa.
 - [x] 22. (0.57.0) Carnet: más de 150 preguntas, algunas con dibujo, sin repetir las del último examen; más de barco y avión. Práctico nuevo (`practico/`).
-- [ ] 24. Ejército: tareas por especialidad, unas 20 misiones, mando con nombres y caras; guerra con juego tipo buscaminas; heridas, secuelas, muerte, medallas; negarse tiene consecuencias. Sin escenas sangrientas.
+- [x] 24. (0.57.0) Ejército: tareas por especialidad, unas 20 misiones, mando con nombres y caras; guerra con juego tipo buscaminas; heridas, secuelas, muerte, medallas; negarse tiene consecuencias. Sin escenas sangrientas.
 - [ ] 25. Astronauta e inteligencia: unas 12 misiones cada uno, algunas encadenadas.
-- [ ] 26. Política por etapas: partido, candidatura, campaña, noche electoral con pactos, gobernar.
+- [x] 26. (0.57.0) Política por etapas: partido, candidatura, campaña, noche electoral con pactos, gobernar.
 - [x] 38. (0.57.0) Concursos: casting de pago (30 a 150 €). «Fuego lento» y «La casa de al lado» con unas 40 pruebas y rivales con cara. «La última respuesta» (`plato/`): 10 preguntas (300, 800, 1.500, 3.000 seguro, 5.000, 8.000, 14.000 seguro, 24.000, 40.000, 60.000), más de 300 preguntas, tema, «¿Es tu última respuesta?», tres ayudas (dos fuera, público, llamar a alguien de tu vida) y plantarse.
 - [ ] 45. Realeza dentro de «Trabajo»: cabecera con palacio, título, escudo y popularidad; Tu agenda, Reinar, La Casa, Tu familia; unos 25 actos y 40 situaciones; coronación, bodas y abdicación en cuadro. Gala benéfica (`gala/`) en Planes para todos desde los 18: invitación o 350 €, 3 momentos, finales distintos, ropa de gala. Los de la realeza organizan la suya.

@@ -116,6 +116,8 @@ import type { DeporteId } from '../datos/deportes/deportes';
 import { partidos } from './partidos';
 import { politica } from './politica';
 import { campana } from './campana';
+import { guerra } from './guerra';
+import type { AccionMando } from '../datos/mando';
 import type { Area, JugadaPrimaria, PuestoEquipo } from '../datos/campana';
 import type { Ideologia } from '../datos/politica';
 import type { AccionTrabajo } from '../datos/carrera';
@@ -151,7 +153,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -305,6 +307,11 @@ export const afiliarse = (mundo: Mundo, partidoId: string): Mundo => motor.envia
 export const dejarPartido = (mundo: Mundo): Mundo => motor.enviar(mundo, 'politica.dejarPartido', {});
 export const hacerPolitica = (mundo: Mundo, id: AccionPolitica): Mundo => motor.enviar(mundo, 'politica.accion', { id });
 export const presentarse = (mundo: Mundo, puesto: number): Mundo => motor.enviar(mundo, 'politica.presentarse', { puesto });
+export const tareaMilitar = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ejercito.tarea', { id });
+export const mandar = (mundo: Mundo, que: AccionMando, quien?: number): Mundo => motor.enviar(mundo, 'ejercito.mando', { que, ...(quien !== undefined && { quien }) });
+export const irVoluntario = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ejercito.voluntario', { id });
+export const casillaGuerra = (mundo: Mundo, casilla: number, que: 'avanzar' | 'mirar' | 'marcar'): Mundo => motor.enviar(mundo, 'guerra.casilla', { casilla, que });
+export const retirarseGuerra = (mundo: Mundo): Mundo => motor.enviar(mundo, 'guerra.retirarse', {});
 export const fundarPartido = (mundo: Mundo, x: { nombre: string; ideologia: Ideologia; programa: string[]; color: string }): Mundo => motor.enviar(mundo, 'politica.fundar', x);
 export const jugarPrimaria = (mundo: Mundo, jugada: JugadaPrimaria): Mundo => motor.enviar(mundo, 'politica.primaria', { jugada });
 export const prometer = (mundo: Mundo, promesas: string[]): Mundo => motor.enviar(mundo, 'politica.promesas', { promesas });

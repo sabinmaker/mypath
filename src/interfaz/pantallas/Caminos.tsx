@@ -19,6 +19,7 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
 import { Faenas } from './Faenas';
+import { Cuartel, Guerra } from './Guerra';
 import { Campana, EnElPartido, Etapas, Fundar, Gobernar, UltimasElecciones } from './Politica';
 import { Casos } from './Casos';
 import { Especiales } from './Especiales';
@@ -122,6 +123,7 @@ function Ejercito({ mundo, alCambiar }: Props) {
       <section>
         <h2 className="con-mini"><Estampa de={DE_CUERPO[s.cuerpo]!} />{nombrePuesto(e.oficio, e.puesto, yo)}</h2>
         <p className="situacion">{CUERPOS[s.cuerpo].nombre}. {s.fase === 'instruccion' ? 'Estás en la instrucción: este año eliges especialidad.' : `${s.especialidad ? `${especialidadMilitar(s.especialidad).nombre}. ` : ''}Destino: ${s.destino}${s.lejos ? ', lejos de casa' : ''}.`}{s.mision && ` Ahora estás fuera: ${misionPorId(s.mision).nombre.toLowerCase()}.`}</p>
+        {s.guerra ? <Guerra mundo={mundo} alCambiar={alCambiar} /> : <>
         <div className="atributos">
           <Medidor nombre="Formación" valor={Math.round(s.formacion)} texto={palabra(s.formacion, ['Muy alta', 'Alta', 'Media', 'Básica'])} />
           <Medidor nombre="Rendimiento" valor={Math.round(e.rendimiento)} texto={palabra(e.rendimiento, ['Excelente', 'Bueno', 'Flojo', 'Muy malo'])} />
@@ -130,6 +132,7 @@ function Ejercito({ mundo, alCambiar }: Props) {
           <div><dt>De uniforme</dt><dd>Desde {s.desde}</dd></div>
           <div><dt>Contrato</dt><dd>{s.contratoHasta ? `Hasta ${s.contratoHasta}` : 'De carrera'}</dd></div>
           <div><dt>Misiones</dt><dd>{s.misiones.length || 'Ninguna'}</dd></div>
+          {!!s.guerras?.length && <div><dt>Guerras</dt><dd>{s.guerras.length}</dd></div>}
         </dl>
         <div className="ajuste"><h3>Qué puedes hacer</h3>
           <div className="elecciones dobles">
@@ -138,8 +141,10 @@ function Ejercito({ mundo, alCambiar }: Props) {
             <button disabled={!!destino} onClick={() => alCambiar(pedirDestino(mundo))}><Estampa de={'maleta'} /><strong>Pedir un destino cerca de casa</strong><small>{destino ?? 'Depende de tu rango y tu rendimiento'}</small></button>
           </div>
         </div>
+        <Cuartel mundo={mundo} alCambiar={alCambiar} />
+        </>}
         {medallas.length > 0 && <div className="ajuste"><h3>Tus medallas</h3><ul className="huellas">{medallas.map((m, i) => <li key={i}>{m.nombre}, {m.anio}</li>)}</ul></div>}
-        {!mundo.datos.sucesos.pendiente && <div className="ajuste"><Dejar texto="Dejar el ejército" titulo="¿Dejar el ejército?" detalle="Vuelves a la vida civil sin paro. Lo que has aprendido te servirá fuera." alDejar={() => alCambiar(dejarEjercito(mundo))} /></div>}
+        {!mundo.datos.sucesos.pendiente && !s.guerra && <div className="ajuste"><Dejar texto="Dejar el ejército" titulo="¿Dejar el ejército?" detalle="Vuelves a la vida civil sin paro. Lo que has aprendido te servirá fuera." alDejar={() => alCambiar(dejarEjercito(mundo))} /></div>}
       </section>
     );
   }
