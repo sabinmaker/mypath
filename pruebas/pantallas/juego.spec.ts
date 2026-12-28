@@ -1515,7 +1515,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
 
 test('lo propio del oficio, el arte, la identidad y el origen de cada persona', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-${nombre}.png`, fullPage: true });
-  await abrirPartida(page, 'artista');
+  await abrirCon(page, 'artista', (m) => { m.datos.caracter[m.protagonistaId]!.habilidades.teatro = 50; });
   await ir(page, 'Trabajo');
   await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo', exact: true }).click();
   const propio = page.locator('.ajuste', { has: page.getByRole('heading', { name: /^Lo propio de tu oficio/ }) });
@@ -1529,8 +1529,9 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
 
   await page.getByRole('button', { name: 'Otros caminos', exact: true }).click();
   await page.getByRole('group', { name: 'Otros caminos' }).getByRole('button', { name: 'Deporte y espectáculo', exact: true }).click();
-  await page.getByRole('button', { name: /^Abrir tu carrera: Música/ }).click();
   await expect(page.getByText('La casa de sal').first()).toBeVisible();
+  await page.getByRole('button', { name: /^Empezar en solitario/ }).click();
+  await libre(page);
   await page.getByRole('button', { name: /^Canción/ }).click();
   await page.getByLabel('Título').fill('Canción de prueba');
   await page.getByRole('button', { name: 'Ponerte a ello' }).click();
@@ -1539,7 +1540,8 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await sinDesbordes(page);
   await foto('2-musica');
   await page.locator('.oficio-escena > .volver').click();
-  await page.getByRole('button', { name: /^Abrir tu carrera: Act/ }).click();
+  await page.getByRole('button', { name: /^Dedicarme a esto: Act/ }).click();
+  await libre(page);
   await expect(page.getByRole('heading', { name: 'Audiciones de este año' })).toBeVisible();
   await page.getByRole('button', { name: /^Ir a probar/ }).first().click();
   await libre(page);
