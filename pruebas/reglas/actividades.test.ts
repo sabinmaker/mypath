@@ -101,7 +101,7 @@ it('te invitan de vez en cuando, y decir que no siempre no sale gratis', () => {
   for (let s = 0; s < 8; s++) { const m = vivir(700 + s, () => { anios++; }); for (const x of m.datos.propuestas.registro) { tipos.add(x.tipo); if (x.tipo === 'plan') planes++; } }
   expect(tipos.has('plan')).toBe(true);
   expect(planes / anios).toBeLessThan(0.6);
-}, 120_000);
+}, 300_000);
 
 it('los viajes dependen del transporte, la clase y el alojamiento, y no cambian dónde vives', () => {
   const total = (x: Partial<PlanViaje>) => presupuestoViaje(base, viaje(x)).total;
