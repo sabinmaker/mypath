@@ -170,7 +170,7 @@ export function faltaCobrar(mundo: Mundo, c: Cuenta): string[] {
 /** Lo que falta para que estudien tu verificación. */
 export function faltaVerificar(mundo: Mundo, c: Cuenta): string[] {
   const x = FICHAS_RED[c.red].verifica, lista: string[] = [];
-  if (popularidadDe(mundo) < x.popularidad) lista.push('Ser más popular');
+  if (popularidadDe(mundo) < x.popularidad) lista.push('Que te conozca más gente');
   if (c.seguidores < x.seguidores) lista.push(`${mil(x.seguidores)} ${FICHAS_RED[c.red].publico}`);
   if (mundo.anio - c.desde < x.anios) lista.push(x.anios === 1 ? 'Un año de trayectoria' : `${x.anios} años de trayectoria`);
   if (c.total.publicaciones < x.publicaciones) lista.push(`${x.publicaciones} publicaciones`);

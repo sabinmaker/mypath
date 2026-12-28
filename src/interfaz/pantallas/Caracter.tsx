@@ -5,8 +5,8 @@ import { detalleOrientacion, EDAD_ORIENTACION, nombreOrientacion } from '../../s
 import { aparienciaDe } from '../../sistemas/apariencia';
 import { atleticoEn, atleticoParaEdad, caracterDe, describirAtletico, describirFacilidad, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
-import { describirPopularidad, motivosFama, popularidadDe } from '../../sistemas/popularidad';
-import { Medidor, palabra } from '../Medidor';
+import { describirFama, famaDe, motivosFama } from '../../sistemas/popularidad';
+import { Medidor, MedidorFama, palabra } from '../Medidor';
 import { nombreRasgo } from '../textos';
 
 const masculino = (s: string) => s.replace(/a$/, 'o');
@@ -63,10 +63,10 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
         <div className="habilidades">
           {dato('Apariencia', apariencia, palabra(apariencia, ['Muy alta', 'Alta', 'Media', 'Baja']), 'Cuenta en las primeras impresiones. Mejora con la salud, el ejercicio y una imagen cuidada.')}
           {edad >= 12 && dato('Reputación', reputacionDe(mundo), describirReputacion(reputacionDe(mundo)), 'Lo que los demás dicen de ti.')}
-          {edad >= 12 && (
+          {famaDe(mundo) > 0 && (
             <div>
-              <Medidor nombre="Popularidad" valor={popularidadDe(mundo)} texto={describirPopularidad(popularidadDe(mundo))} />
-              <p>Cuánta gente que no te conoce sabe quién eres. Se va perdiendo si nada la alimenta.</p>
+              <MedidorFama valor={famaDe(mundo)} texto={describirFama(famaDe(mundo))} />
+              <p>Lo famosa que es tu cara para quien no te conoce. Se va perdiendo si nada la alimenta.</p>
               {motivosFama(mundo, yo.id).length > 0 && !yo.fallecimiento && <p>Ahora la alimenta: {motivosFama(mundo, yo.id).map(([t]) => t.toLowerCase()).join(' y ')}.</p>}
             </div>
           )}

@@ -24,7 +24,7 @@ import { enMoneda } from '../sistemas/textos';
 /** De qué va, en su color. */
 export const Categoria = ({ tema }: { tema: Tema }) => <span className="categoria" style={{ '--t': TEMAS[tema] } as React.CSSProperties}>{tema}</span>;
 
-const NOMBRE: Record<Clave, string> = { afinidad: 'Vuestra relación', salud: 'Tu salud', felicidad: 'Tu felicidad', energia: 'Tu energía', estres: 'Tu estrés', dinero: 'Tu dinero' };
+const NOMBRE: Record<Clave, string> = { afinidad: 'Vuestra relación', salud: 'Tu salud', felicidad: 'Tu felicidad', energia: 'Tu energía', estres: 'Tu estrés', dinero: 'Tu dinero', fama: 'Fama' };
 /** Lo que ha sumado o restado, para enseñarlo debajo de los datos. Si el importe ya está dicho, no se repite. */
 function filasDeCambios(mundo: Mundo, x: Momento, cambios: Cambios | null) {
   if (!cambios) return [];

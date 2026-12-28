@@ -158,7 +158,7 @@ export function Inicio({ paso, alIr, alEmpezar, alCargar, alImportar }: { paso: 
       </section>
       {ocupada && sobre && (
         <Dialogo titulo={`La ranura ${ocupada} está ocupada`} alCerrar={() => setOcupada(null)}>
-          <p>Tiene la partida de {sobre.resumen.nombre}. Seguirá ahí hasta que guardes la vida nueva, que ocupará su sitio.</p>
+          <p>Tiene la partida de {sobre.resumen.nombre}. Seguirá ahí hasta que se guarde la vida nueva, que ocupará su sitio.</p>
           <div className="acciones">
             <button className="boton principal" onClick={() => alEmpezar(ocupada)}>Empezar en esta ranura</button>
             <button className="boton suave" onClick={() => setOcupada(null)}>Cancelar</button>

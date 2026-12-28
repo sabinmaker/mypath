@@ -3,9 +3,10 @@ import { ESPACIOS, type Espacio } from '../guardado/almacen';
 import type { Mundo } from '../motor/tipos';
 import { sacarCopia } from './copia';
 import { Dialogo } from './Dialogo';
+import { Opciones } from './Opciones';
 import { DatosPartida, useEspacios } from './espacios';
 
-export function DialogoGuardar({ mundo, ranura, alAvisar, alGuardar, alCerrar }: { mundo: Mundo; ranura: Espacio | null; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
+export function DialogoGuardar({ solo, alSolo, mundo, ranura, alAvisar, alGuardar, alCerrar }: { solo: boolean; alSolo: (si: boolean) => void; mundo: Mundo; ranura: Espacio | null; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
   const espacios = useEspacios();
   const [confirmar, setConfirmar] = useState<Espacio | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -59,6 +60,11 @@ export function DialogoGuardar({ mundo, ranura, alAvisar, alGuardar, alCerrar }:
         })}
       </div>
       {fallo}
+      <div className="copia-archivo">
+        <h3>Cómo se guarda</h3>
+        <Opciones nombre="Cómo se guarda" valor={solo ? 'solo' : 'mano'} opciones={[['solo', 'Automático'], ['mano', 'Manual']]} alElegir={(x) => alSolo(x === 'solo')} />
+        <p>{solo ? (ranura ? `Se guarda sola en la ranura ${ranura} cada vez que cumples un año y al salir.` : 'Elige una ranura una vez. A partir de ahí se guarda sola cada año y al salir.') : 'Solo se guarda cuando lo haces tú.'}</p>
+      </div>
       <div className="copia-archivo">
         <p>También puedes sacar una copia en un archivo, para llevarla a otro aparato o por si acaso.</p>
         <button className="boton" disabled={ocupado} onClick={() => sacarCopia(mundo).then((x) => { if (x === 'hecha') alAvisar('Copia de la partida lista'); }, () => setError(true))}>Guardar en un archivo</button>

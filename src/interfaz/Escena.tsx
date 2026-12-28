@@ -5,7 +5,7 @@ import { felicidadDe } from '../sistemas/animo';
 import { energiaDe } from '../sistemas/energia';
 import { estresDe } from '../sistemas/estres';
 import { edadCuentas } from '../sistemas/lugar';
-import { describirPopularidad, popularidadDe, tieneFama } from '../sistemas/popularidad';
+import { describirFama, famaDe, tieneFama } from '../sistemas/popularidad';
 import { dineroDe, nivelDinero, sabesSuDinero } from '../sistemas/riqueza';
 import { saludDe } from '../sistemas/salud';
 import { enMoneda } from '../sistemas/textos';
@@ -22,10 +22,10 @@ export function Escena({ mundo, id, cambios }: { mundo: Mundo; id: string; cambi
   const p = persona(mundo, id), edad = edadDe(mundo, p), soyYo = id === mundo.protagonistaId;
   const cercania = Math.round(vinculoCon(mundo, id)?.cercania ?? 0);
   const salud = saludDe(mundo, id), felicidad = felicidadDe(mundo, id), energia = energiaDe(mundo), estres = estresDe(mundo, id);
-  const fama = tieneFama(mundo, id) ? <MedidorFama valor={popularidadDe(mundo, id)} texto={describirPopularidad(popularidadDe(mundo, id))} /> : null;
+  const fama = tieneFama(mundo, id) ? <MedidorFama valor={famaDe(mundo, id)} texto={describirFama(famaDe(mundo, id))} suma={soyYo && cambios?.quien === id ? cambios.lista.find((x) => x.clave === 'fama')?.suma ?? 0 : 0} /> : null;
   const cuanto = nivelDinero(mundo, id);
   // Tu cifra ya está junto a tu nombre; de los demás no se sabe, salvo si es también tuyo.
-  const dinero = <Medidor nombre="Dinero" valor={cuanto} texto={palabra(cuanto, ['Muchísimo', 'Bastante', 'Algo', 'Muy poco'])} cifra={soyYo ? undefined : sabesSuDinero(mundo, id) ? enMoneda(mundo, dineroDe(mundo, id)) : ''} />;
+  const dinero = <Medidor nombre="Dinero" valor={cuanto} texto={palabra(cuanto, ['Mucho', 'Bastante', 'Algo', 'Muy poco'])} cifra={soyYo ? undefined : sabesSuDinero(mundo, id) ? enMoneda(mundo, dineroDe(mundo, id)) : ''} />;
   const sumas = cambios?.quien === id ? cambios : null, suma = (c: Clave) => sumas?.lista.find((x) => x.clave === c)?.suma ?? 0;
   return (
     <header key={id} className={`escena ${p.fallecimiento ? 'ausente' : ''}`} style={luz(edad)}>

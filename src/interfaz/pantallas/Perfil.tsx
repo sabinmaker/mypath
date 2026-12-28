@@ -3,6 +3,7 @@ import { ciudadPorId } from '../../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { complexionDe, enMetros, estatura, raicesDe } from '../../sistemas/aspecto';
+import { motivoNoGustar } from '../../sistemas/identidad';
 import { nombreLugar } from '../../sistemas/emigracion';
 import type { EntradaDiario } from '../../sistemas/diario';
 import { Bandera } from '../Bandera';
@@ -10,7 +11,6 @@ import { luz } from '../luz';
 import { Libro } from '../escenas/Libro';
 import { Album } from '../Retrato';
 import { Caracter } from './Caracter';
-import { Imagen } from './Imagen';
 import { Identidad } from './Identidad';
 import { TuLugar } from './Lugar';
 import { enAnios } from '../textos';
@@ -88,7 +88,7 @@ function Antepasados({ mundo }: { mundo: Mundo }) {
   );
 }
 
-export type PartePerfil = 'antes' | 'diario' | 'caracter' | 'imagen' | 'lugar';
+export type PartePerfil = 'antes' | 'diario' | 'caracter' | 'lugar';
 export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mundo: Mundo; inicio?: PartePerfil; alCambiar: (mundo: Mundo) => void; alSeguir: (id: string) => void }) {
   const yo = protagonista(mundo);
   const lugar = ciudadPorId(mundo.datos.residencia.historial[0]!.ciudadId);
@@ -113,7 +113,7 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mund
           </dl>
         </Plegable>
         <Plegable titulo="Carácter" abierto={inicio === 'caracter'}><Caracter mundo={mundo} /></Plegable>
-        {!yo.fallecimiento && <Plegable titulo="Imagen" abierto={inicio === 'imagen'}><Imagen mundo={mundo} alCambiar={alCambiar} /><Identidad mundo={mundo} alCambiar={alCambiar} /></Plegable>}
+        {!yo.fallecimiento && !motivoNoGustar(mundo) && <Plegable titulo="Quién te gusta"><Identidad mundo={mundo} alCambiar={alCambiar} /></Plegable>}
         <Plegable titulo="Lugar" nota={ciudadPorId(yo.ciudadId).nombre} abierto={inicio === 'lugar'}><TuLugar mundo={mundo} alCambiar={alCambiar} /></Plegable>
         {!yo.fallecimiento && <Plegable titulo="Cambiar de vida"><CambiarVida mundo={mundo} alSeguir={alSeguir} /></Plegable>}
         {mundo.datos.linaje.vidas.length > 0 && <Plegable titulo="Quienes vinieron antes" nota={mundo.datos.linaje.vidas.length} abierto={inicio === 'antes'}><Antepasados mundo={mundo} /></Plegable>}

@@ -11,7 +11,7 @@ import { enMetros, estatura } from '../../sistemas/aspecto';
 import { caracterDe, humorDe } from '../../sistemas/caracter';
 import { aEscondidas, motivoNoApp, motivoNoBuscarCita, motivoNoCiegas, motivoNoCita, motivoNoFamosos } from '../../sistemas/citas';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
-import { describirPopularidad, popularidadDe, tieneFama } from '../../sistemas/popularidad';
+import { describirFama, famaDe, tieneFama } from '../../sistemas/popularidad';
 import { encaje, enComun, interesesDe, nombreInteres, objetivoDe } from '../../sistemas/preferencias';
 import { Dialogo } from '../Dialogo';
 import { Medidor, MedidorFama, palabra } from '../Medidor';
@@ -55,7 +55,7 @@ function PerfilCita({ mundo, id, pie, alCerrar }: { mundo: Mundo; id: string; pi
       <div className="perfil-cita">
         <Retrato mundo={mundo} id={id} />
         <p className="de-que">{[trabajo, ciudadPorId(p.ciudadId).nombre, `Mide ${enMetros(estatura(fisico, p.sexo, edad))}`].filter(Boolean).join('. ')}</p>
-        {tieneFama(mundo, id) && <MedidorFama valor={popularidadDe(mundo, id)} texto={describirPopularidad(popularidadDe(mundo, id))} />}
+        {tieneFama(mundo, id) && <MedidorFama valor={famaDe(mundo, id)} texto={describirFama(famaDe(mundo, id))} />}
         <p className="afin"><Heart aria-hidden size={18} />{va >= 18 ? 'Encajáis muy bien' : va >= 6 ? 'Encajáis bien' : va >= -6 ? 'Podéis encajar' : 'Sois muy distintos'}</p>
         <h3>Cómo es</h3>
         <p>{enLista(c.rasgos.map((r) => (p.sexo === 'hombre' ? RASGOS[r]!.hombre : RASGOS[r]!.mujer).toLowerCase())).replace(/^./, (l) => l.toUpperCase())}.</p>

@@ -4,17 +4,18 @@ import type { Mundo } from '../motor/tipos';
 import { felicidadDe } from '../sistemas/animo';
 import { energiaDe } from '../sistemas/energia';
 import { estresDe } from '../sistemas/estres';
+import { famaDe } from '../sistemas/popularidad';
 import { saludDe } from '../sistemas/salud';
 import { vinculoCon } from '../sistemas/vinculos';
 import type { Gesto } from './retratos/gestos';
 
-export type Clave = 'afinidad' | 'salud' | 'felicidad' | 'energia' | 'estres' | 'dinero';
+export type Clave = 'afinidad' | 'salud' | 'felicidad' | 'energia' | 'estres' | 'dinero' | 'fama';
 export interface Cambio { clave: Clave; suma: number; /** Si te viene bien, mal o ni una cosa ni la otra. */ es: 'bueno' | 'malo' | 'neutro' }
 export interface Cambios { lista: Cambio[]; /** La cara que se queda. */ gesto: Gesto | null; /** La tuya, si se miraba a otra persona. */ tuyo: Gesto | null; /** A quién se miraba. */ quien: string; vez: number }
 
 const medidas = (m: Mundo, quien: string): Record<Clave, number> => {
   const yo = m.protagonistaId;
-  return { afinidad: quien === yo ? 0 : Math.round(vinculoCon(m, quien)?.cercania ?? 0), salud: saludDe(m, yo), felicidad: felicidadDe(m, yo), energia: energiaDe(m), estres: estresDe(m, yo), dinero: Math.round(m.datos.dinero.efectivo) };
+  return { afinidad: quien === yo ? 0 : Math.round(vinculoCon(m, quien)?.cercania ?? 0), salud: saludDe(m, yo), felicidad: felicidadDe(m, yo), energia: energiaDe(m), estres: estresDe(m, yo), dinero: Math.round(m.datos.dinero.efectivo), fama: famaDe(m) };
 };
 
 export function cambiosEntre(antes: Mundo | null, ahora: Mundo, quien: string, vez = 0): Cambios | null {

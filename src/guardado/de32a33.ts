@@ -1,3 +1,4 @@
+import { famaInicial } from '../sistemas/fama';
 import { graciaPorRasgos, propio } from '../sistemas/caracter';
 
 const ANTES = ['inteligencia', 'carisma', 'disciplina', 'creatividad', 'fisico', 'social'];
@@ -29,5 +30,6 @@ export function de32a33(mundo: any): any {
     for (const k of ['atributos', 'potencial']) c[k] = [...ANTES.slice(0, 5), 'humor'].map((a) => c[k][a]);
     r.detalle = JSON.stringify(d).replaceAll('"', '~');
   }
+  mundo.datos.fama = famaInicial();
   return mundo;
 }

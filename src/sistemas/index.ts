@@ -2,6 +2,8 @@ import type { Modo } from '../datos/justicia';
 import type { Visita } from '../datos/despedidas';
 import type { Aparte } from '../datos/lugares/normas';
 import { limites } from './limites';
+import { fama } from './fama';
+import type { IdActo, Respuesta as RespuestaRumor, TipoProducto } from '../datos/fama';
 import { apuros } from './apuros';
 import { justicia } from './justicia';
 import { prision } from './prision';
@@ -155,7 +157,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -386,6 +388,7 @@ export const comprarSinPreguntar = (mundo: Mundo, compra: Compra): Mundo => {
   const id = conQuienConsultar(mundo), o = id && mundo.datos.viviendas.ofertas.some((x) => x.id === compra.ofertaId) ? opinionCompra(mundo, id, compra) : null;
   return motor.enviar(mundo, 'vivienda.comprar', { ...compra, ...(o && { consulta: { como: 'sin', gusta: o.gusta, pegas: o.pegas } }) });
 };
+export const regalarCasa = (mundo: Mundo, id: number, personaId: string): Mundo => motor.enviar(mundo, 'vivienda.regalar', { id, personaId });
 export const venderCasa = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'vivienda.vender', { id });
 export const reformarCasa = (mundo: Mundo, id: number, reforma: Reforma): Mundo => motor.enviar(mundo, 'vivienda.reformar', { id, reforma });
 export const mejorarCasa = (mundo: Mundo, id: number, mejora: Mejora): Mundo => motor.enviar(mundo, 'vivienda.mejorar', { id, mejora });
@@ -422,6 +425,11 @@ export const volverCuenta = (mundo: Mundo, red: Red): Mundo => motor.enviar(mund
 export const comprarBots = (mundo: Mundo, red: Red, cantidad: number): Mundo => motor.enviar(mundo, 'redes.bots', { red, cantidad });
 export const publicar = (mundo: Mundo, red: Red, formato: FormatoId, tema: Tema, titulo?: string): Mundo => motor.enviar(mundo, 'redes.publicar', { red, formato, tema, titulo });
 /** Mirar qué temas se llevan este año. */
+export const actoDeFama = (mundo: Mundo, id: IdActo): Mundo => motor.enviar(mundo, 'fama.acto', { id });
+export const hacerCampana = (mundo: Mundo, marca: string): Mundo => motor.enviar(mundo, 'fama.campana', { marca });
+export const lanzarProducto = (mundo: Mundo, que: TipoProducto): Mundo => motor.enviar(mundo, 'fama.producto', { que });
+export const ajustarRepresentante = (mundo: Mundo, si: boolean): Mundo => motor.enviar(mundo, 'fama.representante', { si });
+export const responderRumor = (mundo: Mundo, como: RespuestaRumor): Mundo => motor.enviar(mundo, 'fama.rumor', { como });
 export const mirarModa = (mundo: Mundo): Mundo => motor.enviar(mundo, 'redes.moda', {});
 export const promocionar = (mundo: Mundo, red: Red, oferta: number): Mundo => motor.enviar(mundo, 'redes.promo', { red, oferta });
 export const pedirMonetizacion = (mundo: Mundo, red: Red): Mundo => motor.enviar(mundo, 'redes.monetizar', { red });

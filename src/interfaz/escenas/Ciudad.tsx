@@ -1,7 +1,9 @@
+import { Lock } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { expediente } from '../../sistemas/enfermedades';
+import { tieneFama } from '../../sistemas/popularidad';
 import type { ParteActividades } from '../pantallas/Actividades';
 import { Dibujo, encuadrar } from './Escenario';
 import { EDIFICIOS, VISTA_EDIFICIO } from './edificios';
@@ -9,7 +11,7 @@ import { arbol, nube, p, r, revuelto, vehiculo } from './formas';
 import { BULTO } from './realce';
 import { preparar } from './revelado';
 
-const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['hospital', 'Hospital'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia'], ['ayuntamiento', 'Ayuntamiento']];
+const NOMBRES: [ParteActividades, string][] = [['casa', 'Tu casa'], ['planes', 'Planes'], ['aficiones', 'Aficiones'], ['idiomas', 'Idiomas'], ['deporte', 'Deporte'], ['viajes', 'Viajes'], ['compras', 'Compras'], ['mascotas', 'Mascotas'], ['imagen', 'Imagen'], ['fama', 'Fama'], ['hospital', 'Hospital'], ['inversiones', 'Inversiones'], ['loteria', 'Lotería'], ['casino', 'Casino'], ['concursos', 'Concursos'], ['justicia', 'Justicia'], ['ayuntamiento', 'Ayuntamiento']];
 
 const LEJOS = (() => {
   const az = revuelto(4242);
@@ -30,6 +32,7 @@ function avisos(mundo: Mundo): Partial<Record<ParteActividades, string>> {
     ...(expediente(mundo, yo.id).activas.length > 0 && { hospital: 'No te encuentras bien' }),
     ...(atleta.ofertas.length > 0 && { deporte: 'Tienes ofertas' }),
     ...((justicia.condena || prision.fuga) && { justicia: prision.fuga ? 'Te están buscando' : 'Cumples una condena' }),
+    ...(!tieneFama(mundo) ? { fama: 'Cerrado hasta que tengas fama' } : mundo.datos.fama.rumor ? { fama: 'Hay un rumor sobre ti' } : {}),
     ...(concursos.actual && { concursos: 'Estás en un programa' }),
   };
 }
@@ -43,16 +46,16 @@ export function Ciudad({ mundo, elegida, alElegir, alIr }: { mundo: Mundo; elegi
     const g = grupo.current, b = g?.querySelector<HTMLElement>('[aria-pressed=true]');
     if (g && b) g.scrollLeft = b.offsetLeft - (g.clientWidth - b.offsetWidth) / 2;
   }, [elegida]);
-  const sitio = (clave: string, dibujo: string, nombre: string, alPulsar: () => void, extra: { pulsado?: boolean; nota?: string | undefined } = {}) => (
-    <button key={clave} type="button" aria-pressed={extra.pulsado} aria-description={extra.nota} title={extra.nota} onClick={alPulsar}>
+  const sitio = (clave: string, dibujo: string, nombre: string, alPulsar: () => void, extra: { pulsado?: boolean; nota?: string | undefined; cerrado?: boolean } = {}) => (
+    <button key={clave} type="button" data-cerrado={extra.cerrado || undefined} aria-pressed={extra.pulsado} aria-description={extra.nota} title={extra.nota} onClick={alPulsar}>
       <span className="solar" aria-hidden>
         <Dibujo vista={VISTA_EDIFICIO} s={dibujo} bulto={BULTO.edificio} />
-        {extra.nota && <i />}
+        {extra.cerrado ? <b className="cerrojo"><Lock size={16} /></b> : extra.nota && <i />}
       </span>
       <span className="acera" data-largo={nombre.length > 11 || undefined}>{nombre}</span>
     </button>
   );
-  const edificio = ([id, nombre]: [ParteActividades, string]) => sitio(id, EDIFICIOS[id], nombre, () => alElegir(id), { pulsado: elegida === id, nota: aviso[id] });
+  const edificio = ([id, nombre]: [ParteActividades, string]) => sitio(id, EDIFICIOS[id], nombre, () => alElegir(id), { pulsado: elegida === id, nota: aviso[id], cerrado: id === 'fama' && !tieneFama(mundo) });
   return (
     <section className={elegida ? 'ciudad encogida' : 'ciudad'}>
       {elegida ? <button className="boton suave" onClick={() => alElegir(null)}>Ver toda la ciudad</button> : <h2>¿A dónde vas?</h2>}

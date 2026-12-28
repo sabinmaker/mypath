@@ -4,6 +4,7 @@ import { cargar, guardar, type Espacio } from '../guardado/almacen';
 import { edadDe, protagonista } from '../motor/consultas';
 import { Azar } from '../motor/azar';
 import type { Mundo, OpcionesVida } from '../motor/tipos';
+import { tieneFama } from '../sistemas/popularidad';
 import { lugarAlAzar } from '../sistemas/creacion';
 import {
   abandonarEstudios, actuar, conocerGente, quedar, decidir, descansar, proyecto, entrevistarse, envejecer, esforzarse, gestionarTrabajo, matricular, motivoBloqueo, nuevaVida, practicar, reencontrarse, seguirCon,
@@ -18,6 +19,7 @@ import { momentosDe, type Momento } from './momentos';
 import { cambiosEntre, type Cambios } from './cambios';
 import { Escena } from './Escena';
 import { useFondo } from './fondo';
+import { useAutoguardado } from './autoguardado';
 import { luz } from './luz';
 import { almacen, pc } from './plataforma';
 import { Actividades, type ParteActividades } from './pantallas/Actividades';
@@ -75,9 +77,15 @@ export function App() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [fondo, cambiarFondo] = useFondo(), otroFondo = fondo === 'oscuro' ? 'Fondo claro' : 'Fondo oscuro';
   const contenido = useRef<HTMLDivElement>(null);
+  const [solo, setSolo] = useAutoguardado();
+  /** Con el guardado automático, escribe en la ranura de esta vida sin preguntar nada. Dice si ha podido. */
+  const guardarSolo = useCallback(async (m: Mundo): Promise<boolean> => {
+    if (!solo || !ranura) return false;
+    try { await guardar(almacen, ranura, m); setMundo((ahora) => { if (ahora === m) setSinGuardar(false); return ahora; }); return true; } catch { setAviso('No se ha podido guardar sola. Guárdala tú.'); return false; }
+  }, [solo, ranura]);
 
   useEffect(() => { pc?.hayCambios(sinGuardar); }, [sinGuardar]);
-  useEffect(() => pc?.alPedirCierre(() => { setGuardando(false); setSalida('cerrar'); }), []);
+  useEffect(() => pc?.alPedirCierre(() => alCerrarse.current()), []);
   useEffect(() => {
     if (pc || !sinGuardar) return;
     const avisar = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -106,9 +114,10 @@ export function App() {
     setMomentos((cola) => [...cola, ...lista.map((momento, i) => ({ momento, cambios: i ? null : cambiosEntre(mundo, nuevo, con) }))]);
     setMundo(nuevo);
     setSinGuardar(true);
+    if (nuevo.anio !== mundo?.anio) void guardarSolo(nuevo);
     // Si te mandan a la guerra, se abre donde se juega.
     if (nuevo.datos.ejercito.actual?.guerra && !mundo?.datos.ejercito.actual?.guerra) { setApartado('profesional'); setVisita((v) => v + 1); }
-  }, [mundo, mirando]);
+  }, [mundo, mirando, guardarSolo]);
 
   const empezar = (opciones: OpcionesVida) => {
     cambiar(nuevaVida(semillaNueva(), new Date().getFullYear(), opciones));
@@ -127,7 +136,15 @@ export function App() {
     if (destino === 'cerrar') pc?.salir();
     else { setMomentos([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(false); setPaso(destino === 'nueva' ? 'nueva' : 'menu'); }
   };
-  const pedir = (destino: Salida) => (sinGuardar ? setSalida(destino) : irA(destino));
+  const pedir = async (destino: Salida) => { if (sinGuardar && !(mundo && (await guardarSolo(mundo)))) setSalida(destino); else irA(destino); };
+  const alCerrarse = useRef(() => {});
+  alCerrarse.current = () => { setGuardando(false); void pedir('cerrar'); };
+  // En el móvil no hay aviso al salir: se guarda cuando la página deja de verse.
+  useEffect(() => {
+    const guardarAlIrse = () => { if (document.visibilityState === 'hidden' && mundo && sinGuardar) void guardarSolo(mundo); };
+    document.addEventListener('visibilitychange', guardarAlIrse);
+    return () => document.removeEventListener('visibilitychange', guardarAlIrse);
+  }, [mundo, sinGuardar, guardarSolo]);
 
   const alGuardar = async (espacio: Espacio) => {
     await guardar(almacen, espacio, mundo!);
@@ -154,7 +171,7 @@ export function App() {
         </Dialogo>
       )}
       {guardando && (
-        <DialogoGuardar mundo={mundo!} ranura={ranura} alAvisar={setAviso} alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
+        <DialogoGuardar solo={solo} alSolo={setSolo} mundo={mundo!} ranura={ranura} alAvisar={setAviso} alGuardar={alGuardar} alCerrar={() => { setGuardando(false); setSalida(null); }} />
       )}
       <div className="aviso" role="status">{aviso && <span>{aviso}</span>}</div>
     </>
@@ -197,7 +214,7 @@ export function App() {
   const sitio = MENU.find((m) => m.dentro.some(([id]) => id === apartado))!;
 
   return (
-    <div className={`juego ${apartado === 'anio' || mirando !== mundo.protagonistaId ? '' : 'recogido'}`} style={luz(edadDe(mundo, protagonista(mundo)))}>
+    <div className={`juego ${apartado === 'anio' || mirando !== mundo.protagonistaId ? '' : 'recogido'}`} style={luz(edadDe(mundo, protagonista(mundo)))} data-famosa={(viva && tieneFama(mundo)) || undefined}>
       <Escena mundo={mundo} id={mirando} cambios={momentos.length ? null : cambios} />
       <div className="barra">
       <nav className="menu" aria-label="Principal">

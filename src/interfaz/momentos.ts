@@ -5,6 +5,7 @@ import { FICHAS_RED, formatoDe, TEMAS as TEMAS_RED } from '../datos/redes';
 import { aficionPorId } from '../datos/aficiones';
 import { GRUPOS_CLASE } from '../datos/colegio';
 import { FRUTOS } from '../datos/frutos';
+import { ACTOS_FAMA, PRODUCTOS, type IdActo, type TipoProducto } from '../datos/fama';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { facilidadAlquiler, rentaDe } from '../sistemas/viviendas';
@@ -40,7 +41,7 @@ import { idCurso, nombreEstudio } from '../sistemas/estudios';
 import { escuelaDe } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
 import { elOtro, hijosDe, parejaActual, sangreDe } from '../sistemas/parentesco';
-import { motivosFama, popularidadDe } from '../sistemas/popularidad';
+import { describirFama, famaDe, motivosFama } from '../sistemas/popularidad';
 import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
@@ -158,13 +159,28 @@ const titulos: Mira = (a, m) => {
 /** Cómo acaba la temporada, al terminar el año. Si hay título, ya lo cuenta su cuadro. */
 /** La primera vez que te reconocen y la primera vez que eres famoso de verdad. */
 const fama: Mira = (a, m) => {
-  const { hito } = m.datos.popularidad, n = popularidadDe(m);
+  const { hito } = m.datos.popularidad, n = famaDe(m);
   if (hito <= a.datos.popularidad.hito || protagonista(m).fallecimiento) return null;
   const de = motivosFama(m, yo(m)).sort((x, y) => y[1] - x[1]).map(([t]) => t.toLowerCase());
   return {
-    tema: 'Redes y fama', titulo: hito === 2 ? 'Ya eres famos@'.replace('@', protagonista(m).sexo === 'hombre' ? 'o' : 'a') : 'Te reconocen por la calle', frase: hito === 2 ? 'Salir a por el pan te lleva el doble de tiempo.' : 'Te han pedido una foto. Has mirado detrás de ti por si era a otra persona.', lugar: 'escenario', gente: [yo(m)],
-    datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'Citas con gente famosa'] as [string, string]] : [])],
+    tema: 'Redes y fama', titulo: hito === 1 ? 'Ya eres famos@'.replace('@', protagonista(m).sexo === 'hombre' ? 'o' : 'a') : 'Te conoce todo el mundo', frase: hito === 2 ? 'Salir a por el pan te lleva el doble de tiempo.' : 'Te han pedido una foto. Has mirado detrás de ti por si era a otra persona.', lugar: 'escenario', gente: [yo(m)],
+    datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'El edificio Fama y las citas con gente famosa'] as [string, string]] : [])],
   };
+};
+/** Lo que haces como persona famosa: qué ha pasado con tu fama y qué te han pagado. */
+const escaparate: Mira = (a, m) => {
+  const clave = a.anio === m.anio && Object.keys(m.datos.energia.veces).find((k) => k.startsWith('fama:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0)), rumor = a.anio === m.anio && a.datos.fama.rumor && !m.datos.fama.rumor;
+  const texto = escritoDesde(a, m).map((e) => e.texto).join(' ');
+  if (!(clave || rumor) || !texto || m.datos.popularidad.hito > a.datos.popularidad.hito) return null;
+  const cual = clave ? clave.slice(5) : '', antes = famaDe(a), n = famaDe(m), titulo = rumor ? 'El rumor' : cual === 'campana' ? 'Tu campaña' : cual in PRODUCTOS ? PRODUCTOS[cual as TipoProducto].nombre : ACTOS_FAMA[cual as IdActo].nombre;
+  const lugar: NombreLugar = rumor ? 'movil' : cual === 'tele' ? 'plato' : cual === 'solidario' ? 'comedor' : cual === 'autografos' || cual === 'libro' || cual in PRODUCTOS ? 'tienda' : cual === 'campana' ? 'ciudad' : 'gala';
+  return { tema: 'Redes y fama', titulo, frase: texto, lugar, gente: [yo(m)], gesto: n > antes ? 'bien' : n < antes ? 'triste' : 'bien', datos: [['Ahora tienes', `⭐ ${describirFama(n)}, ${n} de 100`]] };
+};
+/** Le das una casa a alguien. */
+const casaRegalada: Mira = (a, m) => {
+  const v = a.anio === m.anio && (m.datos.energia.veces['casa:regalar'] ?? 0) > (a.datos.energia.veces['casa:regalar'] ?? 0) && a.datos.viviendas.tuyas.find((x) => !m.datos.viviendas.tuyas.some((y) => y.id === x.id)), e = v && escritoDesde(a, m).find((x) => x.personas?.length), id = e && e.personas![0]!;
+  if (!v || !id || !m.personas[id]) return null;
+  return { tema: esMiPareja(m, id) ? 'Amor' : esFamilia(m, id) ? 'Familia' : 'Amistad', titulo: `Una casa para ${m.personas[id].nombre}`, frase: e.texto, lugar: 'casa', casa: v, gente: [yo(m), id], gesto: 'bien', datos: [['Para', mayuscula(tuPersona(m, id))], ['Vuestra relación', `${Math.round(vinculoCon(a, id)?.cercania ?? 0)} → ${Math.round(vinculoCon(m, id)?.cercania ?? 0)}`]] };
 };
 /** Cómo ha acabado el partido que acabas de jugar. */
 const partido: Mira = (a, m) => {
@@ -443,7 +459,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

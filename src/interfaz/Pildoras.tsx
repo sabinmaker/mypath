@@ -1,10 +1,10 @@
-import { Banknote, Frown, HeartHandshake, HeartPulse, Smile, Wind, Zap } from 'lucide-react';
+import { Banknote, Frown, HeartHandshake, HeartPulse, Smile, Star, Wind, Zap } from 'lucide-react';
 import type { Mundo } from '../motor/tipos';
 import { enMoneda } from '../sistemas/textos';
 import type { Cambios, Clave } from './cambios';
 
-const NOMBRE: Record<Clave, string> = { afinidad: 'Afinidad', salud: 'Salud', felicidad: 'Felicidad', energia: 'Energía', estres: 'Estrés', dinero: 'Dinero' };
-const ICONO = { afinidad: HeartHandshake, salud: HeartPulse, felicidad: Smile, energia: Zap, estres: Wind, dinero: Banknote };
+const NOMBRE: Record<Clave, string> = { afinidad: 'Afinidad', salud: 'Salud', felicidad: 'Felicidad', energia: 'Energía', estres: 'Estrés', dinero: 'Dinero', fama: 'Fama' };
+const ICONO = { afinidad: HeartHandshake, salud: HeartPulse, felicidad: Smile, energia: Zap, estres: Wind, dinero: Banknote, fama: Star };
 
 /** Lo que ha sumado o restado lo último que has hecho. Se ve unos segundos y se va. */
 export function Pildoras({ mundo, cambios }: { mundo: Mundo; cambios: Cambios }) {

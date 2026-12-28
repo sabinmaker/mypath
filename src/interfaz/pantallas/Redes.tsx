@@ -6,7 +6,7 @@ import { BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, mirarModa, pedirPermisoRedes, pedirMonetizacion, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
-import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
+import { describirFama, famaDe } from '../../sistemas/popularidad';
 import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, modaVista, motivoNoAbrir, motivoNoModa, motivoNoMonetizar, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
 import { cifrasDe, tituloDe } from '../cifrasRed';
@@ -249,7 +249,7 @@ export function Redes(props: Props) {
   const programa = tuPodcast(mundo), conPodcast = !!programa || (edadDe(mundo, yo) >= DESDE_PODCAST && !yo.fallecimiento);
   const [elegida, setElegida] = useState<Red | 'podcast'>(() => cuentas.filter((c) => !c.cerrada).sort((a, b) => b.seguidores - a.seguidores)[0]?.red ?? (programa ? 'podcast' : 'youtube'));
   const verPodcast = elegida === 'podcast' && conPodcast, red: Red = elegida === 'podcast' ? 'youtube' : elegida;
-  const cuenta = cuentaDe(mundo, red), fama = popularidadDe(mundo), ganado = cuentas.reduce((n, c) => n + c.total.ingresos, 0), f = FICHAS_RED[red];
+  const cuenta = cuentaDe(mundo, red), fama = famaDe(mundo), ganado = cuentas.reduce((n, c) => n + c.total.ingresos, 0), f = FICHAS_RED[red];
   if (edadDe(mundo, yo) < edadParaRedes(mundo)) {
     const no = motivoNoPedirRedes(mundo), dijeronNo = mundo.datos.redes.permiso?.anio === mundo.anio;
     return (
@@ -270,7 +270,7 @@ export function Redes(props: Props) {
     <div className="lista redes">
       <header>
         <h1>Redes sociales</h1>
-        {cuentas.length > 0 && <p className="tranquilo">Te {audienciaDe(mundo).total === 1 ? 'sigue' : 'siguen'} unas {cifra(audienciaDe(mundo).total)} personas distintas. {fama ? `Popularidad: ${fama} de 100, ${describirPopularidad(fama).toLowerCase()}. ` : 'Fuera de las redes no te conoce nadie. '}{ganado ? `Llevas ganados ${enMoneda(mundo, ganado)}.` : ''}{eresCreador(mundo) ? ' Es tu profesión: publicas más, mejor y con menos cansancio.' : ''}</p>}
+        {cuentas.length > 0 && <p className="tranquilo">Te {audienciaDe(mundo).total === 1 ? 'sigue' : 'siguen'} unas {cifra(audienciaDe(mundo).total)} personas distintas. {fama ? `Fama: ${fama} de 100, ${describirFama(fama).toLowerCase()}. ` : ''}{ganado ? `Llevas ganados ${enMoneda(mundo, ganado)}.` : ''}{eresCreador(mundo) ? ' Es tu profesión: publicas más, mejor y con menos cansancio.' : ''}</p>}
       </header>
       <div className="plataformas" role="group" aria-label="Plataformas">
         {REDES.map((r) => {
