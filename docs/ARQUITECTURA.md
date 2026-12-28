@@ -360,7 +360,7 @@ Además: reputación de 30, tu cara en la foto y no haber cambiado de nombre ese
 - `sistemas/secuelas.ts` decide si un delito trae cola, cuál encaja (`datos/sucesos/delitos.ts`) y cada cuánto (`SECUELAS` en `datos/justicia.ts`). Los efectos `rastro` y `descubren` cambian las pruebas de ese caso con `justicia.rastro`.
 - Otros sistemas meten al protagonista en un caso con `justicia.implicar`; los sucesos, con `delito`, `detenido` y `acusado`.
 - `sistemas/prision.ts` (vida dentro, visitas y fuga), `sistemas/banda.ts`, `sistemas/demandas.ts` y `sistemas/vecinos.ts` tienen cada uno sus datos y sus fichas en `datos/`. Las escenas con decisión que comparten están en `sistemas/lances.ts`.
-- `sistemas/corona.ts` solo lee: quién es de la familia real, el orden para heredar, el título y la asignación. Lo consultan los demás sistemas. `sistemas/realeza.ts` cambia los datos: actos, gala, boda, trono, votación y abdicación. Fichas en `datos/realeza.ts`.
+- `sistemas/corona.ts` solo lee: quién es de la familia real, el orden para heredar, el título y la asignación. Lo consultan los demás sistemas. `sistemas/realeza.ts` cambia los datos: actos, boda, trono, votación y abdicación. `sistemas/casareal.ts` lleva la agenda, lo que hace quien reina, el palacio, preparar a los hijos y los encargos; `sistemas/gala.ts`, la gala por momentos. Fichas en `datos/realeza.ts`, `datos/agenda.ts` y `datos/gala.ts`.
 - `sistemas/coleccion.ts` (lotes, pujas, piezas) y `sistemas/concursos.ts` (casting, rondas, premios) son del protagonista y empiezan de cero al seguir con un hijo, salvo las piezas heredadas, que reparte `linaje.ts`.
 - Las opciones de una decisión admiten `detalle` y `no`, el motivo por el que ahora no se puede elegir.
 

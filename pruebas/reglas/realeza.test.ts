@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { PREGUNTAS } from '../../src/datos/concursos';
+import { PREGUNTAS, TODAS_ESCENAS, type TipoConcurso } from '../../src/datos/concursos';
 import { aTexto } from '../../src/guardado/formato';
 import { edadDe, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
-import { abdicar, dejarCasaReal, decidir, empezarPuja, envejecer, irACasting, nuevaVida, plantarse, pujar, responderConcurso, seguirCon, venderPieza } from '../../src/sistemas';
-import { aseguradoHasta, ganadoHasta, motivoNoCasting } from '../../src/sistemas/concursos';
+import { abdicar, darUltimaRespuesta, llamarDesdeConcurso, dejarCasaReal, decidir, empezarPuja, envejecer, irACasting, nuevaVida, plantarse, pujar, responderConcurso, seguirCon, venderPieza } from '../../src/sistemas';
+import { aseguradoHasta, costeCasting, ganadoHasta, loQueDice, motivoNoCasting, quedan, quienesLlamar } from '../../src/sistemas/concursos';
 import { esReal, lineasReales, lugarEnLinea, reinas, sucesion, tituloReal } from '../../src/sistemas/corona';
 import { siguientePuja, valorColeccion, valorPieza, type Pieza } from '../../src/sistemas/coleccion';
 import { loQueTienes, patrimonioNeto } from '../../src/sistemas/dinero';
@@ -93,18 +93,47 @@ it('una puja termina siempre, y se paga lo pujado', () => {
   expect(m.datos.coleccion.piezas.at(-1)).toMatchObject({ nombre: lote.nombre, compra: ultimo });
 });
 
-it('las preguntas del concurso están bien y el dinero asegurado se conserva', () => {
-  for (const nivel of PREGUNTAS) for (const q of nivel) expect(new Set(q.opciones).size, q.texto).toBe(4);
+const alPlato = (m: Mundo, tipo: TipoConcurso) => {
+  for (let i = 0; i < 80 && !m.datos.concursos.actual; i++) { m.datos.energia.valor = 100; m.datos.energia.veces = {}; m.datos.dinero.efectivo = 9000; expect(motivoNoCasting(m, tipo)).toBeNull(); m = irACasting(m, tipo); expect(m.datos.dinero.efectivo).toBe(9000 - costeCasting(m, tipo)); }
+  expect(m.datos.concursos.actual).not.toBeNull();
+  return m;
+};
+it('las preguntas del concurso están bien, no se repiten y el dinero asegurado se conserva', () => {
+  const todas = PREGUNTAS.flat();
+  expect(todas.length).toBeGreaterThan(300);
+  expect(todas.map((q) => q.texto).filter((x, i, l) => l.indexOf(x) !== i)).toEqual([]);
+  for (const q of todas) { expect(new Set(q.opciones).size, q.texto).toBe(4); expect(q.tema, q.texto).toBeTruthy(); }
   let m = hasta(nuevaVida(23, 2026, { paisId: 'es' }), 30);
   m.datos.sucesos.pendiente = null;
-  for (let i = 0; i < 60 && !m.datos.concursos.actual; i++) { m.datos.energia.valor = 100; m.datos.energia.veces = {}; expect(motivoNoCasting(m, 'preguntas')).toBeNull(); m = irACasting(m, 'preguntas'); }
+  m = alPlato(m, 'preguntas');
   const bien = (x: Mundo) => responderConcurso(x, x.datos.concursos.actual!.pregunta!.orden.indexOf(0));
   for (let i = 0; i < 4; i++) m = bien(m);
   const caja = m.datos.dinero.efectivo, orden = m.datos.concursos.actual!.pregunta!.orden;
   expect(plantarse(m).datos.dinero.efectivo - caja).toBe(ganadoHasta(m, 4));
   expect(responderConcurso(m, orden.indexOf(1)).datos.dinero.efectivo - caja).toBe(aseguradoHasta(m, 4));
   expect(aseguradoHasta(m, 4)).toBeGreaterThan(0);
-  for (let i = 0; i < 3; i++) m = bien(m);
-  expect(m.datos.concursos.historial.at(-1)).toMatchObject({ gana: true, ronda: 7 });
+  // La última respuesta no se cambia, ni plantándose ni contestando otra cosa.
+  const dicha = darUltimaRespuesta(m, orden.indexOf(1));
+  expect(() => plantarse(dicha)).toThrow();
+  expect(responderConcurso(dicha, orden.indexOf(0)).datos.concursos.actual).toBeNull();
+  const amiga = quienesLlamar(m)[0]!, con = llamarDesdeConcurso(m, amiga);
+  expect(loQueDice(con.datos.concursos.actual!)).toMatch(/«.+»/);
+  expect(() => llamarDesdeConcurso(con, amiga)).toThrow();
+  for (let i = 0; i < 6; i++) m = bien(m);
+  expect(m.datos.concursos.historial.at(-1)).toMatchObject({ gana: true, ronda: 10 });
   expect(motivoNoCasting(m, 'preguntas')).toBe('Ya lo ganaste');
+});
+it('en los otros dos programas cambian las pruebas y los rivales van cayendo', () => {
+  expect(TODAS_ESCENAS.cocina.length + TODAS_ESCENAS.convivencia.length).toBeGreaterThanOrEqual(40);
+  for (const l of Object.values(TODAS_ESCENAS)) { expect(new Set(l.map((e) => e.id)).size).toBe(l.length); for (const e of l) { expect(e.opciones, e.id).toHaveLength(3); for (const o of e.opciones) { expect(o.bien[1], e.id).toBeGreaterThan(0); expect(o.mal[1], e.id).toBeLessThan(0); } } }
+  let base = hasta(nuevaVida(23, 2026, { paisId: 'es' }), 30);
+  base.datos.sucesos.pendiente = null;
+  for (const tipo of ['cocina', 'convivencia'] as const) {
+    let m = alPlato(base, tipo);
+    const p = m.datos.concursos.actual!;
+    expect(new Set(p.escenas).size).toBe(5); expect(p.escenas!.at(-1)).toBe('final'); expect(p.rivales).toHaveLength(6);
+    for (let r = 1; r < 5 && m.datos.concursos.actual; r++) { m.datos.concursos.actual.apoyo = 100; m = responderConcurso(m, 0); if (m.datos.concursos.actual) expect(quedan(m.datos.concursos.actual)).toHaveLength(6 - r); }
+    if (m.datos.concursos.actual) m = responderConcurso(m, 0);
+    expect(m.datos.concursos.actual).toBeNull();
+  }
 });

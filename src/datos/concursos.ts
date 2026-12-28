@@ -1,24 +1,28 @@
 import type { Atributo } from './caracter';
-import type { Pregunta } from './examenes';
+import { POR_NIVEL, type PreguntaTele } from './preguntas';
+import { MAS_ESCENAS } from './pruebas-tele';
 
 /** Programas inventados. */
 export type TipoConcurso = 'preguntas' | 'cocina' | 'convivencia';
-export interface FichaConcurso { nombre: string; que: string; detalle: string; energia: number; edad: [number, number]; casting: [Atributo, dificultad: number]; premio: number; rondas: number; pasa: string; noPasa: string }
+export interface FichaConcurso { nombre: string; que: string; detalle: string; energia: number; edad: [number, number]; casting: [Atributo, dificultad: number]; premio: number; /** Lo que cuesta presentarse, en euros de España. */ inscripcion: number; rondas: number; pasa: string; noPasa: string }
 export const CONCURSOS: Record<TipoConcurso, FichaConcurso> = {
-  preguntas: { nombre: 'La última respuesta', que: 'Concurso de preguntas', detalle: 'Siete preguntas, cada una más difícil. Puedes plantarte antes de contestar', energia: 14, edad: [18, 85], casting: ['inteligencia', 48], premio: 60_000, rondas: 7,
+  preguntas: { nombre: 'La última respuesta', que: 'Concurso de preguntas', detalle: 'Diez preguntas, cada una más difícil, y tres ayudas. Puedes plantarte antes de contestar', energia: 14, edad: [18, 85], casting: ['inteligencia', 48], premio: 60_000, inscripcion: 30, rondas: 10,
     pasa: 'Has pasado el casting de «La última respuesta». Te han maquillado la frente dos veces.', noPasa: 'En el casting de «La última respuesta» te han dado las gracias muy deprisa.' },
-  cocina: { nombre: 'Fuego lento', que: 'Concurso de cocina', detalle: 'Cuatro pruebas y una final. Cuenta lo bien que cocines', energia: 24, edad: [18, 75], casting: ['creatividad', 46], premio: 40_000, rondas: 5,
+  cocina: { nombre: 'Fuego lento', que: 'Concurso de cocina', detalle: 'Cuatro pruebas y una final. Cuenta lo bien que cocines', energia: 24, edad: [18, 75], casting: ['creatividad', 46], premio: 40_000, inscripcion: 80, rondas: 5,
     pasa: 'Has entrado en «Fuego lento». El delantal lleva tu nombre, casi bien escrito.', noPasa: 'En el casting de «Fuego lento» han probado tu plato, han asentido y no han llamado.' },
-  convivencia: { nombre: 'La casa de al lado', que: 'Programa de convivencia', detalle: 'Cinco semanas a la vista de todos. Decide el público', energia: 32, edad: [18, 65], casting: ['carisma', 50], premio: 50_000, rondas: 5,
+  convivencia: { nombre: 'La casa de al lado', que: 'Programa de convivencia', detalle: 'Cinco semanas a la vista de todos. Decide el público', energia: 32, edad: [18, 65], casting: ['carisma', 50], premio: 50_000, inscripcion: 150, rondas: 5,
     pasa: 'Vas a entrar en «La casa de al lado». Has metido en la maleta diez camisetas y ningún secreto.', noPasa: 'En el casting de «La casa de al lado» te han dicho que eres una persona «demasiado normal».' },
 };
 /** Lo que se lleva cada pregunta acertada, en euros de España. A partir de `seguro`, ese dinero ya no se pierde. */
-export const ESCALERA = [300, 800, 2000, 5000, 12_000, 28_000, 60_000];
-export const SEGUROS = [2, 4];
+export const ESCALERA = [300, 800, 1500, 3000, 5000, 8000, 14_000, 24_000, 40_000, 60_000];
+export const SEGUROS = [3, 6];
 
-const p = (texto: string, buena: string, ...otras: string[]): Pregunta => ({ texto, opciones: [buena, ...otras] });
+const p = (texto: string, buena: string, ...otras: string[]) => ({ texto, opciones: [buena, ...otras] as PreguntaTele['opciones'] });
+const G = 'Geografía', C = 'Ciencia', N = 'Naturaleza', M = 'Matemáticas', H = 'Cuerpo humano', L = 'Literatura', A = 'Arte', U = 'Música', T = 'Historia';
+/** De qué van las primeras, en su orden. Las partidas empezadas las buscan por su sitio: las nuevas van siempre detrás. */
+const TEMAS = [[M, C, G, N, M, H, G, T, N, U, 'Cocina', C, L, G], [C, G, A, H, N, G, G, C, 'Deporte', T, G, H, U, G], [C, H, G, N, T, H, L, G, M, A, 'Lengua', U, C, G]];
 /** De fáciles a difíciles. */
-export const PREGUNTAS: [faciles: Pregunta[], medias: Pregunta[], dificiles: Pregunta[]] = [
+const PRIMERAS = [
   [
     p('¿Cuántos lados tiene un hexágono?', 'Seis', 'Cinco', 'Siete', 'Ocho'),
     p('¿Qué planeta es famoso por sus anillos?', 'Saturno', 'Marte', 'Venus', 'Mercurio'),
@@ -68,6 +72,7 @@ export const PREGUNTAS: [faciles: Pregunta[], medias: Pregunta[], dificiles: Pre
     p('¿Cuál es la moneda de Suiza?', 'El franco', 'El euro', 'La corona', 'El marco'),
   ],
 ];
+export const PREGUNTAS: PreguntaTele[][] = PRIMERAS.map((l, n) => [...l.map((x, i) => ({ ...x, tema: TEMAS[n]![i]! })), ...POR_NIVEL[n]!]);
 
 /** Lo que sale en cada semana o prueba. `apoyo` es lo que gustas al jurado o al público. */
 export interface OpcionEscena { texto: string; prueba: [Atributo | 'cocina', dificultad: number]; bien: [texto: string, apoyo: number]; mal: [texto: string, apoyo: number] }
@@ -87,7 +92,7 @@ export const ESCENAS: Record<'cocina' | 'convivencia', Escena[]> = {
       o('Ponerte al mando', ['social', 55], ['Has organizado a seis personas con una cuchara de madera. Han comido los cien.', 24], ['Has mandado a dos personas a por la misma cebolla. Cuatro veces.', -17]),
       o('Encargarte del arroz', ['cocina', 38], ['El arroz ha salido suelto. Un bombero ha repetido tres veces.', 18], ['El arroz se podía cortar con cuchillo. Lo han hecho.', -16]),
       o('Fregar y ayudar a todos', ['disciplina', 40], ['Has fregado cuarenta ollas sin quejarte. El público te ha cogido cariño.', 13], ['Te has quedado fregando y casi nadie ha sabido que estabas.', -9]) ] },
-    { id: 'postre', texto: 'Semifinal: un postre delante de quien lo inventó.', opciones: [
+    { id: 'postre', texto: 'Un postre delante de quien lo inventó.', opciones: [
       o('Seguir la receta al milímetro', ['disciplina', 52], ['Era idéntico. Quien lo inventó ha preguntado cuál era el suyo.', 20], ['Has confundido la sal con el azúcar. Era un bote sin etiqueta, pero era tu bote.', -20]),
       o('Darle la vuelta', ['creatividad', 60], ['Lo has deshecho en cinco partes y las cinco estaban buenas.', 27], ['Lo has deshecho en cinco partes. Nadie ha sabido volver a montarlo.', -19]),
       o('Hacerlo como en tu casa', ['cocina', 45], ['Han dicho que sabía a domingo por la tarde.', 21], ['Han dicho que sabía «a casa». No han dicho de quién.', -14]) ] },
@@ -119,3 +124,13 @@ export const ESCENAS: Record<'cocina' | 'convivencia', Escena[]> = {
       o('Contar algo que nadie sabía', ['carisma', 50], ['Has contado algo tuyo, bajito, y el país ha bajado el volumen de todo lo demás.', 21], ['Lo que has contado ya lo había contado tu primo en una revista.', -12]) ] },
   ],
 };
+/** Todas las que pueden tocar. La última es siempre la final. */
+export const TODAS_ESCENAS: Record<Exclude<TipoConcurso, 'preguntas'>, Escena[]> = { cocina: [...MAS_ESCENAS.cocina, ...ESCENAS.cocina], convivencia: [...MAS_ESCENAS.convivencia, ...ESCENAS.convivencia] };
+/** Esta solo tiene sentido al entrar, y estas otras nunca el primer día. */
+export const DE_ENTRADA = 'entrada', YA_DENTRO = ['visitas', 'espejo', 'nominacion', 'rumor'];
+/** Lo que te dicen por teléfono, según lo segura que esté esa persona. {r} es la respuesta. */
+export const POR_TELEFONO: [dudosa: string[], bastante: string[], segura: string[]] = [
+  ['Uf. Por decir algo, {r}. Pero no te fíes de mí.', '¿{r}? No sé, me suena. Se corta, ¿eh?', 'Ni idea. Si fuera yo, diría {r}, y seguro que fallo.', 'Estaba con el horno. Pon {r}, pero no me eches la culpa.'],
+  ['Creo que es {r}. Lo vi hace poco en algún sitio.', 'Yo diría {r}. Casi, casi pondría la mano en el fuego.', '{r}, me parece. Lo pusieron en un documental.', 'Me inclino por {r}. Un ochenta por ciento.'],
+  ['{r}. Segurísimo. Cuelga y dilo.', 'Eso me lo sé: {r}.', '{r}, sin dudar. Y luego me invitas a cenar.', '¡{r}! Lo estaba gritando a la tele.'],
+];

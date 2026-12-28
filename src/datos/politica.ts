@@ -32,8 +32,6 @@ export const ACCIONES_POLITICAS: FichaPolitica[] = [
     textos: { bien: ['Has dejado los papeles y has hablado mirando a la gente. Ha habido silencio, y luego muchísimo ruido.', 'Te han aplaudido antes de que acabaras. Has tenido que improvisar el final.'], mal: ['Se te han mezclado los folios y has saludado dos veces. La segunda, a otra ciudad.'] } },
   { id: 'entrevista', nombre: 'Dar una entrevista', detalle: 'Te escucha mucha gente, para bien o para mal', energia: 7, porAnio: 2, prueba: { de: 'inteligencia', dificultad: 58 }, bien: [6, 2], mal: [-5, -1],
     textos: { bien: ['Has contestado a la pregunta que te hacían, y al presentador se le ha caído el bolígrafo.'], mal: ['Has dicho una frase larguísima y han publicado solo la mitad. La mitad mala.'] } },
-  { id: 'debate', nombre: 'Participar en un debate', detalle: 'Solo en campaña. Puede cambiarlo todo', energia: 12, porAnio: 2, prueba: { de: 'inteligencia', dificultad: 62 }, bien: [10, 3], mal: [-6, -2], campana: true,
-    textos: { bien: ['Has ganado el debate sin levantar la voz. Los demás la habían gastado toda.'], mal: ['Te han hecho una pregunta sobre el precio del pan y has tardado nueve segundos en contestar. Los han contado.'] } },
   { id: 'propuesta', nombre: 'Preparar una propuesta', detalle: 'Da prestigio y peso en el partido', energia: 11, porAnio: 2, prueba: { de: 'disciplina', dificultad: 54 }, bien: [2, 8], mal: [0, 2],
     textos: { bien: ['Tu propuesta va en el programa, en la página once, con una errata y todo.'], mal: ['Has escrito cuarenta páginas y te han pedido un resumen. Del resumen, una frase.'] } },
   { id: 'contactos', nombre: 'Buscar apoyos', detalle: 'Contactos y donaciones para la campaña', energia: 8, porAnio: 2, prueba: { de: 'negocios', dificultad: 32 }, bien: [3, 5], mal: [0, 1],
@@ -60,9 +58,18 @@ export const ESCANDALOS: { id: string; texto: string; gravedad: number }[] = [
   { id: 'microfono', texto: 'Un micrófono abierto ha recogido lo que de verdad piensas de tus votantes.', gravedad: 1 },
   { id: 'mensajes', texto: 'Han salido a la luz unos mensajes en los que te burlabas de tu propio partido.', gravedad: 1 },
 ];
-export const MEDIDAS: { texto: string; opciones: [string, string][] }[] = [
+/** El tercer dato es lo fácil que es que guste. */
+export const MEDIDAS: { texto: string; opciones: [string, string, number?][] }[] = [
   { texto: 'Hay dinero para una sola cosa este año. ¿En qué lo gastas?', opciones: [['escuelas', 'Arreglar las escuelas'], ['calles', 'Arreglar las calles'], ['ahorrar', 'Guardarlo por si acaso']] },
   { texto: 'Quieren construir en un parque muy querido. Dicen que traerá trabajo.', opciones: [['construir', 'Dar permiso'], ['parque', 'Proteger el parque'], ['preguntar', 'Preguntar a los vecinos']] },
   { texto: 'Los trabajadores del transporte van a la huelga y la ciudad está parada.', opciones: [['ceder', 'Aceptar lo que piden'], ['negociar', 'Sentarte a negociar'], ['aguantar', 'Esperar a que se cansen']] },
   { texto: 'Una medida tuya divide a tu propio partido.', opciones: [['seguir', 'Seguir adelante'], ['cambiar', 'Cambiarla para que quepan todos'], ['retirar', 'Retirarla']] },
+  { texto: 'Una tormenta ha dejado medio municipio sin luz y el teléfono no para.', opciones: [['bajar', 'Ir tú a los barrios afectados', 0.78], ['coordinar', 'Coordinarlo todo desde el despacho', 0.6], ['esperarluz', 'Pedir paciencia por la radio', 0.3]] },
+  { texto: 'Una empresa grande ofrece venir. Pide una carretera nueva a cambio.', opciones: [['carretera', 'Hacer la carretera', 0.5], ['mitades', 'Pagarla a medias', 0.68], ['rechazar', 'Decir que no', 0.42]] },
+  { texto: 'Las fiestas se han quedado sin presupuesto y faltan tres semanas.', opciones: [['fiestapequena', 'Hacer unas fiestas más pequeñas', 0.6], ['voluntarios', 'Pedir ayuda a las asociaciones', 0.72], ['suspender', 'Suspenderlas este año', 0.15]] },
+  { texto: 'Alguien de tu equipo ha colocado a su cuñado en un puesto público.', opciones: [['cesar', 'Cesar a los dos', 0.76], ['investigar', 'Abrir una investigación', 0.62], ['callar', 'Arreglarlo sin contarlo', 0.24]] },
+  { texto: 'Los vecinos piden cerrar al tráfico la calle principal. Los comerciantes, no.', opciones: [['cerrarcalle', 'Cerrarla', 0.48], ['probar', 'Probar tres meses', 0.7], ['dejarcalle', 'Dejarla como está', 0.45]] },
+  { texto: 'Un centro para gente sin techo busca sitio y ningún barrio lo quiere.', opciones: [['abrircentro', 'Abrirlo y explicarlo puerta a puerta', 0.58], ['dospequenos', 'Hacer dos más pequeños', 0.66], ['aplazar', 'Aplazarlo', 0.35]] },
+  { texto: 'Te proponen un monumento enorme con tu nombre en la placa.', opciones: [['sinplaca', 'Hacerlo sin la placa', 0.52], ['arboleda', 'Plantar una arboleda en su lugar', 0.78], ['conplaca', 'Aceptar, con placa y todo', 0.12]] },
+  { texto: 'Sobra dinero del año pasado. No es mucho, pero todos lo han visto.', opciones: [['bibliotecas', 'Abrir las bibliotecas por la noche', 0.7], ['deudas', 'Pagar lo que se debe', 0.55], ['votarlo', 'Que lo decida la gente en una votación', 0.74]] },
 ];

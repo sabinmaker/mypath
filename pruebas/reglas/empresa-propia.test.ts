@@ -19,7 +19,7 @@ const con = (tipo: string, empleados = 5, extra = 200_000) => {
 };
 const la = (m: ReturnType<typeof abrir>, id: number) => m.datos.empresas.tuyas.find((x) => x.id === id)!;
 
-it('los treinta negocios tienen lo suyo, bien escrito y sin repetirse', () => {
+it('los cuarenta negocios tienen lo suyo, bien escrito y sin repetirse', () => {
   const jugadas = new Set<string>();
   for (const n of NEGOCIOS) {
     const p = PROPIO[n.id]!;

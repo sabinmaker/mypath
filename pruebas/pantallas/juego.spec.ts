@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TEORICO } from '../../src/datos/examenes';
+import { MANDOS, SITUACIONES } from '../../src/datos/practico';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import { accionesCon, amistades } from '../../src/sistemas/vinculos';
@@ -485,7 +486,9 @@ test('patrimonio', async ({ page }, info) => {
   await page.locator('.empresas > li > button').first().click();
   await page.getByRole('button', { name: 'Contratar a alguien' }).first().click();
   await expect(page.getByRole('status', { name: 'Empleados' }).first()).toHaveText('1');
-  await page.getByRole('group', { name: 'Precios' }).first().getByRole('button', { name: 'Altos' }).click();
+  await page.getByText('Tus precios').first().click();
+  await page.getByRole('button', { name: 'Subir todo un 10 %' }).click();
+  await page.getByRole('button', { name: 'Guardar los precios' }).click();
   await page.getByRole('button', { name: 'Cerrar', exact: true }).first().click();
   await page.getByRole('button', { name: 'Cerrar el negocio' }).click();
   await expect(page.getByRole('heading', { name: 'Los que tuviste' })).toBeVisible();
@@ -1399,12 +1402,17 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
   await abrirPartida(page, 'corte');
   await libre();
   await ir(page, 'Trabajo');
-  await page.getByRole('button', { name: 'Realeza', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Quién hereda la corona' })).toBeVisible();
+  const palacio = page.locator('.vida-real'), aparte = (nombre: string) => palacio.getByRole('button', { name: nombre, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Tus momentos de este año' })).toBeVisible();
   await foto('1-realeza');
   await sinDesbordes(page);
-  await page.getByRole('button', { name: 'Visitar un hospital' }).click();
-  await expect(page.getByRole('button', { name: 'Visitar un hospital' })).toBeDisabled();
+  const primero = palacio.locator('.listado button:enabled:not(.enlace-texto)').first(), acto = (await primero.getAttribute('aria-label'))!;
+  await primero.click();
+  await libre();
+  await expect(palacio.locator('.momentos-anio li[data-hecho]')).toHaveText([acto]);
+  await expect(palacio.getByRole('button', { name: acto, exact: true })).toHaveCount(0);
+  for (const nombre of ['Reinar', 'La Casa', 'Tu familia']) { await aparte(nombre); await sinDesbordes(page); }
+  await expect(page.getByRole('heading', { name: 'Quién hereda la corona' })).toBeVisible();
   await page.getByRole('button', { name: 'Dejar la familia real' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 
@@ -1435,8 +1443,9 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
     programas += 1;
     await foto(`6-${nombre.slice(0, 5).trim()}`);
     await sinDesbordes(page);
-    const opciones = page.locator('.respuestas button:enabled, .elegir button');
-    for (let i = 0; i < 9 && await opciones.count(); i++) await opciones.first().click();
+    const opciones = page.locator('.respuestas-tele button:enabled, .elegir button'), sigue = page.locator('.tele-dicho .boton.principal');
+    if (nombre === 'La última respuesta') { await page.getByRole('button', { name: 'Quitar dos' }).click(); await expect(page.locator('.respuestas-tele button:enabled')).toHaveCount(2); }
+    for (let i = 0; i < 40 && (await sigue.count() || await opciones.count()); i++) await ((await sigue.count()) ? sigue : opciones.first()).click();
     await expect(page.getByRole('heading', { name: 'Concursos de televisión' })).toBeVisible();
   }
   expect(programas).toBeGreaterThan(1);
@@ -2030,17 +2039,23 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await ayuntamiento(page, 'Carnets');
   await page.getByRole('button', { name: 'Examinarte: carné de moto' }).click();
   for (let i = 1; i <= 3; i++) {
-    const texto = await dialogo.locator('p strong').first().innerText(), buena = [...TEORICO].find((q) => q.texto === texto)!;
+    const texto = await dialogo.locator('p strong').first().innerText(), senal = dialogo.locator('.senal-examen'), dibujo = (await senal.count()) ? await senal.getAttribute('data-senal') : null;
+    if (dibujo) { await expect(senal.locator('img')).toBeVisible(); await foto('4-senal'); }
+    const buena = TEORICO.find((q) => q.texto === texto && (q.dibujo ?? null) === dibujo)!;
     await dialogo.locator('.elecciones button').filter({ has: page.getByText(buena.opciones[0]!, { exact: true }) }).click();
   }
   await expect(dialogo.getByText('Teórico aprobado')).toBeVisible();
-  await dialogo.getByText('Ir paso a paso').click();
   await dialogo.getByRole('button', { name: 'Arrancar' }).click();
-  for (let i = 0; i < 4; i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
-  await foto('5-practico');
-  for (let i = 0; i < 40 && (await dialogo.getByRole('button', { name: 'Avanzar' }).count()); i++) await dialogo.getByRole('button', { name: 'Avanzar' }).click();
+  for (let i = 1; i <= 3; i++) {
+    const orden = await dialogo.locator('.examina strong').innerText(), nombre = await dialogo.locator('.calle-vista img').getAttribute('alt'), m = SITUACIONES.find((x) => x.nombre === nombre && x.orden === orden)!;
+    await dialogo.getByRole('button', { name: MANDOS.find(([id]) => id === m.bien)![1] }).click();
+    await expect(dialogo.getByText('Perfecto')).toBeVisible();
+    if (i === 1) { await expect(dialogo.locator('.calle-vista img')).toBeVisible(); await foto('5-practico'); }
+    await dialogo.getByRole('button', { name: i < 3 ? 'Continuar' : 'Ver el resultado' }).click();
+  }
+  await expect(dialogo.getByText('Permiso de conducir')).toBeVisible();
   await foto('6-nota');
-  await dialogo.getByRole('button', { name: 'Ver la nota' }).click();
+  await dialogo.getByRole('button', { name: 'Terminar' }).click();
   await expect(dialogo).toHaveCount(0);
 });
 

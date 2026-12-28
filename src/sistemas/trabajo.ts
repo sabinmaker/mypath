@@ -118,6 +118,7 @@ declare module '../motor/tipos' {
     /** Dejas el puesto porque lo decide otro sistema. */
     'trabajo.deja': { despido?: string };
     'trabajo.sube': Record<string, never>;
+    'trabajo.incapacita': Record<string, never>;
     'trabajo.baja': { motivo: string };
     'trabajo.sueldo': { factor: number };
     'trabajo.horario': Partial<Pick<MiEmpleo, 'turno' | 'horas' | 'jornada'>>;
@@ -922,6 +923,7 @@ export const trabajo: Sistema = {
     },
     'trabajo.deja'(ctx, { despido }) { if (ctx.mundo.datos.trabajo.empleo) { if (despido) despedir(ctx, despido); else salir(ctx); } },
     'trabajo.sube'(ctx) { const e = ctx.mundo.datos.trabajo.empleo; if (e && e.puesto < oficioPorId(e.oficio).puestos.length - 1) subirPuesto(ctx, e); },
+    'trabajo.incapacita'(ctx) { const e = ctx.mundo.datos.trabajo.empleo; if (e) incapacitar(ctx, e.sueldo); },
     'trabajo.baja'(ctx, { motivo }) { const e = ctx.mundo.datos.trabajo.empleo; if (e && e.puesto > 0) bajarPuesto(ctx, e, motivo); },
     'trabajo.sueldo'({ mundo }, { factor }) { const e = mundo.datos.trabajo.empleo; if (e) e.sueldo = Math.round(Math.max(Math.min(e.sueldo, sueldoMinimo(mundo)), e.sueldo * factor) / 10) * 10; },
 

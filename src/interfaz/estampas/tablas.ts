@@ -52,10 +52,10 @@ export const DE_ESCALA: Tabla = { tropa: 'cascomilitar', oficial: 'medalla' };
 export const DE_ACCION_MILITAR: Tabla = { entrenar: 'gimnasio', curso: 'libro', permiso: 'casa', companeros: 'apreton', ascenso: 'medalla', destino: 'maleta' };
 export const DE_POLITICA: Tabla = { reunion: 'reunion', calle: 'charla', discurso: 'atril', entrevista: 'prensa', debate: 'bocadillos', propuesta: 'documento', contactos: 'apreton' };
 export const DE_ARTE: Tabla = { actor: 'claqueta', musico: 'concierto', cineasta: 'claqueta', escritor: 'pluma', artista: 'paleta', comico: 'monologos', bailarin: 'baile' };
-export const DE_REAL: Tabla = { hospital: 'hospital', discurso: 'atril', causa: 'voluntariado', viaje: 'avion', entrevista: 'prensa', escapada: 'gafassol' };
 
 export const DE_NEGOCIO: Tabla = {
   'tienda-linea': 'paquete', 'autonomo-reformas': 'rodillo', fotografia: 'camara', academia: 'pizarra', programacion: 'portatil', peluqueria: 'tijeras', bar: 'bar', cafeteria: 'cafe', restaurante: 'cena', panaderia: 'pan', fruteria: 'manzana', libreria: 'libro', ropa: 'camiseta', floristeria: 'ramo', gimnasio: 'gimnasio', taller: 'llave', gestoria: 'carpeta', fisioterapia: 'camilla', 'casa-rural': 'casa', fabrica: 'fabrica', aplicaciones: 'movil', hotel: 'hotel', constructora: 'grua', inmobiliaria: 'llaves', mensajeria: 'furgoneta', camiones: 'camion', consultora: 'grafica', sala: 'concierto', productora: 'claqueta', conservas: 'lata',
+  canina: 'huella', optica: 'gafas', autoescuela: 'carneB', camping: 'fogata', videojuegos: 'mando', solar: 'sol', jugueteria: 'robot', instrumentos: 'guitarra', vivero: 'regadera', balneario: 'spa',
 };
 const DE_INVERSION: Tabla = { deposito: 'hucha', 'renta-fija': 'documento', mixto: 'quesito', mundial: 'globo', espana: 'grafica', tecnologico: 'chip', inmobiliario: 'edificios', cripto: 'cripto', pensiones: 'paraguas', ahorro: 'hucha', fondo: 'quesito', accion: 'grafica' };
 export const DE_SECTOR_BOLSA: Tabla = { tecnologia: 'chip', automocion: 'coche', energia: 'rayo', alimentacion: 'trigo', banca: 'banco', farmacia: 'pastillas', telecomunicaciones: 'antena', transporte: 'barco', industria: 'fabrica', entretenimiento: 'claqueta' };

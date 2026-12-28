@@ -21,7 +21,10 @@ import { vivir } from '../ayudas';
 function adulto(semilla = 3, edad = 30, efectivo = 2_000_000): Mundo {
   let m = nuevaVida(semilla, 2026);
   while (edadDe(m, protagonista(m)) < edad) { const p = m.datos.sucesos.pendiente; m = p ? decidir(m, p.opciones.find((o) => !o.no)!.id) : envejecer(m); }
-  m.datos.sucesos.pendiente = null;
+  // Lo que haya pendiente se contesta: si solo se borra, quien lo planteó puede volver a preguntar.
+  while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.findLast((o) => !o.no)!.id);
+  // Y aquí no interrumpe nada al salir de compras.
+  m.datos.sucesos.enActividades = 60;
   m.datos.dinero.efectivo = efectivo;
   m.datos.dinero.prestamos = [];
   m.datos.bienes.carnets = ['AM', 'A', 'B', 'barco', 'avion', 'helicoptero'];

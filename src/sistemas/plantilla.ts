@@ -37,20 +37,27 @@ const media = (n: number[]) => n.reduce((a, b) => a + b, 0) / Math.max(1, n.leng
 
 export const ofertaBase = (e: Empresa): string[] => { const { base } = PROPIO[e.tipo]!, todos = articulosDe(e.tipo, e.cocina); return Array.from({ length: base }, (_, i) => todos[Math.floor((i * todos.length) / base)]!.id); };
 export const ofertaDe = (e: Empresa) => e.oferta ?? ofertaBase(e);
+/** Lo que has decidido cobrar por cada cosa: 1 es lo corriente. */
+export const tarifaDe = (e: Empresa, id: string): number => e.tarifas?.[id] ?? 1;
 export const topeOferta = (e: Empresa) => (e.tipo === 'restaurante' ? 12 : Math.min(8, articulosDe(e.tipo, e.cocina).length));
 /** Lo que gusta aquí cada cosa: cambia de un barrio a otro y, cada cuatro años, con las modas. No se sabe hasta venderla. */
 const gusto = (mundo: Mundo, e: Empresa, id: string, gusta: number) => gusta * (0.62 + hash(`${mundo.semilla}:${e.id}:${id}:${Math.floor((mundo.anio - e.desde) / 4)}`) * 0.76);
 function valores(mundo: Mundo, e: Empresa, ids: string[]) {
   const todos = articulosDe(e.tipo, e.cocina), sel = todos.filter((a) => ids.includes(a.id)), g = sel.map((a) => gusto(mundo, e, a.id, a.gusta)), orden = [...g].sort((a, b) => b - a);
-  const pesos = sel.map((a, i) => g[i]! ** 1.5 * a.precio ** 0.75), total = pesos.reduce((a, b) => a + b, 0) || 1;
+  const base = sel.map((a, i) => g[i]! ** 1.5 * a.precio ** 0.75), antes = base.reduce((a, b) => a + b, 0) || 1;
+  // Hay cosas que aguantan una subida y otras que se dejan de pedir. Con buena calidad, la gente protesta menos.
+  const aguante = (id: string) => limitar(limitar(1 / negocioPorId(e.tipo).margen - 0.95, 0.15, 1.1) * (0.6 + hash(`${mundo.semilla}:${e.id}:precio:${id}`) * 0.8) - ((e.calidad ?? 1) - 1) * 0.08, 0.05, 1.6);
+  const pesos = sel.map((a, i) => base[i]! * tarifaDe(e, a.id) ** -aguante(a.id)), total = pesos.reduce((a, b) => a + b, 0) || 1;
+  const encarece = sel.reduce((n, a, i) => n + (pesos[i]! / total) * tarifaDe(e, a.id), 0), rebaja = sel.reduce((n, a, i) => n + pesos[i]! / total / tarifaDe(e, a.id), 0);
   const comodo = PROPIO[e.tipo]!.base + 1, sobra = Math.max(0, sel.length - comodo);
-  return { atrae: orden.reduce((n, x, i) => n + x * 0.8 ** i, 0) * (1 - sobra * 0.035), margen: sel.reduce((n, a, i) => n + (pesos[i]! / total) * (1 - a.coste / a.precio), 0) - sobra * 0.008, reparto: Object.fromEntries(sel.map((a, i) => [a.id, pesos[i]! / total])) };
+  return { atrae: orden.reduce((n, x, i) => n + x * 0.8 ** i, 0) * (1 - sobra * 0.035), margen: sel.reduce((n, a, i) => n + (base[i]! / antes) * (1 - a.coste / a.precio), 0) - sobra * 0.008, tarifa: total / antes, encarece, rebaja, reparto: Object.fromEntries(sel.map((a, i) => [a.id, pesos[i]! / total])) };
 }
 /** Cuánto cambia el negocio con lo que has elegido vender, respecto a lo que pondría cualquiera. */
-export function efectoOferta(mundo: Mundo, e: Empresa): { clientes: number; margen: number } {
-  if (!e.oferta || !PROPIO[e.tipo]) return { clientes: 1, margen: 0 };
-  const tuya = valores(mundo, e, e.oferta), base = valores(mundo, e, ofertaBase(e));
-  return { clientes: limitar((tuya.atrae / base.atrae) ** 0.7, 0.55, 1.35), margen: limitar((tuya.margen - base.margen) * 0.6, -0.12, 0.12) };
+export interface EfectoOferta { clientes: number; margen: number; /** Lo que cambian las ventas con tus precios. */ tarifa: number; /** Lo que cambia lo que deja cada venta. */ tarifaMargen: number; /** Cuánto más caro, de media. */ encarece: number }
+export function efectoOferta(mundo: Mundo, e: Empresa): EfectoOferta {
+  if ((!e.oferta && !e.tarifas) || !PROPIO[e.tipo]) return { clientes: 1, margen: 0, tarifa: 1, tarifaMargen: 0, encarece: 1 };
+  const tuya = valores(mundo, e, ofertaDe(e)), base = valores(mundo, e, ofertaBase(e));
+  return { clientes: limitar((tuya.atrae / base.atrae) ** 0.7, 0.55, 1.35), margen: limitar((tuya.margen - base.margen) * 0.6, -0.12, 0.12), tarifa: tuya.tarifa, tarifaMargen: (1 - negocioPorId(e.tipo).margen) * (1 - tuya.rebaja), encarece: tuya.encarece };
 }
 export interface LineaVenta { id: string; ventas: number; unidades: number; /** Lo que deja, ya descontado lo que cuesta hacerlo. */ deja: number; /** Respecto a lo que se esperaría de cada cosa. */ tira: number }
 /** Lo que se vendió de cada cosa el año pasado. Lo nuevo aún no tiene datos. */
@@ -58,7 +65,7 @@ export function ventasDe(e: Empresa, mundo: Mundo): LineaVenta[] {
   const v = e.vendido, todos = articulosDe(e.tipo, e.cocina);
   if (!v) return [];
   const suma = Object.values(v).reduce((a, b) => a + b, 0), corriente = suma / Math.max(1, Object.keys(v).length);
-  return todos.filter((a) => v[a.id] !== undefined).map((a) => ({ id: a.id, ventas: v[a.id]!, unidades: Math.round(v[a.id]! / Math.max(0.01, rentaEn(mundo, e.ciudadId, a.precio * 1000) / 1000)), deja: Math.round(v[a.id]! * (1 - a.coste / a.precio)), tira: v[a.id]! / corriente }));
+  return todos.filter((a) => v[a.id] !== undefined).map((a) => ({ id: a.id, ventas: v[a.id]!, unidades: Math.round(v[a.id]! / Math.max(0.01, (rentaEn(mundo, e.ciudadId, a.precio * 1000) / 1000) * tarifaDe(e, a.id))), deja: Math.round(v[a.id]! * (1 - a.coste / (a.precio * tarifaDe(e, a.id)))), tira: v[a.id]! / corriente }));
 }
 export const precioDe = (mundo: Mundo, e: Empresa, n: number) => rentaEn(mundo, e.ciudadId, n * 100) / 100;
 

@@ -4,6 +4,7 @@ import type { TipoConcurso } from '../../datos/concursos';
 import { Azar } from '../../motor/azar';
 import type { Mundo } from '../../motor/tipos';
 import { sortearAspecto } from '../../sistemas/aspecto';
+import type { Rival } from '../../sistemas/concursos';
 import { Dibujo, figura, type Figura } from './Escenario';
 import { Lugar } from './Lugar';
 import { BULTO } from './realce';
@@ -29,8 +30,8 @@ export function SalaSubasta({ mundo, lote, tipo, rondas }: { mundo: Mundo; lote:
 }
 
 /** El plató, contigo y con quien toca en cada programa. */
-export function Plato({ mundo, tipo, anio }: { mundo: Mundo; tipo: TipoConcurso; anio: number }) {
-  const otros = useMemo(() => extras(anio + tipo.length, 3), [anio, tipo]), yo = figura(mundo, mundo.protagonistaId);
+export function Plato({ mundo, tipo, anio, rivales = [] }: { mundo: Mundo; tipo: TipoConcurso; anio: number; rivales?: Rival[] }) {
+  const sueltos = useMemo(() => extras(anio + tipo.length, 3), [anio, tipo]), otros = [...rivales.map((r): Figura => ({ clave: r.nombre, sexo: r.sexo, edad: r.edad, aspecto: r.aspecto })), ...sueltos], yo = figura(mundo, mundo.protagonistaId);
   return tipo === 'cocina' ? <Lugar lugar="concursoCocina" clase="marco-escena" gente={[otros[0]!, yo, otros[1]!]} />
     : tipo === 'preguntas' ? <Lugar lugar="concursoPreguntas" clase="marco-escena" gente={[yo, otros[0]!]} />
       : <Lugar lugar="concursoCasa" clase="marco-escena" gente={[otros[0]!, yo, otros[1]!, otros[2]!]} />;

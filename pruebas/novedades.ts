@@ -18,12 +18,16 @@ import { motivoNoDemanda } from '../src/sistemas/demandas';
 import { motivoNoEscondite, motivoNoPrision, motivoNoVisita, visitasPosibles } from '../src/sistemas/prision';
 import { accionesVecino, tusVecinos } from '../src/sistemas/vecinos';
 
-import { ACTOS, type Acto } from '../src/datos/realeza';
 import { CONCURSOS, type TipoConcurso } from '../src/datos/concursos';
-import { empezarPuja, exponerColeccion, hacerActo, irACasting, irDeGala, pedirAyuda, plantarse, pujar, responderConcurso, retirarsePuja, tasarPieza, venderPieza } from '../src/sistemas';
+import { empezarPuja, exponerColeccion, hacerActo, irACasting, irDeGala, llamarDesdeConcurso, pedirAyuda, plantarse, pujar, responderConcurso, retirarsePuja, tasarPieza, venderPieza } from '../src/sistemas';
 import { motivoNoEmpezarPuja, motivoNoExponer, motivoNoPujar, motivoNoTasar, motivoNoVenderPieza, siguientePuja } from '../src/sistemas/coleccion';
-import { motivoNoCasting, type Programa } from '../src/sistemas/concursos';
-import { hayRealeza, motivoNoActo, motivoNoGala } from '../src/sistemas/realeza';
+import { motivoNoCasting, quienesLlamar, type Programa } from '../src/sistemas/concursos';
+import { motivoNoGala } from '../src/sistemas/gala';
+import { agendaDe, herederos, motivoNoEncargar, motivoNoPalacio, motivoNoPreparar, motivoNoReinar, paraEncargar } from '../src/sistemas/casareal';
+import { REINAR, type Oficio } from '../src/datos/agenda';
+import { esReal } from '../src/sistemas/corona';
+import { motivoNoActo } from '../src/sistemas/realeza';
+import { ajustarCasa, cuidarPalacio, encargarActo, prepararHeredero, reinar } from '../src/sistemas';
 import { aTexto } from '../src/guardado/formato';
 import { resolver } from './ayudas';
 
@@ -78,12 +82,23 @@ export function anio(m: Mundo, turno: number, ladron: boolean): Mundo {
   return m;
 }
 
-const ACTOS_REALES = Object.keys(ACTOS) as Acto[], PROGRAMAS = Object.keys(CONCURSOS) as TipoConcurso[];
+const PROGRAMAS = Object.keys(CONCURSOS) as TipoConcurso[];
 /** Familia real, subastas y concursos. */
 export function realezaYSala(m: Mundo, turno: number): Mundo {
-  const acto = ACTOS_REALES[turno % ACTOS_REALES.length]!, d = () => m.datos.coleccion;
-  if (!motivoNoActo(m, acto)) { ve('acto'); m = resolver(hacerActo(m, acto)); }
-  if (hayRealeza(m) && !motivoNoGala(m)) { ve('gala'); m = resolver(irDeGala(m)); }
+  const d = () => m.datos.coleccion;
+  if (esReal(m)) {
+    const toca = agendaDe(m), acto = toca[turno % toca.length];
+    if (acto && !motivoNoActo(m, acto)) { ve('acto'); m = resolver(hacerActo(m, acto)); }
+    const quien = paraEncargar(m)[0], otro = toca.find((x) => !motivoNoEncargar(m, quien ?? null, x));
+    if (quien && otro) { ve('encargar'); m = resolver(encargarActo(m, quien, otro)); }
+    const hijo = herederos(m).find((x) => !motivoNoPreparar(m, x));
+    if (hijo) { ve('preparar'); m = resolver(prepararHeredero(m, hijo)); }
+    const que = (Object.keys(REINAR) as Oficio[])[turno % 4]!;
+    if (!motivoNoReinar(m, que)) { ve('reinar-acto'); m = resolver(reinar(m, que)); }
+    const obra = turno % 2 ? 'arreglar' as const : 'abrir' as const;
+    if (!motivoNoPalacio(m, obra)) { ve('palacio'); m = resolver(cuidarPalacio(m, obra)); if (turno % 5 === 0) m = ajustarCasa(m, turno % 2 ? 'vida' : 'personal', (['poco', 'normal', 'mucho'] as const)[turno % 3]!); }
+  }
+  if (turno % 2 === 0 && !motivoNoGala(m)) { ve('gala'); m = resolver(irDeGala(m)); }
   if (m.datos.realeza.reinas !== null) ve('reinar');
   const lote = d().lotes[turno % (d().lotes.length || 1)];
   if (lote && !motivoNoTasar(m, { lote: lote.id }) && turno % 3 === 0) { ve('tasar'); m = tasarPieza(m, { lote: lote.id }); }
@@ -103,6 +118,7 @@ export function realezaYSala(m: Mundo, turno: number): Mundo {
       ve(`concurso:${a.tipo}`);
       if (a.mitad && a.ronda === 3) m = pedirAyuda(m, 'mitad');
       else if (a.publico && a.ronda === 4) m = pedirAyuda(m, 'publico');
+      else if (a.pregunta && a.llamar !== false && a.ronda === 5 && quienesLlamar(m)[0]) { ve('concurso:llamar'); m = llamarDesdeConcurso(m, quienesLlamar(m)[0]!); }
       else m = a.pregunta ? (turno % 4 === 1 && a.ronda > 2 ? plantarse(m) : responderConcurso(m, a.pregunta.orden.indexOf(a.ronda === turno % 8 ? a.pregunta.orden.find((_, i) => !a!.pregunta!.quitadas.includes(i))! : 0))) : responderConcurso(m, turno % 3);
     }
     m = resolver(m);

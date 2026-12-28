@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.57.0: la vida profesional por dentro. Carnet, concursos con diez preguntas, empresas con más tipos, política por etapas, ejército con guerra, astronauta e inteligencia, familia real dentro de «Trabajo» y gala benéfica por momentos (D-272 a D-278).
 - 0.56.0: vivir del deporte en cuatro partes, partidos que se juegan eligiendo en los 15 deportes, ficha de cada equipo con traspaso, escudos, camisetas y copas nuevos, cinco finales de temporada y acontecimientos propios de cada deporte (D-266 a D-271).
 - 0.55.0: el nombre y los apellidos de tus hijos, los apellidos al casarte y al divorciarte, la fertilidad de cada uno y su pestaña en el hospital (D-262 a D-265).
 - 0.54.0: dibujos nuevos en todo el juego, compra de mascotas con ejemplares, tiendas con muchos más productos, casas con arreglos y mejoras, cada acción en su cuadro, paisajes de los viajes y tu casa por dentro (D-257 a D-261).

@@ -1052,6 +1052,33 @@ Campeón, segundo, ascenso, descenso y fin de temporada, cada uno con su cuadro.
 ### D-271. Acontecimientos propios de cada deporte
 Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 años y salen con su cancha de fondo (`src/datos/sucesos/canchas.ts`). Los dibujos de los deportistas esperan a que el usuario los apruebe.
 
+### D-272. Los concursos por dentro
+«La última respuesta» tiene diez preguntas, más de 300 en el banco (con tema) y tres ayudas, una de ellas llamar a alguien de tu vida, que acierta según su inteligencia y te dice lo segura que está. Lo que das por última respuesta queda guardado en la partida (`dicha`): no se puede cambiar saliendo de la pantalla. Los castings se pagan aunque no te cojan. En los otros dos programas salen cuatro pruebas al azar de veinte y la final, contra seis rivales con cara; a quien va en cabeza no se le echa.
+
+### D-273. Empresas: tamaño, precios, calidad, anuncios y competencia con nombre
+
+Todo son campos opcionales de la empresa: una partida anterior funciona igual que antes. Cada artículo aguanta una subida de precio distinta, que no se dice y se descubre con las ventas. La previsión es un margen, más estrecho cuanto más se sabe de negocios. Al cerrar el año se compara cada cosa con lo corriente y se cuentan las que más han pesado. Los competidores salen de una semilla propia hasta que cambian. No hay franquicias ni bolsa.
+
+### D-274. Política por etapas
+
+Partido (el tuyo o uno que ya existe), candidatura con primarias, campaña de cinco semanas, noche electoral y gobernar. Prometer da votos y al acabar el mandato se repasa lo cumplido. Sin mayoría hay que pactar. Las leyes salen o no según la mayoría y las ideas de cada uno. Todos los partidos son inventados.
+
+### D-275. El ejército y la guerra
+
+Cada especialidad tiene sus tareas; hay veinte misiones y en cada una se decide algo. Con rango mandas a cinco personas con nombre y cara. Solo se va a la guerra si tu país participa en un conflicto inventado, y te llaman más o menos según tu especialidad y tu rango. El tablero siempre tiene un camino seguro (se comprueba al crearlo). Al tercer aviso te sacan de allí con una secuela o no vuelves. Si dejas pasar el año sin jugarlo se resuelve solo y ahí nunca se muere: morir solo pasa por algo que haces tú. Negarse quita rango o cuesta el puesto. No se describe ningún combate.
+
+### D-276. Astronauta e inteligencia
+
+Doce misiones de cada uno; tres forman una historia y van por orden («Camino de Marte» y «Golondrina»). Para entrar hay tres pruebas. Quien va al espacio entrena cuatro cosas y se lleva mejor o peor con su tripulación. Quien trabaja en inteligencia elige nombre y oficio falsos, cuida contactos y tiene una barra de sospechas: si sube mucho, preguntan por él. Todo lo que ayuda o falta se dice al lado de cada misión.
+
+### D-277. La familia real es tu puesto principal
+
+Si eres de la familia real, tu vida en palacio está dentro de «Trabajo», arriba del todo, con cuatro apartados: agenda, reinar, la Casa y tu familia. Si además tienes un empleo, sale debajo. La pestaña aparte solo queda para quien conoce a la familia sin ser de ella. Cada año llegan seis propuestas y hay sitio para tres; dos más las puede hacer alguien de la familia, a cambio de la mitad del cariño. Lo que se gasta en la Casa no sale de tu dinero, salvo arreglar el palacio: se paga en cariño.
+
+### D-278. La gala se juega por momentos
+
+La gala benéfica ya no es un botón con resultado: son tres momentos con opciones que dicen qué cuenta, y puedes irte a casa en cualquiera. La persona que conoces existe desde el principio, pero solo se queda en tu vida si acabáis bien; si no, se borra. Que sea de la familia real no se dice hasta el final. Quien ya es de la familia organiza la suya.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

@@ -10,6 +10,7 @@ import { RANGO } from '../datos/titulos';
 import { edadDe, nombreCompleto, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { caracterDe, porRasgos, soltura, tieneRasgo } from './caracter';
+import { contarVotos, empezarPrimaria, hayPrimaria, hayQuePactar, nuevaCandidatura, pasaGobierno, plantearPacto, repasarPromesas, resolverPacto, ventajaMedidas, votarPrimaria, type Candidatura, type LaPolitica } from './campana';
 import { servicioDe } from './ejercito';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { tusTitulos } from './estudios';
@@ -21,7 +22,7 @@ import { conSuerte } from './suerte';
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
-    politica: {
+    politica: LaPolitica & {
       partidoId: string | null;
       desde: number;
       /** Lo que cuentas dentro del partido y lo que te apoya la gente, de 0 a 100. */
@@ -30,7 +31,11 @@ declare module '../motor/tipos' {
       /** Puesto del oficio `politico` que ocupas. */
       cargo: { puesto: number; desde: number } | null;
       /** Te presentas a las próximas elecciones. `campana`: lo que llevas ganado pidiendo el voto. */
-      candidatura: { puesto: number; campana: number } | null;
+      candidatura: Candidatura | null;
+      /** El año en que propusiste la última ley. */
+      leyPedida?: number;
+      /** Lo que prometiste en la última campaña. */
+      prometido?: string[];
       escandalo: { id: string; investigado: boolean } | null;
       /** Todos los cargos que has tenido. */
       cargos: { puesto: number; desde: number; hasta: number | null }[];
@@ -59,22 +64,22 @@ export const cargosDe = (mundo: Mundo): number[] => { const g = gobiernoDe(paisD
 export const tuCargo = (mundo: Mundo) => { const { cargo } = datos(mundo); return cargo && (cargo.puesto === 0 || mundo.datos.trabajo.empleo?.oficio === 'politico') ? cargo : null; };
 const tuvo = (mundo: Mundo, puestos: number[]) => datos(mundo).cargos.some((c) => puestos.includes(c.puesto));
 
-const general = (mundo: Mundo): string | null => {
+export const generalPolitica = (mundo: Mundo): string | null => {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo);
   return yo.fallecimiento ? 'Esta vida ha terminado' : edad < 16 ? 'Podrás a los 16 años' : teAfecta(mundo, 'partidos') ? 'Aquí no hay partidos políticos legales' : motivoAusente(mundo) ?? motivoReinar(mundo) ?? (mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null);
 };
-export const motivoNoAfiliarse = (mundo: Mundo): string | null => general(mundo) ?? (datos(mundo).cargo ? 'Antes tienes que dejar tu cargo' : servicioDe(mundo) ? 'Estando en el ejército no puedes' : null);
+export const motivoNoAfiliarse = (mundo: Mundo): string | null => generalPolitica(mundo) ?? (datos(mundo).cargo ? 'Antes tienes que dejar tu cargo' : servicioDe(mundo) ? 'Estando en el ejército no puedes' : null);
 const requisito = (id: AccionPolitica): Requisitos => { const a = politicaPorId(id); return { clave: `politica:${id}`, energia: a.energia, porAnio: a.porAnio }; };
 export function motivoNoPolitica(mundo: Mundo, id: AccionPolitica): string | null {
   const d = datos(mundo);
-  return general(mundo) ?? (!d.partidoId ? 'Antes tienes que entrar en un partido' : politicaPorId(id).campana && !d.candidatura ? 'Solo durante una campaña' : motivoNoHacer(mundo, requisito(id)));
+  return generalPolitica(mundo) ?? (!d.partidoId ? 'Antes tienes que entrar en un partido' : politicaPorId(id).campana && !d.candidatura ? 'Solo durante una campaña' : motivoNoHacer(mundo, requisito(id)));
 }
 const nivel = (mundo: Mundo, de: Atributo | Habilidad) => { const c = caracterDe(mundo, mundo.protagonistaId); return (ATRIBUTOS as readonly string[]).includes(de) ? c.atributos[de as Atributo] : soltura(c, de as Habilidad); };
 export const probabilidadPolitica = (mundo: Mundo, id: AccionPolitica) => { const { prueba } = politicaPorId(id); return limitar(0.52 + (nivel(mundo, prueba.de) - prueba.dificultad) / 70 + (soltura(caracterDe(mundo, mundo.protagonistaId), 'social') - 20) / 400, 0.08, 0.95); };
 
 export function motivoNoPresentarse(mundo: Mundo, puesto: number): string | null {
   const d = datos(mundo), c = CARGOS[puesto]!, edad = edadDe(mundo, protagonista(mundo)), pais = paisDe(mundo);
-  const comun = general(mundo);
+  const comun = generalPolitica(mundo);
   if (comun) return comun;
   const antes = motivoAntecedentes(mundo);
   if (antes) return antes;
@@ -84,6 +89,7 @@ export function motivoNoPresentarse(mundo: Mundo, puesto: number): string | null
   if (!mundo.datos.residencia.nacionalidades.includes(pais.id)) return 'Necesitas la nacionalidad del país';
   if (puesto >= 2 && RANGO[tusTitulos(mundo).nivel] < RANGO.eso) return 'Te piden al menos la enseñanza obligatoria';
   if (puesto && mundo.datos.trabajo.jubilacion?.incapacidad) return 'Con tu incapacidad no puedes ocupar un cargo a tiempo completo';
+  if (d.primaria) return d.primaria.puesto === puesto ? 'Tu partido está decidiendo' : 'Ya te disputas otro puesto';
   if (d.candidatura) return d.candidatura.puesto === puesto ? 'Ya te presentas' : 'Ya te presentas a otra cosa';
   if (d.escandalo?.investigado) return 'Mientras te investigan, tu partido no te presenta';
   if (mundo.datos.partidos.proximas[c.urnas] - mundo.anio > 1) return `Podrás en ${mundo.datos.partidos.proximas[c.urnas] - 1}: aún falta para las elecciones`;
@@ -102,10 +108,11 @@ export function probabilidadGanar(mundo: Mundo, puesto: number, campana = datos(
 }
 export const describirApoyo = (n: number) => (n >= 70 ? 'Muy querido' : n >= 48 ? 'Bien visto' : n >= 28 ? 'Conocido' : n >= 12 ? 'Poco conocido' : 'Nadie te conoce');
 
-function tomar(ctx: Contexto, puesto: number) {
+export function tomar(ctx: Contexto, puesto: number) {
   const { mundo } = ctx, d = datos(mundo), sigue = d.cargo?.puesto === puesto;
   if (sigue) return;
   soltar(mundo);
+  d.gobierno = null;
   d.cargo = { puesto, desde: mundo.anio };
   d.cargos.push({ puesto, desde: mundo.anio, hasta: null });
   if (puesto > 0) {
@@ -133,24 +140,43 @@ function salir(ctx: Contexto, texto: string, felicidad: number) {
   else ctx.emitir('diario.anotar', { texto, importante: true });
 }
 
+/** En unas generales a la presidencia, el parlamento sale de esos mismos votos. */
+function alGobierno(ctx: Contexto, tuyo: boolean) {
+  const { mundo } = ctx, d = datos(mundo), n = d.noche!, otro = n.filas.find((f) => f.id !== d.partidoId)!;
+  ctx.emitir('partido.recuento', { votos: Object.fromEntries(n.filas.map((f) => [f.id, f.voto])), gobierno: tuyo ? d.partidoId! : otro.id });
+}
+function ganar(ctx: Contexto, puesto: number) {
+  const { mundo } = ctx, d = datos(mundo), sigue = d.cargo?.puesto === puesto, cargo = enPuesto(mundo, puesto).toLowerCase();
+  tomar(ctx, puesto);
+  d.promesas = (d.prometido ?? []).map((id) => ({ id, desde: mundo.anio }));
+  d.apoyo = dec(limitar(d.apoyo + 4));
+  ctx.emitir('diario.anotar', { texto: !seVota(mundo) ? `Te han nombrado ${cargo}. Has dado las gracias a gente cuyo nombre no recordabas.` : sigue ? `Has ganado otra vez: sigues como ${cargo}.` : `Has ganado las elecciones: eres ${cargo}. Has dado un discurso corto y se te ha quebrado la voz en la tercera palabra.`, importante: true });
+}
+function perder(ctx: Contexto, puesto: number) {
+  const { mundo } = ctx, d = datos(mundo), urnas = CARGOS[puesto]!.urnas;
+  d.apoyo = dec(limitar(d.apoyo - 3));
+  ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -8 });
+  if (d.cargo && CARGOS[d.cargo.puesto]!.urnas === urnas) return salir(ctx, `Has perdido las elecciones y dejas de ser ${enPuesto(mundo, d.cargo.puesto).toLowerCase()}. Has llamado para felicitar a quien ha ganado. Comunicaba.`, -2);
+  ctx.emitir('diario.anotar', { texto: `No has conseguido ser ${enPuesto(mundo, puesto).toLowerCase()}. ${seVota(mundo) ? 'Por la noche has recogido tú los carteles que quedaban.' : 'Han nombrado a otra persona.'}`, importante: true });
+}
+
 function recuento(ctx: Contexto, tipo: 'local' | 'general') {
-  const { mundo, azar } = ctx, d = datos(mundo), yo = protagonista(mundo), x = d.candidatura, p = tuPartido(mundo);
+  const { mundo, azar } = ctx, d = datos(mundo), yo = protagonista(mundo), p = tuPartido(mundo);
   if (yo.fallecimiento || !p) return;
+  if (d.cargo && CARGOS[d.cargo.puesto]!.urnas === tipo) repasarPromesas(ctx);
+  const x = d.candidatura;
   // Con una incapacidad reconocida este mismo año, la candidatura se retira.
   if (x && mundo.datos.trabajo.jubilacion?.incapacidad) { d.candidatura = null; return; }
   if (x && CARGOS[x.puesto]!.urnas === tipo) {
     d.candidatura = null;
-    const gana = azar.ocurre(conSuerte(mundo, probabilidadGanar(mundo, x.puesto, x.campana), 0.05)), cargo = enPuesto(mundo, x.puesto).toLowerCase(), sigue = d.cargo?.puesto === x.puesto;
-    if (gana) {
-      tomar(ctx, x.puesto);
-      d.apoyo = dec(limitar(d.apoyo + 4));
-      ctx.emitir('diario.anotar', { texto: !seVota(mundo) ? `Te han nombrado ${cargo}. Has dado las gracias a gente cuyo nombre no recordabas.` : sigue ? `Has ganado otra vez: sigues como ${cargo}.` : `Has ganado las elecciones: eres ${cargo}. Has dado un discurso corto y se te ha quebrado la voz en la tercera palabra.`, importante: true });
-      return;
+    const gana = azar.ocurre(conSuerte(mundo, probabilidadGanar(mundo, x.puesto, x.campana), 0.05)) && !(x.puesto === 2 && seVota(mundo) && !p.escanos);
+    d.prometido = x.promesas ?? [];
+    if (seVota(mundo)) {
+      d.noche = contarVotos(ctx, x.puesto, gana);
+      if (x.puesto === 4) alGobierno(ctx, gana);
+      if (hayQuePactar(mundo, d.noche)) return plantearPacto(ctx, enPuesto(mundo, x.puesto).toLowerCase());
     }
-    d.apoyo = dec(limitar(d.apoyo - 3));
-    ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -8 });
-    if (d.cargo && CARGOS[d.cargo.puesto]!.urnas === tipo) return salir(ctx, `Has perdido las elecciones y dejas de ser ${enPuesto(mundo, d.cargo.puesto).toLowerCase()}. Has llamado para felicitar a quien ha ganado. Comunicaba.`, -2);
-    return ctx.emitir('diario.anotar', { texto: `No has conseguido ser ${cargo}. ${seVota(mundo) ? 'Por la noche has recogido tú los carteles que quedaban.' : 'Han nombrado a otra persona.'}`, importante: true });
+    return gana ? ganar(ctx, x.puesto) : perder(ctx, x.puesto);
   }
   // No presentarse también es una decisión.
   if (d.cargo && CARGOS[d.cargo.puesto]!.urnas === tipo) salir(ctx, `Ha terminado tu mandato como ${enPuesto(mundo, d.cargo.puesto).toLowerCase()}. Has dejado la mesa ordenada por primera vez.`, -1);
@@ -165,6 +191,7 @@ function escandalo(ctx: Contexto) {
 const gravedad = (id: string) => ESCANDALOS.find((x) => x.id === id)!.gravedad;
 /** Cuanto más arriba, más cuesta seguir subiendo. */
 const subir = (v: number, puntos: number) => dec(limitar(v + (puntos > 0 ? puntos * Math.max(0.12, 1 - v / 92) : puntos)));
+export const moverPolitica = (mundo: Mundo, apoyo: number, peso = 0) => mover(mundo, apoyo, peso);
 const mover = (mundo: Mundo, apoyo: number, peso = 0) => { const d = datos(mundo); d.apoyo = subir(d.apoyo, apoyo); d.peso = subir(d.peso, peso); };
 
 export const politica: Sistema = {
@@ -181,6 +208,8 @@ export const politica: Sistema = {
       ctx.emitir('dinero.mueve', { concepto: 'Dietas de concejal', importe: renta(mundo, DIETAS * 0.8) });
     }
     mover(mundo, (d.cargo ? 1.5 + d.cargo.puesto * 0.6 : -d.apoyo * 0.07) + (mundo.datos.reputacion.valor - 50) / 30, d.cargo ? 2.5 : -d.peso * 0.05 + 0.6);
+    if (d.primaria) votarPrimaria(ctx);
+    pasaGobierno(ctx);
     if (d.cargo) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: ['liderazgo', 1.5], atributos: { carisma: 0.4 } });
 
     if (d.escandalo?.investigado) {
@@ -202,7 +231,7 @@ export const politica: Sistema = {
 
     const proxima = d.cargo && CARGOS[d.cargo.puesto]!.urnas;
     if (d.cargo && proxima && !d.candidatura && mundo.datos.partidos.proximas[proxima] - mundo.anio === 1) return ctx.emitir('decision.plantear', { origen: 'politica', sucesoId: 'repetir', espera: true, texto: `Hay ${seVota(mundo) ? 'elecciones' : 'renovación de cargos'} el año que viene. ¿Quieres seguir como ${enPuesto(mundo, d.cargo.puesto).toLowerCase()}?`, opciones: [{ id: 'si', texto: 'Presentarte otra vez' }, { id: 'no', texto: 'Terminar tu mandato y dejarlo' }] });
-    const riesgo = (d.cargo ? 0.035 + d.cargo.puesto * 0.012 : 0.004) * (tieneRasgo(mundo, yo.id, 'egoista') ? 1.7 : 1) * (mundo.datos.reputacion.valor < 40 ? 1.5 : 1) * (tieneRasgo(mundo, yo.id, 'responsable') ? 0.6 : 1);
+    const riesgo = (d.cargo ? 0.035 + d.cargo.puesto * 0.012 : 0.004) * (tieneRasgo(mundo, yo.id, 'egoista') ? 1.7 : 1) * (mundo.datos.reputacion.valor < 40 ? 1.5 : 1) * (tieneRasgo(mundo, yo.id, 'responsable') ? 0.6 : 1) * (Object.values(d.gobierno?.equipo ?? {}).some((x) => x.honrado < 40) ? 1.6 : 1);
     if (azar.ocurre(riesgo)) return escandalo(ctx);
     if (mundo.datos.partidos.gobierno === d.partidoId && cargosDe(mundo).includes(3) && !mundo.datos.trabajo.jubilacion?.incapacidad && (d.cargo?.puesto ?? 0) < 3 && d.peso >= CARGOS[3]!.peso && edadDe(mundo, yo) >= CARGOS[3]!.edad && azar.ocurre(0.16 + (d.peso - 50) / 250))
       return ctx.emitir('decision.plantear', { origen: 'politica', sucesoId: 'ministerio', espera: true, texto: 'Te llaman del gobierno: quieren que lleves un ministerio.', opciones: [{ id: 'si', texto: 'Aceptar' }, { id: 'no', texto: 'Dar las gracias y quedarte donde estás' }] });
@@ -219,16 +248,16 @@ export const politica: Sistema = {
       if (d.partidoId === partidoId) throw new Error('Ya estás en ese partido');
       const cambia = !!d.partidoId;
       // Cambiar de chaqueta se paga en los dos sitios.
-      Object.assign(d, { partidoId, desde: mundo.anio, peso: cambia ? dec(d.peso * 0.35) : 4, apoyo: cambia ? dec(d.apoyo * 0.7) : Math.max(d.apoyo, 4), candidatura: null });
+      Object.assign(d, { partidoId, desde: mundo.anio, peso: cambia ? dec(d.peso * 0.35) : 4, apoyo: cambia ? dec(d.apoyo * 0.7) : Math.max(d.apoyo, 4), candidatura: null, primaria: null });
       p.miembros += 1;
       if (cambia) ctx.emitir('reputacion.cambia', { puntos: -3 });
       ctx.emitir('diario.anotar', { texto: cambia ? `Te has pasado a ${p.nombre}. En tu partido de antes han borrado tu cara de la foto, pero no muy bien.` : `Te has afiliado: ${p.nombre}. Te han dado un carné, un calendario y una silla plegable.`, importante: true });
     },
     'politica.dejarPartido'(ctx) {
-      const { mundo } = ctx, d = datos(mundo), motivo = general(mundo), p = tuPartido(mundo);
+      const { mundo } = ctx, d = datos(mundo), motivo = generalPolitica(mundo), p = tuPartido(mundo);
       if (motivo || !p) throw new Error(motivo ?? 'No estás en ningún partido');
       if (d.cargo) salir(ctx, 'Has dejado tu partido y, con él, tu cargo.', -3);
-      Object.assign(d, { partidoId: null, candidatura: null, escandalo: null, peso: 0, apoyo: dec(d.apoyo * 0.6) });
+      Object.assign(d, { partidoId: null, candidatura: null, primaria: null, escandalo: null, peso: 0, apoyo: dec(d.apoyo * 0.6) });
       ctx.emitir('diario.anotar', { texto: `Has dejado ${p.nombre}. Has devuelto la silla plegable.` });
     },
 
@@ -247,13 +276,14 @@ export const politica: Sistema = {
     'politica.presentarse'(ctx, { puesto }) {
       const { mundo } = ctx, motivo = cargosDe(mundo).includes(puesto) ? motivoNoPresentarse(mundo, puesto) : 'Ese cargo no existe aquí', d = datos(mundo);
       if (motivo) throw new Error(motivo);
-      d.candidatura = { puesto, campana: 0 };
+      if (hayPrimaria(mundo, puesto)) { empezarPrimaria(ctx, puesto); return ctx.emitir('diario.anotar', { texto: `Quieres presentarte a ${enPuesto(mundo, puesto).toLowerCase()}, y en tu partido no eres la única persona: ${d.primaria!.rivales.map((r) => r.nombre).join(' y ')} también. Decidirán los afiliados.`, importante: true }); }
+      d.candidatura = nuevaCandidatura(mundo, puesto);
       ctx.emitir('diario.anotar', { texto: seVota(mundo) ? `Te presentas a ${enPuesto(mundo, puesto).toLowerCase()}. En la foto del cartel sales con cara de haber dormido.` : `Has pedido que cuenten contigo como ${enPuesto(mundo, puesto).toLowerCase()}.`, importante: true });
     },
     'politica.retirarse'(ctx) {
       const { mundo } = ctx, d = datos(mundo);
-      if (!d.candidatura) throw new Error('No te presentas a nada');
-      d.candidatura = null;
+      if (!d.candidatura && !d.primaria) throw new Error('No te presentas a nada');
+      d.candidatura = null; d.primaria = null;
       mover(mundo, -4, -5);
       ctx.emitir('diario.anotar', { texto: 'Has retirado tu candidatura. Quedan cuatro mil folletos con tu cara.' });
     },
@@ -270,7 +300,7 @@ export const politica: Sistema = {
       const { mundo } = ctx, d = datos(mundo), yo = protagonista(mundo);
       if (!d.partidoId) return;
       if (d.cargo) soltar(mundo);
-      if (antes.paisId !== yo.paisId) Object.assign(d, { partidoId: null, peso: 0, apoyo: 0, candidatura: null, escandalo: null });
+      if (antes.paisId !== yo.paisId) Object.assign(d, { partidoId: null, peso: 0, apoyo: 0, candidatura: null, primaria: null, escandalo: null });
       else { d.apoyo = dec(d.apoyo * 0.6); if (d.candidatura && d.candidatura.puesto < 2) d.candidatura = null; }
     },
 
@@ -279,8 +309,16 @@ export const politica: Sistema = {
       if (origen !== 'politica' || !d.partidoId) return;
       if (sucesoId === 'repetir') {
         if (opcionId !== 'si' || !d.cargo) return ctx.emitir('diario.anotar', { texto: 'Has anunciado que no te presentarás otra vez. De pronto todo el mundo habla bien de ti.' });
-        d.candidatura = { puesto: d.cargo.puesto, campana: 0 };
+        d.candidatura = nuevaCandidatura(mundo, d.cargo.puesto);
         return ctx.emitir('diario.anotar', { texto: 'Te presentas otra vez. Han reciclado el cartel y te han quitado años.' });
+      }
+      if (sucesoId === 'pacto' && d.noche?.pacto === 'pendiente') {
+        const n = d.noche, r = resolverPacto(ctx, opcionId), socio = partidoPorId(mundo, d.socio ?? null);
+        if (r === 'otra') { ctx.emitir('diario.anotar', { texto: opcionId === 'minoria' ? 'Los demás no te dejan gobernar en solitario. Queda una conversación más.' : 'No ha habido acuerdo. Han pedido más de lo que tenías. Queda una conversación más.', menor: true }); return plantearPacto(ctx, enPuesto(mundo, n.puesto).toLowerCase()); }
+        if (n.puesto === 4) alGobierno(ctx, r === 'si');
+        if (r === 'no') return perder(ctx, n.puesto);
+        if (socio) ctx.emitir('diario.anotar', { texto: `Hay pacto con ${socio.nombre}. Lo habéis firmado en una servilleta, y luego en papel.`, menor: true });
+        return ganar(ctx, n.puesto);
       }
       if (sucesoId === 'ministerio') {
         if (opcionId === 'no') return mover(mundo, 0, -4);
@@ -308,7 +346,7 @@ export const politica: Sistema = {
         return ctx.emitir('diario.anotar', { texto: bien ? { explicar: 'Has dado explicaciones con papeles en la mano. Mañana hablarán de otra cosa.', negar: 'Lo has negado y no ha aparecido nada más. Has dormido regular.', perdon: 'Has pedido perdón sin leer. Mucha gente lo ha agradecido.' }[opcionId as 'explicar']! : `Nadie se ha quedado convencido, y tu apoyo se resiente.${investigan ? ' Han abierto una investigación.' : ''}`, importante: true });
       }
       if (sucesoId.startsWith('medida:')) {
-        const popular = azar.ocurre(conSuerte(mundo, limitar({ preguntar: 0.72, negociar: 0.66, cambiar: 0.62, escuelas: 0.68, calles: 0.6, parque: 0.6 }[opcionId as 'preguntar'] ?? 0.45, 0, 1)));
+        const popular = azar.ocurre(conSuerte(mundo, limitar((MEDIDAS[Number(sucesoId.slice(7))]?.opciones.find(([o]) => o === opcionId)?.[2] ?? { preguntar: 0.72, negociar: 0.66, cambiar: 0.62, escuelas: 0.68, calles: 0.6, parque: 0.6 }[opcionId as 'preguntar'] ?? 0.45) + ventajaMedidas(mundo) - (d.noche?.pacto === 'si' && !d.socio && d.cargo?.puesto === d.noche.puesto ? 0.12 : 0), 0, 1)));
         mover(mundo, popular ? 6 : -6, popular ? 3 : -2);
         ctx.emitir('partido.cambia', { id: d.partidoId, puntos: popular ? 1 : -1 });
         ctx.emitir('trabajo.rinde', { puntos: popular ? 5 : -5 });

@@ -15,6 +15,8 @@ import { caracterDe, porRasgos, soltura } from './caracter';
 import { autogestion, asuntoDelAnio, responderAsunto } from './consejo';
 import type { Cocina } from '../datos/cocina';
 import type { Linea } from './dinero';
+import { calidadDe, efectoMedios, informar, pasaCompetencia, previsionDe, type LoQueDecides } from './gestion';
+import { NORMAL, TAMANOS } from '../datos/gestion';
 import { efectoEquipo, efectoOferta, type LoPropio } from './plantilla';
 import { tusTitulos } from './estudios';
 import { paisDe, redondo } from './lugar';
@@ -28,7 +30,7 @@ import { amistades, esFamilia, esMiPareja } from './vinculos';
 /** Quien tiene una parte. `id` está si es alguien que conoces. */
 export interface Socio { id: string | null; nombre: string; /** De 0 a 1. */ parte: number }
 export interface Director { nombre: string; sexo: Sexo; nacido: number; gestion: number; experiencia: number; fiabilidad: number; sueldo: number; desde: number }
-export interface Empresa extends LoPropio {
+export interface Empresa extends LoPropio, LoQueDecides {
   id: number;
   tipo: string;
   nombre: string;
@@ -82,7 +84,7 @@ declare module '../motor/tipos' {
     /** `director`: a cuál de los candidatos del año pones al frente. `extra`: lo que pones además de lo mínimo. */
     /** Volver a levantar una que quebró o cerraste. */
     'empresa.refundar': { nombre: string };
-    'empresa.abrir': { tipo: string; nombre: string; socios: { id: string; parte: number }[]; director?: number | null; ciudadId?: string; extra?: number; cocina?: Cocina };
+    'empresa.abrir': { tipo: string; nombre: string; socios: { id: string; parte: number }[]; director?: number | null; ciudadId?: string; extra?: number; cocina?: Cocina; tamano?: number };
     'empresa.ajustar': { id: number; empleados?: number; precios?: Precios; publicidad?: boolean; reparto?: Reparto; delega?: boolean };
     'empresa.aportar': { id: number; importe: number };
     'empresa.ampliar': { id: number; ciudadId?: string };
@@ -106,11 +108,11 @@ declare module '../motor/tipos' {
 
 /** Un negocio se mueve en las cantidades del país donde está: lo que vende, lo que paga y lo que cuesta abrirlo. */
 export const rentaEn = (mundo: Mundo, ciudadId: string, n: number) => Math.round(n * paisEnAnio(ciudadPorId(ciudadId).paisId, mundo.anio).sueldos);
-export function negocioEn(mundo: Mundo, id: string, ciudadId = protagonista(mundo).ciudadId): FichaNegocio {
-  const f = negocioPorId(id), de = (n: number) => redondo(rentaEn(mundo, ciudadId, n));
-  return { ...f, inversion: de(f.inversion * (1 + porLey(mundo, ciudadPorId(ciudadId).paisId, 'abrir'))), fijos: de(f.fijos), mercado: de(f.mercado), porPersona: de(f.porPersona) };
+export function negocioEn(mundo: Mundo, id: string, ciudadId = protagonista(mundo).ciudadId, tamano: number = NORMAL): FichaNegocio {
+  const f = negocioPorId(id), t = TAMANOS[tamano] ?? TAMANOS[NORMAL], de = (n: number) => redondo(rentaEn(mundo, ciudadId, n));
+  return { ...f, inversion: de(f.inversion * t.inversion * (1 + porLey(mundo, ciudadPorId(ciudadId).paisId, 'abrir'))), fijos: de(f.fijos * t.fijos), mercado: de(f.mercado * t.mercado), porPersona: de(f.porPersona) };
 }
-const fichaDe = (mundo: Mundo, e: Empresa) => negocioEn(mundo, e.tipo, e.ciudadId);
+const fichaDe = (mundo: Mundo, e: Empresa) => negocioEn(mundo, e.tipo, e.ciudadId, e.tamano);
 export const costeEmpleado = (mundo: Mundo, e?: Empresa) => rentaEn(mundo, e?.ciudadId ?? protagonista(mundo).ciudadId, COSTE_EMPLEADO);
 export const costeDespido = (mundo: Mundo, e?: Empresa) => rentaEn(mundo, e?.ciudadId ?? protagonista(mundo).ciudadId, DESPIDO);
 
@@ -145,15 +147,15 @@ export interface CuentasEmpresa { ventas: number; genero: number; sueldos: numbe
 /** Cuentas de un año. `suerte` es 1 si va como se espera. */
 export function cuentasEmpresa(mundo: Mundo, e: Empresa, suerte = 1): CuentasEmpresa {
   const vende = efectoOferta(mundo, e), gente = efectoEquipo(e);
-  const f = fichaDe(mundo, e), p = PRECIOS[e.precios], mando = direccion(mundo, e), edad = mundo.anio - e.desde;
+  const f = fichaDe(mundo, e), p = PRECIOS[e.precios], calidad = calidadDe(e), medios = efectoMedios(e), mando = direccion(mundo, e), edad = mundo.anio - e.desde;
   const arranque = edad <= 1 ? 0.68 : edad === 2 ? 0.88 : 1;
-  const demanda = EXIGENCIA * f.mercado * plazas(mundo, e) * e.tiron * vende.clientes * (0.45 + e.fama * 0.011) * (1.12 - e.rivales * 0.003) * p.clientes * (e.publicidad ? 1.1 : 1) * (0.72 + mando * 0.28) * arranque * demandaGeneral(mundo) * (1 + efectoMundo(mundo, 'demanda')) * suerte + (e.contrato ? f.mercado * e.contrato.extra : 0);
-  const capacidad = f.porPersona * (e.empleados * gente.rinde + (e.director ? manos(e) : mando));
+  const demanda = EXIGENCIA * f.mercado * plazas(mundo, e) * e.tiron * vende.clientes * vende.tarifa * calidad.clientes * (0.45 + e.fama * 0.011) * (1.12 - e.rivales * 0.003) * p.clientes * medios.clientes * (0.72 + mando * 0.28) * arranque * demandaGeneral(mundo) * (1 + efectoMundo(mundo, 'demanda')) * suerte + (e.contrato ? f.mercado * e.contrato.extra : 0);
+  const capacidad = f.porPersona * (e.empleados * gente.rinde + (e.director ? manos(e) : mando)) * vende.encarece ** 0.7;
   const ventas = Math.round(Math.min(demanda, capacidad));
   const enGrupo = e.grupo !== null && mundo.datos.empresas.tuyas.filter((x) => x.grupo === e.grupo).length > 1;
-  const genero = Math.round(ventas * (1 - limitar(f.margen + p.margen + vende.margen, 0.1, 0.97))), sueldos = Math.round((e.empleados + gente.sueldos) * costeEmpleado(mundo, e)), dirige = e.director?.sueldo ?? 0;
+  const genero = Math.round(ventas * (1 - limitar(f.margen + p.margen + vende.margen + vende.tarifaMargen + calidad.margen, 0.1, 0.97))), sueldos = Math.round((e.empleados + gente.sueldos) * costeEmpleado(mundo, e)), dirige = e.director?.sueldo ?? 0;
   // En un grupo se comparten oficinas, seguros y proveedores.
-  const fijos = Math.round(f.fijos * e.locales * (enGrupo ? 0.95 : 1)), publicidad = e.publicidad ? Math.round(f.mercado * e.locales * 0.035) : 0, intereses = Math.round((e.deuda?.pendiente ?? 0) * (e.deuda?.interes ?? 0));
+  const fijos = Math.round(f.fijos * e.locales * (enGrupo ? 0.95 : 1)), publicidad = Math.round(f.mercado * e.locales * medios.coste), intereses = Math.round((e.deuda?.pendiente ?? 0) * (e.deuda?.interes ?? 0));
   return { ventas, genero, sueldos, direccion: dirige, fijos, publicidad, intereses, beneficio: ventas - genero - sueldos - dirige - fijos - publicidad - intereses, faltanManos: demanda > capacidad * 1.05, demanda };
 }
 /** La plantilla con la que más se ganaría un año corriente. */
@@ -245,8 +247,8 @@ const falta = (mundo: Mundo, importe: number) => (mundo.datos.dinero.efectivo < 
 export const mandar = (mundo: Mundo, e: Empresa) => general(mundo) ?? (mandas(e) ? null : 'Con menos de la mitad no decides tú');
 
 /** `suya`: la parte del capital que ponen los socios. */
-export function motivoNoAbrir(mundo: Mundo, tipo: string, suya: boolean | number, { director = false, ciudadId, extra = 0 }: { director?: boolean; ciudadId?: string; extra?: number } = {}): string | null {
-  const comun = general(mundo), yo = protagonista(mundo), f = negocioEn(mundo, tipo, ciudadId), fuera = motivoPrision(mundo) ?? motivoAntecedentes(mundo, 2, DE_DINERO);
+export function motivoNoAbrir(mundo: Mundo, tipo: string, suya: boolean | number, { director = false, ciudadId, extra = 0, tamano }: { director?: boolean; ciudadId?: string; extra?: number; tamano?: number } = {}): string | null {
+  const comun = general(mundo), yo = protagonista(mundo), f = negocioEn(mundo, tipo, ciudadId, tamano), fuera = motivoPrision(mundo) ?? motivoAntecedentes(mundo, 2, DE_DINERO);
   if (comun ?? fuera) return comun ?? fuera;
   if (!director) {
     if (edadDe(mundo, yo) > 72) return 'A tu edad necesitas a alguien que lo dirija';
@@ -278,8 +280,8 @@ function refundar(ctx: Contexto, nombre: string) {
   ctx.emitir('diario.anotar', { texto: `Has vuelto a abrir ${nombre} desde cero. Mismo letrero, local más pequeño y ninguna deuda.`, importante: true, tipo: 'dinero' });
 }
 /** Quién aceptaría entrar: gente cercana, adulta y con ahorros. */
-export const posiblesSocios = (mundo: Mundo, tipo: string, parte = 0.5): string[] => {
-  const pone = negocioEn(mundo, tipo).inversion * parte, { con } = mundo.datos.vinculos;
+export const posiblesSocios = (mundo: Mundo, tipo: string, parte = 0.5, tamano?: number): string[] => {
+  const pone = negocioEn(mundo, tipo, undefined, tamano).inversion * parte, { con } = mundo.datos.vinculos;
   return Object.keys(con).filter((id) => {
     const p = persona(mundo, id), edad = edadDe(mundo, p);
     return !p.fallecimiento && edad >= 18 && edad < 66 && con[id]!.cercania >= 55 && (esMiPareja(mundo, id) || esFamilia(mundo, id) || amistades(mundo).includes(id)) && (mundo.datos.riqueza[id]?.ahorros ?? 0) >= pone;
@@ -288,7 +290,7 @@ export const posiblesSocios = (mundo: Mundo, tipo: string, parte = 0.5): string[
 /** Abrir en otra ciudad cuesta más; en otro país, todavía más. */
 export function costeAmpliar(mundo: Mundo, e: Empresa, ciudadId = e.ciudadId): number {
   const lejos = ciudadId === e.ciudadId ? 1 : ciudadPorId(ciudadId).paisId === ciudadPorId(e.ciudadId).paisId ? 1.15 : 1.45;
-  return Math.round(negocioEn(mundo, e.tipo, ciudadId).inversion * 0.6 * lejos);
+  return Math.round(negocioEn(mundo, e.tipo, ciudadId, e.tamano).inversion * 0.6 * lejos);
 }
 export function motivoNoAmpliar(mundo: Mundo, e: Empresa, ciudadId = e.ciudadId): string | null {
   const comun = mandar(mundo, e);
@@ -399,7 +401,8 @@ function pasarAnio(ctx: Contexto, e: Empresa): number {
     ctx.emitir('diario.anotar', { texto: `Se ha acabado el contrato grande que tenía ${e.nombre}.`, menor: true, tipo: 'dinero' });
   }
   e.tiron = Math.round(limitar(e.tiron * Math.exp(azar.normal(0.05) + (d ? (d.gestion - 55) / 2500 : suerteDe(mundo) * 0.015)) * (azar.ocurre(0.05) ? 0.84 : 1), 0.25, 3) * 1000) / 1000;
-  const c = cuentasEmpresa(mundo, e, Math.exp(azar.normal(ALTIBAJOS)));
+  const suerte = Math.exp(azar.normal(ALTIBAJOS)), espera = previsionDe(mundo, e).beneficio, c = cuentasEmpresa(mundo, e, suerte);
+  e.informe = informar(mundo, e, c, suerte, espera);
   e.historial = [...e.historial, { anio: mundo.anio, ventas: c.ventas, beneficio: c.beneficio }].slice(-12);
   e.caja += c.beneficio;
   if (e.deuda) {
@@ -411,8 +414,9 @@ function pasarAnio(ctx: Contexto, e: Empresa): number {
   // Donde se gana dinero acaba llegando competencia.
   e.rivales = Math.round(limitar(e.rivales + (40 - e.rivales) * 0.12 + (c.beneficio > c.ventas * 0.15 ? 2 : -1) + azar.normal(6), 5, 95));
   const quien = d ? 32 + d.gestion * 0.34 + d.experiencia * 0.1 : 34 + atributos[f.atributo] * 0.3 + (f.habilidad ? (habilidades[f.habilidad] ?? 0) * 0.12 : 0) + (soltura(c0, 'negocios') - 20) * 0.22 + porRasgos(mundo, yo, 'negocio') + atencion(mundo) * 10;
-  const meta = quien + efectoEquipo(e).fama + (c.faltanManos ? -9 : 0) + PRECIOS[e.precios].fama * 3 - Math.min(14, (e.locales - 1) * (d ? 0.8 : 1.5));
-  e.fama = Math.round(limitar(e.fama + (meta - e.fama) * 0.3 + azar.normal(4) + (e.publicidad ? 1.5 : 0)));
+  const caro = efectoOferta(mundo, e).encarece, meta = quien + efectoEquipo(e).fama + (c.faltanManos ? -9 : 0) + PRECIOS[e.precios].fama * 3 + calidadDe(e).fama + (caro > 1 ? -28 : -10) * (caro - 1) - Math.min(14, (e.locales - 1) * (d ? 0.8 : 1.5));
+  e.fama = Math.round(limitar(e.fama + (meta - e.fama) * 0.3 + azar.normal(4) + efectoMedios(e).fama));
+  pasaCompetencia(ctx, e);
   const saca = Math.round(repartible(mundo, e)), parte = parteEmpresa(e);
   e.caja -= saca;
   darSocios(mundo, e, saca);
@@ -545,17 +549,17 @@ export const empresas: Sistema = {
     },
 
     'empresa.refundar': (ctx, { nombre }) => refundar(ctx, nombre),
-    'empresa.abrir'(ctx, { tipo, nombre, socios, director = null, ciudadId, extra = 0, cocina }) {
-      const { mundo, azar } = ctx, d = mundo.datos.empresas, yo = protagonista(mundo), sede = ciudadId ?? yo.ciudadId, f = negocioEn(mundo, tipo, sede), suyo = partes(socios.reduce((n, s) => n + s.parte, 0)), dirige = director === null ? null : d.candidatos[director];
-      exigir(dirige === undefined ? 'Esa persona ya ha encontrado otro trabajo' : !(suyo >= 0 && suyo < 1) || !(extra >= 0) || new Set(socios.map((s) => s.id)).size < socios.length ? 'Ese reparto no es posible' : motivoNoAbrir(mundo, tipo, suyo, { director: !!dirige, ciudadId: sede, extra }));
-      for (const s of socios) if (!(s.parte > 0) || !posiblesSocios(mundo, tipo, s.parte).includes(s.id)) throw new Error('Esa persona no puede entrar en el negocio');
+    'empresa.abrir'(ctx, { tipo, nombre, socios, director = null, ciudadId, extra = 0, cocina, tamano = NORMAL }) {
+      const { mundo, azar } = ctx, d = mundo.datos.empresas, yo = protagonista(mundo), sede = ciudadId ?? yo.ciudadId, f = negocioEn(mundo, tipo, sede, tamano), suyo = partes(socios.reduce((n, s) => n + s.parte, 0)), dirige = director === null ? null : d.candidatos[director];
+      exigir(!TAMANOS[tamano] ? 'Ese tamaño no existe' : dirige === undefined ? 'Esa persona ya ha encontrado otro trabajo' : !(suyo >= 0 && suyo < 1) || !(extra >= 0) || new Set(socios.map((s) => s.id)).size < socios.length ? 'Ese reparto no es posible' : motivoNoAbrir(mundo, tipo, suyo, { director: !!dirige, ciudadId: sede, extra, tamano }));
+      for (const s of socios) if (!(s.parte > 0) || !posiblesSocios(mundo, tipo, s.parte, tamano).includes(s.id)) throw new Error('Esa persona no puede entrar en el negocio');
       const pones = Math.round(f.inversion * (1 - suyo)) + Math.round(extra), limpioNombre = nombre.replace(/[{}[\]|<>]/g, '').trim().slice(0, 30) || f.nombres[0]!;
       const manos = Math.max(0, Math.round((f.mercado * 0.72) / f.porPersona - (dirige ? 0.6 : atencion(mundo, aTuCargo(mundo).length + 1))));
       const e: Empresa = {
         id: d.siguiente++, tipo, nombre: limpioNombre, desde: mundo.anio, capital: f.inversion + Math.round(extra), ciudadId: sede, socios: socios.map((s) => ({ id: s.id, nombre: persona(mundo, s.id).nombre, parte: partes(s.parte) })), director: null, delega: false, empleados: manos, locales: 1, otras: [], fama: 45, rivales: azar.entero(25, 60),
         // Casi todos son corrientes. Alguno, muy de vez en cuando, es extraordinario.
         tiron: Math.round(limitar(Math.exp(azar.normal(VARIEDAD) - 0.03), 0.35, 2.8) * 1000) / 1000, contrato: null,
-        caja: Math.round(f.inversion * 0.25) + Math.round(extra), deuda: null, precios: 'normales', publicidad: false, reparto: 'todo', puesto: pones, cobrado: 0, grupo: null, historial: [], ...(cocina && tipo === 'restaurante' && { cocina }),
+        caja: Math.round(f.inversion * 0.25) + Math.round(extra), deuda: null, precios: 'normales', publicidad: false, reparto: 'todo', puesto: pones, cobrado: 0, grupo: null, historial: [], ...(cocina && tipo === 'restaurante' && { cocina }), ...(tamano !== NORMAL && { tamano }),
       };
       if (dirige) { nombrarDirector(ctx, e, dirige); d.candidatos = d.candidatos.filter((x) => x !== dirige); }
       d.tuyas.push(e);
@@ -575,6 +579,8 @@ export const empresas: Sistema = {
         e.empleados = empleados;
       }
       Object.assign(e, resto);
+      if (resto.precios) delete e.tarifas;
+      if (resto.publicidad !== undefined) delete e.medios;
     },
 
     'empresa.aportar'(ctx, { id, importe }) {

@@ -1,6 +1,8 @@
 /** Las preguntas de los exámenes y las entrevistas. En `opciones`, la primera es la buena: se barajan al enseñarlas. */
-export interface Pregunta { texto: string; opciones: [buena: string, ...otras: string[]] }
+export interface Pregunta { texto: string; opciones: [buena: string, ...otras: string[]]; /** Señal, testigo o boya que se enseña con la pregunta. */ dibujo?: string }
+import { MAS_AGUA, MAS_AIRE, MAS_TIERRA } from './teorico';
 export const TEORICO: Pregunta[] = [
+  ...MAS_TIERRA,
   { texto: 'El semáforo se pone en ámbar y puedes frenar sin peligro. ¿Qué haces?', opciones: ['Detenerte', 'Acelerar para pasar', 'Tocar el claxon y seguir'] },
   { texto: '¿Qué significa una señal de stop?', opciones: ['Detenerte siempre, aunque no venga nadie', 'Reducir y mirar', 'Detenerte solo si viene alguien'] },
   { texto: 'Llueve por primera vez en semanas. ¿Cómo está la carretera?', opciones: ['Más resbaladiza que nunca los primeros minutos', 'Igual que en seco', 'Más limpia y con mejor agarre'] },
@@ -27,6 +29,7 @@ export const TEORICO: Pregunta[] = [
   { texto: 'Dos coches llegan a la vez a un sitio estrecho y tu señal dice que cedas.', opciones: ['Esperas a que pase', 'Pasas si eres más grande', 'Avanzáis los dos a la vez'] },
 ];
 export const TEORICO_AGUA: Pregunta[] = [
+  ...MAS_AGUA,
   { texto: '¿Qué hay que mirar siempre antes de salir a navegar?', opciones: ['El parte del tiempo', 'La hora de la comida', 'Si hay más barcos en el puerto'] },
   { texto: '¿Cuántos chalecos salvavidas debe haber a bordo?', opciones: ['Uno por persona, como mínimo', 'Uno por cada dos personas', 'Solo para quien no sepa nadar'] },
   { texto: 'Dos barcos a motor vienen de frente.', opciones: ['Los dos giran a la derecha', 'Los dos giran a la izquierda', 'Se aparta el más pequeño'] },
@@ -41,6 +44,7 @@ export const TEORICO_AGUA: Pregunta[] = [
   { texto: '¿Qué se hace con la basura de a bordo?', opciones: ['Se lleva a tierra', 'Se tira lejos de la costa', 'Se tira solo si es pequeña'] },
 ];
 export const TEORICO_AIRE: Pregunta[] = [
+  ...MAS_AIRE,
   { texto: '¿Qué se hace antes de cada vuelo?', opciones: ['Revisar el aparato por fuera y por dentro con una lista', 'Arrancar cuanto antes', 'Revisarlo solo si hace ruido'] },
   { texto: '¿Quién decide si puedes despegar en un aeropuerto con torre?', opciones: ['El control de la torre', 'Tú, si la pista parece libre', 'El siguiente avión de la cola'] },
   { texto: 'El tiempo empeora en tu destino.', opciones: ['Ir a otro aeródromo o darte la vuelta', 'Seguir, porque ya queda poco', 'Volar más deprisa'] },

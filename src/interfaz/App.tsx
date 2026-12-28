@@ -106,6 +106,8 @@ export function App() {
     setMomentos((cola) => [...cola, ...lista.map((momento, i) => ({ momento, cambios: i ? null : cambiosEntre(mundo, nuevo, con) }))]);
     setMundo(nuevo);
     setSinGuardar(true);
+    // Si te mandan a la guerra, se abre donde se juega.
+    if (nuevo.datos.ejercito.actual?.guerra && !mundo?.datos.ejercito.actual?.guerra) { setApartado('profesional'); setVisita((v) => v + 1); }
   }, [mundo, mirando]);
 
   const empezar = (opciones: OpcionesVida) => {

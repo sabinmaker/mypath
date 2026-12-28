@@ -193,6 +193,56 @@ export const PROPIO: Record<string, Propio> = {
   ], { titulo: 'Rodajes', lista: [
     c('El anuncio de una marca de coches', 0.12, 0.05, 60, 'El coche parece hasta mejor.', 'El coche no arrancó en todo el día.'), c('El videoclip de un artista nuevo', 0.05, 0.02, 38, 'Dos millones de visitas en un mes.', 'El artista llegó siete horas tarde.'), c('Una serie de seis capítulos', 0.22, 0.12, 80, 'Hay segunda temporada.', 'Se acabó el dinero en el cuarto.'),
   ] }),
+  canina: p('canina', 'Lo que hacéis', 'visitas', 5, 'Baño y secado|22|3|1.45;Corte completo|38|4|1.35;Uñas y oídos|12|1|1.15;Quitar nudos|28|3|0.95;Perros grandes|55|7|1.05;Gatos valientes|45|5|0.8;Colonia y lazo|9|2|1', [
+    j('cachorros', 'Primer baño gratis', 'Para cachorros con miedo al agua', [0.006, 0.76, 8, 1.06, 0], 'Vuelven solos. Tiran de la correa hacia la puerta.', 'Uno se escapó enjabonado.'),
+    j('concurso', 'Concurso del perro más guapo', 'En la plaza, con jurado', [0.012, 0.62, 12, 1.05, 0], 'Ganó un perro sin raza y lloró todo el jurado.', 'Hubo empate y casi una pelea. Entre dueños.'),
+    j('furgobano', 'Baño a domicilio', 'Una furgoneta con bañera', [0.06, 0.62, 5, 1.1, 0], 'La gente saca al perro y vuelve limpio.', 'La furgoneta huele a perro mojado para siempre.'),
+  ]),
+  optica: p('optica', 'Lo que vendes', 'ventas', 5, 'Gafas graduadas|165|62|1.45;Gafas de sol|85|34|1.2;Lentillas|24|11|1.25;Revisión de la vista|20|1|1.2;Gafas infantiles|95|36|1.05;Cristales especiales|210|88|0.9;Audífonos|890|420|0.7', [
+    j('colegios', 'Revisar la vista en colegios', 'Un día entero de letras y dibujos', [0.008, 0.76, 9, 1.07, 0], 'Dos de cada diez no veían la pizarra. Ahora sí.', 'Se habían aprendido las letras de memoria.'),
+    j('monturas', 'Diseñar unas gafas propias', 'Con el nombre de la tienda en la patilla', [0.045, 0.52, 10, 1.08, 0.01], 'Se ven por la calle. Se ven por todas partes.', 'Quedaban bien en el dibujo.'),
+    j('dosporuno', 'Segundas gafas a mitad de precio', 'Para quien las pierde siempre', [0.004, 0.72, 1, 1.05, 0.025], 'Resulta que las pierde todo el mundo.', 'Se llevaron las caras a mitad de precio.'),
+  ]),
+  autoescuela: p('autoescuela', 'Las clases', 'clases', 4, 'Prácticas de coche|32|9|1.5;Teórico intensivo|140|18|1.25;Prácticas de moto|38|9|1;Camión y autobús|85|28|0.85;Reciclaje para quien le da miedo|36|9|0.95;Simulador|25|3|1;Teórico por horas|18|2|1.15', [
+    j('garantia', 'Si suspendes, pagamos nosotros', 'Solo la segunda vez', [0.012, 0.6, 9, 1.09, 0], 'Aprueban casi todos. El resto lo cuenta igual.', 'Suspendió medio pueblo.'),
+    j('coches', 'Estrenar coches', 'Que no se calen solos', [0.09, 0.8, 7, 1.06, 0.005], 'Ahora se calan por culpa del alumno.', 'El primer día, el primer golpe.'),
+    j('institutos', 'Charla en institutos', 'Con vídeos y sin sermones', [0.003, 0.7, 5, 1.07, 0], 'Se han apuntado catorce de golpe.', 'Preguntaron si se podía ir en patinete.'),
+  ]),
+  camping: p('camping', 'Lo que ofreces', 'noches', 5, 'Parcela para tienda|24|3|1.4;Cabaña de madera|78|12|1.3;Sitio para caravana|32|4|1.2;Bar del camping|14|6|1.2;Piscina|6|1|1.15;Alquiler de bicicletas|15|3|0.95;Noche en globo de tela|95|16|0.85', [
+    j('cabanas', 'Construir más cabañas', 'Con porche y mosquitera', [0.1, 0.76, 6, 1.09, 0.005], 'En julio no queda ni una.', 'Una ha salido torcida. Es la más pedida.'),
+    j('estrellasfugaces', 'La noche de las estrellas', 'Apagar todo y mirar arriba', [0.006, 0.66, 9, 1.04, 0.012], 'Trescientas personas en silencio. Un milagro.', 'Nublado. Completamente nublado.'),
+    j('duchas', 'Arreglar las duchas', 'Agua caliente a cualquier hora', [0.04, 0.84, 9, 1.05, 0], 'Las opiniones han subido dos estrellas.', 'Ahora sale hirviendo.'),
+  ]),
+  videojuegos: p('videojuegos', 'Los juegos', 'copias', 3, 'Juego de plataformas|15|1|1.2;Juego de puzles|8|0.6|1.2;Aventura con historia|25|2|1.15;Juego de granja|12|1|1.3;Carreras locas|18|1.4|1.05;Juego de móvil gratis|2|0.2|1.25;Encargos de otras empresas|4200|380|0.9', [
+    j('demo', 'Dar a probar el primer nivel', 'Gratis para todo el mundo', [0.014, 0.6, 9, 1.12, 0], 'La gente se ha pasado el nivel cuarenta veces.', 'Nadie encontró la puerta de salida.'),
+    j('feria', 'Ir a la feria de videojuegos', 'Un puesto pequeño y mucho café', [0.03, 0.55, 14, 1.08, 0], 'Había cola. Cola de verdad.', 'El ordenador se colgó con cien personas mirando.'),
+    j('segunda', 'Hacer la segunda parte', 'De lo que mejor funcionó', [0.08, 0.55, 5, 1.15, 0.02], 'Dicen que es mejor que la primera.', 'Dicen que era mejor la primera.'),
+  ]),
+  solar: p('solar', 'Lo que instaláis', 'instalaciones', 4, 'Tejado de una casa|5200|2900|1.45;Bloque de vecinos|18000|10800|0.95;Naves y granjas|32000|20500|0.85;Baterías|3400|2150|1.1;Mantenimiento|180|40|1.2;Cargador de coche|950|520|1.15;Placas para furgonetas|620|330|0.95', [
+    j('vecinos', 'Convencer a una calle entera', 'Reunión en el portal, con refrescos', [0.006, 0.55, 6, 1.11, 0], 'Ocho tejados seguidos. Se ve desde el aire.', 'El del tercero no quiere. Y es el presidente.'),
+    j('sinentrada', 'Pagar con lo que se ahorra', 'Sin poner nada al principio', [0.03, 0.66, 5, 1.1, 0], 'Firman antes de acabarse el café.', 'Este año ha llovido más que nunca.'),
+    j('escuela', 'Poner placas en una escuela', 'A precio de coste', [0.025, 0.82, 13, 1.04, 0], 'En el patio hay una pantalla que cuenta los rayos.', 'Un balón. El primer día.'),
+  ]),
+  jugueteria: p('jugueteria', 'Lo que hay en las estanterías', 'juguetes', 5, 'Juegos de mesa|28|15|1.35;Muñecos y peluches|19|9|1.3;Construcciones|42|25|1.25;Coches y trenes|24|13|1.1;Juguetes de madera|32|15|1;Disfraces|26|12|1.05;Ciencia para niños|30|15|1', [
+    j('escaparate', 'El escaparate de Navidad', 'Con un tren que da vueltas', [0.018, 0.78, 8, 1.03, 0.045], 'Hay marcas de nariz en todo el cristal.', 'El tren descarriló en la primera curva.'),
+    j('tardes', 'Tardes de juegos de mesa', 'Los jueves, con merienda', [0.006, 0.72, 8, 1.06, 0], 'Los padres no se quieren ir.', 'Se perdieron catorce fichas.'),
+    j('reparar', 'Hospital de juguetes', 'Arreglar los rotos', [0.008, 0.7, 11, 1.03, 0], 'Un señor de setenta años ha recuperado su oso.', 'Un oso ha salido con tres brazos.'),
+  ]),
+  instrumentos: p('instrumentos', 'Lo que vendes', 'ventas', 5, 'Guitarras|240|135|1.35;Teclados y pianos|620|370|1.05;Baterías|480|285|0.9;Cuerdas y púas|11|4|1.35;Instrumentos de viento|390|225|0.95;Clases|25|3|1.2;Afinar y reparar|40|6|1.1', [
+    j('jam', 'Noche de micro abierto', 'En la tienda, entre guitarras', [0.007, 0.68, 10, 1.05, 0], 'Tocó hasta la panadera, y muy bien.', 'Seis personas y la misma canción.'),
+    j('colegiosm', 'Alquilar a los colegios', 'Un instrumento por curso', [0.03, 0.72, 5, 1.08, 0.008], 'Media escuela toca el violín. Media calle se queja.', 'Han vuelto con menos teclas.'),
+    j('artesano', 'Guitarras hechas a mano', 'Con quien las fabrica en su taller', [0.05, 0.56, 13, 1.05, 0.01], 'Una la toca alguien famoso. Se oye en un disco.', 'Preciosas. Carísimas. Ahí siguen.'),
+  ]),
+  vivero: p('vivero', 'Lo que cultivas', 'ventas', 5, 'Plantas de casa|16|6|1.35;Árboles frutales|34|15|1.05;Flores de temporada|6|2|1.25;Verdura de la huerta|3|1.2|1.3;Semillas|4|1|1.05;Macetas|14|6|1.05;Diseñar jardines|1200|480|0.85', [
+    j('cestas', 'Cestas cada semana', 'Verdura a la puerta de casa', [0.012, 0.7, 8, 1.09, 0], 'Hay lista de espera para una caja de acelgas.', 'Demasiadas acelgas.'),
+    j('huertos', 'Alquilar huertos pequeños', 'Un trozo de tierra por familia', [0.01, 0.74, 8, 1.05, 0.01], 'Compiten por el tomate más grande.', 'Riegan todos los domingos, y solo los domingos.'),
+    j('urgencias', 'Urgencias de plantas', 'Traerlas mustias y llevárselas vivas', [0.004, 0.68, 10, 1.05, 0], 'Has salvado un ficus de tres generaciones.', 'Llegó de plástico.'),
+  ]),
+  balneario: p('balneario', 'Los tratamientos', 'visitas', 5, 'Circuito de aguas|34|5|1.45;Masaje relajante|55|7|1.35;Baño de barro|48|9|0.95;Sauna y vapor|22|3|1.15;Tratamiento facial|60|11|1.1;Tarde en pareja|120|18|1.1;Bono del mes|140|22|1.05', [
+    j('noche', 'Abrir de noche', 'Velas, y nadie habla', [0.012, 0.7, 9, 1.05, 0.02], 'Los viernes se reserva con un mes de tiempo.', 'Alguien se quedó dormido hasta el lunes.'),
+    j('regalo', 'Tarjetas de regalo', 'Para quien no sabe qué regalar', [0.004, 0.8, 3, 1.05, 0.035], 'La mitad de la ciudad no sabía qué regalar.', 'Las regalan, pero no vienen.'),
+    j('piscina', 'Piscina en la azotea', 'Agua caliente con vistas', [0.12, 0.62, 15, 1.12, 0], 'Todas las fotos de la ciudad se hacen aquí.', 'Los vecinos de enfrente también tienen vistas.'),
+  ]),
 };
 /** Lo que puede vender un negocio: en un restaurante depende de su cocina. */
 export const articulosDe = (tipo: string, cocina?: Cocina): Articulo[] => (tipo === 'restaurante' ? PLATOS[cocina ?? 'mediterranea'] : PROPIO[tipo]?.articulos ?? []);
@@ -243,6 +293,7 @@ const PUESTOS: Record<string, string> = {
   libreria: 'Librero|Librera', ropa: 'Dependiente|Dependienta;Escaparatista|Escaparatista', floristeria: 'Florista|Florista;Repartidor|Repartidora', taller: 'Mecánico|Mecánica;Chapista|Chapista', fisioterapia: 'Fisioterapeuta|Fisioterapeuta;Recepcionista|Recepcionista', gestoria: 'Gestor|Gestora;Administrativo|Administrativa',
   programacion: 'Programador|Programadora;Diseñador|Diseñadora', aplicaciones: 'Programador|Programadora;Diseñador|Diseñadora;Atención al cliente|Atención al cliente', hotel: 'Recepcionista|Recepcionista;Camarero de pisos|Camarera de pisos;Cocinero|Cocinera', 'casa-rural': 'Encargado de la casa|Encargada de la casa;Cocinero|Cocinera',
   fabrica: 'Operario|Operaria;Técnico de calidad|Técnica de calidad;Jefe de turno|Jefa de turno', conservas: 'Operario|Operaria;Técnico de calidad|Técnica de calidad', constructora: 'Albañil|Albañil;Encofrador|Encofradora;Jefe de obra|Jefa de obra', 'autonomo-reformas': 'Albañil|Albañil;Pintor|Pintora;Fontanero|Fontanera', inmobiliaria: 'Agente|Agente',
+  canina: 'Peluquero canino|Peluquera canina', optica: 'Óptico|Óptica;Dependiente|Dependienta', autoescuela: 'Profesor de autoescuela|Profesora de autoescuela;Administrativo|Administrativa', camping: 'Recepcionista|Recepcionista;Socorrista|Socorrista;Jardinero|Jardinera', videojuegos: 'Programador|Programadora;Artista|Artista;Guionista|Guionista', solar: 'Instalador|Instaladora;Electricista|Electricista', jugueteria: 'Dependiente|Dependienta', instrumentos: 'Dependiente|Dependienta;Afinador|Afinadora', vivero: 'Jardinero|Jardinera;Dependiente|Dependienta', balneario: 'Masajista|Masajista;Recepcionista|Recepcionista;Socorrista|Socorrista',
   mensajeria: 'Repartidor|Repartidora;Mozo de almacén|Moza de almacén', camiones: 'Conductor|Conductora;Mecánico|Mecánica', consultora: 'Consultor|Consultora;Analista|Analista', sala: 'Técnico de sonido|Técnica de sonido;Camarero|Camarera;Taquillero|Taquillera', productora: 'Cámara|Cámara;Montador|Montadora;Productor|Productora',
 };
 export const puestosDe = (tipo: string): [string, string][] => (PUESTOS[tipo] ?? 'Empleado|Empleada').split(';').map((x) => x.split('|') as [string, string]);

@@ -54,6 +54,11 @@ const quien = (mundo: Mundo, id: string) => tuPersona(mundo, id);
 const INTIMOS = new Set(['padre', 'madre', 'hijo', 'hija', 'hermano', 'hermana', 'nieto', 'nieta', 'medio hermano', 'media hermana']);
 const intimo = (mundo: Mundo, id: string) => INTIMOS.has(parentesco(mundo, mundo.protagonistaId, id) ?? '');
 
+const queda = (e: EntradaDiario, anio: number) => !e.menor || e.anio > anio - ANIOS_DETALLE;
+
+/** Lo que se ha escrito entre dos momentos. Al cambiar de año se borra lo pequeño de hace tiempo, así que no vale con contar entradas. */
+export const escritoDesde = (antes: Mundo, ahora: Mundo) => ahora.datos.diario.slice(antes.datos.diario.filter((e) => queda(e, ahora.anio)).length);
+
 export const diario: Sistema = {
   id: 'diario',
   propio: true,
@@ -69,7 +74,7 @@ export const diario: Sistema = {
   },
 
   anual({ mundo }) {
-    mundo.datos.diario = mundo.datos.diario.filter((e) => !e.menor || e.anio > mundo.anio - ANIOS_DETALLE);
+    mundo.datos.diario = mundo.datos.diario.filter((e) => queda(e, mundo.anio));
   },
 
   escucha: {
