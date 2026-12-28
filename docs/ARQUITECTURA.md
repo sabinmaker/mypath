@@ -149,6 +149,7 @@ Sistemas que describen a una persona:
 | `popularidad` | Lo conocida que es cada persona |
 | `epoca` | La época en la que empezó la vida |
 | `cuna` | La situación de la familia al nacer y la de ahora |
+| `permisos` | Lo que te dejan hacer en casa siendo menor y lo que has pedido que te compren |
 | `emigracion` | Quién vive fuera por su cuenta, de dónde salió y la consulta pendiente |
 | `residencia` | Nacionalidades, permiso, idiomas, sitios donde se ha vivido y ciudades propias |
 
@@ -533,3 +534,9 @@ Para cambiar una postura o añadir un deporte: `docs/disenos-aprobados/deportist
 - Añadir una liga real: `clubes.ts`, `estilos.ts`, `competiciones.ts` (`LIGAS`, `COPAS`, `DESCENSOS`, `SUELDOS_LIGA`), `DE_LIGA` y `DE_PAIS` en `sistemas/deportes.ts` y `LIGAS_FIJAS` en `Deportes.tsx`. Cada club necesita una ciudad que exista en `datos/lugares`.
 - `sueldoPro` usa la tabla de la liga en la que juega el club; sin tabla, la fórmula general.
 - El guardado pasa a la versión 34 (`guardado/de33a34.ts`), que llama a `anadirLigas`.
+
+### Permisos y material (0.61.0)
+- `datos/material.ts` dice qué afición pide permiso, cuál es peligrosa y qué objeto sirve para cada una. `sistemas/material.ts` (sin estado) elige el tuyo, calcula lo que cunde y lo gasta.
+- `sistemas/permisos.ts` guarda cada permiso por afición, o por `clases:…` si solo hacía falta para las clases. `faltaPermiso` y `materialPara` los consultan `ocio` y `atleta`.
+- `estudios.curso.ultima` es la nota del último curso hecho, aunque se suspendiera.
+- El guardado pasa a la versión 35 (`guardado/de34a35.ts`).
