@@ -123,6 +123,77 @@ export const ESTILOS: Record<string, Estilo> = Object.fromEntries([
     niza rayas rndnn NIC pico punta rayas
     troyes liso abbaa TRO estrella recto banda
     le-mans liso ryyrr LM rueda redondo jefe`),
+  ...leer('saudi-', `
+    al-hilal liso abbaa HIL luna redondo liso
+    al-nassr liso yaaay NAS sol punta partido
+    al-ahli liso vbbvv AHL corona clasico jefe
+    al-ittihad rayas ynnnn ITT garra punta rayas
+    al-qadsiah liso ryyrr QAD torre recto jefe
+    neom liso akkaa NEO rayo ovalo banda
+    al-shabab liso bnnbb SHA estrella redondo partido
+    al-ettifaq liso rvbbr ETT ancla clasico partido
+    al-taawoun liso yaaay TAA alas recto liso
+    al-diriyah liso gkkgg DIR torre ovalo jefe
+    al-kholood franja ryyrr KHO llama redondo banda
+    al-khaleej aros yvvvy KHA barco clasico faja
+    al-fateh mitades avbaa FAT arbol punta partido
+    al-fayha liso oaaao FAY sol rombo liso
+    al-riyadh rayas rnnnr RIY arbol recto rayas
+    al-hazem faja abbaa HAZ monte redondo faja
+    al-faisaly liso gbbgg FAI pico punta banda
+    abha diagonal abbab ABH monte clasico banda`),
+  ...leer('argentina-', `
+    river-plate banda brnnb RIV barco punta banda
+    boca-juniors franja ayyaa BOC estrella clasico faja
+    racing-club rayas cbmmc RAC estrella punta rayas
+    estudiantes-de-la-plata rayas rbnnb EST pico redondo rayas
+    rosario-central rayas ayyay CEN corona clasico rayas
+    velez-sarsfield pico baaab VEL alas punta banda
+    lanus liso gbbgg LAN torre redondo liso
+    argentinos-juniors diagonal rbbrr ARG llama clasico banda
+    independiente liso rbbar IND torre punta liso
+    talleres rayas mbbmm TAL rueda recto rayas
+    san-lorenzo rayas arbab SLO cruz clasico rayas
+    belgrano liso cnnnc BEL sol redondo jefe
+    huracan liso brrbb HUR alas redondo liso
+    tigre faja arrab TIG garra punta faja
+    platense faja bnnnb PLA pico recto faja
+    union rayas rbaab UNI balon clasico rayas
+    defensa-y-justicia liso yvvvy DEF pico punta partido
+    independiente-rivadavia liso abbaa RIV monte clasico jefe
+    newells-old-boys mitades rnnnn NEW balon punta partido
+    gimnasia-de-la-plata franja bmmmb GLP rueda clasico faja
+    instituto rayas rbbbr INS estrella recto rayas
+    central-cordoba rayas nbbnn CCO rueda redondo rayas
+    barracas-central rayas rbbbr BAR torre ovalo rayas
+    deportivo-riestra liso nbbnn RIE rayo recto banda
+    atletico-tucuman rayas cbbnc TUC sol clasico rayas
+    banfield rayas vbbvv BAN arbol redondo rayas
+    sarmiento liso vbbvv SAR sol punta jefe
+    aldosivi rayas yvvvy ALD ancla clasico rayas
+    gimnasia-de-mendoza rayas bnnnb GIM monte recto rayas
+    estudiantes-de-rio-cuarto liso cbbcc ERC olas ovalo jefe`),
+  ...leer('brasileirao-', `
+    flamengo aros rnbbr FLA olas clasico faja
+    palmeiras liso vbbbv PAL arbol redondo liso
+    cruzeiro liso abbba CRU estrella redondo liso
+    fluminense rayas gvbbb FLU flor clasico rayas
+    bahia liso baraa BAH barco redondo partido
+    botafogo rayas nbbnn BOT estrella punta liso
+    atletico-mineiro rayas nbbnb CAM pico clasico rayas
+    athletico-paranaense banda rnbnr CAP rayo recto banda
+    sao-paulo franja brnbb SAO corona punta jefe
+    corinthians liso bnnnb COR ancla redondo partido
+    santos liso bnnbb SAN olas clasico rayas
+    red-bull-bragantino liso brrbr BRA cuernos recto jefe
+    vasco-da-gama diagonal nbrnn VAS barco clasico banda
+    gremio rayas cnbnb GRE estrella redondo rayas
+    internacional liso rbbbb INT llama redondo cuartos
+    mirassol liso yvvvy MIR sol punta partido
+    coritiba franja bvvnb CFC flor redondo faja
+    vitoria aros rnnnn VIT garra punta faja
+    remo liso mbbbm REM ancla clasico banda
+    chapecoense liso vbbvv CHA monte recto jefe`),
   ...leer('nba-', `
     boston-celtics lado vbdvv BOS estrella clasico liso
     new-york-knicks lado aobaa NY torre punta jefe

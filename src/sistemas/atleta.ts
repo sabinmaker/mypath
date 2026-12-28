@@ -3,6 +3,7 @@ import { motivoAusente } from './ausencia';
 import { teAfecta } from './normas';
 import { popularidadDe } from './popularidad';
 import { DE_ARTES, deportePorId, DEPORTES, FISICO, type DeporteId, type FichaDeporte } from '../datos/deportes/deportes';
+import { SUELDOS_LIGA } from '../datos/deportes/competiciones';
 import { REACCIONES } from '../datos/deportes/encuentros';
 import { PLANES, type Plan } from '../datos/deportes/jugadas';
 import { aplicarPlan, jugar, notaDe, prepararPartido, preguntas, puntoDebil, resultadoDe, SOLO, textoJugada, type JugadaHecha, type Partido } from './partido';
@@ -349,9 +350,12 @@ export function flojeas(mundo: Mundo): string | null {
 const FACTOR: Partial<Record<DeporteId, number>> = { baloncesto: 1.1, rugby: 0.4, voleibol: 0.32, beisbol: 0.8 };
 /** Lo que vale tu trabajo: crece muy deprisa cerca de la élite. */
 export function sueldoPro(mundo: Mundo, club: Club, nivel: number): number {
-  const nba = club.id.startsWith('nba-'), pais = paisPorId(club.paisId), local = nivel < 60 ? pais.sueldos / Math.max(0.4, 1) : 1;
-  const base = 20_000 * Math.exp((nivel - 46) / 8.2) * (nba ? 2.4 : FACTOR[club.deporte] ?? 1) * limitar(local, 0.3, 1.4);
-  return Math.round(Math.max(sueldoEn(pais, 17_800), loQueLlega(pais, base)) / 100) * 100;
+  const pais = paisPorId(club.paisId), minimo = sueldoEn(pais, 17_800), liga = SUELDOS_LIGA[ligaDeClub(mundo, club.id)?.id ?? ''];
+  // Las ligas de verdad pagan lo suyo: el mismo jugador no cobra igual en Riad que en Buenos Aires.
+  if (liga) return Math.round(Math.max(minimo, liga.tipico * Math.exp((nivel - liga.nivel) / liga.salto + (club.rep - liga.nivel) / liga.club)) / 100) * 100;
+  const local = nivel < 60 ? pais.sueldos / Math.max(0.4, 1) : 1;
+  const base = 20_000 * Math.exp((nivel - 46) / 8.2) * (FACTOR[club.deporte] ?? 1) * limitar(local, 0.3, 1.4);
+  return Math.round(Math.max(minimo, loQueLlega(pais, base)) / 100) * 100;
 }
 const puestoOficio = (nivel: number) => (nivel >= 86 ? 3 : nivel >= 64 ? 2 : nivel >= 50 ? 1 : 0);
 const oficioDe = (id: DeporteId) => (id === 'futbol' ? 'futbolista' : 'deportista');
@@ -362,7 +366,7 @@ const esTuEmpleo = (mundo: Mundo) => { const e = mundo.datos.trabajo.empleo, at 
 function buscarOfertas(ctx: Contexto, cuantas: number) {
   const { mundo, azar } = ctx, at = datos(mundo), edad = anioDe(mundo), nivel = enCompeticion(mundo), f = deportePorId(at.deporte!), pais = protagonista(mundo).paisId;
   if (sancionado(mundo) || edad < edadPro(mundo, at.deporte!) || edad > f.tope - 1 || at.retirado?.deporte === at.deporte || (!esProfesional(mundo) && nivel < nivelContrato(mundo))) return;
-  const posibles = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.nivel < 3).flatMap((l) => l.equipos).filter((x) => x !== at.equipo?.clubId && !at.ofertas.some((o) => o.clubId === x)).map((x) => { const club = clubPorId(mundo, x), dif = fuerzaDe(club) - nivel; return { club, peso: (edad < 18 && club.paisId !== pais) || dif > 8 || dif < -20 ? 0 : Math.exp(-Math.abs(dif + 1) / 3.5) * (club.paisId === pais ? 2.2 : nivel > 58 ? 0.8 : 0.12) }; }).filter((x) => x.peso > 0.004);
+  const posibles = Object.values(mundo.datos.deportes.ligas).filter((l) => l.deporte === at.deporte && l.nivel < 3).flatMap((l) => l.equipos).filter((x) => x !== at.equipo?.clubId && !at.ofertas.some((o) => o.clubId === x)).map((x) => { const club = clubPorId(mundo, x), real = fuerzaDe(club) - nivel, dif = club.paisId === 'sa' && club.rep >= 72 && real < 0 ? real * 0.4 : real; return { club, peso: (edad < 18 && club.paisId !== pais) || dif > 8 || dif < -20 ? 0 : Math.exp(-Math.abs(dif + 1) / 3.5) * (club.paisId === pais ? 2.2 : nivel > 58 ? 0.8 : 0.12) }; }).filter((x) => x.peso > 0.004);
   for (let i = 0; i < cuantas && posibles.length; i++) {
     const x = azar.elegirPorPeso(posibles);
     posibles.splice(posibles.indexOf(x), 1);

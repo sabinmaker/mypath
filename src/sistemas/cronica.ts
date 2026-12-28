@@ -33,7 +33,7 @@ function toca(mundo: Mundo, clave: string, anios: number): boolean {
   return true;
 }
 /** «LaLiga» ya lleva el suyo. */
-const laLiga = (nombre: string) => (/^(La|El)/.test(nombre) ? nombre : `la ${nombre}`);
+const laLiga = (nombre: string) => (/^(La|El)/.test(nombre) ? nombre : /^Bras/.test(nombre) ? `el ${nombre}` : `la ${nombre}`);
 const articulo = (partido: string) => (/^(Partido|Círculo)/.test(partido) ? 'el' : 'la');
 const porCiento = (n: number, d = 1) => `${(Math.abs(n) * 100).toLocaleString('es-ES', { maximumFractionDigits: d })} %`;
 
