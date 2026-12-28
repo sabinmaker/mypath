@@ -6,6 +6,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import { motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoUnirse, pruebasPosibles } from '../../src/sistemas/atleta';
 import { fuerzaDe, jugarEncuentro, ligaDeClub, tuPuesto, type Encuentro, vuelta } from '../../src/sistemas/deportes';
 import * as juego from '../../src/sistemas';
+import { conPermisos } from '../decidir';
 import { FISICO, deportePorId, type DeporteId } from '../../src/datos/deportes/deportes';
 
 const nueva = (semilla: number, talento: number, sexo: 'hombre' | 'mujer' = 'hombre'): Mundo => juego.nuevaVida(semilla, 2026, { sexo, origen: 'acomodada', talento: talento >= 70 ? 'deporte' : null, atributos: { disciplina: 75, fisico: 80 } });
@@ -16,6 +17,7 @@ function carrera(semilla: number, deporte: DeporteId, talento: number, hasta: nu
   for (let edad = 0; edad < hasta; edad++) {
     m = decidir(juego.envejecer(m));
     if (protagonista(m).fallecimiento) break;
+    if (edad < 18) m = conPermisos(m);
     if (edad >= 7) {
       if (m.datos.atleta.deporte !== deporte && !m.datos.atleta.retirado && !motivoNoElegir(m, deporte)) m = juego.elegirDeporte(m, deporte, 3);
       if (!motivoNoUnirse(m) && !m.datos.atleta.retirado) m = juego.competir(m);

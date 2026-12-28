@@ -94,7 +94,7 @@ describe('carácter', () => {
       c().talento = talento >= 80 ? 'musica' : null; if (talento < 80) c().potencial.creatividad = talento;
       m.anio += 6;
       m.datos.dinero.efectivo = 50_000;
-      for (let i = 0; i < anios; i++) { m = practicar(m, 'musica'); m.anio++; m.datos.energia = { valor: 100, motivos: [], veces: {} }; m.datos.sucesos.pendiente = null; }
+      for (let i = 0; i < anios; i++) { m = practicar(m, 'coro'); m.anio++; m.datos.energia = { valor: 100, motivos: [], veces: {} }; m.datos.sucesos.pendiente = null; }
       return c().habilidades.musica ?? 0;
     };
     expect(musica(95, 0, 50)).toBe(0);
@@ -110,10 +110,10 @@ describe('carácter', () => {
     while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id);
     const antes = energiaDe(m), nivel = () => caracterDe(m, m.protagonistaId).habilidades.musica ?? 0;
     const subidas: number[] = [];
-    for (let i = 0; i < 3; i++) { const n = nivel(); m = practicar(m, 'musica'); m.datos.sucesos.pendiente = null; subidas.push(nivel() - n); }
+    for (let i = 0; i < 3; i++) { const n = nivel(); m = practicar(m, 'coro'); m.datos.sucesos.pendiente = null; subidas.push(nivel() - n); }
     expect(subidas[0]!).toBeGreaterThan(subidas[2]!);
     expect(energiaDe(m)).toBeLessThan(antes - 25);
-    expect(() => practicar(m, 'musica')).toThrow('3 veces');
+    expect(() => practicar(m, 'coro')).toThrow('3 veces');
     m.datos.energia.valor = 5;
     expect(() => practicar(m, 'lectura')).toThrow('Te falta energía');
   });

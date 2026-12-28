@@ -2152,3 +2152,15 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 }
 
 .boton.principal .gasto:not(.falta) { color: inherit; opacity: .85; }
+
+.puente .lo-que-usas { width: 100%; }
+.elecciones + .puente { margin-top: 16px; }
+.puente + .puente { margin-top: 12px; }
+.puente > .opciones { margin-top: 0; }
+
+.talentos { list-style: none; margin: 12px 0 0; padding: 0; }
+.talentos > li { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linea); }
+.talentos .estampa { width: 52px; height: 52px; }
+.talentos small { display: block; color: var(--texto-2); font-size: .97rem; }
+.talentos .como { text-align: right; }
+@media (max-width: 620px) { .talentos .estampa { grid-row: span 2; align-self: start; } .talentos .como { grid-column: 2; text-align: left; } }

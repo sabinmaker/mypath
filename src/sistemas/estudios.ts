@@ -46,6 +46,8 @@ export interface Curso {
   adapta?: number;
   /** Nota de un curso suspendido por poco, mientras decides cómo recuperarlo. */
   recupera?: number;
+  /** La nota del último curso hecho, también si se suspendió. */
+  ultima?: number;
   /** Rama elegida en los últimos años de carrera. */
   especialidad?: string;
   /** Matrículas de honor y premios. */
@@ -495,6 +497,7 @@ function recuperar(ctx: Contexto, como: string) {
     return suspender(ctx, c, nota);
   }
   c.notas.push(5);
+  c.ultima = 5;
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: 5 });
   ctx.emitir('diario.anotar', { texto: `Has recuperado las asignaturas pendientes y pasas de curso. ${curso.charAt(0).toUpperCase() + curso.slice(1)}, superado por los pelos.`, importante: true });
   pasarCurso(ctx, c);
@@ -537,6 +540,7 @@ function evaluar(ctx: Contexto, c: Curso) {
     if (c.id === 'doctorado' && mundo.datos.trabajo.empleo?.jornada !== 'completa') ctx.emitir('dinero.mueve', { concepto: 'Contrato predoctoral', importe: renta(mundo, 16_200) });
   }
   const curso = describirCurso(mundo, c);
+  c.ultima = nota;
   if (nota >= (c.etapa === 'primaria' ? 3.5 : 5)) {
     c.notas.push(nota);
     ctx.emitir('persona.efecto', { personaId: yo, felicidad: nota >= 9 ? 4 : nota >= 7 ? 2 : 0 });

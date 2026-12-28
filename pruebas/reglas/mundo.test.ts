@@ -10,7 +10,7 @@ import { holguraDe } from '../../src/sistemas/cuna';
 import { enPrision } from '../../src/sistemas/ausencia';
 import { conviviente, costeVivienda } from '../../src/sistemas/dinero';
 import { aqui, costeVida, sueldoHabitual } from '../../src/sistemas/lugar';
-import { motivoNoAficion } from '../../src/sistemas/ocio';
+import { probabilidadPermiso } from '../../src/sistemas/permisos';
 import { rentaFamiliar } from '../../src/sistemas/ocupaciones';
 import { dominio, motivoNoBuscarFuera, planMudanza, viasPara } from '../../src/sistemas/residencia';
 import { examenPais, viasNacionalidad } from '../../src/sistemas/nacionalidad';
@@ -78,8 +78,8 @@ describe('nacer en cualquier lugar', () => {
     expect(new Set(Object.values(vistos).flat()).size).toBe(4);
     // Sin dinero en casa hay actividades que no se pueden hacer; con holgura, sí.
     const nino = (origen: IdOrigen, holgura: 'holgada' | 'apurada') => con(de(9, { origen }), (x) => { x.datos.cuna.holgura = holgura; x.datos.ocio.niveles = {}; x.datos.energia = { valor: 100, motivos: [], veces: {} }; });
-    expect(motivoNoAficion(nino('dificultades', 'apurada'), 'musica')).toMatch('En casa');
-    expect(motivoNoAficion(nino('acomodada', 'holgada'), 'musica')).toBeNull();
+    expect(probabilidadPermiso(nino('dificultades', 'apurada'), 'natacion')).toBe(0);
+    expect(probabilidadPermiso(nino('acomodada', 'holgada'), 'natacion')).toBeGreaterThan(0.5);
   });
 
   it('donde hay más paro y pobreza nace más gente en apuros', () => {

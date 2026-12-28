@@ -70,12 +70,12 @@ export const MAX_RASGOS = 4;
 /** Dos rasgos que no pueden darse a la vez. */
 export const chocan = (a: string, b: string) => !!RASGOS[a]?.opuestos?.includes(b) || !!RASGOS[b]?.opuestos?.includes(a);
 
-/** Las doce capacidades: lo que se aprende practicando, desde cero. */
+/** Lo que se aprende practicando, desde cero. Es interno: no hay ninguna lista de esto a la vista. */
 export const HABILIDADES = ['musica', 'deporte', 'dibujo', 'cocina', 'escritura', 'manualidades', 'teatro', 'intelecto', 'social', 'negocios', 'liderazgo', 'ingenio'] as const;
 export type Habilidad = (typeof HABILIDADES)[number];
 export const NOMBRE_HABILIDAD: Record<Habilidad, string> = {
   musica: 'Música', deporte: 'Atlético', dibujo: 'Arte', cocina: 'Cocina', escritura: 'Escritura', manualidades: 'Trabajo manual',
-  teatro: 'Actuación', intelecto: 'Intelecto', social: 'Don de gentes', negocios: 'Negocios', liderazgo: 'Liderazgo', ingenio: 'Ingenio',
+  teatro: 'Actuación', intelecto: 'Los estudios', social: 'El trato con la gente', negocios: 'Los negocios', liderazgo: 'Dirigir a otros', ingenio: 'Inventar y arreglar cosas',
 };
 /** Cómo se dice dentro de una frase. */
 export const habilidadEnFrase = (h: Habilidad) => (h === 'deporte' ? 'el deporte' : NOMBRE_HABILIDAD[h].toLowerCase());
@@ -84,21 +84,16 @@ export const ATRIBUTO_DE: Record<Habilidad, Atributo> = {
   musica: 'creatividad', deporte: 'fisico', dibujo: 'creatividad', cocina: 'creatividad', escritura: 'creatividad', manualidades: 'disciplina',
   teatro: 'carisma', intelecto: 'inteligencia', social: 'carisma', negocios: 'carisma', liderazgo: 'carisma', ingenio: 'creatividad',
 };
-export const DETALLE_HABILIDAD: Record<Habilidad, string> = {
-  musica: 'Para tocar, cantar, bailar y vivir de la música', deporte: 'Para que te acepten en un deporte y mejorar antes', dibujo: 'Para pintar, hacer fotos, diseñar y vender tus obras', cocina: 'Para cocinar en casa, en concursos y en restaurantes',
-  escritura: 'Para escribir libros, guiones y trabajar en prensa', manualidades: 'Para los oficios, las reparaciones y el huerto', teatro: 'Para actuar, hacer magia y salir en el cine', intelecto: 'Para la ciencia, los exámenes y el ajedrez',
-  social: 'Para atender a la gente, negociar y convencer', negocios: 'Para que tus empresas ganen más y vender mejor', liderazgo: 'Para ascender, dirigir equipos y la política', ingenio: 'Para inventar, programar y resolver averías',
-};
 
 /** Un talento es raro, y nadie tiene más de uno. `en`: las capacidades que hace crecer. */
 export const TALENTOS = {
   actuacion: { nombre: 'Actuación', detalle: 'Teatro, cine y todo lo que pasa encima de un escenario', en: ['teatro'] },
   musica: { nombre: 'Música', detalle: 'Los instrumentos, el canto y el baile', en: ['musica'] },
-  deporte: { nombre: 'Deporte', detalle: 'Cualquier deporte se te dará mejor que a casi nadie', en: ['deporte'] },
-  crimen: { nombre: 'Crimen', detalle: 'Es menos probable que te pillen', en: [] },
+  deporte: { nombre: 'Deporte', detalle: 'Todos los deportes y ponerte en forma', en: ['deporte'] },
+  crimen: { nombre: 'Crimen', detalle: 'Que no te pillen. Solo se sabe si te metes en líos', en: [] },
   arte: { nombre: 'Arte', detalle: 'Dibujar, pintar, esculpir y hacer fotos', en: ['dibujo'] },
   escritura: { nombre: 'Escritura', detalle: 'Relatos, novelas, poesía y guiones', en: ['escritura'] },
-  estudios: { nombre: 'Estudios', detalle: 'Aprendes antes y sacas mejores notas', en: ['intelecto'] },
+  estudios: { nombre: 'Estudios', detalle: 'Aprender antes y sacar mejores notas', en: ['intelecto'] },
   cocina: { nombre: 'Cocina', detalle: 'De los guisos de siempre a la alta cocina', en: ['cocina'] },
 } as const satisfies Record<string, { nombre: string; detalle: string; en: readonly Habilidad[] }>;
 export type Talento = keyof typeof TALENTOS;

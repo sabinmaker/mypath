@@ -154,6 +154,7 @@ import { modelo } from './modelo';
 import type { AccionMusica, RolBanda, TrabajoModelo, Vocacion } from '../datos/escena';
 import type { Practica } from './ocio';
 import { armario } from './armario';
+import { permisos } from './permisos';
 import { campus } from './campus';
 import { identidad } from './identidad';
 import { apellidos } from './apellidos';
@@ -163,7 +164,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, permisos, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -223,6 +224,8 @@ export const retirarAdopcion = (mundo: Mundo): Mundo => motor.enviar(mundo, 'ado
 /** Un plan en grupo. */
 export const quedar = (mundo: Mundo, grupo: Cuadrilla): Mundo => motor.enviar(mundo, 'gente.quedar', { grupo });
 export const practicar = (mundo: Mundo, id: string, p: Practica = {}): Mundo => motor.enviar(mundo, 'ocio.aficion', { id, ...p });
+export const pedirPermiso = (mundo: Mundo, clave: string): Mundo => motor.enviar(mundo, 'permiso.pedir', { clave });
+export const pedirQueTeCompren = (mundo: Mundo, aficion: string, estilo?: string): Mundo => motor.enviar(mundo, 'permiso.regalo', { aficion, ...(estilo && { estilo }) });
 export const examinarseCinturon = (mundo: Mundo, id: string): Mundo => motor.enviar(mundo, 'ocio.examen', { id });
 /** Vivir del arte, de la música o de la moda. */
 export const dedicarse = (mundo: Mundo, a: Vocacion): Mundo => motor.enviar(mundo, 'escena.dedicar', { a });

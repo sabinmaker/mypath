@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { GrupoObjeto } from '../../datos/objetos';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { CasaPorDentro } from '../escenas/CasaPorDentro';
@@ -52,6 +53,7 @@ function Hospital(props: Props) {
 interface Salidas { /** A lo que es de otro apartado. */ alIr: (destino: 'profesional' | 'cosas' | 'relaciones') => void; alMudarse: () => void; alSubastas: () => void; /** A «Deporte y espectáculo», en Trabajo. */ alEscena: () => void }
 export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas, alEscena, ...acciones }: Props & Salidas & { inicio?: ParteActividades | null }) {
   const [parte, setParte] = useState<ParteActividades | null>(inicio);
+  const [tienda, setTienda] = useState<GrupoObjeto>('Accesorios');
   // Solo se cuenta lo que ha ocurrido desde que se abrió esta parte.
   const [desde, setDesde] = useState(mundo.datos.diario.length);
   const ultimas = mundo.datos.diario.slice(desde).slice(-3);
@@ -69,7 +71,7 @@ export function Actividades({ mundo, inicio = null, alIr, alMudarse, alSubastas,
             : parte === 'loteria' ? <Loteria {...props} /> : mayor ? <Inversion {...props} /> : <p className="tranquilo">Podrás invertir por tu cuenta cuando seas mayor.</p>}
         </div>
       )}
-      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'imagen' ? <Imagen mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'fama' ? <Fama mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'aficiones' ? <Aficiones mundo={mundo} alCambiar={acciones.alCambiar} alEscena={alEscena} alDeporte={() => abrir('deporte')} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'hospital' ? <Hospital {...props} /> : parte === 'ayuntamiento' ? <Ayuntamiento {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
+      {parte === null || DE_DINERO.includes(parte) ? null : parte === 'imagen' ? <Imagen mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'fama' ? <Fama mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'aficiones' ? <Aficiones mundo={mundo} alCambiar={acciones.alCambiar} alEscena={alEscena} alDeporte={() => abrir('deporte')} alTienda={(g) => { setTienda(g); abrir('compras'); }} alPatrimonio={() => alIr('cosas')} /> : parte === 'idiomas' ? <Idiomas {...props} /> : parte === 'deporte' ? <Deportes {...props} alTrabajo={() => alIr('profesional')} /> : parte === 'hospital' ? <Hospital {...props} /> : parte === 'ayuntamiento' ? <Ayuntamiento {...props} /> : parte === 'planes' ? <Planes {...props} /> : parte === 'viajes' ? <Viajes {...props} /> : parte === 'compras' ? <Compras {...props} inicio={tienda} /> : parte === 'mascotas' ? <Mascotas {...props} alVerlas={() => alIr('relaciones')} /> : parte === 'concursos' ? <Concursos mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'casino' ? <Casino mundo={mundo} alCambiar={acciones.alCambiar} /> : parte === 'justicia' ? <Justicia {...props} /> : null}
     </div>
   );
 }

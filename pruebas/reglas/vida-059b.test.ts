@@ -15,6 +15,7 @@ import { cinturonDe, misAficiones, motivoNoAficion, motivoNoExamen, nivelAficion
 import { aLaVenta, motivoNoExponer, motivoNoPintar, motivoNoVender, ofertaDe, valorCuadro } from '../../src/sistemas/pintor';
 import { motivoNoDedicar, seDedica } from '../../src/sistemas/vocacion';
 import { resolver } from '../ayudas';
+import { conPermisos } from '../decidir';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 
@@ -30,7 +31,7 @@ it('las aficiones nuevas están completas y los instrumentos tienen cada uno su 
   expect(VARIANTES.musica!.length).toBeGreaterThanOrEqual(20);
   let m = con(base, (x) => { x.datos.ocio.niveles = {}; yo(x).habilidades.musica = 0; });
   m = resolver(juego.practicar(m, 'musica', { estilo: 'banjo', como: 'clases' }));
-  m = resolver(juego.practicar(m, 'musica', { estilo: 'violonchelo' }));
+  m = resolver(juego.practicar(m, 'musica', { estilo: 'violonchelo', como: 'clases' }));
   expect(nivelDe(m, 'musica', 'banjo')).toBeGreaterThan(0);
   expect(nivelDe(m, 'musica', 'violonchelo')).toBeGreaterThan(0);
   expect(m.datos.ocio.niveles[estiloDe('musica', 'arpa')]).toBeUndefined();
@@ -48,6 +49,7 @@ it('en judo el negro cuesta unos diez años y suspender obliga a esperar', () =>
   const tarda = (id: string, veces: number) => {
     let m = con(nino, (x) => { yo(x).talento = null; x.datos.ocio.niveles = {}; }); const fechas: number[] = [];
     for (let i = 0; i < 30 && cinturonDe(m, id)!.ahora.nombre !== 'negro'; i++) {
+      m = conPermisos(m);
       for (let k = 0; k < veces; k++) if (!motivoNoAficion(m, id)) m = resolver(juego.practicar(m, id));
       if (!motivoNoExamen(m, id)) { m = resolver(juego.examinarseCinturon(m, id)); if (cinturonDe(m, id)!.grado > fechas.length) fechas.push(i + 1); }
       m = pasa(m);

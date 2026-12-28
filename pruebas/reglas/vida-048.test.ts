@@ -10,11 +10,11 @@ import { clubPorId } from '../../src/sistemas/deportes';
 import { motivoNoAficion, nivelAficion } from '../../src/sistemas/ocio';
 import { motivoNoProyecto } from '../../src/sistemas/trabajo';
 import { conPapel } from '../../src/sistemas/vinculos';
-import { decidirTodo } from '../decidir';
+import { conPermisos, decidirTodo } from '../decidir';
 
 const vida = (semilla: number, edad: number, sexo: 'mujer' | 'hombre' = 'mujer') => { let m = juego.nuevaVida(semilla, 2026, { sexo, paisId: 'es', talento: 'deporte' }); while (edadDe(m, protagonista(m)) < edad) m = decidirTodo(juego.envejecer(m)); m = structuredClone(m); m.datos.energia.valor = 100; return m; };
 const suerte = (m: Mundo, i: number) => { const x = structuredClone(m); x.azar = (m.azar + i * 7919) | 0; return x; };
-const conVoley = (m: Mundo) => { for (let i = 0; i < 80; i++) { const x = decidirTodo(juego.elegirDeporte(suerte(m, i), 'voleibol', 1)); if (x.datos.atleta.deporte === 'voleibol') return structuredClone(x); } throw new Error('No la cogen'); };
+const conVoley = (m: Mundo) => { for (let i = 0; i < 80; i++) { const x = decidirTodo(juego.elegirDeporte(conPermisos(suerte(m, i)), 'voleibol', 1)); if (x.datos.atleta.deporte === 'voleibol') return structuredClone(x); } throw new Error('No la cogen'); };
 const gasto = (m: Mundo, que: string, ingresos = 30_000) => -(gastosAnuales(m, ingresos).find((l) => l.concepto === que)?.importe ?? 0);
 
 it('los gastos no dependen de lo que cobras, sino de tu casa y tu gente', () => {

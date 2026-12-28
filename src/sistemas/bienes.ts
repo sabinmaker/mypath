@@ -6,6 +6,7 @@ import { CUIDADOS_OBJETO, GASTO_OBJETO, GUARDADO_GASTA, TRATO_VEHICULO, tratoDe,
 import { enPrision } from './ausencia';
 import { enLaTienda, objetoPorId, OBJETOS, TIENDA, VENTA_OBJETO, type FichaObjeto } from '../datos/objetos';
 import { aparecido } from '../datos/epocas';
+import { haceFalta, paraPracticar, PRESUPUESTO } from '../datos/material';
 import { motivoNoPrestamo } from './dinero';
 import { CARNETS, elCarnet, MAXIMO_VEHICULOS, medioDe, SEGURO, unVehiculo, VEHICULOS, vehiculoPorId, type Carnet, type FichaVehiculo, type Medio, type Seguro } from '../datos/vehiculos';
 import { HABILIDADES, type Habilidad } from '../datos/caracter';
@@ -23,7 +24,7 @@ import { esFamilia, esMiPareja, vinculoCon } from './vinculos';
 
 export interface Vehiculo { id: number; modelo: string; edad: number; estado: number; seguro: Seguro; desde: number; /** Revisado y usado desde el último cumpleaños: falla menos y se conserva mejor. */ revisado?: true; movido?: true }
 export interface Usado { id: number; modelo: string; edad: number; estado: number; precio: number }
-export interface Objeto { id: number; ficha: string; /** Lo que valdría impecable. Lo que vale de verdad lo da `valorObjeto`. */ valor: number; compra: number; desde: number; /** De 0 a 100. */ estado: number; /** Guardado en su caja: se gasta menos, pero no se luce. */ guardado?: true; /** De quién era, si lo has heredado. */ de?: string }
+export interface Objeto { id: number; ficha: string; /** Lo que valdría impecable. Lo que vale de verdad lo da `valorObjeto`. */ valor: number; compra: number; desde: number; /** De 0 a 100. */ estado: number; /** Guardado en su caja: se gasta menos, pero no se luce. */ guardado?: true; /** De quién era, si lo has heredado. */ de?: string; /** Te lo compraron en casa, o ya lo usabas de antes. */ regalo?: 'casa' | 'antes' }
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -162,9 +163,13 @@ export function conQuienPasear(mundo: Mundo, v: Vehiculo): string[] {
 
 const LIMPIO = 90, RESTAURADO = 96;
 /** Restaurar cuesta más de lo que sube su precio: se hace por cariño, no por negocio. */
-export const costeCuidadoObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' ? 0 : que === 'limpiar' ? redondo(aqui(mundo, 3)) : redondo(aqui(mundo, 20) + (valorObjeto({ ...o, estado: Math.min(RESTAURADO, o.estado + 40) }) - valorObjeto(o)) * 1.2));
+/** Los instrumentos y el material se reparan del todo, y cuesta más cuanto peor estén. Hasta los 14 años lo paga tu familia. */
+const seUsa = (o: Objeto) => !!paraPracticar(objetoPorId(o.ficha));
+const reparar = (mundo: Mundo, o: Objeto) => redondo(aqui(mundo, 12) + o.valor * 0.35 * (1 - o.estado / 100));
+const loPagan = (mundo: Mundo, o: Objeto) => seUsa(o) && edadDe(mundo, protagonista(mundo)) < 14;
+export const costeCuidadoObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' || loPagan(mundo, o) ? 0 : que === 'restaurar' && seUsa(o) ? reparar(mundo, o) : que === 'limpiar' ? redondo(aqui(mundo, 3)) : redondo(aqui(mundo, 20) + (valorObjeto({ ...o, estado: Math.min(RESTAURADO, o.estado + 40) }) - valorObjeto(o)) * 1.2));
 const reqCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto): Requisitos => ({ clave: `objeto:${que}:${o.id}`, energia: que === 'restaurar' ? 0 : 2, coste: costeCuidadoObjeto(mundo, o, que) });
-export const motivoNoCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' && o.guardado ? 'Está a buen recaudo' : que === 'disfrutar' && o.estado < 15 ? 'Está demasiado estropeado' : que === 'limpiar' && o.estado >= LIMPIO ? 'Está impecable' : que === 'restaurar' && o.estado >= 80 ? 'No le hace falta' : motivoNoHacer(mundo, reqCuidarObjeto(mundo, o, que)));
+export const motivoNoCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' && seUsa(o) ? 'Se usa practicando' : que === 'restaurar' && o.estado < 80 && loPagan(mundo, o) && reparar(mundo, o) > aqui(mundo, PRESUPUESTO[mundo.datos.cuna.holgura]) ? 'En casa ahora no se lo pueden permitir' : que === 'disfrutar' && o.guardado ? 'Está a buen recaudo' : que === 'disfrutar' && o.estado < 15 ? 'Está demasiado estropeado' : que === 'limpiar' && o.estado >= LIMPIO ? 'Está impecable' : que === 'restaurar' && o.estado >= 80 ? 'No le hace falta' : motivoNoHacer(mundo, reqCuidarObjeto(mundo, o, que)));
 export const motivoNoObjeto = (mundo: Mundo, ficha: string) => general(mundo, 14) ?? (!aparecido('objeto', ficha, mundo.anio) ? 'Todavía no existe' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? `Te faltan ${enMoneda(mundo, objetoEn(mundo, ficha).precio - mundo.datos.dinero.efectivo)}` : null);
 /** A quién le puedes regalar algo, de más a menos cercano. */
 export const aQuienRegalar = (mundo: Mundo) => {
@@ -185,7 +190,7 @@ export function acierto(mundo: Mundo, ficha: string, id: string): number {
 export const leGusta = (mundo: Mundo, f: FichaObjeto, id: string) => { const suyas = interesesDe(mundo, id); return !!(f.gusta ?? (f.aficion ? [f.aficion] : [])).some((x) => suyas.includes(x)); };
 /** Lo que se puede comprar para regalar, de más barato a más caro. */
 const DE_SIEMPRE = OBJETOS.filter((o) => o.grupo === 'Regalos');
-export const regalosPara = (mundo: Mundo, id: string) => [...new Set([...DE_SIEMPRE, ...enLaTienda('Regalos', mundo.anio, mundo.semilla), ...(['Lujo', 'Instrumentos', 'Coleccionables'] as const).flatMap((g) => enLaTienda(g, mundo.anio, mundo.semilla)), ...TIENDA.filter((o) => o.precio <= 400 && !OBJETOS.includes(o) && o.gusta && leGusta(mundo, o, id))])].filter((o) => (o.grupo === 'Regalos' || (o.precio <= 400 && leGusta(mundo, o, id))) && aparecido('objeto', o.id, mundo.anio) && (o.para !== 'pareja' || esMiPareja(mundo, id) || /flores|perfume/.test(o.id)) && (o.para !== 'ninos' || edadDe(mundo, persona(mundo, id)) < 13)).map((o) => objetoEn(mundo, o.id)).sort((a, b) => a.precio - b.precio);
+export const regalosPara = (mundo: Mundo, id: string) => [...new Set([...DE_SIEMPRE, ...enLaTienda('Regalos', mundo.anio, mundo.semilla), ...(['Lujo', 'Instrumentos', 'Material', 'Coleccionables'] as const).flatMap((g) => enLaTienda(g, mundo.anio, mundo.semilla)), ...TIENDA.filter((o) => o.precio <= 400 && !OBJETOS.includes(o) && o.gusta && leGusta(mundo, o, id))])].filter((o) => (o.grupo === 'Regalos' || (o.precio <= 400 && leGusta(mundo, o, id))) && aparecido('objeto', o.id, mundo.anio) && (o.para !== 'pareja' || esMiPareja(mundo, id) || /flores|perfume/.test(o.id)) && (o.para !== 'ninos' || edadDe(mundo, persona(mundo, id)) < 13)).map((o) => objetoEn(mundo, o.id)).sort((a, b) => a.precio - b.precio);
 export const motivoNoRegalo = (mundo: Mundo, ficha: string, id: string) => general(mundo, 14) ?? (!aQuienRegalar(mundo).includes(id) ? 'Este año ya le has hecho bastantes regalos' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? 'No te llega' : null);
 /** Lo que ocurre al abrirlo. */
 function entregarRegalo(ctx: Contexto, ficha: string, valor: number, personaId: string, de?: string) {
@@ -266,7 +271,7 @@ export const bienes: Sistema = {
 
   anual(ctx) {
     const { mundo, azar } = ctx, d = mundo.datos.bienes, yo = protagonista(mundo);
-    if (yo.fallecimiento || edadDe(mundo, yo) < 14) return;
+    if (yo.fallecimiento) return;
     for (const v of [...d.vehiculos]) rodar(ctx, v);
     for (const o of [...d.objetos]) {
       const f = objetoPorId(o.ficha);
@@ -287,6 +292,7 @@ export const bienes: Sistema = {
         ctx.emitir('diario.anotar', { texto: `Han entrado a robar en tu casa y se han llevado esto: ${uno(f.nombre)}${o.de ? `, lo que te quedaba de ${o.de}` : ''}.`, importante: true, tipo: 'dinero' });
       }
     }
+    if (edadDe(mundo, yo) < 14) return;
     // Ni se repite un modelo entre los anuncios ni vuelven los del año pasado.
     const vistos = new Set(d.usados.map((u) => u.modelo)), anuncios: [Medio, number][] = [...Array.from({ length: 14 }, (_, i): [Medio, number] => ['tierra', i]), ...Array.from({ length: 5 }, (_, i): [Medio, number] => ['agua', i]), ...Array.from({ length: 4 }, (_, i): [Medio, number] => ['aire', i])];
     d.usados = anuncios.map(([medio, i]) => {
@@ -413,7 +419,7 @@ export const bienes: Sistema = {
       const r = reqCuidarObjeto(mundo, o, que), [, ...cuenta] = CUIDADOS_OBJETO[tratoDe(f)][que];
       hacer(ctx, r);
       if (r.coste) ctx.emitir('dinero.mueve', { concepto: 'Mantenimiento', importe: -r.coste });
-      o.estado = que === 'limpiar' ? Math.min(LIMPIO, o.estado + 7) : que === 'restaurar' ? Math.min(RESTAURADO, o.estado + 40) : Math.max(5, o.estado - 1);
+      o.estado = que === 'limpiar' ? Math.min(LIMPIO, o.estado + 7) : que === 'restaurar' ? Math.min(RESTAURADO, seUsa(o) ? RESTAURADO : o.estado + 40) : Math.max(5, o.estado - 1);
       ctx.emitir('persona.efecto', { personaId: yo, felicidad: que === 'disfrutar' ? 1 + f.animo * 0.15 + (o.de ? 1 : 0) : 0.5 });
       if (que === 'disfrutar' && f.aficion && (HABILIDADES as readonly string[]).includes(f.aficion)) ctx.emitir('persona.aprende', { personaId: yo, habilidad: [f.aficion as Habilidad, 0.8] });
       ctx.emitir('diario.anotar', { texto: `${f.nombre}: ${uno(azar.elegir(cuenta))}${o.de && que === 'disfrutar' ? ` Te has acordado de ${o.de}.` : ''}`, menor: true });
@@ -447,9 +453,10 @@ export const bienes: Sistema = {
       if (r) r.ahorros += valorObjeto(o);
     },
 
-    /** Practicar con un buen instrumento o una buena cámara cunde más. */
+    /** Practicar con buenas cosas cunde más. Lo de los instrumentos y el material va aparte, en `material`. */
     'ocio.aficion'(ctx, { id }) {
       const { mundo } = ctx;
+      if (haceFalta(id)) return;
       const mejor = Math.max(0, ...mundo.datos.bienes.objetos.map((o) => objetoPorId(o.ficha)).filter((f) => f.aficion === id).map((f) => f.calidad));
       if (!mejor) return;
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 0.8 });

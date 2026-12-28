@@ -11,6 +11,7 @@ import { ciudadPorId, paisPorId } from '../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { lesionQueLimita } from './atencion';
+import { claveDeporte, faltaPermiso } from './permisos';
 import { atleticoEn, atleticoParaEdad, caracterDe, potencialEn, propio, velocidadEn, type Caracter, facilidadPara } from './caracter';
 import { alineacion, asegurarLigas, cerrarAnio, clubPorId, entrarEn, fuerzaDe, hayClub, jugarEncuentro, ligaDeClub, minutosDe, pesosDe, puestoEn, rankingDe, salirDe, setsDe, tocarCircuito, tocarClub, tocarDivision, TU, tuPuesto, zonas, type Club, type Encuentro } from './deportes';
 import { REPETIDO } from '../datos/energia';
@@ -213,7 +214,7 @@ const general = (mundo: Mundo) => (protagonista(mundo).fallecimiento ? 'Esta vid
 export const esProfesional = (mundo: Mundo) => datos(mundo).equipo?.tipo === 'pro' || (!!datos(mundo).individual && datos(mundo).individual!.circuito !== 'aficionado');
 export function motivoNoElegir(mundo: Mundo, id: DeporteId): string | null {
   const at = datos(mundo);
-  return general(mundo) ?? (anioDe(mundo) < 5 ? 'A partir de los 5 años' : null) ?? (esProfesional(mundo) ? 'Antes tienes que dejar tu carrera actual' : at.equipo ? 'Antes tienes que dejar tu equipo' : at.deporte === id ? 'Ya es tu deporte' : at.negado?.[id] === mundo.anio ? 'Este año no te han aceptado' : null);
+  return general(mundo) ?? (anioDe(mundo) < 5 ? 'A partir de los 5 años' : null) ?? (esProfesional(mundo) ? 'Antes tienes que dejar tu carrera actual' : at.equipo ? 'Antes tienes que dejar tu equipo' : at.deporte === id ? 'Ya es tu deporte' : at.negado?.[id] === mundo.anio ? 'Este año no te han aceptado' : faltaPermiso(mundo, claveDeporte(id)));
 }
 /** De 0 a 1, lo fácil que es que te acepten al empezar. Cuenta lo atlético que eres para tu edad, la mano que tengas para ese deporte y si ya lo practicabas. */
 export function posibilidadEmpezar(mundo: Mundo, id: DeporteId): number {

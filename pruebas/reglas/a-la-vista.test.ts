@@ -53,7 +53,7 @@ it('la joyería es la misma todo el año, y otra al siguiente', () => {
 it('las demás tiendas también cambian cada año, con mucho donde elegir y para cada bolsillo', () => {
   expect(new Set(TIENDA.map((o) => o.id)).size).toBe(TIENDA.length);
   expect(TIENDA.map((o) => `${o.nombre} ${o.detalle}`).join()).not.toMatch(/móvil|ordenador|televisor|consola|camisa |zapat/i);
-  for (const [g] of GRUPOS_OBJETO.filter(([x]) => x !== 'Accesorios')) {
+  for (const [g] of GRUPOS_OBJETO.filter(([x]) => x !== 'Accesorios' && x !== 'Material')) {
     expect(TIENDA.filter((o) => o.grupo === g).length, g).toBeGreaterThan(60);
     const hoy = enLaTienda(g, 2030, 5), otro = new Set(enLaTienda(g, 2031, 5).map((o) => o.id));
     expect(hoy.length).toBeGreaterThanOrEqual(18); expect(new Set(hoy.map((o) => o.id)).size).toBe(hoy.length); expect(enLaTienda(g, 2030, 5)).toEqual(hoy);

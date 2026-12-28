@@ -13,6 +13,8 @@ import {
 import { caracterDe } from '../../sistemas/caracter';
 import { alineacion, clubPorId, conferencia, fuerzaDe, hayClub, ligaDeClub, pesosDe, puestoEn, rankingDe, TU, tuPuesto, zonas, type Club, type Jugador, type Liga, type Rival, paisDeClub } from '../../sistemas/deportes';
 import { PREMIOS, premiosDe, nombrePremio } from '../../datos/deportes/premios';
+import { claveDeporte } from '../../sistemas/permisos';
+import { PermisoDeCasa } from './actividades/Permisos';
 import { atleticoParaEdad, describirAtletico } from '../../sistemas/caracter';
 import { costeEnergia, energiaDe, vecesHecho, type Requisitos } from '../../sistemas/energia';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
@@ -58,6 +60,7 @@ function Elegir({ mundo, alCambiar, alCerrar }: { mundo: Mundo; alCambiar: Props
       {pesos.length > 0 && <div className="ajuste"><h3>Tu categoría de peso</h3><div className="fichas" role="group" aria-label="Categoría de peso">{pesos.map(([n, k]) => <button key={n} aria-pressed={suyo === n} onClick={() => setPeso(n)}>{n}, hasta {n1(k)} kg</button>)}</div></div>}
       <p className="tranquilo antes">Se compite desde los {f.compite} años y se puede ser profesional desde los 18. Cuenta sobre todo: {f.tecnica.slice(0, 4).map(([, n]) => n.toLowerCase()).join(', ')}.</p>
       <p className="tranquilo antes">{sabido ? 'Ya lo has practicado, así que no tienes que pasar ninguna prueba.' : <>Te harán una prueba. {f.posiciones ? 'Pueden decirte que no, cogerte para otra posición o darte la que pides.' : 'Pueden decirte que no.'} Lo atlético que eres para tu edad: <b>{describirAtletico(atletico).toLowerCase()}</b>. {p >= 0.85 ? 'Lo normal es que te acepten.' : p >= 0.55 ? 'Tienes buenas opciones.' : p >= 0.25 ? 'No lo tienes fácil.' : 'Lo tienes muy difícil.'}</>}</p>
+      <PermisoDeCasa mundo={mundo} alCambiar={alCambiar} clave={claveDeporte(id)} />
       <div className="opciones">
         <button className="boton principal" disabled={!!motivo} onClick={() => { alCambiar(juego.elegirDeporte(mundo, id, pos, suyo)); alCerrar?.(); }}>{motivo ?? `Empezar con ${f.nombre.toLowerCase()}`}</button>
         {alCerrar && <button className="boton suave" onClick={alCerrar}>Cancelar</button>}

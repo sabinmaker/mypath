@@ -110,6 +110,14 @@ export const describirAtletico = (n: number) => (n >= 75 ? 'Mucho' : n >= 55 ? '
 export const experienciaEn = (c: Pick<Caracter, 'experiencia'>, actividad: string) => Math.round(100 * (1 - Math.exp(-(c.experiencia[actividad] ?? 0) / 14)));
 
 export const describirFacilidad = (c: Suyo, h: Habilidad) => { const n = facilidadPara(c, h); return tieneTalento(c, h) ? 'Tienes talento para esto' : n >= 58 ? 'Se te da bien' : n >= 40 ? 'Se te da normal' : 'Te cuesta'; };
+/** Cómo se te da algo y lo deprisa que aprendes. No se sabe hasta que lo has practicado un poco. */
+export function comoSeTeDa(mundo: Mundo, t: Talento): { probado: boolean; nivel: string; ritmo: string } {
+  const c = caracterDe(mundo, mundo.protagonistaId), h = TALENTOS[t].en[0] as Habilidad | undefined, { curso, logros } = mundo.datos.estudios;
+  const probado = t === 'crimen' ? mundo.datos.justicia.casos.length + mundo.datos.justicia.golpes + mundo.datos.justicia.historial.length > 0 : t === 'estudios' ? logros.length > 0 || (curso?.notas.length ?? 0) >= 2 : (c.habilidades[h!] ?? 0) >= 6;
+  if (!probado) return { probado, nivel: 'Sin probar', ritmo: '' };
+  const n = c.talento === t ? 100 : h ? facilidadPara(c, h) : 50;
+  return { probado, ...(n >= 90 ? { nivel: 'Tienes talento', ritmo: 'Aprendes muy rápido' } : n >= 58 ? { nivel: 'Se te da bien', ritmo: 'Aprendes rápido' } : n >= 40 ? { nivel: 'Se te da normal', ritmo: 'Aprendes a ritmo normal' } : { nivel: 'Te cuesta', ritmo: 'Aprendes despacio' }) };
+}
 /** Lo que alguien puede dar de sí en algo hoy: sobre todo lo que sabe, y algo de lo que lleva dentro. */
 export const soltura = (c: Caracter, h: Habilidad) => (h === 'negocios' ? olfato(c) : (c.habilidades[h] ?? 0) * 0.65 + facilidadPara(c, h) * 0.35);
 /** Para llevar un negocio cuentan la cabeza, el trato, la constancia y, sobre todo, lo que ya se ha aprendido llevándolos. */

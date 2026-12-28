@@ -728,7 +728,7 @@ Pedido por el usuario: todas las habilidades de un deporte salían al mismo nive
 Pedido por el usuario. Hay tres finales en los deportes con posiciones (no te aceptan, te aceptan en otra o en la que pediste) y dos en los demás. Cuenta sobre todo lo atlético que se es, más la mano para ese deporte y lo practicado como afición. Si no te aceptan, se puede volver al año siguiente. Quien ya lo practicó no repite la prueba.
 
 ### D-164. «Atlético» en vez de «Deporte»
-Pedido por el usuario. En «Tus capacidades» se ve siempre. Junta lo que se trae de nacimiento, la forma física y la práctica, así que sube con cualquier deporte o actividad física.
+Pedido por el usuario. (La lista «Tus capacidades» se quitó en D-290.) Junta lo que se trae de nacimiento, la forma física y la práctica, así que sube con cualquier deporte o actividad física.
 
 ### D-165. Premios individuales reales, con sus criterios
 Pedido por el usuario. Los quince deportes tienen los suyos en `datos/deportes/premios.ts`, con el criterio de cada uno: unos salen de los números y otros de una votación con requisitos (65 partidos en la NBA, menos de 21 años en el Kopa, primera temporada en los de novato). Donde la liga del país no tiene un premio con nombre propio conocido, se llama «Mejor jugador de…» o «Máximo goleador de…».
@@ -1116,13 +1116,28 @@ Pedido por el usuario (28-12-2026). Equipos reales de 2026 (18, 30 y 20) con esc
 - **Elegido al construirlo:** los cinco grandes saudíes van a por jugadores mejores que su equipo; en Argentina se juega una sola vuelta; no hay Libertadores ni Champions asiática.
 - **Partidas empezadas:** quien jugaba en la liga inventada de uno de esos países sigue en su equipo, contra los de verdad, y los contratos por debajo de lo que paga la liga se ponen al día.
 
+### D-290. Fuera «Tus capacidades»; los talentos se descubren practicando
+Pedido por el usuario (29-12-2026). La ficha ya no enseña la lista de capacidades. En «Tu talento» salen siempre los ocho posibles, cada uno como «Sin probar» hasta que se practica; después dice cómo se te da y si aprendes rápido o despacio. Nunca se dice que has nacido sin ninguno. La probabilidad sigue como en D-281. Con esto, la P-12 deja de hacer falta.
+
+### D-291. Permiso de los padres hasta los 18
+Pedido por el usuario. Por tu cuenta se puede dibujar, leer, cantar, correr, jugar al fútbol o cocinar sin permiso. Para lo que hay que apuntarse y pagar, para las clases y para entrar en un deporte de competición, hay que pedirlo en casa.
+- **Respuesta:** cuentan el dinero, cómo os lleváis, tus notas y el peligro. Puede ser sí, no o «si apruebas». Un no dura ese año. El permiso se conserva, pero se puede perder si suspendes o si falta dinero.
+- **Elegido al construirlo:** pedir no gasta energía; no se quita el permiso del deporte en el que compites.
+
+### D-292. Instrumentos y material de aficiones
+Pedido por el usuario. Para tocar, montar en bici, mirar las estrellas o pinchar hay que tener lo necesario. Sin instrumento solo se puede en clases, con uno prestado y aprendiendo más despacio.
+- Empiezan en 100 y se gastan con el uso y con el tiempo; los buenos aguantan más. Gastados enseñan menos y rotos no se pueden usar. Reparar cuesta más cuanto peor estén.
+- De menor se piden en casa: al momento, para el cumpleaños o si apruebas. Desde los 14 también se compran. Hasta los 14 las reparaciones las paga la familia.
+- Descartado por el usuario: prestarlos y comprarlos de segunda mano. La cámara y los videojuegos no hacen falta para practicar.
+- **Partidas empezadas:** se conserva lo que ya se practicaba, con su permiso y con el modelo más sencillo de lo que hiciera falta.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
-Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12).
+Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06) y entrenador personal (P-08).
 
 ### P-12. Nombres y explicación de las capacidades
-**Estado:** guardado para la versión de las caras nuevas, sin aplicar. Al usuario le parecen iguales «Intelecto» e «Ingenio». Pasarían a llamarse «Conocimientos» e «Inventiva», y cada capacidad diría debajo para qué sirve y cómo se sube. Solo cambian los textos.
+**Estado:** cerrada, la lista ya no existe (D-290). Al usuario le parecen iguales «Intelecto» e «Ingenio». Pasarían a llamarse «Conocimientos» e «Inventiva», y cada capacidad diría debajo para qué sirve y cómo se sube. Solo cambian los textos.
 
 ### P-10. Secretos e inquilinos
 **Estado:** los secretos, aplazados por el usuario a una versión más lejana. Los inquilinos, explicados y sin añadir. Secretos: guardar lo que ocultas, a quién se lo cuentas y quién lo descubre. Inquilinos: personas con nombre en las casas que alquilas; hoy ya se alquilan, pero sin nadie detrás.

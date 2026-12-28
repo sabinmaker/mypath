@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { AFICIONES } from '../../src/datos/aficiones';
 import { CATEGORIAS_MASCOTA, ESPECIES, IDS_ESPECIE } from '../../src/datos/mascotas';
-import { GRUPOS_OBJETO, objetoPorId, OBJETOS } from '../../src/datos/objetos';
+import { GRUPOS_OBJETO, objetoPorId, OBJETOS, TIENDA } from '../../src/datos/objetos';
 import { CATEGORIAS_PLAN, PLANES } from '../../src/datos/planes';
 import { SUCESOS } from '../../src/datos/sucesos';
 import { protagonista } from '../../src/motor/consultas';
@@ -10,7 +10,7 @@ import { adoptarMascota, comprarObjeto, cuidarMascota, decidir, envejecer, hacer
 import { tusAnillos } from '../../src/sistemas/bienes';
 import { hayEsteAnio, motivoNoAdoptar } from '../../src/sistemas/mascotas';
 import { esFamilia } from '../../src/sistemas/vinculos';
-import { conQuien, motivoNoPlan, nivelAficion } from '../../src/sistemas/ocio';
+import { conQuien, motivoNoPlan, nivelDe } from '../../src/sistemas/ocio';
 import { ALOJAMIENTOS, motivoNoViajar, presupuestoViaje, type PlanViaje } from '../../src/sistemas/viajes';
 import { accionesCon, esMiPareja } from '../../src/sistemas/vinculos';
 import { resolver, vivir } from '../ayudas';
@@ -26,7 +26,7 @@ const viaje = (x: Partial<PlanViaje> = {}): PlanViaje => ({ paisId: 'it', con: '
 it('hay actividades de todas las clases, y ninguna compra es ropa ni tecnología', () => {
   for (const c of Object.keys(CATEGORIAS_PLAN)) expect(PLANES.filter((p) => p.categoria === c).length, c).toBeGreaterThanOrEqual(5);
   expect(PLANES.length + AFICIONES.length).toBeGreaterThan(55);
-  for (const [g] of GRUPOS_OBJETO) expect(OBJETOS.filter((o) => o.grupo === g).length, g).toBeGreaterThanOrEqual(8);
+  for (const [g] of GRUPOS_OBJETO) expect([...OBJETOS, ...TIENDA].filter((o) => o.grupo === g).length, g).toBeGreaterThanOrEqual(8);
   expect(OBJETOS.map((o) => o.nombre).join()).not.toMatch(/móvil|ordenador|televisor|consola|camisa|zapat/i);
   const anillos = OBJETOS.filter((o) => o.clase === 'anillo').map((o) => o.precio);
   expect(Math.min(...anillos)).toBeLessThan(50);
@@ -52,7 +52,7 @@ it('los planes se pagan, cansan, quedan apuntados y mueven las relaciones', () =
 });
 
 it('una afición enseña poco a poco y un buen instrumento ayuda', () => {
-  const sube = (m: Mundo) => Array.from({ length: 20 }, (_, i) => { const x = structuredClone(m); x.azar += i * 7919; return nivelAficion(practicar(x, 'musica'), 'musica') - nivelAficion(x, 'musica'); }).reduce((a, b) => a + b, 0) / 20, con = lleno(comprarObjeto(base, 'violin'));
+  const sube = (m: Mundo) => Array.from({ length: 20 }, (_, i) => { const x = structuredClone(m); x.azar += i * 7919; return nivelDe(practicar(x, 'musica', { estilo: 'violin', como: 'clases' }), 'musica', 'violin') - nivelDe(x, 'musica', 'violin'); }).reduce((a, b) => a + b, 0) / 20, con = lleno(comprarObjeto(base, 'violin'));
   expect(sube(base)).toBeGreaterThan(0);
   expect(sube(base)).toBeLessThan(20);
   expect(sube(con)).toBeGreaterThan(sube(base));

@@ -23,9 +23,12 @@ import { Medidor } from '../../Medidor';
 import { mayuscula } from '../../textos';
 import { probable } from '../Empleo';
 import { enPalabras } from '../escena/DeporteYEspectaculo';
+import { clavePermiso, faltaPermiso } from '../../../sistemas/permisos';
+import { materialPara } from '../../../sistemas/material';
+import { LoQueUsas, PermisoDeCasa } from './Permisos';
 import { Gasto, propio } from './piezas';
 
-type Props = { mundo: Mundo; alCambiar: (m: Mundo) => void; /** A «Deporte y espectáculo», en Trabajo. */ alEscena: () => void; alDeporte: () => void };
+type Props = { mundo: Mundo; alCambiar: (m: Mundo) => void; /** A «Deporte y espectáculo», en Trabajo. */ alEscena: () => void; alDeporte: () => void; /** A la tienda, por la parte de instrumentos o de material. */ alTienda: (g: 'Instrumentos' | 'Material') => void; alPatrimonio: () => void };
 interface Abierta { id: string; estilo?: string }
 
 const DONDE: Partial<Record<string, NombreLugar>> = {
@@ -52,9 +55,9 @@ type Grupo = (typeof GRUPOS)[number];
 const DE_GRUPO: Record<Grupo, NombreEstampa> = { ...DE_GRUPO_AFICION, 'Artes marciales': 'cinturon-negro', Música: 'guitarra' } as Record<Grupo, NombreEstampa>;
 const grupoDe = (a: FichaAficion): Grupo => (CINTURONES[a.id] || a.id === 'artes' || a.id === 'boxeo' || a.id === 'lucha' ? 'Artes marciales' : a.id === 'coro' ? 'Música' : a.grupo);
 
-export function Aficiones({ mundo, alCambiar, alEscena, alDeporte }: Props) {
+export function Aficiones({ mundo, alCambiar, alEscena, alDeporte, alTienda, alPatrimonio }: Props) {
   const yo = protagonista(mundo), edad = edadDe(mundo, yo), viva = !yo.fallecimiento, [abierta, setAbierta] = useState<Abierta | null>(null), [grupo, setGrupo] = useState<Grupo>('Cuerpo'), [todas, setTodas] = useState(false);
-  if (abierta) return <Ficha mundo={mundo} alCambiar={alCambiar} de={abierta} alVolver={() => setAbierta(null)} alEscena={alEscena} alDeporte={alDeporte} />;
+  if (abierta) return <Ficha mundo={mundo} alCambiar={alCambiar} de={abierta} alVolver={() => setAbierta(null)} alEscena={alEscena} alDeporte={alDeporte} alTienda={alTienda} alPatrimonio={alPatrimonio} />;
   // Los idiomas tienen su propio apartado; el gimnasio va siempre el primero.
   const tuyas = misAficiones(mundo).filter((a) => a.id !== 'idiomas'), gim = tuyas.find((a) => a.id === 'gimnasio'), resto = tuyas.filter((a) => a !== gim), ya = new Set(tuyas.map((a) => a.clave));
   const nuevas = AFICIONES.filter((a) => a.id !== 'idiomas' && a.id !== 'gimnasio' && !SUELTAS.has(a.id) && aparecido('aficion', a.id, mundo.anio) && !ya.has(a.id) && edad >= a.edad[0] && edad <= a.edad[1] && grupoDe(a) === grupo).map((a): Abierta & { nombre: string } => ({ id: a.id, nombre: a.nombre }));
@@ -105,7 +108,7 @@ function DentroDeEntrada({ a }: { a: AficionTuya }) {
 }
 
 const MANERAS: Como[] = ['cuenta', 'clases', 'amigo', 'concurso'];
-function Ficha({ mundo, alCambiar, de, alVolver, alEscena, alDeporte }: Props & { de: Abierta; alVolver: () => void }) {
+function Ficha({ mundo, alCambiar, de, alVolver, alEscena, alDeporte, alTienda, alPatrimonio }: Props & { de: Abierta; alVolver: () => void }) {
   const { id } = de, a = aficionPorId(id), yo = protagonista(mundo), edad = edadDe(mundo, yo), viva = !yo.fallecimiento, sueltas = SUELTAS.has(id), variantes = sueltas ? [] : VARIANTES[id] ?? [];
   const [como, setComo] = useState<Como>('cuenta'), [especial, setEspecial] = useState<string | null>(null), estilo = sueltas ? de.estilo : especial ?? undefined;
   const { ocio } = mundo.datos, clave = claveAficion(id, estilo), nombre = sueltas ? VARIANTES[id]!.find((v) => v.id === estilo)!.nombre : a.nombre, nivel = Math.round(nivelDe(mundo, id, sueltas ? estilo : undefined)), anios = ocio.anios[clave] ?? 0;
@@ -117,7 +120,8 @@ function Ficha({ mundo, alCambiar, de, alVolver, alEscena, alDeporte }: Props & 
     amigo: [amistad ? `Con ${amistad.nombre}` : 'Con alguien', amistad ? 'Os une más y os anima a los dos. Mejoras algo menos' : 'No tienes con quién practicar', 'manos'],
     concurso: [cinta ? 'Preparar un torneo' : 'Preparar un concurso', 'Cansa más y da nervios. Puedes ganar un premio', 'trofeo'],
   };
-  const juega = esDeporteTuyo(mundo, id), talento = juega === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : juega === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos hay que competir' : estancado(mundo, id) ? 'Llevas tiempo sin mejorar. Puede que hayas llegado a tu tope' : describirFacilidad(caracterDe(mundo, yo.id), a.don);
+  const juega = esDeporteTuyo(mundo, id), talento = juega === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : juega === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos hay que competir' : estancado(mundo, id) ? 'Llevas tiempo sin mejorar. Puede que hayas llegado a tu tope' : anios ? describirFacilidad(caracterDe(mundo, yo.id), a.don) : 'Practícalo y sabrás cómo se te da';
+  const permiso = clavePermiso(id, como, estilo), dicho = !!faltaPermiso(mundo, permiso) || !!materialPara(mundo, id, { estilo, como }).falta;
   return (
     <div className="una-aficion">
       <button className="boton suave volver" onClick={alVolver}><ArrowLeft aria-hidden size={19} />Aficiones</button>
@@ -139,8 +143,10 @@ function Ficha({ mundo, alCambiar, de, alVolver, alEscena, alDeporte }: Props & 
           <div className="elecciones dobles" role="group" aria-label="Cómo practicar">
             {MANERAS.map((x) => { const [t, d, e] = texto[x]; return <button key={x} className="con-dibujo" aria-pressed={como === x} disabled={x === 'amigo' && !amistad} onClick={() => setComo(x)}><Estampa de={e} /><span><strong>{t}</strong><small>{d}</small></span></button>; })}
           </div>
+          <PermisoDeCasa mundo={mundo} alCambiar={alCambiar} clave={permiso} />
+          <LoQueUsas mundo={mundo} alCambiar={alCambiar} aficion={id} estilo={estilo} como={como} alTienda={() => alTienda(id === 'musica' ? 'Instrumentos' : 'Material')} alPatrimonio={alPatrimonio} />
           <div className="opciones pie"><button className="boton principal" disabled={!!motivo} onClick={() => alCambiar(practicar(mundo, id, { ...p, ...(como === 'amigo' && con && { con }) }))} aria-label={`Practicar ${nombre.toLowerCase()}`}>{veces ? 'Practicar más' : 'Practicar'}<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, id, p))} /></button></div>
-          {motivo && <p className="tranquilo">{motivo}</p>}
+          {motivo && !dicho && <p className="tranquilo">{motivo}</p>}
         </section>
       )}
       {variantes.some((v) => nivelDe(mundo, id, v.id) >= 1) && (

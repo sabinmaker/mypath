@@ -35,7 +35,7 @@ export function TusBienes({ mundo, alCambiar, alDinero, alComprar }: { mundo: Mu
     ...([['tierra', 'Vehículos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']] as const).map(([medio, nombre]): [string, Cosa[]] => [nombre, bienes.vehiculos.filter((v) => medioDe(v.modelo) === medio).map((v) => ({
       clave: `vehiculo${v.id}`, nombre: vehiculoPorId(v.modelo).nombre, valor: valorVehiculo(mundo, v), dibujo: <DibujoVehiculo de={v.modelo} />, detalle: `${vehiculoPorId(v.modelo).que}. ${comoVaVehiculo(mundo, v)}`, acciones: <AccionesVehiculo mundo={mundo} alCambiar={alCambiar} v={v} />,
     }))]),
-    ...(['Accesorios', 'Lujo', 'Coleccionables', 'Instrumentos', 'Antiguos', 'Regalos'] as GrupoObjeto[]).map((g): [string, Cosa[]] => [NOMBRE_GRUPO[g]!, bienes.objetos.filter((o) => objetoPorId(o.ficha).grupo === g).map((o) => ({
+    ...(['Accesorios', 'Lujo', 'Coleccionables', 'Instrumentos', 'Material', 'Antiguos', 'Regalos'] as GrupoObjeto[]).map((g): [string, Cosa[]] => [NOMBRE_GRUPO[g]!, bienes.objetos.filter((o) => objetoPorId(o.ficha).grupo === g).map((o) => ({
       clave: `objeto${o.id}`, nombre: conMarca(objetoPorId(o.ficha)), valor: valorObjeto(o), dibujo: <Articulo ficha={objetoPorId(o.ficha)} />, detalle: `${deDonde(mundo, o)}.`, acciones: <AccionesObjeto mundo={mundo} alCambiar={alCambiar} o={o} />,
     }))]),
     ['Piezas de subasta', coleccion.piezas.map((p) => ({

@@ -1,6 +1,6 @@
 # Progreso
 
-Última actualización: 28 de diciembre de 2026.
+Última actualización: 29 de diciembre de 2026.
 
 ## Estado actual
 
@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.61.0 (sin publicar): permiso de los padres hasta los 18, instrumentos y material de aficiones que hay que tener, se gastan y se reparan, y talentos que se descubren practicando, sin la lista de capacidades (D-290 a D-292). Corregido: un curso suspendido no quedaba apuntado como última nota. Guardado 35.
 - 0.60.0: ligas reales de Arabia Saudí, Argentina y Brasil, y sueldos parecidos a los de verdad en cada liga (D-289). Corregido un máximo anotador de la NBA con cifras imposibles. Al acabar la carrera en la recuperación (o al dejarla) ya no se quedan solo ofertas de media jornada. Al morir ya no falla una decisión médica que quedara en el aire. Guardado 34.
 - 0.59.0: aficiones con ficha propia, veinte instrumentos y artes marciales por cinturones; artista por escalones, músico y modelo dentro de «Deporte y espectáculo»; edificios Fama e Imagen; un talento como mucho; delitos sin tope; regalar casas y guardado a elegir (D-280 a D-288). Corregidos los pantalones de los deportistas, las citas en claro y en el móvil y los seguidores de las cuentas nuevas. Guardado 33.
 - 0.58.0: tu personaje sale de cuerpo entero en los partidos, los resultados y las decisiones de cada deporte, con su cara, su piel y los colores de su equipo (D-279). El motociclismo sigue igual.
@@ -35,7 +36,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** para la versión de las caras nuevas, cuando él avise: personajes (P-06) y entrenador personal (P-08). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 
