@@ -34,3 +34,12 @@ it('acabar la carrera en la recuperación y decidir más tarde lo del máster tr
 });
 
 it('y dejar los estudios, también', () => expect(completas(resolver(juego.abandonarEstudios(structuredClone(estudiante))))).toBeGreaterThanOrEqual(4));
+
+it('si la vida se acaba con una decisión médica en el aire, contestarla no falla y no queda nada pendiente', () => {
+  const m = structuredClone(estudiante), yo = protagonista(m);
+  m.datos.enfermedades.de[yo.id] ??= { activas: [], pasadas: [], secuelas: [] } as never;
+  m.datos.enfermedades.de[yo.id]!.activas.push({ id: 'diabetes', detectada: true, via: null } as never);
+  m.datos.sucesos.pendiente = { origen: 'salud', sucesoId: 'diabetes', texto: '¿Te tratas?', opciones: [{ id: 'publica', texto: 'Sí' }] } as never;
+  yo.fallecimiento = m.anio as never;
+  expect(juego.decidir(m, 'publica').datos.sucesos).toMatchObject({ pendiente: null, cola: [] });
+});

@@ -18,7 +18,7 @@ const conVoley = (m: Mundo) => { for (let i = 0; i < 80; i++) { const x = decidi
 const gasto = (m: Mundo, que: string, ingresos = 30_000) => -(gastosAnuales(m, ingresos).find((l) => l.concepto === que)?.importe ?? 0);
 
 it('los gastos no dependen de lo que cobras, sino de tu casa y tu gente', () => {
-  const m = vida(31, 25), casa = structuredClone(m); casa.datos.dinero.vivienda = 'familia'; m.datos.dinero.vivienda = 'alquiler';
+  const m = vida(31, 25), casa = structuredClone(m); casa.datos.dinero.vivienda = 'familia'; casa.datos.dinero.efectivo = Math.max(0, casa.datos.dinero.efectivo); m.datos.dinero.vivienda = 'alquiler';
   for (const c of ['Alquiler', 'Gastos de la casa', 'Hijos']) expect(gasto(m, c, 300_000)).toBe(gasto(m, c, 20_000));
   expect(prevision(m).lineas.some((l) => /nivel de vida/i.test(l.concepto))).toBe(false);
   // Con tus padres, solo se ayuda en casa, y desde los 18.

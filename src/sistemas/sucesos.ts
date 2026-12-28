@@ -365,6 +365,8 @@ function suceder(ctx: Contexto, s: FichaSuceso, conocida?: string) {
 /** Pasa a lo siguiente que haya que decidir, si todavía tiene sentido. */
 function siguiente(mundo: Mundo) {
   const d = mundo.datos.sucesos;
+  // Acabada la vida, ya no hay nada que decidir.
+  if (protagonista(mundo).fallecimiento) { d.pendiente = null; d.cola = []; }
   if (d.pendiente) return;
   d.cola = d.cola.filter((x) => !x.personaId || ((x.origen === 'despedidas' || x.origen === 'herencias') && !!mundo.personas[x.personaId]) || (!!mundo.personas[x.personaId] && !persona(mundo, x.personaId).fallecimiento));
   d.pendiente = d.cola.shift() ?? null;
@@ -463,6 +465,7 @@ export const sucesos: Sistema = {
       const { mundo, azar } = ctx;
       const datos = mundo.datos.sucesos;
       const { pendiente } = datos, elegida = pendiente?.opciones.find((o) => o.id === opcionId);
+      if (protagonista(mundo).fallecimiento) return siguiente(mundo);
       if (elegida?.no) throw new Error(elegida.no);
       if (pendiente?.origen && pendiente.opciones.some((o) => o.id === opcionId)) {
         datos.pendiente = null;
