@@ -89,6 +89,10 @@ const REQ_RENEGOCIAR: Requisitos = { clave: 'musico:renegociar', energia: 4 };
 export const motivoNoRenegociar = (mundo: Mundo) => (tuMusica(mundo)?.sello ? motivoNoHacer(mundo, REQ_RENEGOCIAR) : 'No tienes discográfica');
 /** Irse antes de tiempo se paga. */
 export const costeDejarSello = (mundo: Mundo) => { const s = tuMusica(mundo)?.sello; return s ? redondo(renta(mundo, 1800 * selloPorId(s.id).alcance ** 2) * Math.max(0, s.hasta - mundo.anio)) : 0; };
+export const REQ_BUSCAR = (rol: RolBanda): Requisitos => ({ clave: `musico:buscar:${rol}`, energia: 4 });
+export const motivoNoBuscar = (mundo: Mundo, rol: RolBanda) => motivoNoHacer(mundo, REQ_BUSCAR(rol));
+export const motivoNoEchar = (mundo: Mundo, personaId: string) => motivoNoHacer(mundo, { clave: `musico:echar:${personaId}` });
+export const motivoNoSeparar = (mundo: Mundo) => motivoNoHacer(mundo, { clave: 'musico:separar' });
 export const motivoNoDejarSello = (mundo: Mundo) => (!tuMusica(mundo)?.sello ? 'No tienes discográfica' : motivoNoHacer(mundo, { clave: 'musico:dejarSello', coste: costeDejarSello(mundo) }));
 
 export const reqMusica = (mundo: Mundo, id: AccionMusica): Requisitos => { const a = ACCIONES_MUSICA[id]; return { clave: `musico:${id}`, energia: a.energia, porAnio: a.porAnio, ...(a.coste && { coste: aqui(mundo, a.coste) }) }; };
@@ -251,7 +255,7 @@ export const musico: Sistema = {
       const p = tuMusica(ctx.mundo);
       if (p?.forma !== 'banda') throw new Error('No tienes banda');
       if (p.rol === rol || p.miembros.some((m) => m.rol === rol)) throw new Error('Ese puesto ya está cubierto');
-      hacer(ctx, { clave: `musico:buscar:${rol}`, energia: 4 });
+      hacer(ctx, REQ_BUSCAR(rol));
       const m = entra(ctx, rol);
       p.miembros.push(m);
       nota(ctx, `{persona} entra en la banda. ${NOMBRE_ROL[rol]}: puesto cubierto.`, [m.id]);

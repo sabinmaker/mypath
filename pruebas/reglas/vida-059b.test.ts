@@ -9,10 +9,10 @@ import { edadDe, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
 import { caracterDe } from '../../src/sistemas/caracter';
-import { bandasLibres, motivoNoMusica, motivoNoSello, probabilidadSello, techoPublico, tuMusica } from '../../src/sistemas/musico';
+import { bandasLibres, motivoNoBuscar, motivoNoEchar, motivoNoMusica, motivoNoSello, motivoNoSeparar, probabilidadSello, techoPublico, tuMusica } from '../../src/sistemas/musico';
 import { motivoNoAgencia, motivoNoCasting, probabilidadAgencia } from '../../src/sistemas/modelo';
 import { cinturonDe, misAficiones, motivoNoAficion, motivoNoExamen, nivelAficion, nivelDe, probabilidadExamen, reqAficion } from '../../src/sistemas/ocio';
-import { aLaVenta, motivoNoExponer, motivoNoPintar, ofertaDe, valorCuadro } from '../../src/sistemas/pintor';
+import { aLaVenta, motivoNoExponer, motivoNoPintar, motivoNoVender, ofertaDe, valorCuadro } from '../../src/sistemas/pintor';
 import { motivoNoDedicar, seDedica } from '../../src/sistemas/vocacion';
 import { resolver } from '../ayudas';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -65,6 +65,13 @@ it('en judo el negro cuesta unos diez años y suspender obliga a esperar', () =>
   for (let i = 0; i < 60; i++) { const n = juego.examinarseCinturon({ ...malo, azar: malo.azar + i * 7919 }, 'judo'); if (cinturonDe(n, 'judo')!.suspenso) { malo = n; break; } }
   expect(motivoNoExamen(malo, 'judo')).toContain('El año que viene');
   expect(cinturonDe(malo, 'judo')!.ahora.nombre).toBe('amarillo');
+});
+
+it('en prisión no se venden cuadros ni se maneja la banda, y el botón dice por qué', () => {
+  const m = con(base, (x) => { x.datos.escena.pintor.cuadros.push({ id: 900, titulo: 'Prueba', tema: 'Paisaje', anio: x.anio, critica: 50 }); });
+  expect(motivoNoVender(m, 900)).toBeNull(); expect(motivoNoSeparar(m)).toBeNull();
+  m.datos.justicia.condena = { delito: 'trafico', desde: m.anio, hasta: m.anio + 3, centro: 'prision', rutina: 'discreto', conducta: 50, estudiado: 0 };
+  for (const no of [motivoNoVender(m, 900), motivoNoBuscar(m, 'bajo'), motivoNoEchar(m, 'x'), motivoNoSeparar(m)]) expect(no).toContain('prisión');
 });
 
 it('artista: se pinta, se vende, se sube por escalones y sin enseñar nada se olvida', () => {

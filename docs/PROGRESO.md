@@ -34,7 +34,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** publicar la 0.59.0 cuando el usuario lo diga. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** versión 0.60.0: ligas de fútbol de Arabia Saudí, Argentina y Brasil, y sueldos aproximados a los reales en cada liga (pedido el 28-12-2026). Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 

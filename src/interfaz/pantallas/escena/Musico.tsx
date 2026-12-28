@@ -4,7 +4,7 @@ import { persona } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { buscarMusico, dejarSello, echarDeBanda, firmarConSello, formarBanda, hacerMusica, irDeSolista, probarBanda, renegociarSello, separarse } from '../../../sistemas';
 import { mejorInstrumento } from '../../../sistemas/instrumentos';
-import { bandasLibres, costeDejarSello, motivoNoBanda, motivoNoDejarSello, motivoNoFormar, motivoNoMusica, motivoNoRenegociar, motivoNoSello, motivoNoSolista, pagaMusica, probabilidadBanda, probabilidadSello, reqMusica, REQ_FORMAR, REQ_SOLISTA, rolesTuyos, tuMusica, type Proyecto } from '../../../sistemas/musico';
+import { bandasLibres, costeDejarSello, motivoNoBanda, motivoNoBuscar, motivoNoDejarSello, motivoNoEchar, motivoNoSeparar, motivoNoFormar, motivoNoMusica, motivoNoRenegociar, motivoNoSello, motivoNoSolista, pagaMusica, probabilidadBanda, probabilidadSello, reqMusica, REQ_FORMAR, REQ_SOLISTA, rolesTuyos, tuMusica, type Proyecto } from '../../../sistemas/musico';
 import { limpiarTitulo } from '../../../sistemas/obras';
 import { enMoneda } from '../../../sistemas/textos';
 import { VARIANTES } from '../../../datos/variantes';
@@ -78,7 +78,7 @@ function Empezar({ mundo, alCambiar }: PropsEscena) {
 }
 
 function EnMarcha({ mundo, alCambiar, p }: PropsEscena & { p: Proyecto }) {
-  const banda = p.forma === 'banda', cubiertos = new Set([p.rol, ...p.miembros.map((m) => m.rol)]), huecos = banda ? ROLES_BANDA.filter((r) => !cubiertos.has(r)) : [], [rol, setRol] = useState<RolBanda | null>(null), busca = rol && huecos.includes(rol) ? rol : huecos[0];
+  const banda = p.forma === 'banda', cubiertos = new Set([p.rol, ...p.miembros.map((m) => m.rol)]), huecos = banda ? ROLES_BANDA.filter((r) => !cubiertos.has(r)) : [], [rol, setRol] = useState<RolBanda | null>(null), busca = rol && huecos.includes(rol) ? rol : huecos[0], noBusca = busca ? motivoNoBuscar(mundo, busca) : null, noSeparar = motivoNoSeparar(mundo);
   return (
     <>
       <Portada mundo={mundo} lugar="escenario" con={p.miembros.map((m) => m.id)} titulo={p.nombre} detalle={`${banda ? 'Banda' : 'En solitario'} desde ${p.desde}. ${banda ? toca(p.rol) : siguen(p.publico)}`} />
@@ -100,17 +100,18 @@ function EnMarcha({ mundo, alCambiar, p }: PropsEscena & { p: Proyecto }) {
         <section>
           <h2>La banda</h2>
           <ul className="listado">
-            {p.miembros.map((m) => { const quien = persona(mundo, m.id); return <li key={m.id} className="con-dibujo"><Estampa de={DE_ROL[m.rol]} /><span><strong>{quien.nombre} {quien.apellidos[0]}</strong><small>{NOMBRE_ROL[m.rol]}, desde {m.desde}</small></span><span className="cifra" /><Dejar texto="Echar de la banda" titulo={`¿Echar a ${quien.nombre}?`} detalle="Os llevaréis peor, y los demás tomarán nota." alDejar={() => alCambiar(echarDeBanda(mundo, m.id))} /></li>; })}
+            {p.miembros.map((m) => { const quien = persona(mundo, m.id); return <li key={m.id} className="con-dibujo"><Estampa de={DE_ROL[m.rol]} /><span><strong>{quien.nombre} {quien.apellidos[0]}</strong><small>{NOMBRE_ROL[m.rol]}, desde {m.desde}</small></span><span className="cifra" />{!motivoNoEchar(mundo, m.id) && <Dejar texto="Echar de la banda" titulo={`¿Echar a ${quien.nombre}?`} detalle="Os llevaréis peor, y los demás tomarán nota." alDejar={() => alCambiar(echarDeBanda(mundo, m.id))} />}</li>; })}
           </ul>
           {busca && (
             <div className="ajuste antes">
               <label className="campo"><span>Puesto libre</span><select value={busca} onChange={(e) => setRol(e.target.value as RolBanda)}>{huecos.map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}</select></label>
-              <div className="opciones"><button className="boton" onClick={() => alCambiar(buscarMusico(mundo, busca))}>Buscar a alguien<Gasto mundo={mundo} energia={4} /></button></div>
+              <div className="opciones"><button className="boton" disabled={!!noBusca} onClick={() => alCambiar(buscarMusico(mundo, busca))}>Buscar a alguien<Gasto mundo={mundo} energia={4} /></button></div>
+              {noBusca && <p className="tranquilo">{noBusca}</p>}
             </div>
           )}
         </section>
       )}
-      {banda ? (
+      {noSeparar ? <p className="tranquilo">{noSeparar}</p> : banda ? (
         <div className="opciones">
           <Dejar texto="Seguir en solitario" titulo={`¿Dejar ${p.nombre}?`} detalle="Parte de vuestro público se viene contigo. El resto se queda con las canciones de siempre." alDejar={() => alCambiar(separarse(mundo, true))} />
           <Dejar texto="Dejar la banda" titulo={`¿Dejar ${p.nombre}?`} detalle="Podrás entrar en otra o formar una nueva." alDejar={() => alCambiar(separarse(mundo, false))} />

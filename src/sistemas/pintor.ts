@@ -70,7 +70,7 @@ const vetado = (mundo: Mundo) => motivoProfesion(mundo, 'artista');
 export const motivoNoPintar = (mundo: Mundo) => (nivelArte(mundo, 'artista') < 10 ? 'Practica un poco más el dibujo en Aficiones' : tuyos(mundo).length >= 24 ? 'No te caben más cuadros. Vende alguno' : null) ?? motivoNoHacer(mundo, REQ_PINTAR);
 export function motivoNoVender(mundo: Mundo, id: number): string | null {
   const c = tuyos(mundo).find((x) => x.id === id), yo = protagonista(mundo);
-  return !c ? 'Ese cuadro ya no es tuyo' : yo.fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, yo) < 12 ? 'Podrás venderlos a los 12 años' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : c.guardado ? 'Lo tienes guardado' : vetado(mundo);
+  return !c ? 'Ese cuadro ya no es tuyo' : yo.fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, yo) < 12 ? 'Podrás venderlos a los 12 años' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : c.guardado ? 'Lo tienes guardado' : vetado(mundo) ?? motivoNoHacer(mundo, { clave: `pintor:vender:${id}` });
 }
 export function motivoNoExponer(mundo: Mundo): string | null {
   const n = aLaVenta(mundo).length;
