@@ -4,7 +4,10 @@ import { CATEGORIAS_PLAN, esGrupo, GRUPOS, PLANES, planPorId, type CategoriaPlan
 import { SITIOS } from '../../../datos/sitios';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
-import { hacerPlan } from '../../../sistemas';
+import { GALA } from '../../../datos/gala';
+import { hacerPlan, irDeGala } from '../../../sistemas';
+import { costeGala, motivoNoGala, organizas } from '../../../sistemas/gala';
+import { enMoneda } from '../../../sistemas/textos';
 import { costeEnergia, vecesHecho } from '../../../sistemas/energia';
 import { acompanantes, companiaDe, costePlan, motivoNoPlan, reqPlan } from '../../../sistemas/ocio';
 import { esHabitual, sitiosCerrados, tusSitios } from '../../../sistemas/sitios';
@@ -68,7 +71,10 @@ export function Planes(props: Props) {
           <div className="fichas" role="group" aria-label="Tipo de plan">
             {categorias.map((c) => <button key={c} aria-pressed={c === categoria} onClick={() => setCategoria(c)}><Estampa de={DE_CATEGORIA_PLAN[c]!} mini />{CATEGORIAS_PLAN[c]}</button>)}
           </div>
-          <ul className="listado">{posibles.filter((p) => p.categoria === categoria).map(fila)}</ul>
+          <ul className="listado">
+            {categoria === 'fiestas' && edad >= GALA.edad[0] && <Fila dibujo={<Estampa de="elegante" />} titulo={organizas(mundo) ? 'Organizar tu gala benéfica' : 'Ir a una gala benéfica'} detalle={organizas(mundo) ? 'La paga la Casa. Tú decides cómo sale' : 'Traje de noche, tres momentos y gente que no conoces'} precio={organizas(mundo) ? undefined : enMoneda(mundo, costeGala(mundo))} gasto={<Gasto mundo={mundo} energia={GALA.energia} />} motivo={motivoNoGala(mundo)} boton={organizas(mundo) ? 'Organizarla' : 'Ir'} etiqueta={organizas(mundo) ? 'Organizar tu gala benéfica' : 'Ir a una gala benéfica'} alPulsar={() => alCambiar(irDeGala(mundo))} />}
+            {posibles.filter((p) => p.categoria === categoria).map(fila)}
+          </ul>
         </section>
       )}
       <Partidas mundo={mundo} alCambiar={alCambiar} />

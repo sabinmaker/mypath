@@ -22,7 +22,7 @@ export const Dibujo = memo(function Dibujo({ vista, s, corte = 'xMidYMax meet', 
   return <svg className={clase} viewBox={vista} preserveAspectRatio={corte} aria-hidden focusable="false" dangerouslySetInnerHTML={{ __html: s }} />;
 });
 
-export interface Figura { clave: string; aspecto: Aspecto; sexo: Sexo; edad: number; elegido?: boolean; ausente?: boolean; gesto?: Gesto | null }
+export interface Figura { clave: string; aspecto: Aspecto; sexo: Sexo; edad: number; elegido?: boolean; ausente?: boolean; gesto?: Gesto | null; corona?: 'tiara' | 'corona' | undefined }
 /** Quien vive en la partida, con la edad que tenía entonces si se indica. */
 export function figura(mundo: Mundo, id: string | undefined, edad?: number): Figura | null {
   const p = id ? mundo.personas[id] : undefined, aspecto = id ? mundo.datos.aspecto[id] : undefined;

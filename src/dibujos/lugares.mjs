@@ -1,5 +1,5 @@
 // Los sitios donde ocurren las cosas, en perspectiva y con su luz. Se enseñan siempre algo desenfocados, detrás de la gente.
-import {mez,osc,cla} from './base.mjs'; import {P,pol,lin,camara,rnd,DEF,CASA} from './casas.mjs';
+import {mez,osc,cla} from './base.mjs'; import {P,pol,lin,camara,rnd,DEF,CASA} from './casas.mjs'; import {salonGala} from './gala.mjs';
 const f=n=>n.toFixed(1);
 const luces=(n,s,x0,x1,y0,y1,c,a=2,b=6)=>{const r=rnd(s*91+3);r();return Array.from({length:n},()=>`<circle cx="${f(x0+r()*(x1-x0))}" cy="${f(y0+r()*(y1-y0))}" r="${f(a+r()*(b-a))}" fill="${c[Math.floor(r()*c.length)]}" opacity="${f(.35+r()*.5)}"/>`).join('')};
 const g=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c?`<stop offset=".5" stop-color="${c}"/>`:''}<stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -96,11 +96,13 @@ taller(){de({hy:158});let o=sala(4.8,3.2,5.5,{p:'#e4dccc',s:'#a88a66',t:'#f5f0e4
 huerto(){let o=cieloL('#86bbe2','#f3f0df')+nubes(9)+copas(164,6,'#6a9563',30,18)+`<rect y="160" width="440" height="140" fill="#93b066"/><path d="M30 166V122L70 102L110 122V166Z" fill="#a8743f"/><path d="M22 126L70 98L118 126V118L70 90L22 118Z" fill="#6d4128"/><rect x="58" y="134" width="24" height="32" fill="#5c3520"/>`;for(let j=0;j<4;j++){const y=186+j*29,k=.6+j*.22;o+=`<path d="M0 ${y}H440V${f(y+14*k)}H0Z" fill="#7a573c"/><path d="M0 ${y}H440V${y+3}H0Z" fill="#94704f"/>`;for(let i=0;i<Math.ceil(16/k);i++){const x=10+i*27*k+j*6;o+=`<path d="M${f(x)} ${y+2}q${f(-10*k)} ${f(-6*k)} ${f(-9*k)} ${f(-15*k)}q${f(7*k)} ${f(2*k)} ${f(9*k)} ${f(9*k)}q${f(2*k)} ${f(-8*k)} ${f(9*k)} ${f(-10*k)}q0 ${f(10*k)} ${f(-9*k)} ${f(16*k)}Z" fill="${j%2?'#5d9159':'#4f7d47'}"/>`+(j%2?`<circle cx="${f(x)}" cy="${f(y-8*k)}" r="${f(3.500*k)}" fill="#d9574d"/>`:'')}}return o},
 nave(){let o=F.palacio();return cieloL('#0a1024','#1c2848','nv')+(()=>{const r=rnd(3);return Array.from({length:90},()=>`<circle cx="${f(r()*440)}" cy="${f(r()*200)}" r="${f(.5+r()*1.300)}" fill="#fff" opacity="${f(.4+r()*.6)}"/>`).join('')})()+`<radialGradient id="tie" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8fd0f0"/><stop offset=".6" stop-color="#2f6fae"/><stop offset="1" stop-color="#0d2348"/></radialGradient><circle cx="318" cy="112" r="74" fill="url(#tie)"/><path d="M270 88Q300 70 330 86T372 92Q360 112 330 108T284 116Q262 104 270 88ZM292 142Q318 130 344 146Q330 168 306 164Z" fill="#6fa06a" opacity=".8"/><path d="M262 120Q318 96 380 128" stroke="#fff" stroke-width="6" opacity=".35" fill="none"/><path d="M0 0H440V26H0ZM0 204H440V300H0ZM0 0H40V300H0ZM400 0H440V300H400ZM214 0H228V210H214Z" fill="#c9d2d9"/><path d="M0 204H440V212H0Z" fill="#eef2f5"/>`+Array.from({length:18},(_,i)=>`<rect x="${20+i*23}" y="${224+(i%3)*16}" width="14" height="8" rx="2" fill="${['#6fd0a0','#f0b44a','#5aa8e0','#e06a5a'][i%4]}"/>`).join('')},
 });
+/** El salón de la gala, encuadrado como los demás sitios. */
+G.gala=()=>`<g transform="translate(-73.300 -36.700) scale(.6111)">${salonGala()}</g>`;
 /** Los concursos, en su plató. */
 G.concursoCocina=G.cocina; G.concursoCasa=G.salon; G.concursoPreguntas=G.plato;
 export const VISTA='0 0 440 300';
 const hecho=new Map();
 /** El sitio entero, ya desenfocado: cuanto mayor es `b`, menos se distingue. */
-export const lugar=(k,b=2.2)=>{const c=k+b;let s=hecho.get(c);if(!s){s=`<defs>${DEF}<filter id="des" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${b}"/></filter></defs><g filter="url(#des)">${(G[k]??G.salon)()}</g>`;hecho.set(c,s)}return s};
+export const lugar=(k,b=k==='gala'?.4:2.2)=>{const c=k+b;let s=hecho.get(c);if(!s){s=`<defs>${DEF}<filter id="des" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${b}"/></filter></defs><g filter="url(#des)">${(G[k]??G.salon)()}</g>`;hecho.set(c,s)}return s};
 export const LUGARES=Object.keys(G);
 

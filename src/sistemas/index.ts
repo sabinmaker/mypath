@@ -126,11 +126,13 @@ import type { AccionMilitar, Cuerpo, Escala } from '../datos/ejercito';
 import type { AccionPolitica } from '../datos/politica';
 import type { Sector } from '../datos/oficios';
 import { vinculos, type Cuadrilla } from './vinculos';
-import type { Acto } from '../datos/realeza';
+import type { Nivel, Oficio } from '../datos/agenda';
 import type { TipoConcurso } from '../datos/concursos';
 import { coleccion, type ViaVenta } from './coleccion';
 import { concursos } from './concursos';
 import { realeza } from './realeza';
+import { casareal } from './casareal';
+import { gala } from './gala';
 import { acuerdos } from './acuerdos';
 import { celos } from './celos';
 import { espectaculo } from './espectaculo';
@@ -153,7 +155,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -177,8 +179,13 @@ export function seguirCon(mundo: Mundo, id: string): Mundo {
   if (motivo) throw new Error(motivo);
   return motor.continuar(mundo, id);
 }
-export const hacerActo = (mundo: Mundo, acto: Acto): Mundo => motor.enviar(mundo, 'realeza.acto', { acto });
-export const irDeGala = (mundo: Mundo): Mundo => motor.enviar(mundo, 'realeza.gala', {});
+export const hacerActo = (mundo: Mundo, acto: string): Mundo => motor.enviar(mundo, 'realeza.acto', { acto });
+export const reinar = (mundo: Mundo, que: Oficio): Mundo => motor.enviar(mundo, 'casareal.reinar', { que });
+export const ajustarCasa = (mundo: Mundo, que: 'vida' | 'personal', nivel: Nivel): Mundo => motor.enviar(mundo, 'casareal.ajusta', { que, nivel });
+export const cuidarPalacio = (mundo: Mundo, que: 'arreglar' | 'abrir'): Mundo => motor.enviar(mundo, 'casareal.palacio', { que });
+export const prepararHeredero = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'casareal.prepara', { personaId });
+export const encargarActo = (mundo: Mundo, personaId: string, acto: string): Mundo => motor.enviar(mundo, 'casareal.encarga', { personaId, acto });
+export const irDeGala = (mundo: Mundo): Mundo => motor.enviar(mundo, 'gala.ir', {});
 export const abdicar = (mundo: Mundo): Mundo => motor.enviar(mundo, 'realeza.abdicar', {});
 export const dejarCasaReal = (mundo: Mundo): Mundo => motor.enviar(mundo, 'realeza.dejar', {});
 export const empezarPuja = (mundo: Mundo, lote: number): Mundo => motor.enviar(mundo, 'coleccion.empezar', { lote });

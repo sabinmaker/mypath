@@ -1071,6 +1071,14 @@ Cada especialidad tiene sus tareas; hay veinte misiones y en cada una se decide 
 
 Doce misiones de cada uno; tres forman una historia y van por orden («Camino de Marte» y «Golondrina»). Para entrar hay tres pruebas. Quien va al espacio entrena cuatro cosas y se lleva mejor o peor con su tripulación. Quien trabaja en inteligencia elige nombre y oficio falsos, cuida contactos y tiene una barra de sospechas: si sube mucho, preguntan por él. Todo lo que ayuda o falta se dice al lado de cada misión.
 
+### D-277. La familia real es tu puesto principal
+
+Si eres de la familia real, tu vida en palacio está dentro de «Trabajo», arriba del todo, con cuatro apartados: agenda, reinar, la Casa y tu familia. Si además tienes un empleo, sale debajo. La pestaña aparte solo queda para quien conoce a la familia sin ser de ella. Cada año llegan seis propuestas y hay sitio para tres; dos más las puede hacer alguien de la familia, a cambio de la mitad del cariño. Lo que se gasta en la Casa no sale de tu dinero, salvo arreglar el palacio: se paga en cariño.
+
+### D-278. La gala se juega por momentos
+
+La gala benéfica ya no es un botón con resultado: son tres momentos con opciones que dicen qué cuenta, y puedes irte a casa en cualquiera. La persona que conoces existe desde el principio, pero solo se queda en tu vida si acabáis bien; si no, se borra. Que sea de la familia real no se dice hasta el final. Quien ya es de la familia organiza la suya.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

@@ -1,3 +1,4 @@
+import type { NombreLugar } from '../dibujos/lugares.mjs';
 import { op, type Lance } from './lances';
 
 /** Países con una casa real propia. La familia siempre es inventada. */
@@ -25,33 +26,31 @@ export const REALEZA = {
   escena: 0.38,
   /** Por debajo de esta popularidad, el país puede votar quedarse sin corona. */
   peligro: 20, votacion: 0.22,
-  gala: { coste: 350, energia: 12 },
 };
 
-export type Acto = 'hospital' | 'discurso' | 'causa' | 'viaje' | 'entrevista' | 'escapada';
 export interface FichaActo {
-  nombre: string; detalle: string; energia: number; edad?: number; coste?: number;
-  prueba: ['carisma' | 'inteligencia' | 'social' | 'disciplina', dificultad: number];
+  nombre: string; detalle: string; lugar: NombreLugar; dibujo: string; energia: number; edad?: number; coste?: number;
+  prueba: ['carisma' | 'inteligencia' | 'social' | 'disciplina' | 'fisico', dificultad: number];
   bien: [popular: number, felicidad: number, textos: string[]];
   mal: [popular: number, felicidad: number, textos: string[]];
 }
-export const ACTOS: Record<Acto, FichaActo> = {
-  hospital: { nombre: 'Visitar un hospital', detalle: 'Casi siempre sienta bien', energia: 10, prueba: ['social', 30],
+export const ACTOS_DE_SIEMPRE: Record<string, FichaActo> = {
+  hospital: { nombre: 'Visitar un hospital', detalle: 'Casi siempre sienta bien', lugar: 'hospital', dibujo: 'hospital', energia: 10, prueba: ['social', 30],
     bien: [5, 2, ['Has visitado un hospital y te has quedado dos horas más de lo previsto. Nadie lo ha filtrado, y se ha sabido igual.', 'Una niña del hospital te ha preguntado dónde estaba tu corona. Le has dicho que en la lavadora.']],
     mal: [-3, -1, ['En la foto del hospital sales mirando el reloj. Lo mirabas un segundo.']] },
-  discurso: { nombre: 'Dar un discurso', detalle: 'Depende de tu carisma', energia: 12, edad: 16, prueba: ['carisma', 50],
+  discurso: { nombre: 'Dar un discurso', detalle: 'Depende de tu carisma', lugar: 'atril', dibujo: 'atril', energia: 12, edad: 16, prueba: ['carisma', 50],
     bien: [8, 4, ['Tu discurso ha durado seis minutos y lo han puesto entero en las noticias.', 'Has dejado el papel a mitad de discurso y has seguido de memoria. La gente se ha puesto en pie.']],
     mal: [-6, -4, ['Has leído dos veces la misma página del discurso. Algunos han aplaudido las dos.', 'Tu discurso ha dejado una frase que ya está en las tazas de desayuno. No en el buen sentido.']] },
-  causa: { nombre: 'Apoyar una causa', detalle: 'Pones dinero tuyo y tu nombre', energia: 12, edad: 18, coste: 6000, prueba: ['disciplina', 25],
+  causa: { nombre: 'Apoyar una causa', detalle: 'Pones dinero tuyo y tu nombre', lugar: 'parque', dibujo: 'voluntariado', energia: 12, edad: 18, coste: 6000, prueba: ['disciplina', 25],
     bien: [9, 5, ['Has puesto dinero y nombre a una escuela de oficios. En la placa han escrito mal tu apellido y has pedido que la dejen así.', 'Tu apoyo a los bomberos forestales ha llenado la cuenta de donaciones en tres días.']],
     mal: [1, -2, ['La causa era buena, pero la gestora no tanto. Has pedido perdón y has devuelto las donaciones.']] },
-  viaje: { nombre: 'Hacer un viaje oficial', detalle: 'Seis días, once cenas', energia: 18, edad: 18, prueba: ['inteligencia', 46],
+  viaje: { nombre: 'Hacer un viaje oficial', detalle: 'Seis días, once cenas', lugar: 'aeropuerto', dibujo: 'avion', energia: 18, edad: 18, prueba: ['inteligencia', 46],
     bien: [7, 3, ['En el viaje oficial has saludado en el idioma de allí. Lo habías ensayado en la ducha toda la semana.', 'El viaje ha ido tan bien que os han regalado un caballo. Ahora hay que ver qué se hace con el caballo.']],
     mal: [-5, -3, ['En el viaje oficial has felicitado al país equivocado. Las dos banderas se parecían.']] },
-  entrevista: { nombre: 'Conceder una entrevista', detalle: 'Puede salir muy bien o muy mal', energia: 10, edad: 18, prueba: ['carisma', 58],
+  entrevista: { nombre: 'Conceder una entrevista', detalle: 'Puede salir muy bien o muy mal', lugar: 'plato', dibujo: 'tele', energia: 10, edad: 18, prueba: ['carisma', 58],
     bien: [12, 5, ['Has contestado a todo en la entrevista, hasta a lo que no estaba pactado. El país ha cenado viéndote.']],
     mal: [-13, -7, ['En la entrevista has dicho que madrugar «tampoco es para tanto». Mañana lo explicarás mejor.', 'Una pregunta sencilla sobre el precio del pan ha terminado en portada.']] },
-  escapada: { nombre: 'Escaparte sin escolta', detalle: 'Un día normal, si no te ven', energia: 6, edad: 14, prueba: ['disciplina', 42],
+  escapada: { nombre: 'Escaparte sin escolta', detalle: 'Un día normal, si no te ven', lugar: 'calle', dibujo: 'gafassol', energia: 6, edad: 14, prueba: ['disciplina', 42],
     bien: [0, 9, ['Has pasado un día entero sin que nadie te reconozca. Has hecho cola en una heladería y te ha parecido maravilloso.']],
     mal: [-6, 2, ['Te han grabado saliendo de un karaoke a las cinco de la mañana. La canción, al menos, era buena.']] },
 };

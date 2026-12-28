@@ -1400,12 +1400,17 @@ test('familia real, subastas y concursos', async ({ page }, info) => {
   await abrirPartida(page, 'corte');
   await libre();
   await ir(page, 'Trabajo');
-  await page.getByRole('button', { name: 'Realeza', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Quién hereda la corona' })).toBeVisible();
+  const palacio = page.locator('.vida-real'), aparte = (nombre: string) => palacio.getByRole('button', { name: nombre, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Tus momentos de este año' })).toBeVisible();
   await foto('1-realeza');
   await sinDesbordes(page);
-  await page.getByRole('button', { name: 'Visitar un hospital' }).click();
-  await expect(page.getByRole('button', { name: 'Visitar un hospital' })).toBeDisabled();
+  const primero = palacio.locator('.listado button:enabled:not(.enlace-texto)').first(), acto = (await primero.getAttribute('aria-label'))!;
+  await primero.click();
+  await libre();
+  await expect(palacio.locator('.momentos-anio li[data-hecho]')).toHaveText([acto]);
+  await expect(palacio.getByRole('button', { name: acto, exact: true })).toHaveCount(0);
+  for (const nombre of ['Reinar', 'La Casa', 'Tu familia']) { await aparte(nombre); await sinDesbordes(page); }
+  await expect(page.getByRole('heading', { name: 'Quién hereda la corona' })).toBeVisible();
   await page.getByRole('button', { name: 'Dejar la familia real' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 

@@ -47,7 +47,7 @@ export function Decision({ mundo, espera, paso, alDecidir }: { mundo: Mundo; /**
     <dialog ref={caja} className="cuadro decidir" aria-labelledby="pregunta" aria-describedby="suceso" onCancel={(e) => { e.preventDefault(); dejar(); }}>
       {letra ? <div className="cartel"><b style={{ fontSize: FILAS[Number(letra[1])]!, filter: `blur(${borroso(mundo, Number(letra[1]))}em)` }} role="img" aria-label={`Una letra del cartel, en la fila ${Number(letra[1]) + 1}`}>{letra[2]}</b></div>
         : pendiente.sucesoId.startsWith('cancha-') && mundo.datos.atleta.deporte ? <Pista mundo={mundo} deporte={mundo.datos.atleta.deporte} final={null} />
-        : <Lugar key={lugar} lugar={lugar} gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />}
+        : <Lugar key={lugar} lugar={lugar} delante gente={genteDeDecision(mundo, pendiente, lugar).map((id) => figura(mundo, id))} />}
       <section className="cuenta decision" key={clave}>
       <Categoria tema={temaDecision(mundo, pendiente)} />
       <h2 id="pregunta" ref={titulo} tabIndex={-1}>{tituloDecision(pendiente)}</h2>

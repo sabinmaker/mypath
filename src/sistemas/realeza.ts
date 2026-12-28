@@ -1,14 +1,15 @@
 /** La familia real: nacer en ella o entrar por matrimonio, hacer actos, esperar turno, reinar y dejarlo. Quién es quién lo lee `corona`. */
-import { ACTOS, CASAS_REALES, LANCES_REALES, NOMBRES_REALES, REALEZA, tieneCorona, tituloMonarca, type Acto } from '../datos/realeza';
+import { ACTOS, AGENDA, LANCES_REINAR, MAS_LANCES } from '../datos/agenda';
+import { CASAS_REALES, LANCES_REALES, NOMBRES_REALES, REALEZA, tieneCorona, tituloMonarca } from '../datos/realeza';
 import { edadDe, persona, protagonista } from '../motor/consultas';
-import type { Contexto, Mundo, Sexo, Sistema } from '../motor/tipos';
-import { enFilas, enFuga, enPrision } from './ausencia';
+import type { Contexto, Mundo, Persona, Sexo, Sistema } from '../motor/tipos';
+import { enFilas, enFuga, enPrision, estaPreso } from './ausencia';
 import { tuProfesion } from './autonomo';
 import { caracterDe } from './caracter';
+import { actosHechos, agendaDe, encargosDe, momentosLibres } from './casareal';
 import { deSangre, descendencia, esPersona, esReal, lineasReales, lugarEnLinea, rangoReal, reinas, sucesion, tituloReal, type CasaReal, type Lejano, type Puesto } from './corona';
 import { servicioDe } from './ejercito';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
-import { crearDesconocido } from './familias';
 import { elegirLance, plantearLance, resolverLance } from './lances';
 import { redondo, renta } from './lugar';
 import { limitar } from './salud';
@@ -18,9 +19,7 @@ import { unir, vinculoCon } from './vinculos';
 
 declare module '../motor/tipos' {
   interface Eventos {
-    'realeza.acto': { acto: Acto };
-    /** Una gala a la que va la familia real, sin ser de ella. */
-    'realeza.gala': Record<string, never>;
+    'realeza.acto': { acto: string };
     'realeza.abdicar': Record<string, never>;
     /** Dejar la familia real para siempre. */
     'realeza.dejar': Record<string, never>;
@@ -44,15 +43,14 @@ const clave = (x: Puesto | undefined) => (!x ? '' : esPersona(x) ? x.id : `${x.n
 const titulo = (mundo: Mundo, x: Puesto, c: CasaReal) => tituloMonarca(c.paisId, (esPersona(x) ? persona(mundo, x.id).sexo : x.sexo) === 'hombre');
 
 const general = (mundo: Mundo): string | null => (enFuga(mundo) ? 'Te están buscando' : enFilas(mundo) ? 'Estás haciendo el servicio militar' : null);
-export const reqActo = (mundo: Mundo, acto: Acto): Requisitos => { const f = ACTOS[acto]; return { clave: `realeza:${acto}`, energia: f.energia, porAnio: 1, edad: [f.edad ?? REALEZA.actos, 90], ...(f.coste && { coste: redondo(renta(mundo, f.coste)) }) }; };
-export function motivoNoActo(mundo: Mundo, acto: Acto): string | null {
+/** Lo que puede pasar en palacio, con lo que solo le pasa a quien reina. */
+export const TODOS_LANCES = [...LANCES_REALES, ...MAS_LANCES, ...Object.values(LANCES_REINAR).flat()];
+export const reqActo = (mundo: Mundo, acto: string): Requisitos => { const f = ACTOS[acto]!; return { clave: `realeza:${acto}`, energia: f.energia, porAnio: 1, edad: [f.edad ?? REALEZA.actos, 90], ...(f.coste && { coste: redondo(renta(mundo, f.coste)) }) }; };
+export function motivoNoActo(mundo: Mundo, acto: string): string | null {
   const c = datos(mundo).casa;
-  return !esReal(mundo) ? 'No eres de la familia real' : c!.paisId !== protagonista(mundo).paisId ? 'Los actos son en el país de la familia' : general(mundo) ?? motivoNoHacer(mundo, reqActo(mundo, acto));
+  return !esReal(mundo) ? 'No eres de la familia real' : c!.paisId !== protagonista(mundo).paisId ? 'Los actos son en el país de la familia' : general(mundo) ?? (actosHechos(mundo).includes(acto) || encargosDe(mundo).some((x) => x.acto === acto) ? 'Ese acto ya está hecho' : !agendaDe(mundo).includes(acto) ? 'Este año no está en la agenda' : !momentosLibres(mundo) ? `Este año ya has llenado los ${AGENDA.momentos} momentos` : motivoNoHacer(mundo, reqActo(mundo, acto)));
 }
-export const costeActo = (mundo: Mundo, acto: Acto) => reqActo(mundo, acto).coste ?? 0;
-const GALA = (mundo: Mundo): Requisitos => ({ clave: 'realeza:gala', energia: REALEZA.gala.energia, porAnio: 1, edad: [18, 70], coste: redondo(renta(mundo, REALEZA.gala.coste)) });
-export const costeGala = (mundo: Mundo) => GALA(mundo).coste!;
-export const motivoNoGala = (mundo: Mundo): string | null => (esReal(mundo) ? 'Ya eres de la familia' : general(mundo) ?? motivoNoHacer(mundo, GALA(mundo)));
+export const costeActo = (mundo: Mundo, acto: string) => reqActo(mundo, acto).coste ?? 0;
 export const motivoNoAbdicar = (mundo: Mundo): string | null => (protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : !reinas(mundo) ? 'No reinas' : null);
 export const motivoNoDejar = (mundo: Mundo): string | null =>
   protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : !esReal(mundo) ? 'No eres de la familia real' : reinas(mundo) ? 'Antes tienes que abdicar' : edadDe(mundo, protagonista(mundo)) < 18 ? 'Podrás a los 18 años' : null;
@@ -66,17 +64,15 @@ function lejanos(ctx: Contexto, nacio: number): Lejano[] {
   const hermanos = Array.from({ length: azar.elegirPorPeso([{ peso: 35, n: 0 }, { peso: 40, n: 1 }, { peso: 25, n: 2 }]).n }, (_, i) => uno(nacio - 2 - i * 3)).reverse();
   return [monarca, ...hermanos];
 }
-function conocerRealeza(ctx: Contexto) {
-  const { mundo, azar } = ctx, d = datos(mundo), yo = protagonista(mundo), edad = edadDe(mundo, yo), mio = caracterDe(mundo, yo.id).atraccion;
-  const sexo: Sexo = mio === 'ambos' ? (azar.ocurre(0.5) ? 'hombre' : 'mujer') : mio === 'hombres' ? 'hombre' : 'mujer';
-  const p = crearDesconocido(ctx, yo, Math.max(18, edad + azar.entero(-4, 4)), sexo), suyo = caracterDe(mundo, p.id);
+/** Alguien de la familia real entra en tu vida: desde entonces sigues a su Casa. Devuelve su nombre. */
+export function entrarEnRealeza(ctx: Contexto, p: Persona): string {
+  const { mundo } = ctx, d = datos(mundo), yo = protagonista(mundo), suyo = caracterDe(mundo, p.id);
   if (suyo.atraccion !== 'ambos') suyo.atraccion = yo.sexo === 'hombre' ? 'hombres' : 'mujeres';
   unir(ctx, p.id, 34);
   vinculoCon(mundo, p.id)!.vida = { pareja: false, hijos: 0 };
   Object.assign(d, { casa: { paisId: yo.paisId, nombre: nombreCasa(mundo), raiz: p.id, delante: lejanos(ctx, p.nacimiento.anio), abuelos: false }, fuera: false, renuncias: [], popularidad: 58 });
   d.ultimo = clave(sucesion(mundo)[0]);
-  ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 6 });
-  ctx.emitir('diario.anotar', { texto: `Has pasado media gala hablando con {persona} de lo mala que estaba la sopa. Luego te han dicho que es ${p.sexo === 'hombre' ? 'príncipe' : 'princesa'} de la Casa de ${d.casa!.nombre}.`, importante: true, personas: [p.id], tipo: 'amistad' });
+  return d.casa!.nombre;
 }
 
 function empezarReinado(ctx: Contexto) {
@@ -200,13 +196,14 @@ export const realeza: Sistema = {
     if (enPrision(mundo) || general(mundo)) return;
     if (!reinas(mundo) && lugarEnLinea(mundo) === 0 && edad >= REALEZA.reinar) return ofrecerTrono(ctx, d.casa);
     if (edad < 6 || yo.paisId !== d.casa.paisId || !azar.ocurre(REALEZA.escena)) return;
-    const l = elegirLance(ctx, LANCES_REALES, d.vistas, (x) => (x.con === 'menor' ? edad < 18 : edad >= 18 && (x.con !== 'rey' || reinas(mundo))));
-    if (l) plantearLance(ctx, 'realeza', l);
+    const suya = Object.values(mundo.personas).filter((p) => p.id !== yo.id && !p.fallecimiento && edadDe(mundo, p) >= 18 && vinculoCon(mundo, p.id) && esReal(mundo, p.id) && !estaPreso(mundo, p.id)).map((p) => p.id);
+    const l = elegirLance(ctx, [...LANCES_REALES, ...MAS_LANCES], d.vistas, (x) => (x.con === 'menor' ? edad < 18 : edad >= 18 && (x.con !== 'rey' || reinas(mundo)) && (x.con !== 'suya' || suya.length > 0)));
+    if (l) plantearLance(ctx, 'realeza', l, l.con === 'suya' ? azar.elegir(suya) : undefined);
   },
 
   escucha: {
     'realeza.acto'(ctx, { acto }) {
-      const { mundo, azar } = ctx, motivo = motivoNoActo(mundo, acto), f = ACTOS[acto];
+      const { mundo, azar } = ctx, motivo = motivoNoActo(mundo, acto), f = ACTOS[acto]!;
       if (motivo) throw new Error(motivo);
       hacer(ctx, reqActo(mundo, acto));
       if (f.coste) ctx.emitir('dinero.mueve', { concepto: 'Actos y causas', importe: -costeActo(mundo, acto) });
@@ -217,16 +214,7 @@ export const realeza: Sistema = {
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad });
       ctx.emitir('diario.anotar', { texto: azar.elegir(textos) });
     },
-    'realeza.gala'(ctx) {
-      const { mundo, azar } = ctx, motivo = motivoNoGala(mundo), d = datos(mundo), yo = protagonista(mundo);
-      if (motivo || !hayRealeza(mundo)) throw new Error(motivo ?? 'Aquí no hay familia real');
-      hacer(ctx, GALA(mundo));
-      ctx.emitir('dinero.mueve', { concepto: 'Gala benéfica', importe: -costeGala(mundo) });
-      const { carisma } = caracterDe(mundo, yo.id).atributos;
-      if (!d.casa && !miPareja(mundo) && azar.ocurre(conSuerte(mundo, limitar(0.05 + (carisma - 40) / 350 + (mundo.datos.popularidad.de[yo.id] ?? 0) / 400, 0.03, 0.4)))) return conocerRealeza(ctx);
-      ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 3 });
-      ctx.emitir('diario.anotar', { texto: azar.elegir(['En la gala has saludado a la familia real desde lejos. Una mano se ha movido, puede que por ti.', 'La gala ha sido preciosa y los canapés, diminutos. Has cenado otra vez al llegar a casa.', 'Has pasado la gala al lado de un señor que coleccionaba relojes de arena. La familia real se ha ido pronto.']), menor: true });
-    },
+    'realeza.quiere'({ mundo }, { puntos }) { if (mundo.datos.realeza.casa) querer(mundo, puntos); },
     'realeza.abdicar'(ctx) {
       const motivo = motivoNoAbdicar(ctx.mundo);
       if (motivo) throw new Error(motivo);
@@ -247,6 +235,12 @@ export const realeza: Sistema = {
     },
     'pareja.avanza'(ctx, { a, b, tipo }) {
       const { mundo } = ctx, d = datos(mundo), yo = mundo.protagonistaId, con = a === yo ? b : b === yo ? a : null;
+      if (tipo === 'matrimonio' && !con && d.casa && esReal(mundo) && (deSangre(mundo, a) || deSangre(mundo, b))) {
+        const suyo = deSangre(mundo, a) ? a : b;
+        if (!vinculoCon(mundo, suyo)) return;
+        querer(mundo, 4);
+        return ctx.emitir('diario.anotar', { texto: `Boda real: se ha casado {persona}, y ha ido medio país a mirar los sombreros.`, importante: true, tipo: 'familia', personas: [suyo] });
+      }
       if (tipo !== 'matrimonio' || !con || !d.casa || d.boda === con || !esReal(mundo)) return;
       d.boda = con;
       querer(mundo, 8);
@@ -263,7 +257,7 @@ export const realeza: Sistema = {
         querer(mundo, -6);
         return ctx.emitir('diario.anotar', { texto: 'Has pedido un año para pensarlo. Mientras tanto hay una regencia y muchas tertulias.' });
       }
-      const r = resolverLance(ctx, LANCES_REALES, sucesoId, opcionId);
+      const r = resolverLance(ctx, TODOS_LANCES, sucesoId, opcionId);
       if (r?.efectos.popular) querer(mundo, r.efectos.popular * (reinas(mundo) ? 1.3 : 1));
     },
   },

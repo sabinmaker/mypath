@@ -1,4 +1,5 @@
 /** Los momentos importantes salen en un cuadro. Se sacan de comparar la vida antes y después de cada cosa que ocurre, así que no hay nada que guardar. */
+import { deSangre, esReal, reinas, sucesion, tituloReal } from '../sistemas/corona';
 import type { Noche } from '../sistemas/campana';
 import { FICHAS_RED, formatoDe, TEMAS as TEMAS_RED } from '../datos/redes';
 import { aficionPorId } from '../datos/aficiones';
@@ -73,6 +74,8 @@ export interface Momento {
   /** Lo que pasa en tu casa se ve en su habitación. */
   cuarto?: { cuarto: Cuarto; estilo: Estilo };
   estampa?: NombreEstampa;
+  /** Quién lleva corona o tiara. */
+  coronas?: Record<string, 'tiara' | 'corona'>;
   /** La cara que ponen todos, si no es la de siempre. */
   gesto?: Gesto;
   /** Una copa, si se ha ganado algo. */
@@ -233,7 +236,8 @@ const hijos: Mira = (a, m) => {
 
 const boda: Mira = (a, m) => {
   const x = m.datos.herencias.matrimonio;
-  if (!x || a.datos.herencias.matrimonio?.con === x.con || !m.personas[x.con]) return null;
+  // Si es de la Casa, tiene su propio cuadro.
+  if (!x || esReal(m) || a.datos.herencias.matrimonio?.con === x.con || !m.personas[x.con]) return null;
   const p = m.personas[x.con]!, junto = m.datos.parejas.find((q) => q.hasta === null && [q.a, q.b].includes(x.con) && [q.a, q.b].includes(yo(m)));
   return { tema: 'Amor', titulo: `Tu boda con ${p.nombre}`, frase: 'Os habéis dicho que sí.', lugar: 'boda', gente: [yo(m), x.con], datos: [['Os casáis en', String(m.anio)], ...(junto && junto.desde < m.anio ? [['Juntos desde', String(junto.desde)] as [string, string]] : []), ['Vuestro dinero', REGIMENES[x.regimen].nombre]] };
 };
@@ -329,6 +333,34 @@ const regreso: Mira = (a, m) => {
   const final = HISTORIAS[c.de].misiones.at(-1) === h.id;
   return { tema: 'Trabajo', titulo: h.id === 'marte' && h.salio === 2 ? 'Has pisado Marte' : final ? `El final de ${HISTORIAS[c.de].nombre}` : c.de === 'astronauta' ? (h.id === 'desierto' ? 'Se abre la puerta' : 'De vuelta en la Tierra') : 'Misión cumplida', frase: h.salio === 2 ? f.bien : f.regular, lugar: c.de === 'astronauta' ? 'nave' : 'ciudad', gente: [yo(m)], datos: [['Misión', f.nombre], ['Cómo ha salido', h.salio === 2 ? 'Muy bien' : 'Regular'], ['Misiones cumplidas', String(c.hechas.filter((x) => x.salio).length)]] };
 };
+const enReal = (m: Mundo, ...ids: string[]) => Object.fromEntries(ids.filter((id) => esReal(m, id) && (m.personas[id]?.sexo === 'mujer' || (reinas(m) && id === yo(m)))).map((id) => [id, reinas(m) && id === yo(m) ? 'corona' as const : 'tiara' as const]));
+/** La corona llega, y la corona se deja. */
+const trono: Mira = (a, m) => {
+  const ra = a.datos.realeza, r = m.datos.realeza, c = r.casa ?? ra.casa, p = protagonista(m);
+  if (!c || a.protagonistaId !== m.protagonistaId || p.fallecimiento) return null;
+  const suya = r.casa && parejaActual(m, p.id), con = suya ? elOtro(suya, p.id) : null, pais = paisPorId(c.paisId).nombre;
+  if (ra.reinas === null && r.reinas !== null) return { tema: 'Palacio', titulo: 'Tu coronación', frase: `Ya eres ${tituloReal(m)!.toLowerCase()}. La corona pesa más de lo que parece en las fotos.`, lugar: 'palacio', gente: [p.id, ...(con ? [con] : [])], coronas: enReal(m, p.id, ...(con ? [con] : [])), gesto: 'bien', datos: [['Reinas en', pais], ['Casa', c.nombre], ['Edad', enAnios(edadDe(m, p))], ['Lo que te quieren', `${Math.round(r.popularidad)} de 100`]] };
+  if (ra.reinas === null || r.reinas !== null) return null;
+  const anios = m.anio - ra.reinas, sigue = r.casa ? sucesion(m)[0] : undefined;
+  return { tema: 'Palacio', titulo: r.casa ? 'Dejas la corona' : 'El país ya no tiene corona', frase: m.datos.diario.slice(a.datos.diario.length).map((e) => e.texto).find((x) => /abdica|corona|reina/i.test(x)) ?? 'Se cierra una puerta muy alta.', lugar: 'palacio', gente: [p.id, ...(sigue && 'id' in sigue && m.datos.aspecto[sigue.id] ? [sigue.id] : [])], coronas: sigue && 'id' in sigue ? { [sigue.id]: 'corona' } : {}, datos: [['Has reinado', anios < 1 ? 'Menos de un año' : enAnios(anios)], ...(sigue ? [['Ahora reina', 'id' in sigue ? m.personas[sigue.id]!.nombre : sigue.nombre] as [string, string]] : []), ['Lo que te quieren', `${Math.round((r.casa ? r : ra).popularidad)} de 100`]] };
+};
+/** Se casa alguien de la Casa, tú o quien sea de los tuyos. */
+const bodaReal: Mira = (a, m) => {
+  const c = m.datos.realeza.casa;
+  if (!c || !esReal(m)) return null;
+  const nueva = m.datos.parejas.find((x) => x.hasta === null && x.tipo === 'matrimonio' && (deSangre(m, x.a) || deSangre(m, x.b)) && a.datos.parejas.some((y) => y.a === x.a && y.b === x.b && y.tipo !== 'matrimonio')), tuya = nueva && [nueva.a, nueva.b].includes(yo(m));
+  if (!nueva || (!tuya && !vinculoCon(m, nueva.a) && !vinculoCon(m, nueva.b))) return null;
+  const [p, q] = tuya ? [yo(m), elOtro(nueva, yo(m))] : deSangre(m, nueva.a) ? [nueva.a, nueva.b] : [nueva.b, nueva.a], uno = m.personas[p], otro = m.personas[q];
+  if (!uno || !otro || !m.datos.aspecto[p] || !m.datos.aspecto[q]) return null;
+  return { tema: 'Palacio', titulo: tuya ? `Tu boda real con ${otro.nombre}` : `Se casan ${uno.nombre} y ${otro.nombre}`, frase: tuya ? 'Han retransmitido la boda en directo, y hay tazas con vuestras caras.' : 'La boda se ha visto en todo el país. Tú has llorado en la segunda canción.', lugar: 'boda', gente: [p, q], coronas: enReal(m, p, q), gesto: 'bien', datos: [['Casa', c.nombre], ['Se han casado en', String(m.anio)], ['Desde hoy', `${otro.nombre} es de la familia`], ['Lo que te quieren', `${Math.round(m.datos.realeza.popularidad)} de 100`]].map((x) => (tuya && !deSangre(m, yo(m)) && x[0] === 'Desde hoy' ? ['Desde hoy', 'Eres de la familia real'] : x)) as [string, string][] };
+};
+/** Cómo acaba la noche de la gala. */
+const noche: Mira = (a, m) => {
+  const u = m.datos.gala?.ultima;
+  if (!u || (a.datos.gala?.ultima && a.datos.gala.ultima.anio === u.anio)) return null;
+  const con = u.personaId && m.personas[u.personaId] ? u.personaId : null;
+  return { tema: u.fin === 'propia' || u.fin === 'realeza' ? 'Palacio' : con ? 'Amistad' : 'Ocio', titulo: u.titulo, frase: u.frase.trim(), lugar: u.fin === 'casa' ? 'dormitorio' : 'gala', gente: [yo(m), ...(con ? [con] : [])], ...(u.fin === 'realeza' && con && { coronas: { [con]: 'tiara' as const } }), ...(u.fin !== 'ridiculo' && u.fin !== 'casa' && { gesto: 'bien' as const }), datos: u.datos };
+};
 const jubilacion: Mira = (a, m) => {
   const j = m.datos.trabajo.jubilacion;
   if (!j || a.datos.trabajo.jubilacion) return null;
@@ -399,7 +431,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {
