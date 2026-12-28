@@ -1,9 +1,9 @@
 import { AFICIONES, aficionPorId } from '../datos/aficiones';
 import { edadDe, persona } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
-import { RASGOS } from '../datos/caracter';
+import { HABILIDADES, RASGOS } from '../datos/caracter';
 import { OBJETIVOS, VALORES, type Valor } from '../datos/familia';
-import { caracterDe, compatibilidad, tieneRasgo } from './caracter';
+import { caracterDe, compatibilidad, tieneRasgo, facilidadPara } from './caracter';
 import { hijosDe } from './parentesco';
 import { limitar } from './salud';
 
@@ -16,7 +16,7 @@ export function interesesDe(mundo: Mundo, id: string): string[] {
     if (propias.length >= 2) return propias.slice(0, 4);
   }
   const c = caracterDe(mundo, id), gusta = new Set<string>(c.rasgos.flatMap((r) => RASGOS[r]!.gusta ?? []));
-  return AFICIONES.map((a, i) => ({ id: a.id, peso: c.talentos[a.don] + (gusta.has(a.grupo) ? 22 : 0) + resto(c.huella, i, 45) })).sort((a, b) => b.peso - a.peso).slice(0, 3).map((x) => x.id);
+  return AFICIONES.map((a, i) => ({ id: a.id, peso: facilidadPara(c, a.don) + (gusta.has(a.grupo) ? 22 : 0) + resto(c.huella, i, 45) })).sort((a, b) => b.peso - a.peso).slice(0, 3).map((x) => x.id);
 }
 export const enComun = (mundo: Mundo, a: string, b: string) => { const suyos = interesesDe(mundo, b); return interesesDe(mundo, a).filter((x) => suyos.includes(x)); };
 export const nombreInteres = (id: string) => aficionPorId(id).nombre.toLowerCase();
@@ -37,8 +37,8 @@ export const quiereMasHijos = (mundo: Mundo, id: string) => hijosDe(mundo, id).f
 export function objetivoDe(mundo: Mundo, id: string): string | null {
   const edad = edadDe(mundo, persona(mundo, id)), c = caracterDe(mundo, id);
   if (edad < 6 || edad > 65) return null;
-  const [don] = Object.entries(c.talentos).sort((a, b) => b[1] - a[1])[0]!;
-  return edad < 26 ? OBJETIVOS[don as keyof typeof OBJETIVOS] : VALORES[valorDe(mundo, id)].quiere;
+  const don = HABILIDADES.toSorted((a, b) => facilidadPara(c, b) - facilidadPara(c, a))[0]!;
+  return edad < 26 ? OBJETIVOS[don] : VALORES[valorDe(mundo, id)].quiere;
 }
 /** Lo bien que encajáis de verdad: forma de ser, gustos y lo que cada uno le pide a la vida. */
 export function encaje(mundo: Mundo, a: string, b: string): number {

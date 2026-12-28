@@ -60,13 +60,13 @@ export interface ResultadoAccion {
 export const ACCIONES: FichaAccion[] = [
   // Conversar: una acción, un resultado
   {
-    id: 'hablar', nombre: 'Hablar un rato', clase: 'charla', edad: [5, 4], base: 0.74, atributo: 'social', ayuda: ['sociable', 'extrovertido', 'curioso'],
+    id: 'hablar', nombre: 'Hablar un rato', clase: 'charla', edad: [5, 4], base: 0.74, atributo: 'carisma', ayuda: ['sociable', 'extrovertido', 'curioso'],
     bien: { cercania: 7, felicidad: 2, textos: ['Has tenido una larga conversación con {persona}. Se os ha ido el tiempo volando.', 'Has hablado con {persona} de todo un poco. Os habéis reído mucho.', '{persona} te ha contado cómo le van las cosas y has escuchado con ganas.'] },
     regular: ['Has hablado con {persona} del tiempo, de series y poco más.', 'Habéis charlado un rato {persona} y tú. Nada que recordar, nada que lamentar.'],
     mal: { cercania: -3, felicidad: -1, textos: ['Has intentado hablar con {persona}, pero no estabais en la misma conversación.', 'Has hablado con {persona} y habéis acabado discutiendo por una tontería.'] },
   },
   {
-    id: 'comoesta', nombre: 'Preguntar cómo está', clase: 'charla', edad: [6, 5], base: 0.82, atributo: 'social', ayuda: ['generoso', 'leal', 'paciente'], molesta: ['desconfiado'], cria: 'escucha',
+    id: 'comoesta', nombre: 'Preguntar cómo está', clase: 'charla', edad: [6, 5], base: 0.82, atributo: 'carisma', ayuda: ['generoso', 'leal', 'paciente'], molesta: ['desconfiado'], cria: 'escucha',
     bien: { cercania: 6, felicidad: 1, trato: { confianza: 4, intimidad: 3 }, textos: ['Le has preguntado a {persona} cómo está, y has esperado a la respuesta de verdad. {estado}'] },
     regular: ['Le has preguntado a {persona} cómo está. «Tirando», ha dicho.'],
     mal: { cercania: -1, textos: ['Le has preguntado a {persona} cómo está y ha respondido que mejor no preguntes.'] },
@@ -102,7 +102,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -3, felicidad: -1, textos: ['Le has dicho a {persona} que todo pasa por algo. Ha preferido cambiar de sala.'] },
   },
   {
-    id: 'perdon', nombre: 'Pedir disculpas', clase: 'charla', edad: [5, 4], base: 0.58, atributo: 'social', ayuda: ['leal', 'tranquilo', 'paciente'], molesta: ['rencoroso'],
+    id: 'perdon', nombre: 'Pedir disculpas', clase: 'charla', edad: [5, 4], base: 0.58, atributo: 'carisma', ayuda: ['leal', 'tranquilo', 'paciente'], molesta: ['rencoroso'],
     bien: { cercania: 20, felicidad: 6, trato: { confianza: 8, roce: -32 }, textos: ['Le has pedido perdón a {persona}. Os habéis dado un abrazo largo.', 'Has dado el primer paso con {persona} y ha merecido la pena.'] },
     regular: ['Le has pedido perdón a {persona}. Lo acepta, pero dice que olvidar es otra cosa.'],
     mal: { cercania: -1, felicidad: -4, textos: ['Le has pedido perdón a {persona}, pero todavía necesita tiempo.'] },
@@ -150,7 +150,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -5, textos: ['Le has dicho a {persona} que te gusta como el primer día. Has equivocado el día.'] },
   },
   {
-    id: 'broma', nombre: 'Gastar una broma', clase: 'charla', edad: [6, 5], base: 0.6, atributo: 'carisma', ayuda: ['alegre', 'extrovertido'], molesta: ['rencoroso', 'melancolico', 'desconfiado'],
+    id: 'broma', nombre: 'Gastar una broma', clase: 'charla', edad: [6, 5], base: 0.6, atributo: 'humor', ayuda: ['alegre', 'extrovertido'], molesta: ['rencoroso', 'melancolico', 'desconfiado'],
     bien: { cercania: 6, felicidad: 4, textos: ['Le has gastado una broma a {persona} y aún os dura la risa.', '{persona} ha caído en tu broma de lleno. Ya prepara la venganza.'] },
     regular: ['Le has gastado una broma a {persona}. Ha tardado en pillarla.'],
     mal: { cercania: -6, felicidad: -1, trato: { roce: 7, respeto: -4 }, textos: ['Le has gastado una broma a {persona} en el peor día posible.'] },
@@ -170,7 +170,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -3, felicidad: -2, textos: ['Has jugado con {persona} y habéis acabado enfadados por ver quién iba primero.'] },
   },
   {
-    id: 'plan', nombre: 'Proponer un plan', clase: 'juntos', edad: [10, 6], base: 0.72, atributo: 'social', ayuda: ['sociable', 'alegre'], presencial: true, coste: 18,
+    id: 'plan', nombre: 'Proponer un plan', clase: 'juntos', edad: [10, 6], base: 0.72, atributo: 'carisma', ayuda: ['sociable', 'alegre'], presencial: true, coste: 18,
     bien: { cercania: 9, felicidad: 4, trato: { intimidad: 3 }, textos: ['Le has propuesto un plan a {persona} y ha dicho que sí antes de saber cuál era.', 'Has pasado el día por ahí con {persona}. Hay fotos, y salís bien los dos.'] },
     regular: ['Has quedado con {persona}. Ha estado bien, sin más.'],
     mal: { cercania: -2, felicidad: -2, textos: ['Has quedado con {persona} y ha cancelado cuando ya estabas allí.'] },
@@ -182,7 +182,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -2, felicidad: -2, textos: ['Has intentado ayudar a {persona} y has acabado dando más trabajo que otra cosa.'] },
   },
   {
-    id: 'pedirayuda', nombre: 'Pedir ayuda', clase: 'juntos', edad: [8, 12], cercania: [35, 100], base: 0.6, atributo: 'social', molesta: ['egoista', 'perezoso'],
+    id: 'pedirayuda', nombre: 'Pedir ayuda', clase: 'juntos', edad: [8, 12], cercania: [35, 100], base: 0.6, atributo: 'carisma', molesta: ['egoista', 'perezoso'],
     bien: { cercania: 3, felicidad: 4, trato: { confianza: 5 }, textos: ['Le has pedido ayuda a {persona} y ha aparecido con las mangas remangadas.', 'No podías con todo y {persona} se ha quedado con la mitad.'] },
     regular: ['Le has pedido ayuda a {persona}. Ha hecho lo que ha podido, que no era mucho.'],
     mal: { cercania: -4, felicidad: -3, trato: { roce: 4 }, textos: ['Le has pedido ayuda a {persona} y justo ese día tenía algo. Y el siguiente.'] },
@@ -238,7 +238,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -3, textos: ['Has arrastrado a {persona} a tu afición. No va a repetir.'] },
   },
   {
-    id: 'problemas', nombre: 'Hablar de lo que os preocupa', clase: 'charla', edad: [16, 16], con: ['pareja'], base: 0.62, atributo: 'social', ayuda: ['paciente', 'tranquilo', 'leal'], molesta: ['rencoroso', 'impulsivo'],
+    id: 'problemas', nombre: 'Hablar de lo que os preocupa', clase: 'charla', edad: [16, 16], con: ['pareja'], base: 0.62, atributo: 'carisma', ayuda: ['paciente', 'tranquilo', 'leal'], molesta: ['rencoroso', 'impulsivo'],
     bien: { cercania: 8, felicidad: 3, trato: { confianza: 9, intimidad: 7, roce: -26 }, textos: ['Has hablado con {persona} de lo que llevabais meses esquivando. Era menos grande de lo que parecía.'] },
     regular: ['Has hablado con {persona} de lo que os preocupa. No lo habéis arreglado, pero ya está dicho.'],
     mal: { cercania: -9, felicidad: -4, trato: { roce: 8 }, textos: ['Has querido hablar con {persona} de vuestros problemas y habéis añadido dos.'] },
@@ -246,7 +246,7 @@ export const ACCIONES: FichaAccion[] = [
 
   // Hijos: tienen su propia opinión
   {
-    id: 'tiempo', nombre: 'Pasar el día juntos', clase: 'hijos', hijos: true, edad: [16, 0], base: 0.84, ayuda: ['alegre', 'paciente'], presencial: true, cria: 'escucha', ensena: { social: 0.4 },
+    id: 'tiempo', nombre: 'Pasar el día juntos', clase: 'hijos', hijos: true, edad: [16, 0], base: 0.84, ayuda: ['alegre', 'paciente'], presencial: true, cria: 'escucha', ensena: { carisma: 0.4 },
     bien: { cercania: 10, felicidad: 6, textos: ['Has pasado un día entero con {persona}, sin prisa y sin móvil.', 'Has dejado que {persona} eligiera el plan. Habéis acabado empapados y contentos.'] },
     regular: ['Has pasado el día con {persona}. A ratos cada cual estaba a lo suyo.'],
     mal: { cercania: -3, felicidad: -2, textos: ['Has organizado un día con {persona}. Habría preferido cualquier otra cosa, y lo ha dicho.'] },
@@ -264,7 +264,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -4, trato: { roce: 5 }, textos: ['Has empujado tanto a {persona} con lo que se le da bien que ha querido dejarlo.'] },
   },
   {
-    id: 'problema', nombre: 'Ayudarle con un problema', clase: 'hijos', hijos: true, edad: [16, 6], base: 0.7, atributo: 'social', ayuda: ['paciente', 'tranquilo'], cria: 'escucha',
+    id: 'problema', nombre: 'Ayudarle con un problema', clase: 'hijos', hijos: true, edad: [16, 6], base: 0.7, atributo: 'carisma', ayuda: ['paciente', 'tranquilo'], cria: 'escucha',
     bien: { cercania: 9, felicidad: 3, trato: { confianza: 9 }, textos: ['{persona} te ha contado lo que le pasaba y lo habéis resuelto juntos.'] },
     regular: ['Has querido ayudar a {persona}. Dice que ya lo arreglará a su manera.'],
     mal: { cercania: -5, trato: { roce: 6 }, textos: ['Le has resuelto el problema a {persona} sin preguntarle. No era eso lo que quería.'] },
@@ -276,7 +276,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -4, felicidad: -3, textos: ['Has llegado al acto de {persona} cuando ya recogían las sillas.'] },
   },
   {
-    id: 'viajehijo', nombre: 'Viajar juntos', clase: 'hijos', hijos: true, edad: [18, 3], base: 0.82, ayuda: ['curioso', 'alegre'], coste: 450, cria: 'escucha', ensena: { social: 0.5 },
+    id: 'viajehijo', nombre: 'Viajar juntos', clase: 'hijos', hijos: true, edad: [18, 3], base: 0.82, ayuda: ['curioso', 'alegre'], coste: 450, cria: 'escucha', ensena: { carisma: 0.5 },
     bien: { cercania: 13, felicidad: 8, trato: { intimidad: 6 }, textos: ['Has viajado con {persona}. Lo que más recordaréis es lo que salió mal.'] },
     regular: ['Has viajado con {persona}. Habéis visto tres museos; dos le sobraban.'],
     mal: { cercania: -4, felicidad: -2, textos: ['Has viajado con {persona} y ha estado los cinco días preguntando cuándo volvíais.'] },
@@ -288,7 +288,7 @@ export const ACCIONES: FichaAccion[] = [
     mal: { cercania: -2, trato: { respeto: -4 }, textos: ['Le has dado dinero a {persona} y se ha sentido como si volviera a tener doce años.'] },
   },
   {
-    id: 'libertad', nombre: 'Darle más libertad', clase: 'hijos', hijos: true, edad: [18, 9], suyaMaxima: 17, base: 0.72, molesta: ['impulsivo', 'desordenado'], cria: 'libertad', ensena: { disciplina: 0.4, social: 0.5 },
+    id: 'libertad', nombre: 'Darle más libertad', clase: 'hijos', hijos: true, edad: [18, 9], suyaMaxima: 17, base: 0.72, molesta: ['impulsivo', 'desordenado'], cria: 'libertad', ensena: { disciplina: 0.4, carisma: 0.5 },
     bien: { cercania: 7, trato: { confianza: 8 }, textos: ['Le has dado más libertad a {persona} y ha cumplido con creces.'] },
     regular: ['Le has dado más libertad a {persona}. La hora de llegada es ahora una aproximación.'],
     mal: { cercania: 1, felicidad: -4, trato: { respeto: -5 }, textos: ['Le has dado más libertad a {persona} y ha acabado con una llamada a las tres de la mañana.'] },
@@ -311,8 +311,8 @@ export const PASOS: Record<string, string> = {
   suegros: 'Conocer a su familia',
   convivir: 'Proponer vivir juntos',
   casarse: 'Pedirle matrimonio',
-  intimidad: 'Pasar la noche juntos, con protección',
-  intimidadSin: 'Pasar la noche juntos, sin protección',
+  intimidad: 'Hacer el amor, con protección',
+  intimidadSin: 'Hacer el amor, sin protección',
   hijo: 'Buscar un hijo',
   aventura: 'Tener una aventura',
   dejaraventura: 'Terminar la aventura',

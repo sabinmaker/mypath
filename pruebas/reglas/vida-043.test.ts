@@ -20,6 +20,7 @@ import { ESPECIES } from '../../src/datos/mascotas';
 import { posiblesOficios } from '../../src/sistemas/trabajo';
 import { motivoNoPlan } from '../../src/sistemas/ocio';
 import { accionesCon, agotadas, amistades, cuadrilla, etiqueta, mejoresAmigos, puedeSerMejor, sinAmistad, vinculoCon } from '../../src/sistemas/vinculos';
+import { protagonista } from '../../src/motor/consultas';
 import { decidirTodo, textoDe } from '../decidir';
 
 const abrir = (n = 'con-cosas') => { const m = structuredClone(decidirTodo(deTexto(readFileSync(`pruebas/partidas/${n}.json`, 'utf8')).mundo)); m.datos.dinero.efectivo = 900_000; m.datos.energia.valor = 100; return m; };
@@ -102,7 +103,8 @@ it('la relación abierta tiene una regla, la puede proponer tu pareja y se puede
   // Tu pareja también puede proponerlo, pocas veces.
   const propone = hasta(m, 'acuerdos', 'propone', 1500);
   todas(propone);
-  expect(es('acuerdos', 'norma')(juego.decidir(propone, 'si'))).toBe(true);
+  let dicho = juego.decidir(propone, 'si'); for (let k = 0; k < 12 && pendiente(dicho) && !es('acuerdos', 'norma')(dicho); k++) dicho = juego.decidir(dicho, pendiente(dicho)!.opciones.find((o) => !o.no)!.id);
+  expect(es('acuerdos', 'norma')(dicho)).toBe(true);
   expect(abierta(deTexto(aTexto(libre)).mundo)).toBe(true);
 }, 240_000);
 
@@ -178,7 +180,11 @@ it('dejar de ser amigos y romper se pueden siempre, aunque ya no quepan más pla
 });
 
 it('un día con los amigos sube la relación con cada uno, y en los planes no salen los compañeros de clase', () => {
-  const m = abrir(), gente = cuadrilla(m, 'amigos');
+  const m = abrir(), lejos = Object.values(m.personas).find((p) => p.id !== m.protagonistaId && p.ciudadId !== protagonista(m).ciudadId && !p.fallecimiento && !!vinculoCon(m, p.id) && amistades(m).includes(p.id));
+  // Quien vive en otra ciudad no se apunta; si se muda a la tuya, sí.
+  if (lejos) expect(cuadrilla(m, 'amigos')).not.toContain(lejos.id);
+  for (const p of Object.values(m.personas)) p.ciudadId = protagonista(m).ciudadId;
+  const gente = cuadrilla(m, 'amigos');
   expect(gente.length).toBeGreaterThan(1);
   for (const x of gente) { vinculoCon(m, x)!.cercania = 60; vinculoCon(m, x)!.trato.roce = 0; }
   for (let i = 0; i < 12; i++) { const y = structuredClone(m); y.azar += i * 7919; const n = juego.quedar(y, 'amigos'); for (const x of gente) expect(vinculoCon(n, x)!.cercania).toBeGreaterThanOrEqual(62.5); }

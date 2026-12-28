@@ -223,7 +223,7 @@ export const citas: Sistema = {
         const o = MOMENTOS_CITA.find((m) => m.id === id)!.opciones.find((x) => x.id === opcionId)!;
         const bien = azar.ocurre(conSuerte(mundo, limitar(0.55 + (caracterDe(mundo, yo.id).atributos[o.mira] - 50) / 130 + es(o.gusta) * 0.2 - es(o.molesta) * 0.25, 0.08, 0.95)));
         c.puntos += bien ? 1.6 : -1.4;
-        ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { carisma: 0.2, social: 0.2 } });
+        ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { carisma: 0.3 } });
         const texto = generar(bien ? o.bien : o.mal, p);
         if (c.usados.length < 2) return momento(ctx, texto);
         const como = c.puntos >= 2.4 ? 'No os queríais ir.' : c.puntos >= 0 ? 'Ha estado bien.' : 'Ha sido una noche larga.';

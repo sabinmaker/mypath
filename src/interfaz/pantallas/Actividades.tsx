@@ -4,7 +4,7 @@ import { VECES } from '../../datos/energia';
 import { aparecido } from '../../datos/epocas';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { caracterDe, descubierto, describirTalento } from '../../sistemas/caracter';
+import { caracterDe, describirFacilidad } from '../../sistemas/caracter';
 import { costeEnergia, vecesHecho } from '../../sistemas/energia';
 import { aprovecharAficion } from '../../sistemas';
 import { costeFruto, costeOcio, esDeporteTuyo, estancado, frutoHecho, frutosDe, motivoNoAficion, motivoNoFruto, nivelAficion, reqAficion, tusAficiones } from '../../sistemas/ocio';
@@ -55,8 +55,7 @@ function Aficiones({ mundo, alPracticar, alCambiar }: Props) {
   const nuevas = AFICIONES.filter((a) => aparecido('aficion', a.id, mundo.anio) && !tuyas.includes(a) && a.id !== 'idiomas' && edad >= a.edad[0] && edad <= a.edad[1]);
   const [grupo, setGrupo] = useState<FichaAficion['grupo']>('Cuerpo');
   const grupos = ['Cuerpo', 'Arte', 'Mente', 'Casa', 'Aire libre'] as const;
-  // Cuánto falta para descubrirlo no se dice: lo rápido que se nota ya sería una pista.
-  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : estancado(mundo, id) ? 'Llevas tiempo sin mejorar. Puede que hayas llegado a tu tope' : descubierto(c, don) ? describirTalento(c.talentos[don]) : 'Sigue practicando para saber si tienes talento');
+  const talento = ({ don, id }: FichaAficion) => (esDeporteTuyo(mundo, id) === 'entrenando' ? 'Es el mismo nivel con el que compites. Entrenando se mejora más deprisa' : esDeporteTuyo(mundo, id) === 'jugando' ? 'Jugando por gusto se mejora despacio. Para llegar lejos, apúntate en «Deporte»' : estancado(mundo, id) ? 'Llevas tiempo sin mejorar. Puede que hayas llegado a tu tope' : describirFacilidad(c, don));
   return (
     <>
       {tuyas.length > 0 && (

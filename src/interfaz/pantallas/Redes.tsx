@@ -2,19 +2,19 @@ import { DESDE_PODCAST, oyentesTexto, tuPodcast } from '../../sistemas/podcast';
 import { Podcast } from './Podcast';
 import { BadgeCheck, BookText, Camera, Cat, ChefHat, Dog, Flower2, Gamepad2, Ghost, Mountain, Music, Rocket, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_CUALIDAD, NOMBRE_FOTO, REDES, TEMAS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
+import { BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, NOMBRE_CUALIDAD, NOMBRE_FOTO, REDES, TEMAS, VER_MODA, type FormatoId, type FotoPerfil, type Red, type Tema } from '../../datos/redes';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, pedirPermisoRedes, pedirMonetizacion, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
+import { abandonarCuenta, abrirCuenta, colaborar, comprarBots, editarCuenta, mirarModa, pedirPermisoRedes, pedirMonetizacion, pedirVerificacion, promocionar, publicar, volverCuenta } from '../../sistemas';
 import { describirPopularidad, popularidadDe } from '../../sistemas/popularidad';
-import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, motivoNoAbrir, motivoNoMonetizar, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
+import { audienciaDe, cobra, costeBots, creadoresConocidos, cuentaDe, describirTiron, edadParaRedes, eresCreador, faltaCobrar, modaVista, motivoNoAbrir, motivoNoModa, motivoNoMonetizar, motivoNoBots, motivoNoColaborar, motivoNoPedirRedes, motivoNoPromo, motivoNoPublicar, motivoNoVerificar, motivoUsuario, ofertasDe, probabilidadColaborar, requisitosPublicar, SEGUIDORES_PROMO, tiron, riesgoBots, usuariosPropuestos, type Cuenta, type Publicacion } from '../../sistemas/redes';
 import { enMoneda } from '../../sistemas/textos';
 import { cifrasDe, tituloDe } from '../cifrasRed';
 import { enLista } from '../textos';
 import { Dialogo } from '../Dialogo';
 import { Opciones } from '../Opciones';
 import { Retrato } from '../Retrato';
-import { propio } from './actividades/piezas';
+import { Gasto, propio } from './actividades/piezas';
 import { probable } from './Empleo';
 
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void; alAbrirPersona: (id: string) => void };
@@ -119,6 +119,7 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
   const [visto, setVisto] = useState(mundo.datos.diario.length);
   const ficha = formatoDe(red, formato), motivo = motivoNoPublicar(mundo, red, formato), req = requisitosPublicar(mundo, red, formato), hechas = mundo.datos.energia.veces[req.clave] ?? 0;
   const noColabora = motivoNoColaborar(mundo, red), noCobra = faltaCobrar(mundo, c), motivoInsignia = motivoNoVerificar(mundo, red), noMonetiza = motivoNoMonetizar(mundo, red);
+  const moda = modaVista(mundo), noModa = motivoNoModa(mundo);
   const crece = c.seguidores - c.anio.empezo, anterior = c.historial.at(-1), antes = c.historial.at(-2);
   const hacer = (nuevo: Mundo) => { setVisto(mundo.datos.diario.length); setAlEntrar(c.total.publicaciones); alCambiar(nuevo); };
   const conocidos = creadoresConocidos(mundo).sort((a, b) => creadores[b]!.seguidores - creadores[a]!.seguidores).slice(0, 6);
@@ -160,9 +161,11 @@ function TuCuenta({ mundo, cuenta: c, alCambiar, alAbrirPersona }: Props & { cue
               <h3>{red === 'youtube' || red === 'twitch' ? 'Categoría' : 'De qué va'}</h3>
               <div className="fichas" role="group" aria-label="Tema">{f.temas.map((t) => <button type="button" key={t} aria-pressed={t === tema} onClick={() => setTema(t)}>{TEMAS[t].nombre}</button>)}</div>
               <p className="nota">Aquí cuentan sobre todo {enLista(CUENTA_EN[tema].map(([q]) => NOMBRE_CUALIDAD[q]))}, y lo que sepas del tema.</p>
+              {moda && <p className="de-moda" aria-live="polite">De moda este año: <strong>{enLista(moda.map((t) => TEMAS[t].nombre.toLowerCase()))}</strong>. Uno tira más que los otros, pero nadie sabe cuál.{moda.some((t) => f.temas.includes(t)) ? '' : ` Ninguno encaja en ${f.nombre}.`}</p>}
             </div>
             <div className="opciones publicar">
               <button className="boton principal" disabled={!!motivo}>{ficha.boton}</button>
+              {!moda && <button type="button" className="boton" disabled={!!noModa} onClick={() => hacer(mirarModa(mundo))}>Ver qué está de moda<Gasto mundo={mundo} energia={VER_MODA.energia} /></button>}
               <p className="tranquilo">{motivo ?? `Te quedan ${req.porAnio! - hechas} este año. ${!f.cobra ? `${f.nombre} no paga por publicar: aquí se gana con promociones.` : !cobra(mundo, c) ? `${f.nombre} todavía no te paga.` : 'Lo que ganes se te ingresa al momento.'}`}</p>
             </div>
           </form>

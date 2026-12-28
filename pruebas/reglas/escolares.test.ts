@@ -29,7 +29,7 @@ it('ningún centro tiene todos los deportes, cada uno tiene los suyos y todos ex
 it('se entra, se compite cada curso y se deja al cambiar de centro', () => {
   let entradas = 0, cursos = 0, salidas = 0, negados = 0, becas = 0;
   for (let s = 1; s <= 14; s++) {
-    let m = juego.nuevaVida(s * 31, 2026, { paisId: 'us', talentos: { deporte: 60 + s * 2 } } as Parameters<typeof juego.nuevaVida>[2]);
+    let m = juego.nuevaVida(s * 31, 2026, { paisId: 'us', talento: s % 2 ? 'deporte' : null } as Parameters<typeof juego.nuevaVida>[2]);
     for (let e = 0; e < 24 && !protagonista(m).fallecimiento; e++) {
       const antes = m;
       m = decidir(juego.envejecer(m));

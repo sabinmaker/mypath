@@ -1,6 +1,6 @@
 import { sangreDe } from './parentesco';
 import {
-  ATRIBUTO_DE, ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, habilidadEnFrase, RAREZAS, RASGOS, type Atributo, type Habilidad, type Influencia, type Rareza,
+  ATRIBUTO_DE, ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, NACER_CON, RASGOS, TALENTOS, TALENTOS_IDS, type Atributo, type Habilidad, type Influencia, type Talento,
 } from '../datos/caracter';
 import { ALCANCE, DE_EJERCICIO, deActividad, DESUSO, RITMO, TECHO } from '../datos/crecimiento';
 import type { Azar } from '../motor/azar';
@@ -14,12 +14,10 @@ export interface Caracter {
   potencial: Record<Atributo, number>;
   /** El primero es de fondo y no cambia nunca. */
   rasgos: string[];
-  /** Facilidad natural. Oculta hasta que se descubre practicando. */
-  talentos: Record<Habilidad, number>;
+  /** Lo que se le da mejor que a casi nadie. La mayoría no tiene ninguno, y nadie más de uno. */
+  talento: Talento | null;
+  /** Lo que sabe hacer de tanto practicarlo. Se empieza de cero. */
   habilidades: Partial<Record<Habilidad, number>>;
-  /** Años con algo que ver con cada talento: así se descubre. */
-  practicas: Partial<Record<Habilidad, number>>;
-  descubiertos: Habilidad[];
   /** Práctica acumulada en cada actividad. */
   experiencia: Record<string, number>;
   /** Último año en que se practicó y cuántos van seguidos. */
@@ -39,15 +37,14 @@ declare module '../motor/tipos' {
   interface OpcionesVida {
     rasgos?: string[];
     atributos?: Partial<Record<Atributo, number>>;
-    talentos?: Partial<Record<Habilidad, number>>;
+    /** Un talento, ninguno (`null`) o, sin decirlo, lo que diga la suerte. */
+    talento?: Talento | null;
   }
   interface Eventos {
     /** Lo pide `ocio`, que ya ha comprobado que hay energía. `parte`: lo que rinde si se repite en el año. */
     'habilidad.practicar': { habilidad: Habilidad; parte?: number };
     'habilidad.mejora': { habilidad: Habilidad; nivel: number };
-    /** `pista`: cuánto ayuda a descubrir el talento; 1 es un año entero de práctica. */
-    'persona.aprende': { personaId: string; atributos?: Partial<Record<Atributo, number>>; habilidad?: [Habilidad, number]; pista?: number };
-    'talento.descubierto': { habilidad: Habilidad; valor: number };
+    'persona.aprende': { personaId: string; atributos?: Partial<Record<Atributo, number>>; habilidad?: [Habilidad, number] };
   }
 }
 
@@ -88,35 +85,35 @@ export function propio(huella: number, clave: string): number {
 }
 /** Lo que cada rasgo suma o resta a la hora de hacer reír. */
 const GRACIA: Record<string, number> = { alegre: 12, extrovertido: 9, sociable: 6, optimista: 4, impulsivo: 4, creativo: 4, desordenado: 3, curioso: 2, melancolico: -10, pesimista: -8, rencoroso: -6, desconfiado: -5, timido: -5, introvertido: -3 };
-/** Lo divertida que es una persona, de 0 a 100. No se guarda: sale de su carácter y de un toque propio. */
-export function humorDe(mundo: Mundo, id: string): number {
-  const c = caracterDe(mundo, id), { carisma, social, creatividad } = c.atributos;
-  return Math.round(limitar(carisma * 0.45 + social * 0.25 + creatividad * 0.3 + c.rasgos.reduce((n, r) => n + (GRACIA[r] ?? 0), 0) + propio(c.huella, 'humor') * 16, 3, 99));
-}
-type Suyo = Pick<Caracter, 'talentos' | 'huella'>;
+/** Lo que los rasgos de alguien suman o restan a su gracia. */
+export const graciaPorRasgos = (rasgos: string[]) => rasgos.reduce((n, r) => n + (GRACIA[r] ?? 0), 0);
+/** Lo divertida que es una persona, de 0 a 100. */
+export const humorDe = (mundo: Mundo, id: string) => Math.round(caracterDe(mundo, id).atributos.humor);
+type Suyo = Pick<Caracter, 'talento' | 'huella' | 'potencial'> & { experiencia?: Record<string, number> };
+export const tieneTalento = (c: Pick<Caracter, 'talento'>, h: Habilidad) => !!c.talento && (TALENTOS[c.talento].en as readonly Habilidad[]).includes(h);
+/** La facilidad que alguien tiene para algo, de 0 a 100. Con talento, enorme; sin él, la que den sus atributos y un toque propio. */
+export const facilidadPara = (c: Suyo, h: Habilidad) => (tieneTalento(c, h) ? 92 + propio(c.huella, `don:${h}`) * 5 : limitar(50 + ((h === 'negocios' ? (c.potencial.inteligencia + c.potencial.carisma + c.potencial.disciplina) / 3 : c.potencial[ATRIBUTO_DE[h]]) - 52) * 0.55 + propio(c.huella, `don:${h}`) * 9, 14, 72));
+/** Muchísimos años con lo mismo llevan un poco más lejos de lo que tocaba. */
+const veterania = (c: Suyo, actividad: string) => Math.min(14, Math.max(0, (c.experiencia?.[actividad] ?? 0) - 16) * 0.7);
 /** Nivel más alto que esta persona puede alcanzar en una actividad por mucho que practique. */
-export const potencialEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round(limitar(28 + c.talentos[h] * 0.67 + propio(c.huella, actividad) * 8, 20, 100));
+export const potencialEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round(limitar(28 + facilidadPara(c, h) * 0.67 + propio(c.huella, actividad) * 8 + veterania(c, actividad), 20, 100));
 /** Lo deprisa que aprende: 1 es lo corriente. */
-export const velocidadEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round((0.55 + c.talentos[h] * 0.009 + propio(c.huella, `v:${actividad}`) * 0.12) * 100) / 100;
+export const velocidadEn = (c: Suyo, h: Habilidad, actividad: string = h) => Math.round((0.55 + facilidadPara(c, h) * 0.009 + propio(c.huella, `v:${actividad}`) * 0.12) * 100) / 100;
 /** Lo atlética que es una persona, de 0 a 100: algo se trae, y mucho se gana moviéndose. */
-export const atleticoEn = (c: Caracter, fisico = c.atributos.fisico) => Math.round(limitar(c.talentos.deporte * 0.3 + fisico * 0.35 + (c.habilidades.deporte ?? 0) * 0.35, 1, 100));
+export const atleticoEn = (c: Caracter, fisico = c.atributos.fisico) => Math.round(limitar(facilidadPara(c, 'deporte') * 0.3 + fisico * 0.35 + (c.habilidades.deporte ?? 0) * 0.35, 1, 100));
 /** Lo mismo, comparado con la gente de su edad: a un niño no se le pide el cuerpo de un adulto. */
 export const atleticoParaEdad = (c: Caracter, edad: number) => atleticoEn(c, Math.min(100, c.atributos.fisico / forma(edad)));
 /** Hasta dónde podría llegar entrenando. */
-export const atleticoPosible = (c: Caracter) => Math.max(atleticoEn(c), Math.round(limitar(c.talentos.deporte * 0.3 + topeAtributo(c, 'fisico') * 0.35 + potencialEn(c, 'deporte') * 0.35, 1, 100)));
+export const atleticoPosible = (c: Caracter) => Math.max(atleticoEn(c), Math.round(limitar(facilidadPara(c, 'deporte') * 0.3 + topeAtributo(c, 'fisico') * 0.35 + potencialEn(c, 'deporte') * 0.35, 1, 100)));
 export const describirAtletico = (n: number) => (n >= 75 ? 'Mucho' : n >= 55 ? 'Bastante' : n >= 35 ? 'Lo normal' : n >= 22 ? 'Poco' : 'Muy poco');
 /** Experiencia acumulada en algo, de 0 a 100. */
 export const experienciaEn = (c: Pick<Caracter, 'experiencia'>, actividad: string) => Math.round(100 * (1 - Math.exp(-(c.experiencia[actividad] ?? 0) / 14)));
 
-export const rarezaDe = (talento: number): Rareza | null => RAREZAS.find((x) => talento >= x.desde)?.id ?? null;
-/** Un talento grande se nota enseguida. */
-export const practicasPara = (c: Suyo, h: Habilidad) => RAREZAS.find((x) => c.talentos[h] >= x.desde)?.practicas ?? 3;
-export const descubierto = (c: Caracter, h: Habilidad) => c.descubiertos.includes(h);
-export function describirTalento(valor: number): string {
-  return RAREZAS.find((x) => valor >= x.desde)?.nombre ?? (valor >= 58 ? 'Se te da bien' : valor >= 40 ? 'Se te da normal' : 'Te cuesta');
-}
+export const describirFacilidad = (c: Suyo, h: Habilidad) => { const n = facilidadPara(c, h); return tieneTalento(c, h) ? 'Tienes talento para esto' : n >= 58 ? 'Se te da bien' : n >= 40 ? 'Se te da normal' : 'Te cuesta'; };
 /** Lo que alguien puede dar de sí en algo hoy: sobre todo lo que sabe, y algo de lo que lleva dentro. */
-export const soltura = (c: Caracter, h: Habilidad) => (c.habilidades[h] ?? 0) * 0.65 + c.talentos[h] * 0.35;
+export const soltura = (c: Caracter, h: Habilidad) => (h === 'negocios' ? olfato(c) : (c.habilidades[h] ?? 0) * 0.65 + facilidadPara(c, h) * 0.35);
+/** Para llevar un negocio cuentan la cabeza, el trato, la constancia y, sobre todo, lo que ya se ha aprendido llevándolos. */
+export const olfato = (c: Caracter) => (c.habilidades.negocios ?? 0) * 0.58 + (c.atributos.inteligencia + c.atributos.carisma + c.atributos.disciplina) * 0.14;
 
 /** Cómo te encuentras para aprender: el estrés y la mala salud restan. */
 function estado(mundo: Mundo): number {
@@ -139,23 +136,17 @@ export function practicarAlgo({ mundo, azar }: Contexto, actividad: string, h: H
 /** Lo que se deja de practicar se oxida, menos cuanta más experiencia se tiene. */
 export const oxidar = (c: Caracter, actividad: string, nivel: number) => redondear(Math.max(20, nivel - 0.9 * (1 - experienciaEn(c, actividad) / 140)));
 
-/** Apunta una pista sobre un talento y, si ya está claro, lo revela. */
-function pista(ctx: Contexto, h: Habilidad, cuanto: number) {
-  const { mundo } = ctx, c = caracterDe(mundo, mundo.protagonistaId);
-  c.practicas[h] = redondear((c.practicas[h] ?? 0) + cuanto);
-  if (descubierto(c, h) || c.practicas[h]! < practicasPara(c, h) - 0.05) return;
-  c.descubiertos.push(h);
-  const valor = c.talentos[h], rareza = rarezaDe(valor), que = habilidadEnFrase(h);
-  ctx.emitir('diario.anotar', {
-    texto: rareza === 'excepcional' ? `Ha bastado con probar. Tienes un talento excepcional para esto: ${que}. Hay muy poca gente así.`
-      : rareza === 'notable' ? `Has descubierto algo de ti: tienes un gran talento para ${que}.`
-      : rareza ? `Lo que a otros les cuesta, a ti te sale solo. Tienes talento para ${que}.`
-      : `Ya sabes cómo se te da: ${que}. ${describirTalento(valor)}.`,
-    importante: !!rareza, menor: !rareza, tipo: 'vida',
-  });
-  if (rareza) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 5 });
-  ctx.emitir('talento.descubierto', { habilidad: h, valor });
-}
+/** Cómo se cuenta que alguien ha nacido con algo. */
+const ALGO_ESPECIAL: Record<Talento, string> = {
+  actuacion: 'En la función del colegio has hecho llorar a media sala. Tienes talento para actuar.',
+  musica: 'Has repetido en el piano de tu clase una canción que solo habías oído una vez. Tienes talento para la música.',
+  deporte: 'Corres más que los de dos cursos por encima, y sin cansarte. Tienes talento para el deporte.',
+  crimen: 'Han desaparecido once cromos y nadie ha sospechado de ti. Tienes talento para que no te pillen.',
+  arte: 'Has dibujado a tu profesora y todos la han reconocido. Tienes talento para el arte.',
+  escritura: 'Tu redacción de cuatro líneas se ha leído en voz alta en tres clases. Tienes talento para escribir.',
+  estudios: 'Has terminado el libro de este curso y has pedido el siguiente. Tienes talento para estudiar.',
+  cocina: 'Le has dicho a tu familia qué le faltaba al guiso, y era eso. Tienes talento para la cocina.',
+};
 
 // ---------- Atributos ----------
 
@@ -166,7 +157,7 @@ export const topeAtributo = (c: Pick<Caracter, 'potencial'>, a: Atributo) => Mat
 /** Lo que sube de verdad: hasta lo tuyo, sin freno; por encima, cada vez cuesta más. */
 function crecer(c: Caracter, a: Atributo, n: number): number {
   const ahora = c.atributos[a], tope = topeAtributo(c, a), pasa = tope - c.potencial[a];
-  return Math.max(ahora, Math.min(tope, ahora + n * RITMO[a] * (ahora <= c.potencial[a] ? 1 : pasa > 0 ? limitar((1.3 * (tope - ahora)) / pasa, 0, 1) : 0)));
+  return Math.max(ahora, Math.min(tope, ahora + n * RITMO[a] * (ahora <= c.potencial[a] || a === 'inteligencia' ? 1 : pasa > 0 ? limitar((1.3 * (tope - ahora)) / pasa, 0, 1) : 0)));
 }
 function cambiarAtributos({ mundo }: Contexto, id: string, c: Caracter, edad: number) {
   const a = c.atributos, pot = c.potencial, yo = id === mundo.protagonistaId;
@@ -180,7 +171,8 @@ function cambiarAtributos({ mundo }: Contexto, id: string, c: Caracter, edad: nu
   // La constancia se asienta con la edad; la imaginación, sin usarla, se apaga un poco.
   if (edad > 25 && edad < 60 && a.disciplina < pot.disciplina + 8 && (!yo || usado('disciplina'))) a.disciplina = redondear(limitar(a.disciplina + 0.12));
   if (edad > 40 && a.creatividad > 25) a.creatividad = redondear(a.creatividad - 0.15);
-  if (yo && edad > 12) a.social = redondear(limitar(a.social + (mundo.datos.vinculos.compania < 0 ? -0.5 : 0.1), 5, Math.max(a.social, Math.min(100, pot.social + 15))));
+  // Tratar con gente da soltura, y estar solo la quita.
+  if (yo && edad > 12) a.carisma = redondear(limitar(a.carisma + (mundo.datos.vinculos.compania < 0 ? -0.3 : 0.05), 5, Math.max(a.carisma, Math.min(100, pot.carisma + 10))));
 }
 
 /** Huella al azar para una persona nueva. */
@@ -201,18 +193,16 @@ export const caracter: Sistema = {
     const potencial = {} as Caracter['potencial'];
     for (const a of ATRIBUTOS) {
       const herencia = padres.length ? padres.reduce((n, c) => n + c.potencial[a], 0) / padres.length : 52;
-      potencial[a] = Math.round(limitar(opciones.atributos?.[a] ?? 52 + (herencia - 52) * 0.5 + azar.normal(15), 5, 98));
+      potencial[a] = Math.round(limitar(opciones.atributos?.[a] ?? 52 + (herencia - 52) * 0.5 + azar.normal(15) + (a === 'humor' ? graciaPorRasgos(rasgos) * 0.7 : 0), 5, 98));
       atributos[a] = redondear(potencial[a] * (a === 'fisico' ? forma(edad) : Math.min(1, 0.5 + edad / 44)));
     }
-    const talentos = {} as Caracter['talentos'];
-    for (const h of HABILIDADES) {
-      const herencia = padres.length ? padres.reduce((n, c) => n + c.talentos[h], 0) / padres.length : 50;
-      talentos[h] = Math.round(limitar(opciones.talentos?.[h] ?? 50 + (herencia - 50) * 0.45 + azar.normal(17), 2, 99));
-    }
+    const deCasa = padres.flatMap((c) => c.talento ?? []), sale = azar.ocurre(deCasa.length ? NACER_CON.deFamilia : NACER_CON.talento);
+    const suerte = sale ? (deCasa.length && azar.ocurre(NACER_CON.mismo) ? azar.elegir(deCasa) : azar.elegir(TALENTOS_IDS)) : null;
+    const talento = opciones.talento === undefined ? suerte : opciones.talento;
     const opuesta = p.sexo === 'hombre' ? 'mujeres' : 'hombres';
     const misma = p.sexo === 'hombre' ? 'hombres' : 'mujeres';
     mundo.datos.caracter[p.id] = {
-      atributos, potencial, rasgos, talentos, habilidades: {}, practicas: {}, descubiertos: [], experiencia: {}, racha: {}, huella: nuevaHuella(azar),
+      atributos, potencial, rasgos, talento, habilidades: {}, experiencia: {}, racha: {}, huella: nuevaHuella(azar),
       atraccion: azar.elegirPorPeso([
         { peso: 92, a: opuesta }, { peso: 4, a: misma }, { peso: 4, a: 'ambos' },
       ] as { peso: number; a: Caracter['atraccion'] }[]).a,
@@ -229,6 +219,7 @@ export const caracter: Sistema = {
       const edad = edadDe(mundo, p);
       cambiarAtributos(ctx, p.id, c, edad);
       if (p.id !== mundo.protagonistaId) continue;
+      if (edad === NACER_CON.seNota && c.talento) ctx.emitir('diario.anotar', { texto: ALGO_ESPECIAL[c.talento], importante: true, tipo: 'vida' });
       if (edad >= 6) ctx.emitir('persona.aprende', { personaId: p.id, atributos: DE_EJERCICIO[mundo.datos.habitos.grado.ejercicio]! });
       for (const h of HABILIDADES) if ((c.habilidades[h] ?? 0) > 20 && (c.racha[h]?.[0] ?? 0) < mundo.anio - 1) c.habilidades[h] = oxidar(c, h, c.habilidades[h]!);
     }
@@ -240,7 +231,7 @@ export const caracter: Sistema = {
       if (Object.keys(atributos).length) ctx.emitir('persona.aprende', { personaId: ctx.mundo.protagonistaId, atributos });
     },
 
-    'persona.aprende'(ctx, { personaId, atributos, habilidad, pista: indicio }) {
+    'persona.aprende'(ctx, { personaId, atributos, habilidad }) {
       const { mundo } = ctx, c = caracterDe(mundo, personaId);
       for (const a of ATRIBUTOS) {
         const n = atributos?.[a];
@@ -253,7 +244,6 @@ export const caracter: Sistema = {
       c.habilidades[h] = redondear(Math.max(nivel, Math.min(techo, nivel + puntos * velocidadEn(c, h) * Math.max(0, 1.2 - nivel / techo))));
       c.experiencia[h] = Math.round(((c.experiencia[h] ?? 0) + puntos * 0.2) * 100) / 100;
       c.racha[h] = [mundo.anio, c.racha[h]?.[1] ?? 1];
-      if (indicio && personaId === mundo.protagonistaId) pista(ctx, h, indicio);
     },
 
     'habilidad.practicar'(ctx, { habilidad: h, parte = 1 }) {
@@ -261,7 +251,6 @@ export const caracter: Sistema = {
       c.habilidades[h] = practicarAlgo(ctx, h, h, c.habilidades[h] ?? 0, parte);
       ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { [ATRIBUTO_DE[h]]: 0.5 * parte } });
       ctx.emitir('habilidad.mejora', { habilidad: h, nivel: c.habilidades[h]! });
-      if (parte === 1) pista(ctx, h, 1);
     },
   },
 };

@@ -22,7 +22,7 @@ const elegir = (m: Mundo, quiere: Record<string, string> = {}): Mundo => {
 };
 /** Una estrella de 20 años con el nivel puesto a mano. */
 function estrella(semilla: number, deporte: DeporteId, valor = 95): Mundo {
-  let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talentos: { deporte: 97 }, atributos: { fisico: 90 } });
+  let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talento: 'deporte', atributos: { fisico: 90 } });
   for (let i = 0; i < 20; i++) { m = elegir(juego.envejecer(m)); if (m.personas[m.protagonistaId]!.fallecimiento) return estrella(semilla + 1000, deporte, valor); }
   for (let k = 0; k < 9 && m.datos.atleta.deporte !== deporte; k++) { const c = structuredClone(m); c.datos.atleta.negado = {}; c.azar += k * 7919; m = juego.elegirDeporte(c, deporte, 2); }
   m = structuredClone(m);

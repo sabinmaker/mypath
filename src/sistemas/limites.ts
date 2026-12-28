@@ -66,8 +66,8 @@ function aprender(ctx: Contexto) {
     return ctx.emitir('diario.anotar', { texto: 'Casi todo el año sin conexión. Has repasado lo que tenías guardado hasta sabértelo de memoria.' });
   }
   ctx.emitir('persona.efecto', { personaId, felicidad: 3 });
-  if (que === 'oficio') return ctx.emitir('persona.aprende', { personaId, atributos: { disciplina: 0.6, creatividad: 0.6 }, habilidad: ['manualidades', 5], pista: 0.34 });
-  ctx.emitir('persona.aprende', { personaId, atributos: { inteligencia: 0.9, disciplina: 0.7 }, habilidad: ['intelecto', 1.6 * f.cunde], pista: 0.34 });
+  if (que === 'oficio') return ctx.emitir('persona.aprende', { personaId, atributos: { disciplina: 0.6, creatividad: 0.6 }, habilidad: ['manualidades', 5]});
+  ctx.emitir('persona.aprende', { personaId, atributos: { inteligencia: 0.9, disciplina: 0.7 }, habilidad: ['intelecto', 1.6 * f.cunde]});
   d.cursos = Math.round((d.cursos + f.cunde) * 100) / 100;
   if (cursosQueFaltan(mundo)) return;
   d.aparte = null;

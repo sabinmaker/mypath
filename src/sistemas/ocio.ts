@@ -188,11 +188,11 @@ function conocer(ctx: Contexto, probabilidad: number, texto: string) {
 
 /** Lo que se aprende depende del talento, de la constancia y de cómo te encuentres. */
 function mejorar(ctx: Contexto, a: FichaAficion, repetido: number): number {
-  const { mundo } = ctx, { niveles } = mundo.datos.ocio, primera = repetido === 1;
+  const { mundo } = ctx, { niveles } = mundo.datos.ocio;
   const antes = niveles[a.id] ?? 0, como = esDeporteTuyo(mundo, a.id), nuevo = practicarAlgo(ctx, a.id, a.don, antes, repetido * (como === 'no' ? 1 : 0.5));
   // Lo que ya se tenía no se pierde, pero jugando no se pasa del tope.
   niveles[a.id] = como === 'no' ? nuevo : Math.max(antes, Math.min(nuevo, TOPE_JUGANDO));
-  ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { [ATRIBUTO_DE[a.don]]: 0.4 * repetido }, habilidad: [a.don, 1.6 * repetido], ...(primera && { pista: 1 }) });
+  ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { [ATRIBUTO_DE[a.don]]: 0.4 * repetido }, habilidad: [a.don, 1.6 * repetido] });
   return nivelAficion(mundo, a.id);
 }
 /** Lo que haces con el cuerpo te pone en forma; lo demás, según de qué trate. */
@@ -228,7 +228,7 @@ export const ocio: Sistema = {
       const primera = repetido === 1;
       if (primera) d.anios[id] = (d.anios[id] ?? 0) + 1;
       ctx.emitir('persona.efecto', { personaId: yo, felicidad: redondear(a.animo * ilusion * (caracterDe(mundo, yo).rasgos.some((r) => RASGOS[r]!.gusta?.includes(a.grupo)) ? 1.3 : 1)), salud: redondear(a.salud * repetido) });
-      ctx.emitir('persona.aprende', { personaId: yo, atributos: Object.fromEntries(Object.entries({ ...(MEJORA[id] ?? DE_PASO[a.grupo]), ...(a.gente >= 0.2 && { social: 0.5 }) }).map(([k, n]) => [k, n * repetido])) });
+      ctx.emitir('persona.aprende', { personaId: yo, atributos: Object.fromEntries(Object.entries({ ...(MEJORA[id] ?? DE_PASO[a.grupo]), ...(a.gente >= 0.2 && { carisma: 0.5 }) }).map(([k, n]) => [k, n * repetido])) });
       if (primera) conocer(ctx, a.gente, `Te has puesto a ${a.hacer} y ahí has conocido a {persona}.`);
       if (a.grupo === 'Cuerpo' && ctx.azar.ocurre((id === 'yoga' || id === 'natacion' ? 0.008 : 0.028) * (edadDe(mundo, persona(mundo, yo)) >= 45 ? 1.5 : 1))) ctx.emitir('salud.accidente', { lugar: 'deporte' });
       const despues = () => ctx.emitir('actividad.hecha', { clave: `aficion:${id}`, momentos: [MOMENTO_AFICION[a.grupo]] });
@@ -283,7 +283,7 @@ export const ocio: Sistema = {
       if (mal?.dinero && edadDe(mundo, protagonista(mundo)) >= 18) ctx.emitir('dinero.mueve', { concepto: 'Imprevistos', importe: -aqui(mundo, mal.dinero) });
       if (id === 'voluntariado') ctx.emitir('reputacion.cambia', { puntos: 2.5 * repetido });
       if (p.organiza && bien && van.length >= 5) ctx.emitir('reputacion.cambia', { puntos: 0.8 * repetido });
-      if (repetido === 1) ctx.emitir('persona.aprende', { personaId: yo, atributos: { ...p.aprende, ...(van.length && { social: 0.3 }) } });
+      if (repetido === 1) ctx.emitir('persona.aprende', { personaId: yo, atributos: { ...p.aprende, ...(van.length && { carisma: 0.3 }) } });
       for (const x of van) {
         ctx.emitir('vinculo.cambia', { personaId: x, cercania: bien ? redondear((solo1 ? 7 : 4.5) * repetido * (invita || p.organiza ? 1.25 : 1) * (redondo ? 1.4 : 1)) : solo1 ? -2 : 0 });
         ctx.emitir('persona.efecto', { personaId: x, felicidad: bien ? 2 : -1 });

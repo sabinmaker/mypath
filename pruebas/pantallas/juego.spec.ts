@@ -115,7 +115,7 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await expect(page.getByRole('button', { name: 'Sociable' })).toBeDisabled();
   await page.getByRole('button', { name: 'Curiosa' }).click();
   await foto('37-crear-caracter');
-  await parteDe(page, 'Talentos');
+  await parteDe(page, 'Talento');
   await page.getByRole('button', { name: /^Música/ }).click();
   await parteDe(page, 'Aspecto');
   await page.getByRole('button', { name: 'Elegirlo' }).click();
@@ -735,7 +735,7 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await parteDe(page, 'Carácter');
   await page.getByLabel(/^Carisma/).fill('90');
   await sinDesbordes(page);
-  await parteDe(page, 'Talentos');
+  await parteDe(page, 'Talento');
   await foto('39-crear-talentos');
   await parteDe(page, 'Aspecto');
   await page.getByRole('group', { name: 'Estilo de vestir' }).getByRole('button', { name: 'Clásico' }).click();
@@ -756,8 +756,8 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await page.getByRole('button', { name: 'Cambiar de imagen' }).click();
   await expect(page.getByRole('button', { name: 'Cambiar de imagen' })).toBeDisabled();
   await desplegar(page, 'Carácter');
-  for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Habilidades sociales']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Por descubrir' })).toBeVisible();
+  for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Humor']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu talento' })).toBeVisible();
   await foto('41-capacidades');
   await sinDesbordes(page);
   await desplegar(page, 'Diario');

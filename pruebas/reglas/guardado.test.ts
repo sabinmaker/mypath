@@ -137,10 +137,10 @@ describe('versiones', () => {
     for (const [id, c] of Object.entries(m.datos.caracter)) {
       const era = antes.datos.caracter[id];
       expect(c.rasgos).toEqual(era.rasgos);
-      expect(c.atributos).toMatchObject(era.atributos);
-      expect(c.talentos).toMatchObject(era.talentos);
+      expect(c.atributos.inteligencia).toBe(era.atributos.inteligencia);
+      expect(c).not.toHaveProperty('talentos'); expect(c.talento).not.toBeUndefined();
       for (const a of ATRIBUTOS) { expect(c.atributos[a]).toBeGreaterThan(0); expect(c.potencial[a]).toBeGreaterThan(0); }
-      for (const h of HABILIDADES) { expect(c.talentos[h]).toBeGreaterThan(0); expect(c.habilidades[h] ?? 0).toBeGreaterThanOrEqual(era.habilidades[h] ?? 0); }
+      for (const h of HABILIDADES) { expect(c.habilidades[h] ?? 0).toBeGreaterThanOrEqual(era.habilidades[h] ?? 0); }
       const p = m.personas[id]!, x = m.datos.aspecto[id]!;
       if (!p.fallecimiento) expect(m.datos.estres[id]).toBeGreaterThan(0);
       expect(ESTILOS[x.estilo]).toBeDefined();

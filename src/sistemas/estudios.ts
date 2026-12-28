@@ -10,7 +10,7 @@ import { DE_ESTUDIAR } from '../datos/crecimiento';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { porLey } from './legislacion';
-import { caracterDe } from './caracter';
+import { caracterDe, facilidadPara } from './caracter';
 import { costeEnergia, hacer, motivoNoHacer, type Requisitos } from './energia';
 import { colocar, cumpleRequisitos, nombrePuesto, rentaFamiliar } from './ocupaciones';
 import { aqui, ciudadDe, escuelaDe, leyesDe, paisDe, renta, tieneUniversidad } from './lugar';
@@ -117,8 +117,8 @@ export function describirCurso(mundo: Mundo, c: Curso): string {
 export function opcionesOposicion(mundo: Mundo): number {
   const { curso: c, esfuerzo } = mundo.datos.estudios;
   if (c?.etapa !== 'oposicion') return 0;
-  const { atributos, talentos } = caracterDe(mundo, mundo.protagonistaId);
-  const nivel = atributos.inteligencia * 0.45 + atributos.disciplina * 0.55 + { poco: -14, normal: 0, mucho: 10 }[esfuerzo] + Math.min(4, c.anio) * 7 + (talentos.intelecto - 50) * 0.12 - Math.max(0, (mundo.datos.estres[mundo.protagonistaId] ?? 0) - 60) * 0.2
+  const yo = caracterDe(mundo, mundo.protagonistaId), { atributos } = yo;
+  const nivel = atributos.inteligencia * 0.45 + atributos.disciplina * 0.55 + { poco: -14, normal: 0, mucho: 10 }[esfuerzo] + Math.min(4, c.anio) * 7 + (facilidadPara(yo, 'intelecto') - 50) * 0.12 - Math.max(0, (mundo.datos.estres[mundo.protagonistaId] ?? 0) - 60) * 0.2
     - (mundo.datos.trabajo.empleo?.jornada === 'completa' ? (c?.etapa === 'oposicion' ? 12 : 18) : mundo.datos.trabajo.empleo?.jornada === 'parcial' ? 3 : 0);
   return limitar(0.3 + (nivel - oficioPorId(c.id!).oposicion! - 8) / 75, 0.01, 0.75);
 }
@@ -623,7 +623,7 @@ function escolarizar(ctx: Contexto, tipo: TipoCentro, notas: number[] = [], repe
 }
 
 /** Lo que cuesta sentirse de allí: a quien es abierto, menos. */
-const adaptarse = (mundo: Mundo, anios: number) => Math.max(1, anios - (caracterDe(mundo, mundo.protagonistaId).atributos.social >= 65 ? 1 : 0));
+const adaptarse = (mundo: Mundo, anios: number) => Math.max(1, anios - (caracterDe(mundo, mundo.protagonistaId).atributos.carisma >= 65 ? 1 : 0));
 
 const CENTROS: TipoCentro[] = ['publico', 'concertado', 'privado'];
 /** Un cambio de centro sin mudarse. Donde se paga, decide lo que gana la familia o tus notas. */
@@ -672,7 +672,7 @@ export const estudios: Sistema = {
     if (datos.curso?.recupera !== undefined) recuperar(ctx, 'fondo');
     if (datos.curso) {
       // Cada curso enseña un poco, y con los años se ve si se te da bien.
-      if (datos.curso.etapa !== 'infantil') ctx.emitir('persona.aprende', { personaId: yo.id, atributos: DE_ESTUDIAR[datos.esfuerzo], habilidad: ['intelecto', { poco: 1, normal: 1.6, mucho: 2.4 }[datos.esfuerzo]], pista: 0.34 });
+      if (datos.curso.etapa !== 'infantil') ctx.emitir('persona.aprende', { personaId: yo.id, atributos: DE_ESTUDIAR[datos.esfuerzo], habilidad: ['intelecto', { poco: 1, normal: 1.6, mucho: 2.4 }[datos.esfuerzo]]});
       evaluar(ctx, datos.curso);
       datos.refuerzo = 0;
       const c = datos.curso as Curso | null;

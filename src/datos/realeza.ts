@@ -30,12 +30,12 @@ export const REALEZA = {
 
 export interface FichaActo {
   nombre: string; detalle: string; lugar: NombreLugar; dibujo: string; energia: number; edad?: number; coste?: number;
-  prueba: ['carisma' | 'inteligencia' | 'social' | 'disciplina' | 'fisico', dificultad: number];
+  prueba: ['carisma' | 'inteligencia' | 'disciplina' | 'fisico', dificultad: number];
   bien: [popular: number, felicidad: number, textos: string[]];
   mal: [popular: number, felicidad: number, textos: string[]];
 }
 export const ACTOS_DE_SIEMPRE: Record<string, FichaActo> = {
-  hospital: { nombre: 'Visitar un hospital', detalle: 'Casi siempre sienta bien', lugar: 'hospital', dibujo: 'hospital', energia: 10, prueba: ['social', 30],
+  hospital: { nombre: 'Visitar un hospital', detalle: 'Casi siempre sienta bien', lugar: 'hospital', dibujo: 'hospital', energia: 10, prueba: ['carisma', 30],
     bien: [5, 2, ['Has visitado un hospital y te has quedado dos horas más de lo previsto. Nadie lo ha filtrado, y se ha sabido igual.', 'Una niña del hospital te ha preguntado dónde estaba tu corona. Le has dicho que en la lavadora.']],
     mal: [-3, -1, ['En la foto del hospital sales mirando el reloj. Lo mirabas un segundo.']] },
   discurso: { nombre: 'Dar un discurso', detalle: 'Depende de tu carisma', lugar: 'atril', dibujo: 'atril', energia: 12, edad: 16, prueba: ['carisma', 50],
@@ -82,7 +82,7 @@ export const LANCES_REALES: Lance[] = [
     op('No decir nada', ['El silencio ha durado una semana y la lámpara, un mes.', { popular: -8, felicidad: -3 }]),
   ] },
   { id: 'libro', con: 'adulto', texto: 'Alguien que trabajó en palacio va a publicar un libro con lo que vio.', opciones: [
-    op('Dejar que lo publique', ['Lo peor que cuenta es que roncas. Ha vendido mucho.', { popular: 3, felicidad: -1 }], { prueba: ['social', 45], mal: ['El capítulo siete es sobre ti. El ocho también.', { popular: -10, felicidad: -7 }] }),
+    op('Dejar que lo publique', ['Lo peor que cuenta es que roncas. Ha vendido mucho.', { popular: 3, felicidad: -1 }], { prueba: ['carisma', 45], mal: ['El capítulo siete es sobre ti. El ocho también.', { popular: -10, felicidad: -7 }] }),
     op('Intentar pararlo', ['No lo has conseguido, y ahora lo quiere leer todo el mundo.', { popular: -9, felicidad: -4 }]),
     op('Escribir tú el prólogo', ['Has escrito dos páginas con mucha gracia. Nadie ha pasado de ahí.', { popular: 8, felicidad: 4 }], { prueba: ['inteligencia', 55], mal: ['El prólogo confirmaba lo que nadie se había creído.', { popular: -8, felicidad: -4 }] }),
   ] },

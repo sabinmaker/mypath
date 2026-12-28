@@ -146,7 +146,7 @@ export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: s
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: dec([0, -2, 2, 5, 7.5, 10.5][nota]! * (primera || nota < 2 ? 1 : 0.7) * (nota < 2 ? 1 : Math.max(0.6, ilusion))), salud: percance?.salud ?? (cama.calidad > 0.8 ? 0.6 : undefined) });
   if (percance?.lesion) ctx.emitir('salud.accidente', { lugar: 'viaje' });
   if (percance?.dinero && !padres.length) ctx.emitir('dinero.mueve', { concepto: 'Imprevistos de viaje', importe: -aqui(mundo, percance.dinero) });
-  if (hallazgo?.aprende) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: [hallazgo.aprende, 1.2], pista: 1 });
+  if (hallazgo?.aprende) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: [hallazgo.aprende, 1.2]});
   if (primera) ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { inteligencia: 0.4, carisma: 0.4, creatividad: 0.4 } });
   if (fuera && !mar && dominio(mundo, pais.idioma) < 90) ctx.emitir('idioma.aprende', { idioma: pais.idioma, puntos: dias > 8 ? 2 : 1 });
   for (const x of grupo) {

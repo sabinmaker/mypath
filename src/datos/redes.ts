@@ -38,13 +38,13 @@ export const TEMAS: Record<Tema, FichaTema> = {
 };
 
 /** Lo que más cuenta en cada tema, además de saber de ello. Suma siempre 1. */
-export type Cualidad = 'humor' | 'apariencia' | 'carisma' | 'inteligencia' | 'fisico' | 'creatividad' | 'social' | 'disciplina';
-export const NOMBRE_CUALIDAD: Record<Cualidad, string> = { humor: 'el humor', apariencia: 'la apariencia', carisma: 'el carisma', inteligencia: 'la inteligencia', fisico: 'el físico', creatividad: 'la creatividad', social: 'el don de gentes', disciplina: 'la disciplina' };
+export type Cualidad = 'humor' | 'apariencia' | 'carisma' | 'inteligencia' | 'fisico' | 'creatividad' | 'disciplina';
+export const NOMBRE_CUALIDAD: Record<Cualidad, string> = { humor: 'el humor', apariencia: 'la apariencia', carisma: 'el carisma', inteligencia: 'la inteligencia', fisico: 'el físico', creatividad: 'la creatividad', disciplina: 'la disciplina' };
 export const CUENTA_EN: Record<Tema, [Cualidad, number][]> = {
-  videojuegos: [['humor', 0.4], ['carisma', 0.35], ['disciplina', 0.25]], tecnologia: [['inteligencia', 0.6], ['carisma', 0.4]], viajes: [['apariencia', 0.35], ['carisma', 0.35], ['social', 0.3]],
+  videojuegos: [['humor', 0.4], ['carisma', 0.35], ['disciplina', 0.25]], tecnologia: [['inteligencia', 0.6], ['carisma', 0.4]], viajes: [['apariencia', 0.35], ['carisma', 0.65]],
   deportes: [['fisico', 0.6], ['disciplina', 0.25], ['apariencia', 0.15]], musica: [['creatividad', 0.55], ['carisma', 0.45]], entretenimiento: [['carisma', 0.45], ['humor', 0.35], ['creatividad', 0.2]],
   humor: [['humor', 0.8], ['carisma', 0.2]], educacion: [['inteligencia', 0.65], ['carisma', 0.35]], cocina: [['creatividad', 0.5], ['disciplina', 0.25], ['carisma', 0.25]], reacciones: [['humor', 0.5], ['carisma', 0.5]],
-  vida: [['apariencia', 0.4], ['carisma', 0.35], ['social', 0.25]], arte: [['creatividad', 0.75], ['disciplina', 0.25]], opinion: [['inteligencia', 0.5], ['carisma', 0.3], ['humor', 0.2]],
+  vida: [['apariencia', 0.4], ['carisma', 0.6]], arte: [['creatividad', 0.75], ['disciplina', 0.25]], opinion: [['inteligencia', 0.5], ['carisma', 0.3], ['humor', 0.2]],
 };
 
 export type FormatoId = 'video' | 'directo' | 'foto' | 'story' | 'reel' | 'corto' | 'mensaje' | 'texto' | 'imagen';
@@ -155,6 +155,11 @@ export const formatoDe = (red: Red, id: FormatoId): FichaFormato => {
 };
 
 /** Publicaciones al año en cada red según lo que te dediques a esto. */
+/** Lo que se lleva cada año, de más a menos: cuánto ayuda publicar sobre ello. */
+export const EMPUJE_MODA = [1.55, 1.3, 1.15];
+export const VER_MODA = { energia: 3 };
+/** Abrir una red nueva trae a unos pocos de los que ya te siguen en otra; el resto se va enterando año a año. */
+export const ESTRENO = { deOtra: 0.03, porFama: 0.02, cadaAnio: 0.12, hasta: 0.4 };
 export const RITMO_REDES = { aficion: 8, ratos: 11, completa: 18 };
 
 /** Fotografías de perfil: tu cara o un dibujo, sobre un color. */

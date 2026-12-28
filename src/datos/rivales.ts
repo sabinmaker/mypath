@@ -18,7 +18,7 @@ export const LANCES_TRABAJO: Lance[] = [
   { id: 'queja', texto: 'Te han llamado de Personal. Alguien ha puesto una queja sobre ti, y solo hay una persona que escriba «inadmisible» tres veces.', opciones: [
     op('Defenderte con hechos', ['Tenías correos, fechas y testigos. La queja ha acabado en la papelera.', { felicidad: 3, respeto: 3, puntos: 6 }], { prueba: ['inteligencia', 45], mal: ['Has perdido los nervios a mitad de frase. Constará en tu expediente.', { felicidad: -6, respeto: -8, puntos: 8 }] }),
     op('Poner tú otra queja', ['Ahora hay dos quejas y un mediador que se lleva las manos a la cabeza.', { respeto: -4, puntos: 12 }]),
-    op('Ir a hablarlo en persona', ['Habéis hablado diez minutos en la escalera. No sois amigos, pero la ha retirado.', { felicidad: 2, puntos: -14 }], { prueba: ['social', 55], mal: ['Ha sonreído y ha dicho que no sabe de qué le hablas.', { felicidad: -4, puntos: 5 }] }),
+    op('Ir a hablarlo en persona', ['Habéis hablado diez minutos en la escalera. No sois amigos, pero la ha retirado.', { felicidad: 2, puntos: -14 }], { prueba: ['carisma', 55], mal: ['Ha sonreído y ha dicho que no sabe de qué le hablas.', { felicidad: -4, puntos: 5 }] }),
   ] },
   { id: 'proyecto', texto: 'Os han puesto a {persona} y a ti en el mismo proyecto. Tres meses, un despacho y una sola ventana.', opciones: [
     op('Tragar y sacarlo adelante', ['Ha salido muy bien, y eso os fastidia un poco a los dos.', { felicidad: 2, respeto: 8, puntos: -12 }], { prueba: ['disciplina', 45], mal: ['Habéis pasado más tiempo discutiendo por la calefacción que trabajando.', { felicidad: -5, respeto: -6, puntos: 7 }] }),
@@ -58,7 +58,7 @@ export const LANCES_CALLE: Lance[] = [
   ] },
   { id: 'paz', texto: 'Han pasado años. {persona} te para por la calle y dice, sin mirarte del todo: «¿Tú te acuerdas de por qué empezó esto?».', opciones: [
     op('Decirle que no, y que ya da igual', ['Os habéis reído los dos a la vez. Es la primera vez.', { felicidad: 7, puntos: -45 }]),
-    op('Decirle que sí, y contárselo', ['Lo has contado con detalle. Ha escuchado hasta el final, y eso ya es algo.', { felicidad: 1, puntos: -12 }], { prueba: ['social', 45], mal: ['Cada uno recordaba una historia distinta. Habéis vuelto a empezar.', { felicidad: -5, puntos: 10 }] }),
+    op('Decirle que sí, y contárselo', ['Lo has contado con detalle. Ha escuchado hasta el final, y eso ya es algo.', { felicidad: 1, puntos: -12 }], { prueba: ['carisma', 45], mal: ['Cada uno recordaba una historia distinta. Habéis vuelto a empezar.', { felicidad: -5, puntos: 10 }] }),
     op('Seguir andando', ['No te has girado. Has notado que se quedaba mirando desde la acera.', { felicidad: -2, puntos: 4 }]),
   ] },
 ];

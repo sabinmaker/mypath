@@ -75,8 +75,8 @@ export interface Oficio {
 }
 
 type Extra = Partial<Pick<Oficio, 'habilidad' | 'peso' | 'oposicion' | 'parcial' | 'turno' | 'horas' | 'viaja' | 'gusto' | 'exige' | 'experiencia' | 'hasta' | 'desde' | 'empresas' | 'aparte'>>;
-type Letra = 'i' | 'c' | 'd' | 'r' | 'f' | 's';
-const A: Record<Letra, Atributo> = { i: 'inteligencia', c: 'carisma', d: 'disciplina', r: 'creatividad', f: 'fisico', s: 'social' };
+type Letra = 'i' | 'c' | 'd' | 'r' | 'f' | 's' | 'h';
+const A: Record<Letra, Atributo> = { i: 'inteligencia', c: 'carisma', d: 'disciplina', r: 'creatividad', f: 'fisico', s: 'carisma', h: 'humor' };
 
 /** `requisito`: «nivel» o «nivel:titulo,titulo». `escala`: «Puesto 18000 > Puesto 24000». El género va con [o|a]. */
 function oficio(id: string, sector: Sector, requisito: string, escala: string, atributo: Letra, estres: number, extra: Extra = {}): Oficio {
@@ -223,7 +223,7 @@ export const OFICIOS: Oficio[] = [
   oficio('exotico', 'arte', 'sin', 'Bailar[ín|ina] exótic[o|a] 19500 > Bailar[ín|ina] exótic[o|a] principal 30000 > Estrella de la sala 47000', 'f', 2, { habilidad: 'deporte', desde: 18, hasta: 46, turno: 'noches', gusto: 1, peso: 0.12, empresas: ['Sala', 'Club', 'Cabaret'] }),
   oficio('artista', 'arte', 'sin', 'Artista emergente 17100 > Artista con galería 27000 > Artista reconocid[o|a] 62000', 'r', 1, { habilidad: 'dibujo', exige: 38, turno: 'flexible', gusto: 3, peso: 0.25 }),
   oficio('escritor', 'arte', 'sin', 'Escritor[|a] novel 17100 > Novelista 28000 > Autor[|a] de éxito 85000', 'r', 1, { habilidad: 'escritura', exige: 38, turno: 'flexible', gusto: 3, peso: 0.25 }),
-  oficio('comico', 'arte', 'sin', 'Cómic[o|a] de sala pequeña 17100 > Humorista 29000 > Presentador[|a] de televisión 78000', 'c', 2, { habilidad: 'teatro', exige: 34, turno: 'fines', viaja: true, gusto: 3, peso: 0.2 }),
+  oficio('comico', 'arte', 'sin', 'Cómic[o|a] de sala pequeña 17100 > Humorista 29000 > Presentador[|a] de televisión 78000', 'h', 2, { habilidad: 'teatro', exige: 34, turno: 'fines', viaja: true, gusto: 3, peso: 0.2 }),
   oficio('cineasta', 'arte', 'grado:audiovisual,bellasArtes', 'Ayudante de dirección 20500 > Director[|a] de cortos 27500 > Director[|a] de cine 66000', 'r', 3, { habilidad: 'ingenio', exige: 28, horas: 46, gusto: 3 }),
   oficio('tecnicoSonido', 'arte', 'medio:electricidad,microinformatica,animacion3d', 'Técnic[o|a] de sonido 19500 > Jef[e|a] técnic[o|a] de espectáculos 30000', 'd', 2, { habilidad: 'musica', turno: 'fines', viaja: true, gusto: 1, peso: 1 }),
   oficio('modelo', 'arte', 'sin', 'Modelo de catálogo 17800 > Modelo de pasarela 38000 > Imagen de una marca 90000', 'c', 2, { habilidad: 'social', exige: 30, hasta: 40, viaja: true, peso: 0.15 }),

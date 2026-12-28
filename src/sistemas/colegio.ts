@@ -192,7 +192,7 @@ export const colegio: Sistema = {
       ctx.emitir('diario.anotar', { texto: '{persona} sigue metiéndose contigo. No tienes por qué aguantarlo: en «El patio» puedes pedir ayuda.', personas: [d.acoso.quien], tipo: 'salud' });
     } else if (edad >= ACOSO.edades[0] && edad <= ACOSO.edades[1]) {
       const { atributos } = caracterDe(mundo, yo.id), protege = (d.grupo ? GRUPOS_CLASE[d.grupo.id].protege : 0) * 0.6 + Math.min(0.3, amistades(mundo).filter((id) => clase.has(id) && vinculoCon(mundo, id)!.cercania >= AMIGO).length * 0.15);
-      if (azar.ocurre(conSuerte(mundo, ACOSO.base * (1.5 - atributos.social / 100) * (1 - Math.min(0.9, protege)), -0.015))) {
+      if (azar.ocurre(conSuerte(mundo, ACOSO.base * (1.5 - atributos.carisma / 100) * (1 - Math.min(0.9, protege)), -0.015))) {
         const quien = quienMolesta(ctx);
         if (quien) {
           d.acoso = { quien, desde: mundo.anio };

@@ -301,7 +301,7 @@ export function probabilidadEntrevista(mundo: Mundo, oferta: Oferta): number {
   const presencia = 0.02 + atributos.disciplina / 1000 + atributos.carisma / 900;
   return limitar(
     (oferta.jornada === 'completa' ? 0.25 : 0.4) + mundo.datos.carrera.prestigio / 900 + (contactoEn(mundo, o.sector) ? 0.06 : 0) - Math.max(0, experienciaPedida(paisDe(mundo), o, oferta.puesto) - experienciaEn(mundo, o)) * 0.06 + presencia + (o.titulos ? 0.1 : 0.06) + Math.min(0.22, experiencia * 0.05) + (atributos[o.atributo] - 50) / 260
-    + (o.habilidad ? (soltura(c, o.habilidad) - 16) / 420 : 0) + porRasgos(mundo, yo, 'entrevista') + (aparienciaDe(mundo, yo) - 50) / 900 + (atributos.social - 50) / 900
+    + (o.habilidad ? (soltura(c, o.habilidad) - 16) / 420 : 0) + porRasgos(mundo, yo, 'entrevista') + (aparienciaDe(mundo, yo) - 50) / 900 + (atributos.carisma - 50) / 900
     - (mundo.datos.ocupaciones.paroPais - 12) / (mundo.datos.ocupaciones.paroPais > 20 ? 90 : 60) - (oferta.puesto > 0 ? 0.08 : 0) + porReputacion(mundo) + (o.sector === 'arte' || o.sector === 'comunicacion' ? porFama(mundo) * 1.2 : 0) + valorFormacion(mundo, o) - faltaIdiomaEn(mundo, o) * (o.titulos || RANGO[o.nivel] >= 2 ? 0.32 : 0.16) + efectoMundo(mundo, 'empleo') + empleoEnSector(mundo, o.sector), 0.05, 0.93);
 }
 
@@ -642,9 +642,9 @@ function anioDeTrabajo(ctx: Contexto, e: MiEmpleo) {
   e.rendimiento = Math.round(limitar(e.rendimiento + (rendimientoPrevisto(mundo) - e.rendimiento) * 0.5 - baja * 8 + azar.normal(5)));
   const animo = (e.rendimiento - 50) / 22 + (cercaniaJefe(mundo) - 40) / 25 - o.estres * 0.8 + 0.5 + (satisfaccionDe(mundo) - 54) / 18 + { poco: 1, normal: 0, mucho: -1.8 }[datos.esfuerzo];
   ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: Math.round(animo * 10) / 10, salud: o.estres === 3 && datos.esfuerzo === 'mucho' ? -1 : 0 });
-  ctx.emitir('persona.aprende', { personaId: yo.id, ...(o.habilidad && { habilidad: [o.habilidad, e.ventajas.includes('cursos') ? 3.2 : 2.4] as [typeof o.habilidad, number], pista: 0.5 }), atributos: { [o.atributo]: DE_OFICIO, disciplina: DE_TRABAJAR[datos.esfuerzo] + (o.atributo === 'disciplina' ? DE_OFICIO : 0) } });
-  if (e.puesto > 0) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: ['liderazgo', 1.6 + e.puesto * 0.5], pista: 0.5 });
-  if (o.sector === 'comercio' || o.atributo === 'carisma') ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: [o.sector === 'comercio' ? 'negocios' : 'social', 1.4], pista: 0.34 });
+  ctx.emitir('persona.aprende', { personaId: yo.id, ...(o.habilidad && { habilidad: [o.habilidad, e.ventajas.includes('cursos') ? 3.2 : 2.4] as [typeof o.habilidad, number]}), atributos: { [o.atributo]: DE_OFICIO, disciplina: DE_TRABAJAR[datos.esfuerzo] + (o.atributo === 'disciplina' ? DE_OFICIO : 0) } });
+  if (e.puesto > 0) ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: ['liderazgo', 1.6 + e.puesto * 0.5]});
+  if (o.sector === 'comercio' || o.atributo === 'carisma') ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: [o.sector === 'comercio' ? 'negocios' : 'social', 1.4]});
 
   const crisis = rachaParo(mundo), empresa = e.empresa;
   if (!firme(o)) {

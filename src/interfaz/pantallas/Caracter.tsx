@@ -1,9 +1,9 @@
-import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD, RASGOS, type Habilidad } from '../../datos/caracter';
+import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, NOMBRE_ATRIBUTO, NACER_CON, NOMBRE_HABILIDAD, RASGOS, TALENTOS, type Habilidad } from '../../datos/caracter';
 import { edadDe, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { detalleOrientacion, EDAD_ORIENTACION, nombreOrientacion } from '../../sistemas/armario';
 import { aparienciaDe } from '../../sistemas/apariencia';
-import { atleticoEn, atleticoParaEdad, caracterDe, descubierto, describirAtletico, describirTalento, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
+import { atleticoEn, atleticoParaEdad, caracterDe, describirAtletico, describirFacilidad, experienciaEn, potencialEn, velocidadEn } from '../../sistemas/caracter';
 import { describirReputacion, reputacionDe } from '../../sistemas/reputacion';
 import { describirPopularidad, motivosFama, popularidadDe } from '../../sistemas/popularidad';
 import { Medidor, palabra } from '../Medidor';
@@ -17,9 +17,7 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
   const yo = protagonista(mundo), c = caracterDe(mundo, yo.id), edad = edadDe(mundo, yo);
   const { cambios } = mundo.datos.madurez, apariencia = aparienciaDe(mundo, yo.id);
   const nivelDe = (h: Habilidad) => (h === 'deporte' ? atleticoEn(c) : c.habilidades[h] ?? 0);
-  // Lo atlético se ve siempre: lo que no se sabe es qué deporte se te da bien hasta que lo pruebas.
-  const probadas = HABILIDADES.filter((h) => h === 'deporte' || descubierto(c, h) || (c.habilidades[h] ?? 0) >= 1).sort((a, b) => nivelDe(b) - nivelDe(a));
-  const porProbar = HABILIDADES.filter((h) => !probadas.includes(h));
+  const capacidades = HABILIDADES.toSorted((a, b) => nivelDe(b) - nivelDe(a)), don = c.talento && edad >= NACER_CON.seNota ? TALENTOS[c.talento] : null;
   const dato = (nombre: string, valor: number, texto: string, detalle: string) => <div key={nombre}><Medidor nombre={nombre} valor={valor} texto={texto} /><p>{detalle}</p></div>;
   const atletico = () => {
     const n = atleticoEn(c);
@@ -32,17 +30,18 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
   };
   const capacidad = (h: Habilidad) => {
     if (h === 'deporte') return atletico();
-    const sabe = descubierto(c, h), nivel = Math.round(c.habilidades[h] ?? 0), tope = nivel >= 20 && nivel >= potencialEn(c, h) - 2;
+    const nivel = Math.round(c.habilidades[h] ?? 0), tope = nivel >= 20 && nivel >= potencialEn(c, h) - 2;
     return (
       <div key={h}>
-        <Medidor nombre={NOMBRE_HABILIDAD[h]} valor={nivel} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', 'Principiante'])} />
-        {sabe ? (
+        <Medidor nombre={NOMBRE_HABILIDAD[h]} valor={nivel} texto={palabra(nivel, ['Maestría', 'Gran nivel', 'Con soltura', nivel ? 'Principiante' : 'Sin empezar'])} />
+        <p>{DETALLE_HABILIDAD[h]}.</p>
+        {nivel > 0 && (
           <dl className="capacidad">
-            <div><dt>Talento</dt><dd>{describirTalento(c.talentos[h])}</dd></div>
+            <div><dt>Facilidad</dt><dd>{describirFacilidad(c, h)}</dd></div>
             <div><dt>Aprendes</dt><dd>{tope ? 'Llevas tiempo sin mejorar' : ritmo(velocidadEn(c, h))}</dd></div>
             <div><dt>Experiencia</dt><dd>{experienciaEn(c, h)} de 100</dd></div>
           </dl>
-        ) : <p>Todavía no sabes cómo se te da. Practícalo más.</p>}
+        )}
       </div>
     );
   };
@@ -78,21 +77,18 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
         <div className="habilidades">
           {ATRIBUTOS.map((a) => {
             const valor = Math.round(c.atributos[a]), texto = palabra(valor, ['Muy alta', 'Alta', 'Media', 'Baja']);
-            return dato(NOMBRE_ATRIBUTO[a], valor, a === 'carisma' ? masculino(texto) : a === 'social' ? `${texto}s` : texto, DETALLE_ATRIBUTO[a]);
+            return dato(NOMBRE_ATRIBUTO[a], valor, a === 'carisma' || a === 'humor' ? masculino(texto) : texto, DETALLE_ATRIBUTO[a]);
           })}
         </div>
       </section>
       <section>
+        <h2>Tu talento</h2>
+        <p>{edad < NACER_CON.seNota ? 'Todavía es pronto para saber si has nacido con algún talento.' : don ? <><b>{don.nombre}.</b> {don.detalle}.</> : 'No has nacido con ninguno, como casi todo el mundo. Lo que consigas será a base de practicar.'}</p>
+      </section>
+      <section>
         <h2>Tus capacidades</h2>
-        {probadas.length > 0 && <div className="habilidades">{probadas.map(capacidad)}</div>}
-        {porProbar.length > 0 && !yo.fallecimiento && (
-          <>
-            <h3 className="por-descubrir">Por descubrir</h3>
-            <p className="tranquilo">Prueba algo relacionado y sabrás cómo se te da.</p>
-            <ul className="huellas">{porProbar.map((h) => <li key={h} title={DETALLE_HABILIDAD[h]}>{NOMBRE_HABILIDAD[h]}</li>)}</ul>
-          </>
-        )}
-        {yo.fallecimiento && porProbar.length > 0 && <p className="tranquilo">Nunca llegaste a probar: {porProbar.map((h) => NOMBRE_HABILIDAD[h].toLowerCase()).join(', ')}.</p>}
+        <p className="tranquilo">Es lo que has aprendido practicando. Tus atributos hacen que vayas más o menos deprisa.</p>
+        <div className="habilidades">{capacidades.map(capacidad)}</div>
       </section>
     </div>
   );

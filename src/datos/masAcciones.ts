@@ -10,7 +10,7 @@ export const MAS_ACCIONES: FichaAccion[] = [
     mal: { cercania: -3, felicidad: -2, trato: { roce: 4 }, textos: ['Has recordado viejos tiempos con {persona} y ha salido justo lo que nadie quería recordar.'] },
   },
   {
-    id: 'cotilleo', nombre: 'Contarle un cotilleo', clase: 'charla', edad: [9, 9], base: 0.66, atributo: 'social', ayuda: ['extrovertido', 'curioso'], molesta: ['leal', 'responsable'],
+    id: 'cotilleo', nombre: 'Contarle un cotilleo', clase: 'charla', edad: [9, 9], base: 0.66, atributo: 'carisma', ayuda: ['extrovertido', 'curioso'], molesta: ['leal', 'responsable'],
     bien: { cercania: 6, felicidad: 3, textos: ['Le has contado un cotilleo a {persona}. Ha pedido una silla y todos los detalles.'] },
     regular: ['Le has contado un cotilleo a {persona}. Ya lo sabía, y con más detalle que tú.'],
     mal: { cercania: -5, felicidad: -1, trato: { confianza: -6 }, textos: ['Le has contado un cotilleo a {persona} y ahora se pregunta qué contarás por ahí de su vida.'] },
@@ -72,7 +72,7 @@ export const MAS_ACCIONES: FichaAccion[] = [
   },
   // Salir por ahí
   {
-    id: 'tomaralgo', nombre: 'Tomar algo', clase: 'salir', edad: [13, 13], base: 0.82, atributo: 'social', ayuda: ['sociable', 'extrovertido'], presencial: true, coste: 9,
+    id: 'tomaralgo', nombre: 'Tomar algo', clase: 'salir', edad: [13, 13], base: 0.82, atributo: 'carisma', ayuda: ['sociable', 'extrovertido'], presencial: true, coste: 9,
     bien: { cercania: 7, felicidad: 3, textos: ['Has quedado con {persona} para tomar algo rápido. Habéis vuelto de noche.'] },
     regular: ['Has tomado algo con {persona}. Os habéis puesto al día en un cuarto de hora.'],
     mal: { cercania: -2, textos: ['Has quedado con {persona} para tomar algo y ha llegado cuarenta minutos tarde.'] },
@@ -133,7 +133,7 @@ export const MAS_ACCIONES: FichaAccion[] = [
     mal: { cercania: -2, textos: ['Te has hecho una foto con {persona} y ha pedido que la borres.'] },
   },
   {
-    id: 'sorpresa', nombre: 'Prepararle una sorpresa', clase: 'detalle', edad: [12, 4], cercania: [40, 100], base: 0.76, atributo: 'social', ayuda: ['generoso', 'creativo'], molesta: ['timido'], presencial: true, coste: 60,
+    id: 'sorpresa', nombre: 'Prepararle una sorpresa', clase: 'detalle', edad: [12, 4], cercania: [40, 100], base: 0.76, atributo: 'carisma', ayuda: ['generoso', 'creativo'], molesta: ['timido'], presencial: true, coste: 60,
     bien: { cercania: 12, felicidad: 6, trato: { confianza: 4 }, textos: ['Le has preparado una sorpresa a {persona}. No se lo esperaba, o ha fingido de maravilla.'] },
     regular: ['Le has preparado una sorpresa a {persona}. Lo sabía desde el martes.'],
     mal: { cercania: -3, felicidad: -2, textos: ['Le has preparado una sorpresa a {persona}, que odia las sorpresas.'] },
@@ -159,7 +159,7 @@ export const MAS_ACCIONES: FichaAccion[] = [
     mal: { cercania: -1, textos: ['Le has leído un cuento a {persona} y te has saltado una página. Se ha dado cuenta.'] },
   },
   {
-    id: 'parque', nombre: 'Llevarle al parque', clase: 'hijos', hijos: true, edad: [16, 1], suyaMaxima: 11, base: 0.9, ayuda: ['alegre'], presencial: true, cria: 'libertad', ensena: { social: 0.6 },
+    id: 'parque', nombre: 'Llevarle al parque', clase: 'hijos', hijos: true, edad: [16, 1], suyaMaxima: 11, base: 0.9, ayuda: ['alegre'], presencial: true, cria: 'libertad', ensena: { carisma: 0.6 },
     bien: { cercania: 7, felicidad: 4, textos: ['Has llevado a {persona} al parque. «Cinco minutos más» han sido cuarenta.'] },
     regular: ['Has llevado a {persona} al parque. Habéis vuelto con medio arenero en los zapatos.'],
     mal: { cercania: -2, felicidad: -1, textos: ['Has llevado a {persona} al parque y no quería irse. Lo ha oído todo el barrio.'] },
@@ -171,7 +171,7 @@ export const MAS_ACCIONES: FichaAccion[] = [
     mal: { cercania: -2, trato: { roce: 4 }, textos: ['Le has dado una paga a {persona}, que ya tiene preparada la lista de lo que cobran los demás.'] },
   },
   {
-    id: 'mayores', nombre: 'Hablar de hacerse mayor', clase: 'hijos', hijos: true, edad: [28, 11], suyaMaxima: 19, base: 0.64, atributo: 'social', ayuda: ['paciente', 'tranquilo'], molesta: ['timido'], cria: 'escucha', ensena: { social: 0.5 },
+    id: 'mayores', nombre: 'Hablar de hacerse mayor', clase: 'hijos', hijos: true, edad: [28, 11], suyaMaxima: 19, base: 0.64, atributo: 'carisma', ayuda: ['paciente', 'tranquilo'], molesta: ['timido'], cria: 'escucha', ensena: { carisma: 0.5 },
     bien: { cercania: 7, felicidad: 2, trato: { confianza: 8 }, textos: ['Has hablado con {persona} de hacerse mayor. Ha hecho más preguntas de las que esperabas.'] },
     regular: ['Has hablado con {persona} de hacerse mayor. Los dos mirabais al suelo.'],
     mal: { cercania: -3, textos: ['Has querido hablar con {persona} de hacerse mayor y se ha puesto los auriculares.'] },

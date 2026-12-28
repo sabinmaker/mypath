@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.58.1: los delitos ya no tienen tope al año, solo gastan energía (D-280). Los pantalones cortos de los deportistas ya no tienen huecos por delante.
 - 0.58.0: tu personaje sale de cuerpo entero en los partidos, los resultados y las decisiones de cada deporte, con su cara, su piel y los colores de su equipo (D-279). El motociclismo sigue igual.
 - 0.57.0: la vida profesional por dentro. Carnet, concursos con diez preguntas, empresas con más tipos, política por etapas, ejército con guerra, astronauta e inteligencia, familia real dentro de «Trabajo» y gala benéfica por momentos (D-272 a D-278).
 - 0.56.0: vivir del deporte en cuatro partes, partidos que se juegan eligiendo en los 15 deportes, ficha de cada equipo con traspaso, escudos, camisetas y copas nuevos, cinco finales de temporada y acontecimientos propios de cada deporte (D-266 a D-271).

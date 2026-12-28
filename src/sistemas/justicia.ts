@@ -2,7 +2,7 @@
  * Delitos, detenciones, abogados, sentencias, prisión y antecedentes. Todo es narrativo: nunca se explica cómo se hace nada.
  * Una detención se resuelve entera en el mismo año: abogado, qué declaras y sentencia.
  */
-import { ABOGADOS, ANTECEDENTES, CATEGORIAS_DELITO, COMPLICE, DELITOS, ENTREGARSE, ES_GOLPE, HAY_IMPREVISTO, IMPREVISTOS, MODOS, OFICIO, VENTA_BOTIN, justiciaDe, PRESCRIBE, SALIR_ANTES, SECTORES_VIGILADOS, type CategoriaDelito, type Delito, type Gravedad, type Imprevisto, type Modo, type Objetivo, type Reaccion, type Rutina } from '../datos/justicia';
+import { ABOGADOS, ANTECEDENTES, CATEGORIAS_DELITO, COMPLICE, DELITOS, ENTREGARSE, ES_GOLPE, HAY_IMPREVISTO, IMPREVISTOS, MANA, MODOS, OFICIO, PILLAR, VENTA_BOTIN, justiciaDe, PRESCRIBE, SALIR_ANTES, SECTORES_VIGILADOS, type CategoriaDelito, type Delito, type Gravedad, type Imprevisto, type Modo, type Objetivo, type Reaccion, type Rutina } from '../datos/justicia';
 import { culturaPorId } from '../datos/lugares/culturas';
 import { oficioPorId } from '../datos/oficios';
 import { edadDe, persona, protagonista } from '../motor/consultas';
@@ -22,7 +22,7 @@ import { limitar } from './salud';
 import { soltarOcupaciones } from './soltar';
 import { planVetado } from './normas';
 import { traerSecuela } from './secuelas';
-import { conSuerte } from './suerte';
+import { conSuerte, suerteDe } from './suerte';
 import { enMoneda } from './textos';
 import { terminarPareja } from './familias';
 import { esFamilia, esMiPareja, vinculoCon, tuPersona } from './vinculos';
@@ -87,7 +87,8 @@ const anios = (n: number) => (n === 1 ? 'un año' : `${n} años`);
 
 // Cometer un delito
 
-const REQUISITOS = (d: Delito): Requisitos => ({ clave: 'delito', energia: 10, porAnio: 2, edad: [d.edad, 90] });
+/** Sin tope al año: frenan la energía y que cuantos más llevas, y más graves, más fácil es que te pillen. */
+const REQUISITOS = (d: Delito): Requisitos => ({ clave: 'delito', energia: 10, porAnio: Infinity, edad: [d.edad, 90] });
 export function motivoNoDelito(mundo: Mundo, d: Delito): string | null {
   if (d.oculto) return 'No se puede elegir';
   const { empleo } = mundo.datos.trabajo;
@@ -112,6 +113,18 @@ export const probabilidadComplice = (mundo: Mundo, id: string, d: Delito): numbe
 };
 /** Lo que ayuda haberlo hecho antes. */
 export const oficioGolpes = (mundo: Mundo) => Math.min(OFICIO.tope, datos(mundo).golpes * OFICIO.cada);
+
+/** De -1 a 1: lo bien que se te da no dejar rastro, según tus atributos, tu carácter y lo que llevas hecho. */
+export function manaDelito(mundo: Mundo, d: Delito): number {
+  const id = mundo.protagonistaId, a = caracterDe(mundo, id).atributos, de = MANA[d.categoria], r = (x: string, n: number) => (tieneRasgo(mundo, id, x) ? n : 0);
+  return limitar((de.reduce((n, x) => n + a[x], 0) / de.length - 50) / 32 + r('prudente', 0.2) + r('tranquilo', 0.1) - r('impulsivo', 0.25) + (ES_GOLPE.has(d.categoria) ? oficioGolpes(mundo) * 3 : 0) + (caracterDe(mundo, id).talento === 'crimen' ? 0.7 : 0), -1, 1);
+}
+/** Lo que multiplica el riesgo tu forma de ser y la suerte de esta vida: a unos los pillan a la primera y a otros casi nunca. */
+const facilDePillar = (mundo: Mundo, d: Delito) => limitar(Math.exp(-PILLAR.mana * manaDelito(mundo, d) - PILLAR.suerte * limitar(mundo.datos.suerte.vida * 1.5 + suerteDe(mundo) * 0.4, -1, 1)), PILLAR.minimo, PILLAR.maximo);
+/** Lo atenta que está la policía por lo que ya llevas este año. */
+export const policiaAtenta = (mundo: Mundo) => Math.min(PILLAR.tope, 1 + datos(mundo).casos.reduce((n, c) => n + (c.culpable && c.anio === mundo.anio ? PILLAR.repetir[delitoPorId(c.delito).gravedad] : 0), 0));
+/** Que te pillen en el momento, antes de contar cómo lo haces y con quién. */
+export const probabilidadPillar = (mundo: Mundo, d: Delito, sale: boolean) => limitar(d.enElActo * (0.7 + justiciaAqui(mundo).eficacia * 0.5) * (sale ? 0.7 : 1.5) * facilDePillar(mundo, d) * policiaAtenta(mundo), 0, 0.96);
 
 function desconocido(ctx: Contexto): string {
   const { mundo, azar } = ctx, yo = protagonista(mundo), c = sortearCultura(azar, yo.paisId, yo.ciudadId), sexo = azar.elegir(['hombre', 'mujer'] as const);
@@ -161,7 +174,7 @@ export function motivoNoBotin(mundo: Mundo): string | null {
   return protagonista(mundo).fallecimiento ? 'Esta vida ha terminado' : enPrision(mundo) ? 'En prisión no puedes' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : null;
 }
 function cometer(ctx: Contexto, d: Delito, objetivo: Objetivo, personaId?: string, golpe?: Golpe, ajuste: Ajuste = { sale: 0, pillan: 1, gana: 1 }) {
-  const { mundo, azar } = ctx, yo = protagonista(mundo), c = caracterDe(mundo, yo.id), { eficacia } = justiciaAqui(mundo), modo = MODOS[golpe?.modo ?? 'normal'], con = golpe?.con;
+  const { mundo, azar } = ctx, yo = protagonista(mundo), c = caracterDe(mundo, yo.id), modo = MODOS[golpe?.modo ?? 'normal'], con = golpe?.con;
   hacer(ctx, REQUISITOS(d));
   const maña = d.habilidad ? ((c.habilidades[d.habilidad] ?? 0) - 35) / 250 : 0, sale = azar.ocurre(conSuerte(mundo, limitar(d.sale + maña + modo.sale + ajuste.sale + (con ? COMPLICE.sale : 0) + (ES_GOLPE.has(d.categoria) ? oficioGolpes(mundo) : 0), 0.04, 0.97)));
   const victima = nombreVictima(ctx, d, objetivo, personaId), saca = sale && d.gana ? redondo(renta(mundo, azar.entero(...d.gana)) * modo.gana * ajuste.gana * (con ? COMPLICE.parte : 1)) : 0, ganado = d.botin && golpe ? 0 : saca;
@@ -178,10 +191,11 @@ function cometer(ctx: Contexto, d: Delito, objetivo: Objetivo, personaId?: strin
     const sabe = !!d.personal || azar.ocurre(0.25 + (tieneRasgo(mundo, personaId, 'desconfiado') ? 0.25 : 0));
     if (sabe) { caso.sabe = true; caso.pruebas = Math.min(98, caso.pruebas + 15); dolerse(ctx, personaId, d.gravedad); }
   }
+  const pillan = probabilidadPillar(mundo, d, sale);
   datos(mundo).casos.push(caso);
   if (mata && personaId) ctx.emitir('persona.fallece', { personaId, causa: 'un crimen' });
   if (saca && !ganado) datos(mundo).botin.push({ id: datos(mundo).siguiente++, caso: caso.id, que: d.botin!, valor: saca, anio: mundo.anio });
-  if (azar.ocurre(limitar(d.enElActo * (0.7 + eficacia * 0.5) * (sale ? 0.7 : 1.5) * modo.pillan * ajuste.pillan * (con ? COMPLICE.pillan : 1), 0, 0.94))) detener(ctx, caso, true);
+  if (azar.ocurre(limitar(pillan * modo.pillan * ajuste.pillan * (con ? COMPLICE.pillan : 1), 0, 0.96))) detener(ctx, caso, true);
   else traerSecuela(ctx, caso, d, 'ya');
 }
 /** Cómo se lo toma la víctima, según cómo es. */
@@ -377,7 +391,7 @@ function cumplir(ctx: Contexto) {
   const lio = azar.ocurre(c.rutina === 'discreto' ? 0.06 : 0.14);
   c.conducta = Math.round(limitar(c.conducta + { estudiar: 7, trabajar: 7, discreto: 4 }[c.rutina] - (lio ? 18 : 0)));
   if (c.rutina === 'estudiar') {
-    ctx.emitir('persona.aprende', { personaId, atributos: { inteligencia: 0.6, disciplina: 0.6 }, habilidad: ['intelecto', 2], pista: 0.34 });
+    ctx.emitir('persona.aprende', { personaId, atributos: { inteligencia: 0.6, disciplina: 0.6 }, habilidad: ['intelecto', 2]});
     if (c.centro === 'prision') {
       c.estudiado += 1;
       const { logros } = mundo.datos.estudios, falta = (['eso', 'bach'] as const).find((x) => !logros.some((l) => l.id === x));
@@ -401,7 +415,7 @@ function cumplir(ctx: Contexto) {
 /** Que este año se descubra algo que hiciste. */
 export function probabilidadDescubrir(mundo: Mundo, c: Caso): number {
   const f = delitoPorId(c.delito), parecidos = datos(mundo).casos.filter((x) => x.id !== c.id && delitoPorId(x.delito).categoria === f.categoria).length;
-  return limitar(f.despues * justiciaAqui(mundo).eficacia * (0.5 + c.pruebas / 100) * (1 + parecidos * 0.2) * 0.75 ** Math.max(0, mundo.anio - c.anio - 1), 0, 0.9);
+  return limitar(f.despues * justiciaAqui(mundo).eficacia * (0.5 + c.pruebas / 100) * (1 + parecidos * 0.2) * facilDePillar(mundo, f) * 0.75 ** Math.max(0, mundo.anio - c.anio - 1), 0, 0.9);
 }
 function investigar(ctx: Contexto) {
   const { mundo, azar } = ctx, d = datos(mundo);

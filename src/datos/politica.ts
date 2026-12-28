@@ -24,7 +24,7 @@ export interface FichaPolitica {
   textos: { bien: string[]; mal: string[] };
 }
 export const ACCIONES_POLITICAS: FichaPolitica[] = [
-  { id: 'reunion', nombre: 'Ir a las reuniones del partido', detalle: 'Ganas peso dentro del partido', energia: 6, porAnio: 3, prueba: { de: 'social', dificultad: 28 }, bien: [0, 7], mal: [0, 2],
+  { id: 'reunion', nombre: 'Ir a las reuniones del partido', detalle: 'Ganas peso dentro del partido', energia: 6, porAnio: 3, prueba: { de: 'carisma', dificultad: 28 }, bien: [0, 7], mal: [0, 2],
     textos: { bien: ['La reunión ha durado cuatro horas y has salido en dos comisiones. Vas bien.', 'Has ayudado a que dos personas que no se hablan firmen el mismo papel.'], mal: ['Se ha discutido hora y media el orden del día. Mañana se discute el resto.'] } },
   { id: 'calle', nombre: 'Hablar con los vecinos', detalle: 'La gente te conoce', energia: 9, porAnio: 3, prueba: { de: 'carisma', dificultad: 48 }, bien: [5, 1], mal: [1, 0],
     textos: { bien: ['Has hablado con medio barrio. Sabes el nombre de todos los perros y de casi todos los dueños.', 'Una vecina te ha contado su problema con una farola. Lo has apuntado, y se ha notado que lo apuntabas.'], mal: ['Llovía y has repartido ideas bajo un paraguas. Se han llevado, sobre todo, el paraguas.'] } },

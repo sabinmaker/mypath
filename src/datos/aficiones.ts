@@ -34,7 +34,7 @@ export const AFICIONES: FichaAficion[] = [
   aficion('Arte', 'escritura', 'Escritura', 'escribir', [7, 100], 20, 'escritura', [0, 2, 0.03], 'Has terminado tu primer relato.', 'Has ganado un certamen de relatos y te han publicado en una antología.', 'Una editorial pequeña ha publicado tu novela.'),
   aficion('Casa', 'manualidades', 'Bricolaje y manualidades', 'hacer cosas con las manos', [5, 95], 150, 'manualidades', [0, 1.8, 0.03], 'Has arreglado una silla y no cojea.', 'Has construido una mesa con tus propias manos.', 'Te hacen encargos: tus muebles tienen lista de espera.'),
 
-  aficion('Cuerpo', 'gimnasio', 'Gimnasio', 'ir al gimnasio', [14, 88], 380, 'deporte', [2.2, 1.6, 0.12], 'Has levantado tu propio peso por primera vez.', 'La ropa de hace un año ya no te cierra en los hombros.', 'En el gimnasio te preguntan a ti cómo se hace.'),
+  aficion('Cuerpo', 'gimnasio', 'Gimnasio', 'ir al gimnasio', [14, 120], 380, 'deporte', [2.2, 1.6, 0.12], 'Has levantado tu propio peso por primera vez.', 'La ropa de hace un año ya no te cierra en los hombros.', 'En el gimnasio te preguntan a ti cómo se hace.'),
   aficion('Cuerpo', 'correr', 'Correr', 'salir a correr', [7, 80], 90, 'deporte', [2.4, 1.6, 0.1], 'Has corrido cinco kilómetros sin parar.', 'Has terminado tu primera media maratón.', 'Has cruzado la meta de un maratón. No podías hablar y no hacía falta.'),
   aficion('Cuerpo', 'futbol', 'Fútbol', 'jugar al fútbol', [5, 55], 150, 'deporte', [2, 2, 0.35], 'Has marcado tu primer gol en un partido de verdad.', 'Tu equipo ha ganado la liga del barrio.', 'Te han nombrado mejor jugador[|a] del torneo.'),
   aficion('Cuerpo', 'baloncesto', 'Baloncesto', 'jugar al baloncesto', [6, 55], 150, 'deporte', [2, 2, 0.35], 'Has metido un triple sin que rozara el aro.', 'Has anotado la canasta de la victoria en el último segundo.', 'Has capitaneado a tu equipo hasta ganar el campeonato local.'),
@@ -84,7 +84,7 @@ export const AFICIONES: FichaAficion[] = [
 /** Lo que cada una mejora aparte de su habilidad. Las que no figuran, lo de su grupo. */
 export const MEJORA: Record<string, Partial<Record<Atributo, number>>> = {
   gimnasio: { fisico: 2.6, disciplina: 1 }, correr: { fisico: 2.1, disciplina: 0.9 }, natacion: { fisico: 2, disciplina: 0.8 }, yoga: { fisico: 1.1, disciplina: 0.7 }, baile: { fisico: 1.2, carisma: 0.45, creatividad: 0.2, disciplina: 0.4 },
-  lectura: { inteligencia: 0.6, creatividad: 0.15 }, ajedrez: { inteligencia: 0.6, disciplina: 0.3 }, idiomas: { inteligencia: 0.5, social: 0.3, disciplina: 0.3 }, debate: { inteligencia: 0.3, carisma: 0.5 },
+  lectura: { inteligencia: 0.6, creatividad: 0.15 }, ajedrez: { inteligencia: 0.6, disciplina: 0.3 }, idiomas: { inteligencia: 0.5, carisma: 0.3, disciplina: 0.3 }, debate: { inteligencia: 0.3, carisma: 0.5 },
   teatro: { creatividad: 0.35, carisma: 0.5 }, cocina: { creatividad: 0.3, disciplina: 0.2 }, manualidades: { creatividad: 0.3, disciplina: 0.25 },
 };
 /** Con nivel, algunas aficiones dan para vivir de ellas trabajando por tu cuenta. */

@@ -15,6 +15,7 @@ import { PREMIOS } from '../datos/loteria';
 import { totalPremios } from '../sistemas/loteria';
 import { DELITOS } from '../datos/justicia';
 import { REGIMENES } from '../datos/familia';
+import { CIRUGIAS } from '../datos/identidad';
 import { nombreNivel } from '../datos/lugares/escuelas';
 import { negocioPorId } from '../datos/negocios';
 import { objetoPorId } from '../datos/objetos';
@@ -425,6 +426,16 @@ const fruto: Mira = (a, m) => {
   const [, aficion, id] = clave.split(':') as [string, string, string], x = FRUTOS[aficion]!.find((y) => y.id === id)!, dinero = Math.round(m.datos.dinero.efectivo - a.datos.dinero.efectivo), primera = (m.datos.ocio.frutos?.length ?? 0) > (a.datos.ocio.frutos?.length ?? 0);
   return { tema: aficionPorId(aficion).grupo === 'Arte' ? 'Arte' : aficionPorId(aficion).grupo === 'Cuerpo' ? 'Deporte' : 'Ocio', titulo: x.nombre, frase: m.datos.diario.at(-1)?.texto ?? '', lugar: x.lugar as NombreLugar, gente: [yo(m)], datos: [['Afición', aficionPorId(aficion).nombre], ...(primera ? [['Es', 'La primera vez que te sale'] as [string, string]] : []), ...(dinero ? [[dinero > 0 ? 'Ganas' : 'Te cuesta', enMoneda(m, Math.abs(dinero))] as [string, string]] : [])] };
 };
+/** Cómo has quedado después de operarte, y cuánto ha cambiado tu apariencia. */
+const quirofano: Mira = (a, m) => {
+  const x = m.datos.identidad.operaciones.at(-1);
+  if (!x?.cambia || m.datos.identidad.operaciones.length === a.datos.identidad.operaciones.length) return null;
+  const [era, es] = x.cambia, va = es - era;
+  return {
+    tema: 'La vida', titulo: x.bien ? 'Ha quedado muy bien' : 'No ha quedado como querías', frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'hospital', gente: [yo(m)], gesto: x.bien ? 'bien' : 'triste',
+    datos: [['Operación', CIRUGIAS.find((c) => c.id === x.id)?.nombre ?? 'Cirugía estética'], ['Tu apariencia', `${va > 0 ? 'Sube' : va < 0 ? 'Baja' : 'Sigue igual'}${va ? ` ${Math.abs(va)}` : ''}: de ${era} a ${es}`]],
+  };
+};
 /** Con quién vas en el patio. */
 const patio: Mira = (a, m) => {
   const g = m.datos.colegio?.grupo, antes = a.datos.colegio?.grupo, intento = (m.datos.energia.veces['colegio:grupo'] ?? 0) > (a.datos.energia.veces['colegio:grupo'] ?? 0) && a.anio === m.anio;
@@ -432,7 +443,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

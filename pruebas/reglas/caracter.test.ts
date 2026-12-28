@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, RAREZAS, RASGOS, type Habilidad } from '../../src/datos/caracter';
+import { ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, RASGOS } from '../../src/datos/caracter';
 import { AFICIONES } from '../../src/datos/aficiones';
 import { POR_ACCION, POR_AFICION, POR_PLAN } from '../../src/datos/madurez';
 import { ESTILOS, PRENDAS, TONOS } from '../../src/datos/aspecto';
@@ -8,7 +8,7 @@ import type { Mundo, OpcionesVida } from '../../src/motor/tipos';
 import { cambiarImagen, envejecer, motor, nuevaVida, practicar } from '../../src/sistemas';
 import { aparienciaDe, motivoNoCambiar } from '../../src/sistemas/apariencia';
 import { imagenA } from '../../src/sistemas/aspecto';
-import { caracterDe, descubierto, experienciaEn, potencialEn, velocidadEn } from '../../src/sistemas/caracter';
+import { caracterDe, experienciaEn, potencialEn, velocidadEn } from '../../src/sistemas/caracter';
 import { estresPrevisto } from '../../src/sistemas/estres';
 import { nivelAficion } from '../../src/sistemas/ocio';
 import { poseDe } from '../../src/interfaz/retratos/pose';
@@ -32,11 +32,11 @@ const deNinez = (semilla: number, o: OpcionesVida = {}) => { const m = nuevaVida
 
 describe('atributos, rasgos y talentos', () => {
   it('toda vida empieza al nacer, con todos los datos completos', () => {
-    for (const m of [...vidas(12), ...vidas(6, { sexo: 'mujer', rasgos: ['competitivo'], talentos: { deporte: 88 }, origen: 'media', hermanos: 1 })]) {
+    for (const m of [...vidas(12), ...vidas(6, { sexo: 'mujer', rasgos: ['competitivo'], talento: 'deporte', origen: 'media', hermanos: 1 })]) {
       const c = yo(m);
       expect(edadDe(m, protagonista(m))).toBe(0);
       for (const a of ATRIBUTOS) { expect(c.atributos[a]).toBeGreaterThan(0); expect(c.potencial[a]).toBeLessThanOrEqual(100); }
-      for (const h of HABILIDADES) expect(c.talentos[h]).toBeGreaterThan(0);
+      expect(c.habilidades).toEqual({});
       expect(c.rasgos.length).toBeGreaterThanOrEqual(3);
       expect(c.rasgos.length).toBeLessThanOrEqual(MAX_RASGOS);
       expect(c.rasgos.some((a) => c.rasgos.some((b) => chocan(a, b)))).toBe(false);
@@ -54,21 +54,22 @@ describe('atributos, rasgos y talentos', () => {
     expect(Math.abs(media('timido') - media('sociable'))).toBeLessThan(7);
   });
 
-  it('hay talentos para todos los gustos: varios, uno o ninguno, y los excepcionales son raros', () => {
-    const cuantos = vidas(300).map((m) => HABILIDADES.filter((h) => yo(m).talentos[h] >= RAREZAS[2].desde).length);
-    for (const n of [0, 1, 2]) expect(cuantos.filter((x) => x === n).length / 300, `${n}`).toBeGreaterThan(0.08);
-    const excepcionales = vidas(300).flatMap((m) => HABILIDADES.filter((h) => yo(m).talentos[h] >= RAREZAS[0].desde)).length / (300 * HABILIDADES.length);
-    expect(excepcionales).toBeGreaterThan(0.0005);
-    expect(excepcionales).toBeLessThan(0.02);
-    // Cada familia de talentos se puede descubrir con alguna afición.
+  it('nace con talento uno de cada diez, y uno de cada cuatro si lo tiene su padre o su madre', () => {
+    const cuantos = (o: OpcionesVida = {}) => vidas(400, o).filter((m) => yo(m).talento).length / 400;
+    expect(cuantos()).toBeGreaterThan(0.06); expect(cuantos()).toBeLessThan(0.2);
+    expect(vidas(20, { talento: 'musica' }).every((m) => yo(m).talento === 'musica')).toBe(true);
+    expect(vidas(20, { talento: null }).every((m) => yo(m).talento === null)).toBe(true);
+    const deFamilia = vidas(900).filter((m) => protagonista(m).progenitores.some((id) => m.datos.caracter[id]?.talento));
+    expect(deFamilia.filter((m) => yo(m).talento).length / deFamilia.length).toBeGreaterThan(0.15);
+    // Cada capacidad se puede practicar con alguna afición.
     for (const h of HABILIDADES) expect(AFICIONES.some((a) => a.don === h), h).toBe(true);
   });
 
   it('el potencial pone el límite: con la misma práctica no se llega igual de lejos', () => {
-    const futbol = (talento: number) => { const m = dedicar(deNinez(5, { talentos: { deporte: talento }, atributos: { disciplina: 70 } }), 'padel', 30); return { m, nivel: nivelAficion(m, 'padel'), techo: potencialEn(yo(m), 'deporte', 'padel') }; };
-    const crack = futbol(97), normal = futbol(45);
+    const futbol = (talento: 'deporte' | null) => { const m = dedicar(deNinez(5, { talento, atributos: { disciplina: 70 } }), 'padel', 30); return { m, nivel: nivelAficion(m, 'padel'), techo: potencialEn(yo(m), 'deporte', 'padel') }; };
+    const crack = futbol('deporte'), normal = futbol(null);
     expect(crack.techo).toBeGreaterThan(84);
-    expect(normal.techo).toBeLessThan(70);
+    expect(normal.techo).toBeLessThan(84);
     expect(normal.nivel).toBeLessThanOrEqual(normal.techo);
     expect(normal.nivel).toBeGreaterThan(40);
     expect(crack.nivel).toBeGreaterThan(normal.nivel + 15);
@@ -76,7 +77,7 @@ describe('atributos, rasgos y talentos', () => {
     // El mismo talento no da el mismo techo en todo ni a todo el mundo.
     const c = yo(crack.m);
     expect(new Set(AFICIONES.filter((a) => a.don === 'deporte').map((a) => potencialEn(c, 'deporte', a.id))).size).toBeGreaterThan(2);
-    expect(velocidadEn({ ...c, talentos: { ...c.talentos, deporte: 95 } }, 'deporte')).toBeGreaterThan(velocidadEn({ ...c, talentos: { ...c.talentos, deporte: 20 } }, 'deporte') + 0.4);
+    expect(velocidadEn({ ...c, talento: 'deporte' }, 'deporte')).toBeGreaterThan(velocidadEn({ ...c, talento: null }, 'deporte') + 0.15);
   });
 
   it('hacer algo una vez apenas se nota; la constancia, sí', () => {
@@ -85,18 +86,13 @@ describe('atributos, rasgos y talentos', () => {
     expect(nivelAficion(cinco, 'ajedrez')).toBeGreaterThan(nivelAficion(una, 'ajedrez') * 5);
   });
 
-  it('los talentos están ocultos hasta practicarlos, y los más grandes se notan antes', () => {
-    const alDescubrir = (talento: number) => {
-      let m = deNinez(9, { talentos: { musica: talento } }), n = 0;
-      expect(descubierto(yo(m), 'musica')).toBe(false);
-      while (!descubierto(yo(m), 'musica')) { m = dedicar(m, 'coro', 1); if (++n > 9) throw new Error('no se descubre'); }
-      return n;
-    };
-    expect([95, 85, 72, 40].map(alDescubrir)).toEqual([1, 2, 3, 3]);
-    let sinProbar = nuevaVida(4, 2026);
-    for (let i = 0; i < 12; i++) sinProbar = envejecer(resolver(sinProbar));
-    const ocultos: Habilidad[] = HABILIDADES.filter((h) => !descubierto(yo(sinProbar), h));
-    expect(ocultos.length).toBeGreaterThan(5);
+  it('el talento salta a la vista a los seis años, y lo demás se aprende desde cero', () => {
+    let m = nuevaVida(4, 2026, { talento: 'musica' });
+    const dicho = () => m.datos.diario.some((e) => e.texto.includes('Tienes talento para la música'));
+    for (let i = 0; i < 5; i++) m = envejecer(resolver(m));
+    expect(dicho()).toBe(false);
+    for (let i = 0; i < 2; i++) m = envejecer(resolver(m));
+    expect(dicho()).toBe(true);
   });
 
   it('la forma de ser cambia con lo que se vive, menos el primer rasgo', () => {

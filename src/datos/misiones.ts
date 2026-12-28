@@ -4,7 +4,7 @@ import { leerCasos, type Caso } from './casos';
 export type Especial = 'astronauta' | 'espia';
 export const ESPECIALES: Record<Especial, { nombre: string; empresa: string; pide: string; detalle: string; edad: [number, number]; atributos: [string, number][]; salud: number; cada: number; energia: number; plus: number }> = {
   astronauta: { nombre: 'Astronauta', empresa: 'la Agencia Espacial', pide: 'Carrera de ciencias, ingeniería o salud, o ser piloto', detalle: 'Dos años de entrenamiento y, después, al espacio', edad: [25, 45], atributos: [['fisico', 58], ['inteligencia', 62]], salud: 72, cada: 2, energia: 28, plus: 14000 },
-  espia: { nombre: 'Servicios de inteligencia', empresa: 'la Oficina de Estudios', pide: 'Sin antecedentes, con buena cabeza y don de gentes', detalle: 'Nadie puede saber a qué te dedicas', edad: [22, 48], atributos: [['inteligencia', 58], ['social', 52]], salud: 50, cada: 1, energia: 22, plus: 7000 },
+  espia: { nombre: 'Servicios de inteligencia', empresa: 'la Oficina de Estudios', pide: 'Sin antecedentes, con buena cabeza y don de gentes', detalle: 'Nadie puede saber a qué te dedicas', edad: [22, 48], atributos: [['inteligencia', 58], ['carisma', 52]], salud: 50, cada: 1, energia: 22, plus: 7000 },
 };
 export interface Mision { id: string; de: Especial; nombre: string; detalle: string; dureza: 1 | 2 | 3; pasos: Caso[]; bien: string; regular: string; mal: string }
 const mision = (id: string, de: Especial, dureza: 1 | 2 | 3, nombre: string, detalle: string, finales: string, pasos: string): Mision => { const [bien, regular, mal] = finales.split('|'); return { id, de, nombre, detalle, dureza, pasos: leerCasos(id, pasos), bien: bien!, regular: regular!, mal: mal! }; };

@@ -108,7 +108,8 @@ it('en las redes se solicita la monetización, la verificación no da pistas y l
   let si = 0; const con = (falsos: number) => { si = 0; for (let i = 0; i < 40; i++) { const x = conSuerte(m, i); cuentaDe(x, 'youtube')!.falsos = falsos; if (cuentaDe(juego.pedirMonetizacion(x, 'youtube'), 'youtube')!.monetiza) si++; } return si; };
   const limpia = con(0), sucia = con(1_500_000);
   expect(limpia).toBeGreaterThan(20); expect(limpia).toBeLessThan(40); expect(sucia).toBeLessThan(limpia);
-  for (let i = 0; i < 6; i++) expect(cuentaDe(juego.abrirCuenta(conSuerte(m, i), 'instagram', 'ana.otra', 'Ana', foto), 'instagram')!.seguidores).toBeGreaterThan(80_000);
+  // Una cuenta nueva trae solo a una parte de quien ya te sigue en otra: con dos millones, unas decenas de miles.
+  for (let i = 0; i < 6; i++) { const n = cuentaDe(juego.abrirCuenta(conSuerte(m, i), 'instagram', 'ana.otra', 'Ana', foto), 'instagram')!.seguidores; expect(n).toBeGreaterThan(25_000); expect(n).toBeLessThan(180_000); }
 });
 
 it('buscar un trabajo concreto lo trae a la lista o te lo dice', () => {

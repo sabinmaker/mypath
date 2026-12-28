@@ -102,7 +102,7 @@ function disputar(ctx: Contexto, que: string) {
   }
   if (que === 'hablar') {
     const { atributos } = caracterDe(mundo, yo);
-    if (azar.ocurre(conSuerte(mundo, limitar(0.42 + (atributos.social - 50) / 130 + (v.trato.confianza - 50) / 200 - v.trato.roce / 250, 0.12, 0.88)))) {
+    if (azar.ocurre(conSuerte(mundo, limitar(0.42 + (atributos.carisma - 50) / 130 + (v.trato.confianza - 50) / 200 - v.trato.roce / 250, 0.12, 0.88)))) {
       ctx.emitir('vinculo.cambia', { personaId: contra.id, cercania: 4, suceso: true }); tocar(v.trato, { confianza: 8, roce: -12 });
       if (x.tuya) { pasar(Math.round(Math.min(x.importe * DISPUTA.ceder, suyo?.ahorros ?? 0))); return nota('Habéis hablado con calma y {persona} te ha dado una parte de lo suyo. Decía que tampoco le parecía justo.', 4); }
       return nota('Habéis hablado hasta las dos de la madrugada. No era por el dinero, y {persona} lo ha acabado diciendo.', 4);

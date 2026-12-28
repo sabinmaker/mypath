@@ -25,11 +25,11 @@ export const LANCES_CASA: Lance[] = [
     op('Preguntar quién ha sido', ['Nadie. Ha sido nadie. La fiesta tarda un rato en volver a ser fiesta.', { puntos: -12 }]),
   ] },
   { id: 'colados', desde: 16, texto: 'Cuentas a la gente del salón y te salen seis de más. Nadie sabe quién los ha traído.', opciones: [
-    op('Darles un vaso', ['Uno de ellos era músico y otro ha fregado los platos. Los mejores invitados.', { puntos: 14 }], { prueba: ['social', 40], mal: ['Se han ido a las seis de la mañana. Con tu altavoz.', { puntos: -8, dinero: -120 }] }),
+    op('Darles un vaso', ['Uno de ellos era músico y otro ha fregado los platos. Los mejores invitados.', { puntos: 14 }], { prueba: ['carisma', 40], mal: ['Se han ido a las seis de la mañana. Con tu altavoz.', { puntos: -8, dinero: -120 }] }),
     op('Pedirles que se vayan', ['Se han ido sin protestar y con medio bizcocho.', { puntos: 2 }]),
   ] },
   { id: 'discusion', texto: 'Dos de tus invitados han empezado hablando de fútbol y ahora hablan, muy alto, de algo que pasó hace once años.', opciones: [
-    op('Ponerte en medio con una bandeja', ['Con la boca llena no se puede discutir. Se han acabado riendo.', { puntos: 12 }], { prueba: ['social', 45], mal: ['Has acabado con la bandeja en la camisa y dos personas menos.', { puntos: -14 }] }),
+    op('Ponerte en medio con una bandeja', ['Con la boca llena no se puede discutir. Se han acabado riendo.', { puntos: 12 }], { prueba: ['carisma', 45], mal: ['Has acabado con la bandeja en la camisa y dos personas menos.', { puntos: -14 }] }),
     op('Dejarles que lo hablen', ['Se han ido cada uno por su lado. La mitad de la fiesta, detrás.', { puntos: -14 }]),
     op('Poner su canción', ['Se han mirado. Se han abrazado. Alguien lo ha grabado.', { puntos: 16, felicidad: 2 }], { prueba: ['creatividad', 45], mal: ['No era su canción. Era la de la ruptura.', { puntos: -10 }] }),
   ] },

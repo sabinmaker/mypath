@@ -4,7 +4,7 @@ import type { Atributo } from './caracter';
 export type Estilo = 'elegante' | 'divertido' | 'teatral' | 'acrobatico';
 export const ESTILOS: Record<Estilo, { nombre: string; detalle: string; de: Atributo }> = {
   elegante: { nombre: 'Elegante', detalle: 'Música lenta y buena luz. Cuenta tu carisma', de: 'carisma' },
-  divertido: { nombre: 'Divertido', detalle: 'La sala se ríe contigo. Cuenta tu don de gentes', de: 'social' },
+  divertido: { nombre: 'Divertido', detalle: 'La sala se ríe contigo. Cuenta tu don de gentes', de: 'carisma' },
   teatral: { nombre: 'Teatral', detalle: 'Con historia y vestuario. Cuenta tu creatividad', de: 'creatividad' },
   acrobatico: { nombre: 'Acrobático', detalle: 'Barra y mucha fuerza. Cuenta tu físico', de: 'fisico' },
 };

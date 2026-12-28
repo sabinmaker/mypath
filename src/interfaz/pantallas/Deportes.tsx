@@ -10,7 +10,7 @@ import * as juego from '../../sistemas';
 import {
   costeEntrenar, costePrueba, deportesOrdenados, describirNivel, describirPosible, esProfesional, posibilidadEmpezar, motivoNoDespues, motivoNoElegir, motivoNoEntrenar, motivoNoOferta, motivoNoProbar, motivoNoProfesional, motivoNoUnirse, nivelPara, nivelPosible, pruebasPosibles, traspasoA,
 } from '../../sistemas/atleta';
-import { caracterDe, descubierto } from '../../sistemas/caracter';
+import { caracterDe } from '../../sistemas/caracter';
 import { alineacion, clubPorId, conferencia, fuerzaDe, hayClub, ligaDeClub, pesosDe, puestoEn, rankingDe, TU, tuPuesto, zonas, type Club, type Jugador, type Liga, type Rival, paisDeClub } from '../../sistemas/deportes';
 import { PREMIOS, premiosDe, nombrePremio } from '../../datos/deportes/premios';
 import { atleticoParaEdad, describirAtletico } from '../../sistemas/caracter';
@@ -67,7 +67,7 @@ function Elegir({ mundo, alCambiar, alCerrar }: { mundo: Mundo; alCambiar: Props
 }
 
 export function Entrenar({ mundo, alCambiar, breve }: Props & { /** El cansancio ya se dice arriba. */ breve?: boolean }) {
-  const at = mundo.datos.atleta, f = deportePorId(at.deporte!), t = at.tecnica[f.id] ?? {}, conocido = descubierto(caracterDe(mundo, mundo.protagonistaId), 'deporte') || at.seguidos >= 2;
+  const at = mundo.datos.atleta, f = deportePorId(at.deporte!), t = at.tecnica[f.id] ?? {}, conocido = at.seguidos >= 1;
   const clave: string[] = f.posiciones?.[at.posicion]?.clave ?? [];
   return (
     <section>
@@ -90,7 +90,7 @@ export function Entrenar({ mundo, alCambiar, breve }: Props & { /** El cansancio
           );
         })}
       </div>
-      <p className="tranquilo">{conocido ? `${describirPosible(nivelPosible(mundo))}.` : 'Entrena un par de años y sabrás si se te da bien.'}</p>
+      <p className="tranquilo">{conocido ? `${describirPosible(nivelPosible(mundo))}.` : 'Entrena un año entero y sabrás si se te da bien.'}</p>
     </section>
   );
 }

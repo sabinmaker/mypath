@@ -10,7 +10,7 @@ import { ciudadPorId, paisPorId } from '../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { lesionQueLimita } from './atencion';
-import { atleticoEn, atleticoParaEdad, caracterDe, potencialEn, propio, velocidadEn, type Caracter } from './caracter';
+import { atleticoEn, atleticoParaEdad, caracterDe, potencialEn, propio, velocidadEn, type Caracter, facilidadPara } from './caracter';
 import { alineacion, asegurarLigas, cerrarAnio, clubPorId, entrarEn, fuerzaDe, hayClub, jugarEncuentro, ligaDeClub, minutosDe, pesosDe, puestoEn, rankingDe, salirDe, setsDe, tocarCircuito, tocarClub, tocarDivision, TU, tuPuesto, zonas, type Club, type Encuentro } from './deportes';
 import { REPETIDO } from '../datos/energia';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
@@ -180,7 +180,7 @@ const TRABAJA: Record<string, string> = { gimnasio: 'fuerza', correr: 'resistenc
 function prepararTecnica(mundo: Mundo, id: DeporteId) {
   const at = datos(mundo), f = deportePorId(id);
   prepararCuerpo(mundo);
-  const c = caracterDe(mundo, mundo.protagonistaId), perfil = perfilDe(mundo, id), base = limitar(12 + (atleticoEn(c) - 30) * 0.28 + (c.talentos.deporte - 50) * 0.08 + mano(c, id) * 4, 5, 30);
+  const c = caracterDe(mundo, mundo.protagonistaId), perfil = perfilDe(mundo, id), base = limitar(12 + (atleticoEn(c) - 30) * 0.28 + (facilidadPara(c, 'deporte') - 50) * 0.08 + mano(c, id) * 4, 5, 30);
   at.tecnica[id] ??= Object.fromEntries(f.tecnica.map(([h]) => [h, dec(limitar(base + perfil[h]! * 0.8, 2, techoTecnica(mundo, id, h) * 0.6))]));
   at.perfil = true;
   const t = at.tecnica[id]!;
@@ -218,7 +218,7 @@ export function motivoNoElegir(mundo: Mundo, id: DeporteId): string | null {
 export function posibilidadEmpezar(mundo: Mundo, id: DeporteId): number {
   const c = caracterDe(mundo, mundo.protagonistaId), f = deportePorId(id), atletico = atleticoParaEdad(c, anioDe(mundo));
   if (datos(mundo).tecnica[id]) return 1;
-  return limitar(logistica(((atletico - 23) * (0.6 + f.fisico) + (c.talentos.deporte - 50) * 0.16 + mano(c, id) * 7 + Math.max(...f.aficiones.map((a) => nivelAficion(mundo, a))) * 0.25) / 5), 0.02, 0.98);
+  return limitar(logistica(((atletico - 23) * (0.6 + f.fisico) + (facilidadPara(c, 'deporte') - 50) * 0.16 + mano(c, id) * 7 + Math.max(...f.aficiones.map((a) => nivelAficion(mundo, a))) * 0.25) / 5), 0.02, 0.98);
 }
 /** El puesto en el que te ponen: el que has pedido, o el que ven mejor para ti. */
 function puestoQueTeDan({ mundo, azar }: Contexto, id: DeporteId, pedido: number): number {
@@ -735,7 +735,7 @@ export const atleta: Sistema = {
       at.entrenos += 1;
       at.fatiga = limitar(at.fatiga + (tipo === 'fisico' ? 3 : 2));
       recalcular(mundo);
-      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { fisico: (tipo === 'fisico' ? 0.35 : 0.12) * rinde, disciplina: 0.3 * rinde }, habilidad: ['deporte', 0.35 * rinde], pista: 0.2 });
+      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { fisico: (tipo === 'fisico' ? 0.35 : 0.12) * rinde, disciplina: 0.3 * rinde }, habilidad: ['deporte', 0.35 * rinde]});
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 0.3 * rinde, salud: tipo === 'fisico' ? 0.35 * rinde : 0.1 * rinde });
       if (azar.ocurre(0.008 * f.riesgo * (1 + at.fatiga / 60))) ctx.emitir('salud.accidente', { lugar: 'deporte' });
       ctx.emitir('diario.anotar', { texto: `Has entrenado ${elegido[1].toLowerCase()}. ${at.nivel - antes >= 0.6 ? 'Se nota desde el primer día.' : at.nivel > antes ? 'Mejoras poco a poco.' : at.fatiga > 60 ? 'El cuerpo te pide descanso.' : 'Cuesta avanzar más.'}`, menor: true });

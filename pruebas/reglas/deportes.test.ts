@@ -8,7 +8,7 @@ import { fuerzaDe, jugarEncuentro, ligaDeClub, tuPuesto, type Encuentro, vuelta 
 import * as juego from '../../src/sistemas';
 import { FISICO, deportePorId, type DeporteId } from '../../src/datos/deportes/deportes';
 
-const nueva = (semilla: number, talento: number, sexo: 'hombre' | 'mujer' = 'hombre'): Mundo => juego.nuevaVida(semilla, 2026, { sexo, origen: 'acomodada', talentos: { deporte: talento }, atributos: { disciplina: 75, fisico: 80 } });
+const nueva = (semilla: number, talento: number, sexo: 'hombre' | 'mujer' = 'hombre'): Mundo => juego.nuevaVida(semilla, 2026, { sexo, origen: 'acomodada', talento: talento >= 70 ? 'deporte' : null, atributos: { disciplina: 75, fisico: 80 } });
 const decidir = (m: Mundo, elige = 0): Mundo => { for (let k = 0; k < 120 && m.datos.sucesos.pendiente; k++) { const opciones = m.datos.sucesos.pendiente.opciones.filter((o) => !o.no && !(m.datos.sucesos.pendiente!.sucesoId === 'oferta' && o.id === 'si')); m = juego.decidir(m, opciones[Math.min(elige, opciones.length - 1)]!.id); } return m; };
 /** Una vida dedicada a un deporte: entrena, compite y acepta lo que llega. */
 function carrera(semilla: number, deporte: DeporteId, talento: number, hasta: number, visto?: (m: Mundo) => void): Mundo {
@@ -103,7 +103,7 @@ describe('tu carrera', () => {
     }
     expect(pro).toBeGreaterThanOrEqual(2); expect(mudanzas).toBeGreaterThan(0); expect(encuentros).toBeGreaterThan(8); expect(titulos).toBeGreaterThan(0);
   });
-  it('sin talento no se llega', () => { for (const s of [21, 22]) expect(carrera(s, 'futbol', 25, 32).datos.atleta.mejor).toBeLessThan(62); });
+  it('sin talento no se llega', () => { for (const s of [21, 22]) expect(carrera(s, 'futbol', 25, 32).datos.atleta.mejor).toBeLessThan(72); });
   it.each(['baloncesto', 'tenis', 'boxeo', 'mma'] as const)('se puede hacer carrera en %s', (deporte) => {
     let pro = 0, mayor = 0;
     for (const s of [31, 32, 33]) {

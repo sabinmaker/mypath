@@ -9,7 +9,7 @@ export interface FichaAccionTrabajo {
   bien: string[]; mal?: string[];
 }
 export const ACCIONES_TRABAJO: FichaAccionTrabajo[] = [
-  { id: 'consejo', nombre: 'Pedir consejo a quien manda', detalle: 'Mejora vuestra relación y tu rendimiento', energia: 0, porAnio: 2, prueba: { de: 'social', dificultad: 34 },
+  { id: 'consejo', nombre: 'Pedir consejo a quien manda', detalle: 'Mejora vuestra relación y tu rendimiento', energia: 0, porAnio: 2, prueba: { de: 'carisma', dificultad: 34 },
     bien: ['{persona} ha dejado el café a medias para explicarte cómo lo haría. Has tomado nota de casi todo.', 'Has preguntado a {persona} qué puedes mejorar. Traía la lista hecha.'], mal: ['{persona} te ha dicho que lo habléis otro día. Nadie ha dicho qué día.'] },
   { id: 'idea', nombre: 'Proponer una mejora', detalle: 'Si convence, ganas prestigio', energia: 6, porAnio: 2, prueba: { de: 'inteligencia', dificultad: 54 },
     bien: ['Tu propuesta se ha aprobado. Ahora la llaman «el sistema nuevo», que es lo más parecido a un homenaje.', 'Has propuesto una forma más sencilla de hacerlo y ha funcionado a la primera.'], mal: ['Tu idea ha quedado apuntada en una pizarra que se borra los viernes.', 'Han dicho que ya se probó una vez. Fue en otra empresa, pero no han querido oír más.'] },

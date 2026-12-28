@@ -5,7 +5,7 @@ import {
 } from '../datos/identidad';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
-import { conCambio } from './apariencia';
+import { aparienciaDe, conCambio } from './apariencia';
 import { imagenA, type Retoques } from './aspecto';
 import { caracterDe } from './caracter';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
@@ -20,7 +20,7 @@ declare module '../motor/tipos' {
     identidad: {
       nombres: { hasta: number; nombre: string }[];
       tatuajes: Tatuaje[];
-      operaciones: { id: string; anio: number; bien: boolean }[];
+      operaciones: { id: string; anio: number; bien: boolean; /** Tu apariencia antes y después. */ cambia?: [number, number] }[];
       siguiente: number;
       /** El año en que se lo contaste a los tuyos, y quién todavía no lo lleva bien. */
       contado: number | null;
@@ -121,9 +121,10 @@ function operar(ctx: Contexto, id: string) {
   const a = mundo.datos.aspecto[yo.id]!, edad = edadDe(mundo, yo), antes: Retoques = imagenA(a, edad).retoques ?? { rasgos: {}, peso: 0, pelo: false, gracia: 0 }, rasgos = { ...antes.rasgos };
   // Si sale mal, también se nota: de más.
   for (const [k, n] of Object.entries(c.rasgos ?? {})) { const i = RASGOS_CARA.findIndex((x) => x.id === k); rasgos[i] = limitar((rasgos[i] ?? 0) + n * (bien ? 1 : 1.7), -140, 140); }
-  const retoques: Retoques = { rasgos, peso: antes.peso + (bien ? c.peso ?? 0 : (c.peso ?? 0) * 0.3), pelo: antes.pelo || (bien && !!c.pelo), gracia: limitar(antes.gracia + (bien ? c.gracia : -c.gracia), -20, 18) };
+  const retoques: Retoques = { rasgos, peso: antes.peso + (bien ? c.peso ?? 0 : (c.peso ?? 0) * 0.3), pelo: antes.pelo || (bien && !!c.pelo), gracia: limitar(antes.gracia + (bien ? c.gracia : -Math.round(c.gracia * CIRUGIA.mal)), -40, 40) }, eras = aparienciaDe(mundo, yo.id);
   mundo.datos.aspecto[yo.id] = conCambio(a, edad, { retoques });
-  d.operaciones.push({ id, anio: mundo.anio, bien });
+  const eres = aparienciaDe(mundo, yo.id);
+  d.operaciones.push({ id, anio: mundo.anio, bien, cambia: [eras, eres] });
   ctx.emitir('persona.efecto', { personaId: yo.id, salud: bien ? -1 : -4, felicidad: bien ? 6 : -9 });
   const muchas = d.operaciones.length > CIRUGIA.muchas;
   ctx.emitir('diario.anotar', {

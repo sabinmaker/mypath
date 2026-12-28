@@ -126,8 +126,8 @@ export const autonomo: Sistema = {
     a.historial = [...a.historial, { anio: mundo.anio, ingresos, gastos, neto }].slice(-12);
     a.encargos = 0;
     ctx.emitir('trabajo.practica', { oficio: p.oficios[0]!, anios: DEDICACION[real].parte });
-    ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { disciplina: real === 'completa' ? 0.6 : 0.25 }, habilidad: [p.habilidad, real === 'completa' ? 2.6 : 1], pista: 0.4 });
-    ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: ['negocios', real === 'completa' ? 1.4 : 0.6], pista: 0.3 });
+    ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { disciplina: real === 'completa' ? 0.6 : 0.25 }, habilidad: [p.habilidad, real === 'completa' ? 2.6 : 1]});
+    ctx.emitir('persona.aprende', { personaId: yo.id, habilidad: ['negocios', real === 'completa' ? 1.4 : 0.6]});
     if (real === 'completa') ctx.emitir('carrera.prestigio', { puntos: (a.clientes - 42) / 16 });
     ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: neto <= 0 ? -5 : (a.clientes - 40) / 16 + 1 });
     if (neto < 0) ctx.emitir('diario.anotar', { texto: `Este año trabajar por tu cuenta te ha costado dinero: ${enMoneda(mundo, -neto)}. El teléfono funciona; lo has comprobado.`, tipo: 'dinero' });

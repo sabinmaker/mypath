@@ -18,7 +18,7 @@ export const FORMACION: FichaSuceso[] = [
     ['Pedirle que ayude también a un compañero', [1, 'Os ha montado un grupo los jueves. Ahora sois siete.', { felicidad: 3, cercania: 7, reputacion: 1 }]],
   ], { si: 'colegio', con: 'profesor', repetirTras: 7 }),
   elige('quedarse-solo', 8, 16, 'Alguien de tu clase come solo todos los días. Hoy está en la mesa de al lado.', [
-    ['Sentarte a su lado', [1, 'No ha hablado mucho. Al día siguiente te había guardado sitio.', { felicidad: 3, reputacion: 1, atributos: { social: 0.8 } }]],
+    ['Sentarte a su lado', [1, 'No ha hablado mucho. Al día siguiente te había guardado sitio.', { felicidad: 3, reputacion: 1, atributos: { carisma: 0.8 } }]],
     ['Contárselo a un profesor', [1, 'Han cambiado las mesas sin decir por qué. Ahora come acompañado.', { felicidad: 2 }]],
     ['Seguir con los tuyos', [1, 'Has mirado hacia otro lado y la comida te ha sabido regular.', { felicidad: -2 }]],
   ], { si: 'colegio' }),
@@ -28,7 +28,7 @@ export const FORMACION: FichaSuceso[] = [
     ['Convencerle de que lo cuente', [1, 'Ha entrado temblando y ha salido con un aviso y medio peso.', { cercania: 5, felicidad: 2, reputacion: 1 }]],
   ], { si: 'colegio', con: 'companeroClase' }),
   elige('practicas-fuera', 19, 40, 'Un profesor te ofrece un curso de intercambio en otra universidad. Quedan dos plazas.', [
-    ['Irte', [3, 'Has vuelto con otro acento, tres amigos y una maleta que ya no cierra.', { felicidad: 7, dinero: ['Intercambio', -900], atributos: { social: 1.5, inteligencia: 0.8 } }], [1, 'Ha llovido cinco meses seguidos. Has aprendido a cocinar.', { felicidad: 1, dinero: ['Intercambio', -900], habilidad: ['cocina', 3] }]],
+    ['Irte', [3, 'Has vuelto con otro acento, tres amigos y una maleta que ya no cierra.', { felicidad: 7, dinero: ['Intercambio', -900], atributos: { carisma: 1.5, inteligencia: 0.8 } }], [1, 'Ha llovido cinco meses seguidos. Has aprendido a cocinar.', { felicidad: 1, dinero: ['Intercambio', -900], habilidad: ['cocina', 3] }]],
     ['Quedarte', [1, 'Las fotos de los que se fueron te han dado algo de envidia.', { felicidad: -2 }]],
     ['Pedir unas prácticas aquí', [1, 'Has pasado el semestre entre gente que sabe mucho y explica poco.', { atributos: { disciplina: 1 }, reputacion: 1 }]],
   ], { si: 'superior' }),

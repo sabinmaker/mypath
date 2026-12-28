@@ -1555,7 +1555,7 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .citas .candidatos li { display: grid; grid-template: 1fr auto / minmax(0, 1fr); gap: 10px; }
 .ver-perfil { position: relative; display: flex; flex-direction: column; background: oklch(.2 .06 5); width: 100%; text-align: left; border-radius: 22px; overflow: hidden; color: #fff; }
 .citas .ver-perfil > .retrato { flex: none; width: 100%; max-width: none; aspect-ratio: 1; border-radius: 0; transition: transform 420ms var(--salir); }
-.ver-perfil .quien { display: block; flex: 1; padding: 12px 16px 14px; background: oklch(.2 .06 5); min-height: 104px; }
+.ver-perfil .quien { position: static; translate: none; filter: none; display: block; flex: 1; padding: 12px 16px 14px; background: oklch(.2 .06 5); min-height: 104px; }
 .ver-perfil .quien strong { display: block; font: italic 700 1.3rem/1.2 'Palatino Linotype', Palatino, Georgia, serif; }
 .citas .ver-perfil .quien small { color: oklch(.88 .035 15); margin-top: 3px; }
 .con-fama { display: block; width: 100%; padding: 5px 16px; background: oklch(.86 .13 88); color: oklch(.27 .07 60); font-weight: 650; font-size: .88rem; }
@@ -1564,6 +1564,7 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 @media (hover: hover) { .ver-perfil:hover > .retrato { transform: scale(1.03); } .citas .boton.principal:hover:enabled, .perfil-cita .boton.principal:hover:enabled { background: oklch(.5 .2 12); } }
 .citas :focus-visible, .perfil-cita :focus-visible { outline-color: #fff; }
 .perfil-cita { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.perfil-cita select { background-color: oklch(.24 .07 5); border-color: oklch(1 0 0 / .4); color: #fff; }
 .perfil-cita p, .perfil-cita h3 { margin: 0; }
 .perfil-cita h3 { font-size: 1.2rem; margin-top: 8px; }
 .perfil-cita > .retrato { width: 100%; aspect-ratio: 5 / 4; border-radius: 20px; }
@@ -2061,3 +2062,4 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
   .cabecera-real .querer { grid-column: 1 / -1; }
   .linea-real { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .linea-real li > * { padding: 10px 4px; }
 }
+.de-moda { margin-top: 10px; padding: 12px 16px; border-radius: 14px; background: var(--hueso); line-height: 1.45; }

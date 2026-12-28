@@ -278,7 +278,7 @@ export const romance: Sistema = {
       switch (paso) {
         case 'suegros': {
           const nuevos = crearSuegros(ctx, otro);
-          const bien = azar.ocurre(probabilidad(mundo, id, 0.62, { atributo: 'social', ayuda: ['sociable', 'alegre', 'responsable'] }));
+          const bien = azar.ocurre(probabilidad(mundo, id, 0.62, { atributo: 'carisma', ayuda: ['sociable', 'alegre', 'responsable'] }));
           for (const x of nuevos) unir(ctx, x, bien ? 40 : 22);
           ctx.emitir('vinculo.cambia', { personaId: id, cercania: bien ? 8 : -3 });
           return nota(bien ? 'Has conocido a la familia de {persona}. Te han puesto tres platos y han sacado las fotos de cuando era pequeñ<o|a>.' : 'Has conocido a la familia de {persona}. El silencio después del postre ha durado mucho.', bien ? 4 : -3, true);

@@ -27,6 +27,7 @@ function Formulario({ mundo, alCambiar, alCerrar }: Omit<Props, 'alElegir'> & { 
   const edades = Array.from({ length: 73 }, (_, i) => i + 18);
   return (
     <Dialogo titulo="Tus preferencias" alCerrar={alCerrar}>
+      <div className="perfil-cita">
       <Opciones nombre="Qué buscas" valor={busca} opciones={Object.entries(BUSCA) as [Busca, string][]} alElegir={setBusca} />
       <div className="campos separados">
         <label className="campo"><span>Desde los</span><select value={de} onChange={(e) => { const n = Number(e.target.value); setDe(n); if (a < n) setA(n); }}>{edades.map((n) => <option key={n} value={n}>{n} años</option>)}</select></label>
@@ -37,6 +38,7 @@ function Formulario({ mundo, alCambiar, alCerrar }: Omit<Props, 'alElegir'> & { 
       <div className="acciones">
         <button className="boton principal" onClick={() => { alCambiar(perfilCitas(mundo, { busca, de, a, foto })); alCerrar(); }}>Guardar</button>
         {p && <button className="boton suave" onClick={() => { alCambiar(perfilCitas(mundo, null)); alCerrar(); }}>Darte de baja</button>}
+      </div>
       </div>
     </Dialogo>
   );

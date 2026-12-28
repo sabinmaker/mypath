@@ -2,7 +2,7 @@ import type { Parto } from '../../sistemas/familias';
 import { Shuffle } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { ESTILOS, GAFAS, OJOS, PELOS, RASGOS_CARA, TEXTURAS_PELO, TONOS, type Estilo, type Ojos, type Pelo } from '../../datos/aspecto';
-import { ATRIBUTOS, DETALLE_ATRIBUTO, DETALLE_HABILIDAD, HABILIDADES, MAX_RASGOS, NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD, RASGOS } from '../../datos/caracter';
+import { ATRIBUTOS, DETALLE_ATRIBUTO, MAX_RASGOS, NOMBRE_ATRIBUTO, RASGOS, TALENTOS, TALENTOS_IDS } from '../../datos/caracter';
 import { FAMILIAS, type TipoFamilia } from '../../datos/familia';
 import { ORIGENES, type IdOrigen } from '../../datos/cuna';
 import { tieneCorona } from '../../datos/realeza';
@@ -13,7 +13,7 @@ import { BARBAS, type Barba } from '../../datos/peinados';
 import { Azar } from '../../motor/azar';
 import type { OpcionesVida, Sexo } from '../../motor/tipos';
 import { complexionDe, enMetros, sortearAspecto, type Aspecto } from '../../sistemas/aspecto';
-import { ciudadAlAzar, MAX_TALENTOS, motivoNoRasgo, nombreAlAzar, perfilAlAzar, TALENTO_ELEGIDO } from '../../sistemas/creacion';
+import { ciudadAlAzar, motivoNoRasgo, nombreAlAzar, perfilAlAzar } from '../../sistemas/creacion';
 import { costeVida, sueldoHabitual } from '../../sistemas/lugar';
 import { culturaPara, culturaPrincipal, sortearCultura } from '../../sistemas/nombres';
 import { Campo, Eleccion, Peinados, Tirador } from '../Controles';
@@ -24,7 +24,7 @@ import { Foto } from '../Retrato';
 
 const NIVELES = [[25, 'Baja'], [50, 'Media'], [72, 'Alta'], [92, 'Excepcional']] as const;
 const POBLACIONES = Object.entries(RAICES) as [IdRaiz, Raiz][];
-const PARTES = [['quien', 'Quién eres'], ['familia', 'Familia'], ['caracter', 'Carácter'], ['talentos', 'Talentos'], ['aspecto', 'Aspecto']] as [Parte, string][];
+const PARTES = [['quien', 'Quién eres'], ['familia', 'Familia'], ['caracter', 'Carácter'], ['talentos', 'Talento'], ['aspecto', 'Aspecto']] as [Parte, string][];
 type Parte = 'quien' | 'familia' | 'caracter' | 'talentos' | 'aspecto';
 const semillaNueva = () => (Math.random() * 2 ** 31) | 0;
 const soloNombre = (s: string) => s.replace(/[^\p{L}\p{M} '’-]/gu, '').slice(0, 24);
@@ -58,7 +58,7 @@ export function CrearVida({ anio, medida, alEmpezar, alVolver }: { anio: number;
   const nombres = useMemo(() => (medida ? nombreAlAzar(new Azar({ azar: semilla ^ 77 }), cultura, sexo, anio) : {}), [medida, semilla, cultura, sexo]);
   const perfil = useMemo(() => (medida ? perfilAlAzar(new Azar({ azar: semilla ^ 1234 }), pais.id) : {}), [medida, semilla]);
   const v: OpcionesVida = { ...nombres, ...perfil, ...o };
-  const rasgos = v.rasgos ?? [], talentos = v.talentos ?? {}, elegidos = HABILIDADES.filter((h) => talentos[h]);
+  const rasgos = v.rasgos ?? [];
   const [una, otra = una] = (Object.entries(cara.raices) as [IdRaiz, number][]).sort((x, y) => y[1] - x[1]).map(([id]) => id);
   // Al cambiar de ascendencia se conserva solo lo que es estilo; lo demás vuelve a salir de ella.
   const descender = (a: IdRaiz, b: IdRaiz) => { setRaices(a === b ? { [a]: 100 } : { [a]: 50, [b]: 50 }); setCambios(({ peinado, barba, gafas, estilo }) => Object.fromEntries(Object.entries({ peinado, barba, gafas, estilo }).filter(([, x]) => x !== undefined))); };
@@ -96,7 +96,7 @@ export function CrearVida({ anio, medida, alEmpezar, alVolver }: { anio: number;
         <label htmlFor={`a-${id}`}>{nombre}</label><small>{detalle}</small>
         <select id={`a-${id}`} value={valor ?? ''} onChange={(e) => alPoner(e.target.value ? Number(e.target.value) : undefined)}>
           <option value="">Al azar</option>
-          {NIVELES.map(([n, x]) => <option key={n} value={n}>{id === 'carisma' ? x.replace(/a$/, 'o') : id === 'social' ? `${x}${x.endsWith('l') ? 'es' : 's'}` : x}</option>)}
+          {NIVELES.map(([n, x]) => <option key={n} value={n}>{id === 'carisma' || id === 'humor' ? x.replace(/a$/, 'o') : x}</option>)}
         </select>
       </div>
     ));
@@ -208,18 +208,13 @@ export function CrearVida({ anio, medida, alEmpezar, alVolver }: { anio: number;
 
         {parte === 'talentos' && (
           <section>
-            <h2>Tus talentos</h2>
-            <p>Puedes nacer con hasta {MAX_TALENTOS} grandes talentos. Aprenderás antes y llegarás más lejos, pero sin práctica no sirven de nada.</p>
-            <div className="elecciones dobles" role="group" aria-label="Talentos">
-              {HABILIDADES.map((h) => {
-                const puesto = !!talentos[h];
-                return (
-                  <button type="button" key={h} aria-pressed={puesto} disabled={!puesto && elegidos.length >= MAX_TALENTOS}
-                    onClick={() => poner({ talentos: { ...talentos, [h]: puesto ? undefined : TALENTO_ELEGIDO } })}><strong>{NOMBRE_HABILIDAD[h]}</strong><small>{DETALLE_HABILIDAD[h]}</small></button>
-                );
-              })}
+            <h2>Tu talento</h2>
+            <p>Casi nadie nace con uno, y nadie con dos. Con talento se aprende antes y se llega más lejos, pero sin práctica no sirve de nada.</p>
+            <div className="elecciones dobles" role="group" aria-label="Talento">
+              {!medida && <button type="button" aria-pressed={v.talento === undefined} onClick={() => poner({ talento: undefined })}><strong>Al azar</strong><small>Uno de cada diez nace con talento</small></button>}
+              <button type="button" aria-pressed={v.talento === null} onClick={() => poner({ talento: null })}><strong>Ninguno</strong><small>Como casi todo el mundo: lo que consigas será a base de practicar</small></button>
+              {TALENTOS_IDS.map((id) => <button type="button" key={id} aria-pressed={v.talento === id} onClick={() => poner({ talento: id })}><strong>{TALENTOS[id].nombre}</strong><small>{TALENTOS[id].detalle}</small></button>)}
             </div>
-            <p className="aparte">Los que no elijas se sortean y quedan ocultos. Solo sabrás si se te da bien algo cuando lo pruebes, y puede que alguno no lo descubras nunca.</p>
           </section>
         )}
 

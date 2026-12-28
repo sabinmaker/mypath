@@ -422,8 +422,8 @@ function pasarAnio(ctx: Contexto, e: Empresa): number {
   darSocios(mundo, e, saca);
   for (const s of e.socios) if (s.id) ctx.emitir('vinculo.cambia', { personaId: s.id, cercania: c.beneficio > 0 ? 2 : -5 });
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: (c.beneficio < 0 ? -5 : c.beneficio > rentaEn(mundo, e.ciudadId, 30_000) ? 3 : 1) * (d ? 0.4 : 1) });
-  ctx.emitir('persona.aprende', { personaId: yo, atributos: { disciplina: d ? 0.2 : 0.6, carisma: d ? 0.1 : 0.3 }, habilidad: ['negocios', d ? 1 : 3.2], pista: d ? 0.3 : 1 });
-  if (e.empleados && !d) ctx.emitir('persona.aprende', { personaId: yo, habilidad: ['liderazgo', 1.8], pista: 0.5 });
+  ctx.emitir('persona.aprende', { personaId: yo, atributos: { disciplina: d ? 0.2 : 0.6, carisma: d ? 0.1 : 0.3 }, habilidad: ['negocios', d ? 1 : 3.2]});
+  if (e.empleados && !d) ctx.emitir('persona.aprende', { personaId: yo, habilidad: ['liderazgo', 1.8]});
   const primera = e.historial.length === 1;
   ctx.emitir('diario.anotar', { texto: `${e.nombre} ha ${c.beneficio >= 0 ? `ganado ${enMoneda(mundo, c.beneficio)}` : `perdido ${enMoneda(mundo, -c.beneficio)}`} este año.${primera ? ' El primero nunca se olvida.' : ''}`, menor: !primera, tipo: 'dinero' });
   if (d) {

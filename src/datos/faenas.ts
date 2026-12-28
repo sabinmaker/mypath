@@ -10,7 +10,7 @@ export const CLASES_FAENA: Record<ClaseFaena, { detalle: string; energia: number
   p: { detalle: 'Si sale bien, ganas prestigio', energia: 9, dificultad: 56, bien: ['', 'Se ha comentado fuera de la empresa.', 'Alguien ha preguntado tu nombre.', 'Lo vas a contar muchas veces.'], mal: ['', 'Nadie lo ha mencionado, que es peor.', 'Has aprendido algo, por lo menos.'] },
   r: { detalle: 'Puede salir muy bien o muy mal', energia: 9, dificultad: 60, bien: ['Te han dado una gratificación.', 'Ha habido una paga extra.'], mal: ['Te han llamado al despacho.', 'Ha tardado meses en olvidarse.'] },
   d: { detalle: 'Ganas un dinero extra', energia: 11, dificultad: 0, bien: ['', 'La cuenta lo agradece; la espalda, no tanto.', 'Has dormido un día entero.'], mal: [] },
-  t: { detalle: 'Mejora lo que se dice de ti', energia: 5, atributo: 'social', dificultad: 42, bien: ['', 'Te lo han agradecido con una caja de bombones.', 'Se ha corrido la voz.'], mal: ['', 'Otra vez será.'] },
+  t: { detalle: 'Mejora lo que se dice de ti', energia: 5, atributo: 'carisma', dificultad: 42, bien: ['', 'Te lo han agradecido con una caja de bombones.', 'Se ha corrido la voz.'], mal: ['', 'Otra vez será.'] },
 };
 export interface Faena { clase: ClaseFaena; nombre: string; bien: string; mal: string }
 
