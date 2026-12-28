@@ -11,7 +11,7 @@ import { cuerposDe, motivoNoAccionMilitar, motivoNoAlistarse, motivoNoAscenso, m
 import { costeEnergia } from '../../sistemas/energia';
 import { paisDe } from '../../sistemas/lugar';
 import { nombrePuesto } from '../../sistemas/ocupaciones';
-import { seVota } from '../../sistemas/partidos';
+import { colorPartido, seVota } from '../../sistemas/partidos';
 import { ACCIONES_POLITICAS, cargosDe, describirApoyo, motivoNoAfiliarse, motivoNoPolitica, motivoNoPresentarse, probabilidadGanar, probabilidadPolitica, tuCargo, tuPartido } from '../../sistemas/politica';
 import { enMoneda } from '../../sistemas/textos';
 import { Dialogo } from '../Dialogo';
@@ -19,6 +19,7 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
 import { Faenas } from './Faenas';
+import { Campana, EnElPartido, Etapas, Fundar, Gobernar, UltimasElecciones } from './Politica';
 import { Casos } from './Casos';
 import { Especiales } from './Especiales';
 import { tuCarrera } from '../../sistemas/misiones';
@@ -166,7 +167,7 @@ function Partidos({ mundo, alCambiar }: Props) {
   return (
     <ul className="listado partidos">
       {[...lista].sort((a, b) => b.popularidad - a.popularidad).map((p) => (
-        <li key={p.id} style={{ '--partido': IDEOLOGIAS[p.ideologia].color } as React.CSSProperties}>
+        <li key={p.id} style={{ '--partido': colorPartido(p) } as React.CSSProperties}>
           <div>
             <strong>{p.nombre}</strong>
             <small>{IDEOLOGIAS[p.ideologia].nombre}. {p.programa.join('. ')}.</small>
@@ -197,7 +198,11 @@ function Politica({ mundo, alCambiar }: Props) {
         {proximas.local > 0 && <p className="tranquilo antes">{votan ? 'Próximas elecciones' : 'Próxima renovación de cargos'}: locales en {proximas.local}, generales en {proximas.general}.{gobiernoDe(paisDe(mundo).id) === 'monarquia' && ' La jefatura del Estado no se elige: es una monarquía.'}</p>}
         {partido && (
           <>
-            <div className="ajuste"><h3>Qué puedes hacer</h3>
+            <Etapas mundo={mundo} />
+            <EnElPartido mundo={mundo} alCambiar={alCambiar} />
+            <Campana mundo={mundo} alCambiar={alCambiar} />
+            <Gobernar mundo={mundo} alCambiar={alCambiar} />
+            <div className="ajuste"><h3>Hacerte un sitio</h3>
               <div className="elecciones dobles">
                 {ACCIONES_POLITICAS.map((a) => { const no = motivoNoPolitica(mundo, a.id); return <button key={a.id} disabled={!!no} onClick={() => alCambiar(hacerPolitica(mundo, a.id))}><Estampa de={DE_POLITICA[a.id]!} /><strong>{a.nombre}</strong><small>{no ?? `${a.detalle}. Energía: ${costeEnergia(mundo, a)}. ${probable(probabilidadPolitica(mundo, a.id))}`}</small></button>; })}
               </div>
@@ -213,7 +218,7 @@ function Politica({ mundo, alCambiar }: Props) {
               </ul>
             </div>
             {!pendiente && <div className="opciones">
-              {d.candidatura && <Dejar texto="Retirar tu candidatura" titulo="¿Retirarte de las elecciones?" detalle="En tu partido no les gustará." alDejar={() => alCambiar(retirarCandidatura(mundo))} />}
+              {(d.candidatura || d.primaria) && <Dejar texto="Retirar tu candidatura" titulo="¿Retirarte de las elecciones?" detalle="En tu partido no les gustará." alDejar={() => alCambiar(retirarCandidatura(mundo))} />}
               {cargo && <Dejar texto="Dimitir del cargo" titulo="¿Dimitir?" detalle={cargo.puesto ? 'Dejas el cargo y el sueldo que llevaba.' : 'Dejas tu puesto de concejal.'} alDejar={() => alCambiar(dimitirCargo(mundo))} />}
               <Dejar texto="Dejar el partido" titulo={`¿Dejar ${partido.nombre}?`} detalle="Pierdes tu peso en el partido y tu cargo, si tienes alguno." alDejar={() => alCambiar(dejarPartido(mundo))} />
             </div>}
@@ -224,7 +229,9 @@ function Politica({ mundo, alCambiar }: Props) {
         <h2>Los partidos</h2>
         <p className="tranquilo">Son inventados: ninguno existe de verdad.</p>
         <Partidos mundo={mundo} alCambiar={alCambiar} />
+        <Fundar mundo={mundo} alCambiar={alCambiar} />
       </section>
+      <UltimasElecciones mundo={mundo} />
       {d.cargos.length > 0 && <section><h2>Tus cargos</h2><ol className="historia">{d.cargos.toReversed().map((c, i) => <li key={i}><small>{c.desde}</small><p>{nombre(c.puesto)}, {c.hasta ? `hasta ${c.hasta}` : 'hasta hoy'}</p></li>)}</ol></section>}
     </>
   );

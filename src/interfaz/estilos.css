@@ -1964,3 +1964,29 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 .medios label { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; padding: 10px 0; cursor: pointer; }
 .medios input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--hondo); }
 .medios b { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* La política por etapas. */
+.etapas { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 14px 0 4px; padding: 0; font-size: clamp(.72rem, 3.1vw, .86rem); text-align: center; color: var(--texto-2); }
+.etapas li { padding-top: 10px; border-top: 4px solid var(--linea); }
+.etapas li[aria-current] { border-color: var(--hondo); color: var(--texto); font-weight: 700; }
+.votos { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 12px; }
+.votos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; align-items: baseline; }
+.votos em { font-style: normal; font-weight: 400; color: var(--texto-2); }
+.votos .mio { font-weight: 700; }
+.votos b { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.votos b small { margin-left: 10px; font-weight: 400; color: var(--texto-2); }
+.votos i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+.votos u { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--partido); transform-origin: left; }
+.urnas figure { margin: 6px auto 0; max-width: 340px; text-align: center; }
+.urnas figcaption { color: var(--texto-2); font-size: .9rem; }
+.hemiciclo { display: block; width: 100%; }
+.colores { display: flex; flex-wrap: wrap; gap: 10px; }
+.colores button { flex: 0 0 44px; min-width: 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--hoja); }
+.colores button[aria-pressed='true'] { outline: 3px solid var(--texto); }
+.campana .ajuste + .plegable, .gobernar > h3 { margin-top: 22px; }
+.gobernar h4 { margin: 14px 0 0; }
+.cumplidas { list-style: none; margin: 8px 0 14px; padding: 0; }
+.cumplidas li { padding: 9px 0; border-top: 1px solid var(--linea); font-weight: 600; }
+.cumplidas small { display: block; font-weight: 400; color: var(--texto-2); }
+.cumplidas [data-va='bien'] small { color: light-dark(oklch(.44 .11 155), oklch(.8 .14 155)); }
+.pregunta { font-size: 1.15rem; font-weight: 650; line-height: 1.4; }

@@ -17,6 +17,7 @@ import { CasaEntera } from './escenas/CasaEntera';
 import { DibujoVehiculo } from './escenas/Vehiculo';
 import { Jugadas, Pista } from './Partido';
 import { Retrato } from './Retrato';
+import { NocheElectoral } from './Urnas';
 import { TEMAS, type Tema } from './temas';
 import { enMoneda } from '../sistemas/textos';
 
@@ -59,6 +60,7 @@ export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: 
         <Categoria tema={x.tema} />
         <h2 id="momento">{x.titulo}</h2>
         {x.frase && <p id="momento-frase">{x.frase}</p>}
+        {x.urnas && <NocheElectoral noche={x.urnas.noche} mio={x.urnas.mio} />}
         <div className={x.partido ? 'acta' : undefined}>
         {x.datos.length + filas.length > 0 && <dl className="papel">
           {x.datos.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}

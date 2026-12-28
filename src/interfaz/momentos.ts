@@ -1,4 +1,5 @@
 /** Los momentos importantes salen en un cuadro. Se sacan de comparar la vida antes y después de cada cosa que ocurre, así que no hay nada que guardar. */
+import type { Noche } from '../sistemas/campana';
 import { FICHAS_RED, formatoDe, TEMAS as TEMAS_RED } from '../datos/redes';
 import { aficionPorId } from '../datos/aficiones';
 import { GRUPOS_CLASE } from '../datos/colegio';
@@ -77,6 +78,8 @@ export interface Momento {
   copa?: Metal;
   /** Un partido tuyo, jugada a jugada. */
   partido?: { deporte: DeporteId; lista: JugadaHecha[]; bien: boolean; puesto: number };
+  /** Los resultados de unas elecciones, con el partido tuyo. */
+  urnas?: { noche: Noche; mio: string | null };
   /** Un cuadro del día a día, de los que salen por cualquier cosa que haces. */
   corriente?: true;
 }
@@ -298,6 +301,12 @@ const candidatura: Mira = (a, m) => {
   const llaman = d.ofertas.some((x) => x.id === o.id && x.llaman), puesto = nombrePuesto(o.oficio, o.puesto, protagonista(m));
   return { tema: 'Trabajo', titulo: llaman ? 'Quieren conocerte' : 'No te cogen', frase: nueva.texto, lugar: 'oficina', gente: [yo(m)], datos: [['Puesto', puesto], ['Empresa', o.empresa]] };
 };
+const urnas: Mira = (a, m) => {
+  const n = m.datos.politica.noche, antes = a.datos.politica.noche;
+  if (!n || (antes?.anio === n.anio && antes.puesto === n.puesto)) return null;
+  const cual = nombrePuesto('politico', n.puesto, protagonista(m)).toLowerCase(), f = n.filas.find((x) => x.id === m.datos.politica.partidoId), sitio = n.filas.indexOf(f!) + 1;
+  return { tema: 'Política', titulo: 'Noche electoral', frase: n.pacto ? 'Nadie tiene mayoría. En la sede nadie se quita el abrigo.' : n.ganas ? `Han salido los números: serás ${cual}. En la sede ha saltado hasta quien venía a arreglar la máquina del café.` : 'Los números no han salido. Alguien ha apagado la música sin que se lo pidieran.', lugar: 'atril', gente: [yo(m)], gesto: n.pacto ? 'sorpresa' : n.ganas ? 'bien' : 'triste', urnas: { noche: n, mio: m.datos.politica.partidoId }, datos: f ? [['Tu partido', `${sitio}.º, con el ${f.voto.toLocaleString('es-ES')} %`]] : [] };
+};
 const cargo: Mira = (a, m) => {
   const c = m.datos.politica.cargos.length > a.datos.politica.cargos.length && m.datos.politica.cargos.at(-1);
   if (!c || c.hasta !== null) return null;
@@ -374,7 +383,7 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

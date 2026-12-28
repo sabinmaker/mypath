@@ -16,7 +16,11 @@ export interface Partido {
   /** Intención de voto, en porcentaje. */
   popularidad: number;
   escanos: number;
+  /** Si lo has fundado tú, con el color que elegiste. */
+  color?: string;
+  tuyo?: true;
 }
+export const colorPartido = (p: Partido) => p.color ?? IDEOLOGIAS[p.ideologia].color;
 declare module '../motor/tipos' {
   interface DatosSistemas {
     partidos: { paisId: string; lista: Partido[]; escanos: number; gobierno: string; proximas: { local: number; general: number } };
@@ -29,6 +33,9 @@ declare module '../motor/tipos' {
     /** Quien dirige un partido lo deja, y el partido elige a otra persona. */
     'partido.relevo': { id: string };
     'partido.relevado': { id: string; antes: string; ahora: string };
+    'partido.fundado': { nombre: string; ideologia: Ideologia; programa: string[]; color: string; lider: string };
+    /** Lo que han dicho las urnas cuando te presentabas tú. */
+    'partido.recuento': { votos: Record<string, number>; gobierno: string };
     'partido.cambia': { id: string; puntos: number };
     'partido.lider': { id: string; nombre: string };
   }
@@ -86,11 +93,11 @@ export const partidos: Sistema = {
     if (datos(mundo).paisId !== paisDe(mundo).id) fundar(ctx);
     const d = datos(mundo), crisis = rachaParo(mundo) - 1;
     for (const p of d.lista) {
-      const medio = IDEOLOGIAS[p.ideologia].peso * 2.4;
+      const medio = p.tuyo ? 3 + (mundo.datos.politica?.partidoId === p.id ? mundo.datos.politica.apoyo * 0.3 : 0) : IDEOLOGIAS[p.ideologia].peso * 2.4;
       // Gobernar desgasta, y más cuando falta trabajo.
       p.popularidad = limitar(p.popularidad + (medio - p.popularidad) * 0.06 + azar.normal(1.7) - (p.id === d.gobierno ? 0.6 + Math.max(0, crisis) * 3 : 0), 1.5, 55);
       p.miembros = Math.max(40, Math.round(p.miembros * (1 + azar.normal(0.03) + (p.popularidad - medio) / 900)));
-      if (mundo.anio - p.lider.desde >= 5 && azar.ocurre(0.14)) p.lider = { ...lider(ctx, sortearSexo(ctx)), desde: mundo.anio };
+      if (!(p.tuyo && mundo.datos.politica?.partidoId === p.id) && mundo.anio - p.lider.desde >= 5 && azar.ocurre(0.14)) p.lider = { ...lider(ctx, sortearSexo(ctx)), desde: mundo.anio };
     }
     normalizar(d.lista);
     for (const tipo of ['local', 'general'] as const) if (mundo.anio >= d.proximas[tipo]) {
@@ -105,6 +112,16 @@ export const partidos: Sistema = {
   escucha: {
     'residencia.cambia'(ctx) { if (datos(ctx.mundo).paisId !== paisDe(ctx.mundo).id) fundar(ctx); },
     'partido.cambia'({ mundo }, { id, puntos }) { const p = partidoPorId(mundo, id); if (p) { p.popularidad = limitar(p.popularidad + puntos, 1.5, 60); normalizar(datos(mundo).lista); } },
+    'partido.fundado'({ mundo }, { lider: nombre, ...resto }) {
+      const { lista } = datos(mundo);
+      lista.push({ id: `tuyo${mundo.anio}`, ...resto, lider: { nombre, desde: mundo.anio }, miembros: 40, popularidad: 2.5, escanos: 0, tuyo: true });
+      normalizar(lista);
+    },
+    'partido.recuento'({ mundo }, { votos, gobierno }) {
+      const d = datos(mundo);
+      for (const p of d.lista) p.popularidad = votos[p.id] ?? Math.min(p.popularidad, 2);
+      normalizar(d.lista); repartir(d); d.gobierno = gobierno;
+    },
     'elecciones.adelantar'({ mundo }) { datos(mundo).proximas.general = mundo.anio + 1; },
     'partido.relevo'(ctx, { id }) {
       const p = partidoPorId(ctx.mundo, id);

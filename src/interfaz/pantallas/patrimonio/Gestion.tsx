@@ -91,7 +91,7 @@ export function Anuncios({ mundo, alCambiar, e }: Props) {
       <p className="tranquilo">Elige dónde. Lo paga la empresa cada año. En todas partes a la vez llegas dos veces a la misma gente.</p>
       <ul className="medios">
         {(Object.keys(MEDIOS) as Medio[]).map((m) => { const no = motivoNoMedio(e, m), x = encaja(m, sector), dentro = van.includes(m); return (
-          <li key={m} className={dentro ? 'dentro' : undefined}><label>
+          <li key={m} ><label>
             <input type="checkbox" checked={dentro} disabled={quieto || (!!no && !dentro)} onChange={() => alCambiar(gestionarNegocio(mundo, e.id, { medios: dentro ? van.filter((y) => y !== m) : [...van, m] }))} />
             <span><strong>{MEDIOS[m].nombre}</strong><small>{MEDIOS[m].detalle}. {no ? `${no}.` : x > 1 ? 'Para lo vuestro funciona muy bien.' : x < 1 ? 'Para lo vuestro casi no sirve.' : ''}</small></span>
             <b>{enMoneda(mundo, costeMedio(mundo, e, m))}</b>
