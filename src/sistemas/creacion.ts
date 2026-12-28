@@ -1,5 +1,5 @@
 /** Propuestas para empezar una vida: el lugar al azar y una persona completa que luego se puede retocar. */
-import { ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, RASGOS } from '../datos/caracter';
+import { ATRIBUTOS, chocan, MAX_RASGOS, NACER_CON, RASGOS, TALENTOS_IDS } from '../datos/caracter';
 import type { IdOrigen } from '../datos/cuna';
 import { pesosOrigen } from '../datos/cuna';
 import { FAMILIAS, type TipoFamilia } from '../datos/familia';
@@ -22,9 +22,6 @@ export function nombreAlAzar(azar: Azar, cultura: string, sexo: Sexo, anio: numb
   return { nombre: sortearNombre(azar, nombresDe(cultura, sexo, anio)), apellido1: apellido1!, apellido2 };
 }
 
-export const MAX_TALENTOS = 3;
-/** Con lo que se nace en algo que se elige como talento. */
-export const TALENTO_ELEGIDO = 88;
 /** Familia, forma de ser y talentos para rellenar el formulario. */
 export function perfilAlAzar(azar: Azar, paisId: string) {
   const pesos = pesosOrigen(paisPorId(paisId)), familias = Object.keys(FAMILIAS) as TipoFamilia[];
@@ -34,7 +31,7 @@ export function perfilAlAzar(azar: Azar, paisId: string) {
     hermanos: azar.elegirPorPeso([[45, 0], [36, 1], [14, 2], [5, 3]].map(([peso, n]) => ({ peso: peso!, n: n! }))).n,
     rasgos: sortearRasgos(azar, []).slice(0, MAX_RASGOS),
     atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, Math.round(Math.min(95, Math.max(10, 52 + azar.normal(16))) / 5) * 5])) as NonNullable<OpcionesVida['atributos']>,
-    talentos: (azar.ocurre(0.6) ? { [azar.elegir([...HABILIDADES])]: TALENTO_ELEGIDO } : {}) as NonNullable<OpcionesVida['talentos']>,
+    talento: azar.ocurre(NACER_CON.talento) ? azar.elegir(TALENTOS_IDS) : null,
   };
 }
 /** Por qué no se puede sumar un rasgo a los que ya hay. */

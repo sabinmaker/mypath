@@ -21,7 +21,7 @@ import { notar, pasarAnioTrato, tocar, tratoInicial, viento, type Trato } from '
 import { conSuerte } from './suerte';
 import { completarVida, seguirVida, type VidaResumida } from './allegados';
 import { aparienciaDe } from './apariencia';
-import { caracterDe, compatibilidad, porRasgos, tieneRasgo } from './caracter';
+import { caracterDe, compatibilidad, porRasgos, tieneRasgo, facilidadPara } from './caracter';
 import {
   atrae, avanzarPareja, crearDesconocido, elOtro, emparejar, terminarPareja,
 } from './familias';
@@ -206,7 +206,7 @@ export function amigosDesde(mundo: Mundo, id: string): number | null {
 }
 
 /** Lo que cunde cada rato que pasas con alguien: depende de tu carácter y de tu mano con la gente. */
-const alEstrechar = (mundo: Mundo) => { const { atributos, talentos } = caracterDe(mundo, mundo.protagonistaId); return limitar(1 + porRasgos(mundo, mundo.protagonistaId, 'amistad') + (atributos.social - 45) / 250 + (talentos.social - 50) / 400, 0.5, 1.6); };
+const alEstrechar = (mundo: Mundo) => { const c = caracterDe(mundo, mundo.protagonistaId), { atributos } = c; return limitar(1 + porRasgos(mundo, mundo.protagonistaId, 'amistad') + (atributos.carisma - 45) / 250 + (facilidadPara(c, 'social') - 50) / 400, 0.5, 1.6); };
 /** Como `cambiar`, y cuenta en el diario si con eso os hacéis amigos. */
 export function tratar(ctx: Contexto, id: string, puntos: number) {
   const { mundo } = ctx, antes = sinAmistad(mundo, id), eran = (vinculoCon(mundo, id)?.maxima ?? 0) >= AMIGO;
@@ -373,15 +373,13 @@ export const motivoNoReencontrar = (mundo: Mundo, id: string): string | null => 
 };
 
 export type Cuadrilla = 'clase' | 'trabajo' | 'amigos' | 'familia';
-/** Con los tuyos, quien vive lejos se apunta por videollamada. */
-const POR_VIDEO = (grupo: Cuadrilla) => grupo === 'amigos' || grupo === 'familia';
-/** Quiénes vendrían a un plan en grupo. */
+/** Quiénes vendrían a un plan en grupo: solo quien vive en tu misma ciudad. */
 export function cuadrilla(mundo: Mundo, grupo: Cuadrilla): string[] {
   const quienes = grupo === 'familia' ? vivos(mundo).filter((id) => esFamilia(mundo, id) || esMiPareja(mundo, id)) : grupo === 'amigos' ? amistades(mundo).filter((id) => vinculoCon(mundo, id)!.cercania >= AMIGO) : conPapel(mundo, grupo);
-  return quienes.filter((id) => { const v = vinculoCon(mundo, id)!; return !v.enemistad && !v.distante && !bloqueado(mundo, id) && !estaPreso(mundo, id) && (POR_VIDEO(grupo) || !lejosDeTi(mundo, id)) && (grupo === 'familia' || !esMiPareja(mundo, id)); });
+  return quienes.filter((id) => { const v = vinculoCon(mundo, id)!; return !v.enemistad && !v.distante && !bloqueado(mundo, id) && !estaPreso(mundo, id) && !lejosDeTi(mundo, id) && (grupo === 'familia' || !esMiPareja(mundo, id)); });
 }
 const QUEDAR = (grupo: Cuadrilla): Requisitos => ({ clave: `quedar:${grupo}`, edad: [4, 120] });
-export const motivoNoQuedar = (mundo: Mundo, grupo: Cuadrilla): string | null => (cuadrilla(mundo, grupo).length < 2 ? 'Hace falta más gente' : motivoNoHacer(mundo, QUEDAR(grupo)));
+export const motivoNoQuedar = (mundo: Mundo, grupo: Cuadrilla): string | null => (cuadrilla(mundo, grupo).length < 2 ? 'Hace falta más gente en tu ciudad' : motivoNoHacer(mundo, QUEDAR(grupo)));
 const PLANES: Record<Cuadrilla, [texto: string, hasta: number][]> = {
   clase: [['Has invitado a toda la clase a tu cumpleaños. Ha sobrado tarta, pero por poco.', 13], ['Has organizado un partido contra la otra clase. Habéis perdido y os da igual.', 13], ['Habéis hecho una excursión toda la clase y has acabado hablando con gente con la que nunca hablabas.', 17], ['Has juntado a toda la clase para celebrar el final de los exámenes.', 120]],
   trabajo: [['Has convencido a todo el equipo para ir a cenar. Nadie ha hablado de trabajo hasta el postre.', 120], ['Has organizado una comida con la gente del trabajo y os habéis reído como hacía tiempo.', 120]],
@@ -610,7 +608,7 @@ function darPaso(ctx: Contexto, paso: string, otro: Persona, objeto?: number) {
       return ctx.emitir('diario.anotar', { texto: azar.elegir(['Has acompañado a {persona} a cada cita con el médico.', 'Has pasado muchas tardes con {persona}. A ratos, hasta os habéis reído.', 'Le has llevado comida casera a {persona} y te has quedado hasta que se ha dormido.']), tipo: 'salud', personas: [otro.id], menor: true });
     case 'amistad': {
       const { atributos } = caracterDe(mundo, yo.id);
-      const posible = 0.2 + (v.cercania - PEDIR_AMISTAD) / 45 + (atributos.social - 50) / 200 + compatibilidad(mundo, yo.id, otro.id) / 100 + porRasgos(mundo, yo.id, 'conocer') / 2;
+      const posible = 0.2 + (v.cercania - PEDIR_AMISTAD) / 45 + (atributos.carisma - 50) / 200 + compatibilidad(mundo, yo.id, otro.id) / 100 + porRasgos(mundo, yo.id, 'conocer') / 2;
       if (!azar.ocurre(conSuerte(mundo, limitar(posible, 0.08, 0.95)))) {
         cambiar(mundo, otro.id, -2);
         return contar(azar.elegir(['Le has pedido a {persona} que seáis amigos. Ha dicho que apenas os conocéis.', 'Le has pedido a {persona} que seáis amigos y ha cambiado de tema. Quizá más adelante.']), -3, false);
@@ -815,7 +813,7 @@ export const vinculos: Sistema = {
 
     const edad = edadDe(mundo, yo);
     const ocasion = edad < 4 ? 0 : edad < 13 ? 0.45 : edad < 26 ? 0.5 : edad < 60 ? 0.22 : 0.14;
-    const facilidad = Math.max(0.3, 0.6 + caracterDe(mundo, yo.id).atributos.social / 125 + porRasgos(mundo, yo.id, 'conocer') * 1.5);
+    const facilidad = Math.max(0.3, 0.6 + caracterDe(mundo, yo.id).atributos.carisma / 125 + porRasgos(mundo, yo.id, 'conocer') * 1.5);
     if (azar.ocurre(conSuerte(mundo, ocasion * facilidad, ocasion ? undefined : 0))) {
       const nuevo = presentar(ctx, azar.entero(28, 48));
       ctx.emitir('diario.anotar', { texto: 'Has conocido a {persona}. Habéis congeniado.', tipo: 'amistad', personas: [nuevo.id], menor: true });
@@ -885,8 +883,8 @@ export const vinculos: Sistema = {
       if (motivo) throw new Error(motivo);
       hacer(ctx, SALIR);
       const c = caracterDe(mundo, mundo.protagonistaId);
-      const exito = limitar(0.45 + c.atributos.social / 230 + c.atributos.carisma / 500 + porRasgos(mundo, mundo.protagonistaId, 'conocer') + (aparienciaDe(mundo, mundo.protagonistaId) - 50) / 500, 0.15, 0.95);
-      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { social: 0.6 }, habilidad: ['social', 0.8], pista: 0.34 });
+      const exito = limitar(0.45 + c.atributos.carisma / 230 + c.atributos.carisma / 500 + porRasgos(mundo, mundo.protagonistaId, 'conocer') + (aparienciaDe(mundo, mundo.protagonistaId) - 50) / 500, 0.15, 0.95);
+      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { carisma: 0.6 }, habilidad: ['social', 0.8]});
       if (!azar.ocurre(conSuerte(mundo, exito + porReputacion(mundo) + porFama(mundo) * 0.7 - (100 - dominioAqui(mundo)) * 0.003))) {
         ctx.emitir('diario.anotar', { texto: 'Has salido a conocer gente, pero no has encajado con nadie.', tipo: 'amistad', menor: true });
         return ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -2 });
@@ -914,14 +912,14 @@ export const vinculos: Sistema = {
     'gente.quedar'(ctx, { grupo }) {
       const { mundo, azar } = ctx, motivo = motivoNoQuedar(mundo, grupo), yo = protagonista(mundo), edad = edadDe(mundo, yo);
       if (motivo) throw new Error(motivo);
-      const parte = hacer(ctx, QUEDAR(grupo)), { social } = caracterDe(mundo, yo.id).atributos, cunde = alEstrechar(mundo);
-      ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { social: 0.6 * parte }, habilidad: ['liderazgo', 1 * parte], pista: 0.34 * parte });
+      const parte = hacer(ctx, QUEDAR(grupo)), { carisma } = caracterDe(mundo, yo.id).atributos, cunde = alEstrechar(mundo);
+      ctx.emitir('persona.aprende', { personaId: yo.id, atributos: { carisma: 0.6 * parte }, habilidad: ['liderazgo', 1 * parte] });
       const nuevos: string[] = [], incomodos: string[] = [];
       for (const id of cuadrilla(mundo, grupo)) {
         const antes = sinAmistad(mundo, id), v = vinculoCon(mundo, id)!, era = v.cercania;
         v.accion = mundo.anio;
         // Con la familia y con los amigos, un día juntos une a todos, salvo a quien siga muy enfadado contigo.
-        const enPaz = (grupo === 'familia' || grupo === 'amigos') && v.trato.roce < 45 && !v.enemistad, puntos = Math.max(enPaz ? 4.5 : -4, (4 + social / 25 + compatibilidad(mundo, yo.id, id) / 8) * abre(mundo, id) + gustoPor(mundo, id, 'juntos', `grupo:${grupo}`) * 7 + azar.normal(2.5));
+        const enPaz = (grupo === 'familia' || grupo === 'amigos') && v.trato.roce < 45 && !v.enemistad, puntos = Math.max(enPaz ? 4.5 : -4, (4 + carisma / 25 + compatibilidad(mundo, yo.id, id) / 8) * abre(mundo, id) + gustoPor(mundo, id, 'juntos', `grupo:${grupo}`) * 7 + azar.normal(2.5));
         cambiar(mundo, id, puntos > 0 ? puntos * parte * cunde * (lejosDeTi(mundo, id) ? 0.6 : 1) : puntos);
         if (enPaz) alMenos(v, era, BUEN_RATO * parte);
         if (puntos <= -1.5) incomodos.push(id);
@@ -963,7 +961,7 @@ export const vinculos: Sistema = {
       ctx.emitir('trato.vivido', { personaId, accionId, salio });
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: r.felicidad && (r.felicidad > 0 ? Math.round(r.felicidad * parte * 10) / 10 : r.felicidad) });
       ctx.emitir('persona.efecto', { personaId, felicidad: Math.round(puntos / 3) });
-      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { social: 0.25 * parte, ...r.aprende }, habilidad: ['social', 0.5 * parte], pista: 0.15 * parte });
+      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { carisma: 0.25 * parte, ...r.aprende }, habilidad: ['social', 0.5 * parte]});
       if (accionId === 'cita') ctx.emitir('actividad.hecha', { clave: 'cita', momentos: ['restaurante'], personaId });
     },
   },

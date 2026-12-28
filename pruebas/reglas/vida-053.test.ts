@@ -35,13 +35,15 @@ it('cada afición lleva a algo: los frutos están completos y se consiguen con n
   const m = abrir(); m.datos.ocio.anios.dibujo = 6; caracterDe(m, m.protagonistaId).habilidades.dibujo = 5;
   expect(motivoNoFruto(m, 'dibujo', 'exposicion')).toBe('Todavía te falta práctica');
   caracterDe(m, m.protagonistaId).habilidades.dibujo = 70;
-  expect(frutosDe(m, 'dibujo').ya.map((x) => x.id)).toEqual(['cuadro', 'vender', 'clases', 'exposicion']);
+  expect(frutosDe(m, 'dibujo').ya.map((x) => x.id)).toEqual(['retratos', 'clases']);
+  // Con el nivel justo unas veces sale bien y otras no.
+  caracterDe(m, m.protagonistaId).habilidades.dibujo = FRUTOS.dibujo!.find((x) => x.id === 'clases')!.nivel;
   let bien = 0, mal = 0;
   for (let i = 0; i < 30; i++) {
-    const n = juego.aprovecharAficion(conSuerte(m, i), 'dibujo', 'exposicion');
+    const n = juego.aprovecharAficion(conSuerte(m, i), 'dibujo', 'clases');
     if (n.datos.ocio.frutos?.length) bien++; else mal++;
-    expect(motivoNoFruto(n, 'dibujo', 'exposicion')).toBeTruthy();
-    expect(momentosDe(m, n)[0]!.titulo).toBe('Hacer una exposición');
+    expect(motivoNoFruto(n, 'dibujo', 'clases')).toBeTruthy();
+    expect(momentosDe(m, n)[0]!.titulo).toBe('Dar clases de pintura');
   }
   expect(bien).toBeGreaterThan(8);
   expect(mal).toBeGreaterThan(1);
@@ -108,7 +110,8 @@ it('en las redes se solicita la monetización, la verificación no da pistas y l
   let si = 0; const con = (falsos: number) => { si = 0; for (let i = 0; i < 40; i++) { const x = conSuerte(m, i); cuentaDe(x, 'youtube')!.falsos = falsos; if (cuentaDe(juego.pedirMonetizacion(x, 'youtube'), 'youtube')!.monetiza) si++; } return si; };
   const limpia = con(0), sucia = con(1_500_000);
   expect(limpia).toBeGreaterThan(20); expect(limpia).toBeLessThan(40); expect(sucia).toBeLessThan(limpia);
-  for (let i = 0; i < 6; i++) expect(cuentaDe(juego.abrirCuenta(conSuerte(m, i), 'instagram', 'ana.otra', 'Ana', foto), 'instagram')!.seguidores).toBeGreaterThan(80_000);
+  // Una cuenta nueva trae solo a una parte de quien ya te sigue en otra: con dos millones, unas decenas de miles.
+  for (let i = 0; i < 6; i++) { const n = cuentaDe(juego.abrirCuenta(conSuerte(m, i), 'instagram', 'ana.otra', 'Ana', foto), 'instagram')!.seguidores; expect(n).toBeGreaterThan(25_000); expect(n).toBeLessThan(180_000); }
 });
 
 it('buscar un trabajo concreto lo trae a la lista o te lo dice', () => {

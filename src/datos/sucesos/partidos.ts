@@ -40,7 +40,7 @@ export const PARTIDOS: FichaSuceso[] = [
     ['Contárselo al club', [1, 'Han echado a dos personas. En el vestuario te han hecho sitio.', { felicidad: 3, reputacion: 5 }]],
   ], { ...equipo, peso: 1.5, repetirTras: 12 }),
   elige('partido-capitan', 10, 55, 'El equipo tiene que elegir capitán y han dicho tu nombre.', [
-    ['Aceptar', [2, 'Has llevado el brazalete todo el año. Habéis quedado terceros y nadie se ha ido.', { felicidad: 8, atributos: { carisma: 1.5, social: 1 }, reputacion: 2 }], [1, 'Os habéis peleado por el orden de las duchas. Mandar era esto.', { felicidad: -2, atributos: { carisma: 1 } }]],
+    ['Aceptar', [2, 'Has llevado el brazalete todo el año. Habéis quedado terceros y nadie se ha ido.', { felicidad: 8, atributos: { carisma: 2 }, reputacion: 2 }], [1, 'Os habéis peleado por el orden de las duchas. Mandar era esto.', { felicidad: -2, atributos: { carisma: 1 } }]],
     ['Proponer a otra persona', [1, 'Ha sido buena idea. Te consulta todo.', { felicidad: 4, reputacion: 1 }]],
     ['Echarlo a suertes', [1, 'Ha salido el que menos quería. Ha sido el mejor capitán que habéis tenido.', { felicidad: 5 }]],
   ], { ...equipo, repetirTras: 15 }),

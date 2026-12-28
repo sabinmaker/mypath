@@ -126,7 +126,7 @@ describe('redes sociales', () => {
   });
 
   it('la forma de ser cambia lo deprisa que se crece', () => {
-    const tipo = (rasgos: string[], carisma: number) => con(abrir(adulta, 'tiktok'), (n) => { const c = n.datos.caracter[n.protagonistaId]!; c.rasgos = rasgos; c.atributos.carisma = carisma; c.atributos.social = carisma; n.datos.sucesos.enActividades = 99; n.datos.popularidad.de[n.protagonistaId] = 80; });
+    const tipo = (rasgos: string[], carisma: number) => con(abrir(adulta, 'tiktok'), (n) => { const c = n.datos.caracter[n.protagonistaId]!; c.rasgos = rasgos; c.atributos.carisma = carisma; c.atributos.humor = carisma; n.datos.sucesos.enActividades = 99; n.datos.popularidad.de[n.protagonistaId] = 80; });
     const abierta = tipo(['extrovertido', 'alegre', 'creativo'], 80), cerrada = tipo(['timido', 'perezoso', 'pesimista'], 25);
     expect(tiron(abierta, 'tiktok')).toBeGreaterThan(tiron(cerrada, 'tiktok') * 3);
     expect(porFama(abierta, cuentaDe(abierta, 'tiktok')!)).toBeGreaterThan(porFama(cerrada, cuentaDe(cerrada, 'tiktok')!) * 1.5);

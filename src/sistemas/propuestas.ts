@@ -6,7 +6,7 @@ import { oficioPorId } from '../datos/oficios';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { destinoCerrado } from './noticias';
-import { caracterDe, tieneRasgo } from './caracter';
+import { caracterDe, tieneRasgo, facilidadPara } from './caracter';
 import { deber } from './dinero';
 import { hacer, motivoNoHacer } from './energia';
 import { redondo, renta, aqui } from './lugar';
@@ -111,7 +111,7 @@ function posibles(ctx: Contexto): Posible[] {
     }
     if (edad >= 18 && edad < 60 && !t.jubilacion && !curso && v.conoces && ['trabajo', 'clase', 'jefe'].includes(v.conoces.papel ?? '') && !v.papel && e?.estado === 'trabaja' && e.empresa && !e.empresa.startsWith('la') && cerca) poner('trabajo', id, 0.5 + e.puesto * 0.6 + (t.empleo ? 0 : 1.5), { empresa: e.empresa });
     if (edad >= 14 && familia && cerca && v.cercania >= 35 && suya >= 20 && hijosDe(mundo, id).some((h) => !h.fallecimiento && h.id !== yo.id && edadDe(mundo, h) <= 10 && h.ciudadId === yo.ciudadId)) poner('cuidar', id, 1.6);
-    if (edad >= 21 && edad < 68 && suya >= 21 && suya < 62 && v.cercania >= 45 && d.efectivo > renta(mundo, 6000) && e?.oficio && !oficioPorId(e.oficio).aparte && (e.estado === 'paro' || (e.estado === 'trabaja' && !e.propio))) poner('negocio', id, (tieneRasgo(mundo, id, 'ambicioso') || tieneRasgo(mundo, id, 'valiente') ? 1.6 : 0.4) * (caracterDe(mundo, id).talentos.negocios / 50), { importe: redondo(Math.min(d.efectivo * 0.35, renta(mundo, azar.entero(3, 20) * 1000))) });
+    if (edad >= 21 && edad < 68 && suya >= 21 && suya < 62 && v.cercania >= 45 && d.efectivo > renta(mundo, 6000) && e?.oficio && !oficioPorId(e.oficio).aparte && (e.estado === 'paro' || (e.estado === 'trabaja' && !e.propio))) poner('negocio', id, (tieneRasgo(mundo, id, 'ambicioso') || tieneRasgo(mundo, id, 'valiente') ? 1.6 : 0.4) * (facilidadPara(caracterDe(mundo, id), 'negocios') / 50), { importe: redondo(Math.min(d.efectivo * 0.35, renta(mundo, azar.entero(3, 20) * 1000))) });
     if (edad >= 12 && cerca && v.cercania >= AMIGO && !familia && Math.abs(suya - edad) <= 12 && !esEx(mundo, id)) poner('presentar', id, tieneRasgo(mundo, id, 'sociable') ? 0.8 : 0.25);
     if (edad >= 18 && suya >= 20 && v.cercania >= 58 && d.efectivo < renta(mundo, 700) && r && r.ahorros > renta(mundo, 6000)) poner('prestarte', id, (familia ? 1.5 : 0.7) * (tieneRasgo(mundo, id, 'generoso') ? 2 : tieneRasgo(mundo, id, 'egoista') ? 0.2 : 1), { importe: redondo(Math.min(r.ahorros * 0.3, renta(mundo, azar.entero(8, 30) * 100))) });
     if (edad >= 25 && suya >= 73 && /^(padre|madre|suegr[oa]|padrastro|madrastra)$/.test(etiqueta(mundo, id)) && cerca) poner('mayor', id, 0.8 + (suya - 73) / 8, { importe: aqui(mundo, 2400) });
@@ -259,7 +259,7 @@ function vencer(ctx: Contexto, x: Mundo['datos']['propuestas']['enCurso'][number
     return bien ? contar('{persona} ya tiene su propio sitio. Se ha ido de tu casa dejándola más limpia que cuando llegó.', 9, 3, true) : contar('{persona} se ha ido por fin de tu casa, después de meses de platos sin fregar.', -8, -2, false);
   }
   if (!e?.propio || e.propio.nombre !== x.nombre) return contar(`El negocio de {persona} no salió adelante. Has perdido los ${enMoneda(mundo, x.importe)} que pusiste.`, -4, -6, false);
-  const saca = Math.round(x.importe * (0.9 + azar.decimal() * 1.1 + c.talentos.negocios / 140));
+  const saca = Math.round(x.importe * (0.9 + azar.decimal() * 1.1 + facilidadPara(c, 'negocios') / 140));
   ctx.emitir('dinero.mueve', { concepto: 'Negocio de un conocido', importe: saca });
   contar(`A ${x.nombre} le va bien, y {persona} te ha comprado tu parte por ${enMoneda(mundo, saca)}.`, 8, 6, true);
 }
@@ -317,7 +317,7 @@ function aceptar(ctx: Contexto, x: Actual, opcion: string) {
       ctx.emitir('vinculo.cambia', { personaId: x.personaId, cercania: bien ? i.cercania : 1, suceso: true });
       ctx.emitir('persona.efecto', { personaId: yo, felicidad: bien ? i.animo : -1, salud: i.salud });
       ctx.emitir('persona.efecto', { personaId: x.personaId, felicidad: 2 });
-      if (i.aprende) ctx.emitir('persona.aprende', { personaId: yo, habilidad: [i.aprende === 'baile' ? 'deporte' : i.aprende, 0.8], pista: 0.6 });
+      if (i.aprende) ctx.emitir('persona.aprende', { personaId: yo, habilidad: [i.aprende === 'baile' ? 'deporte' : i.aprende, 0.8]});
       if (i.gente && azar.ocurre(i.gente)) ctx.emitir('diario.anotar', { texto: 'Allí has conocido a {persona}. Habéis hablado como si os conocierais de antes.', tipo: 'amistad', personas: [presentar(ctx, azar.entero(34, 50)).id], menor: true });
       return;
     }

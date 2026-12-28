@@ -6,6 +6,7 @@ import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Sistema } from '../motor/tipos';
 import { felicidadDe } from './animo';
 import { caracterDe, type Caracter } from './caracter';
+import { claveAficion } from './ocio';
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -82,7 +83,7 @@ export const madurez: Sistema = {
     },
     'accion.elegida': (ctx, { accionId }) => vivir(ctx, POR_ACCION[accionId]),
     'ocio.plan': (ctx, { id }) => vivir(ctx, POR_PLAN[id]),
-    'ocio.aficion': (ctx, { id }) => { if (ctx.mundo.datos.energia.veces[`aficion:${id}`] === 1) vivir(ctx, POR_AFICION[aficionPorId(id).grupo]); },
+    'ocio.aficion': (ctx, { id, estilo }) => { if (ctx.mundo.datos.energia.veces[`aficion:${claveAficion(id, estilo)}`] === 1) vivir(ctx, POR_AFICION[aficionPorId(id).grupo]); },
     'ocio.viaje': (ctx) => vivir(ctx, [['curioso', 0.5], ['valiente', 0.3]]),
     'gente.quedar': (ctx) => vivir(ctx, [['sociable', 0.6]]),
     'gente.buscar': (ctx) => vivir(ctx, [['extrovertido', 0.4]]),

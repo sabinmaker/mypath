@@ -8,7 +8,7 @@ import { categoriaDe, HUELLAS, RITMO, SUCESOS, type Compania, type Efecto, type 
 import { edadDe, madreDe, padreDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { lesionQueLimita } from './atencion';
-import { caracterDe, tieneRasgo } from './caracter';
+import { caracterDe, tieneRasgo, facilidadPara } from './caracter';
 import { atrae, emparejar, puedenCasarse, terminarPareja } from './familias';
 import { esProfesional } from './atleta';
 import { conviviente } from './dinero';
@@ -31,6 +31,7 @@ import { aqui } from './lugar';
 import { limitar } from './salud';
 import { rellenar } from './textos';
 import { AMIGO, amistades, conPapel, conPareja, edadesParaSalir, esMiPareja, presentar, vinculoCon } from './vinculos';
+import { viveDelArte } from './vocacion';
 
 export interface DecisionPendiente {
   sucesoId: string;
@@ -177,14 +178,14 @@ function enSituacion(mundo: Mundo, s: Situacion): boolean {
     case 'trabaja': return !!empleo && empleo.jornada !== 'verano' && !esProfesional(mundo);
     case 'mandas': return aTuCargo(mundo).length > 0;
     case 'prestigioso': return prestigioDe(mundo) >= 45;
-    case 'autonomo': return !!mundo.datos.autonomo.actual;
+    case 'autonomo': return !!mundo.datos.autonomo.actual || viveDelArte(mundo);
     case 'militar': return !!servicioDe(mundo);
     case 'deportePro': return esProfesional(mundo);
     case 'enEquipo': return mundo.datos.atleta.equipo?.tipo === 'pro';
     case 'politico': return !!mundo.datos.politica.partidoId;
     case 'sinPartido': return !mundo.datos.politica.partidoId && !mundo.datos.ejercito.actual;
     case 'empresaPrivada': return !!empleo && empleo.jornada === 'completa' && !oficioPorId(empleo.oficio).oposicion && !oficioPorId(empleo.oficio).aparte;
-    case 'paro': return !empleo && !mundo.datos.autonomo.actual && !curso && !jubilacion;
+    case 'paro': return !empleo && !mundo.datos.autonomo.actual && !viveDelArte(mundo) && !curso && !jubilacion;
     case 'jubilado': return !!jubilacion;
     case 'alquila': return vivienda === 'alquiler' || vivienda === 'compartido';
     case 'conCoche': return seMueveRapido(mundo);
@@ -228,7 +229,7 @@ export function puedeOcurrir(mundo: Mundo, s: FichaSuceso): boolean {
 
 function nivel(mundo: Mundo, de: Atributo | Habilidad): number {
   const c = caracterDe(mundo, mundo.protagonistaId);
-  return (ATRIBUTOS as readonly string[]).includes(de) ? c.atributos[de as Atributo] : (c.habilidades[de as Habilidad] ?? 0) * 0.85 + c.talentos[de as Habilidad] * 0.15;
+  return (ATRIBUTOS as readonly string[]).includes(de) ? c.atributos[de as Atributo] : (c.habilidades[de as Habilidad] ?? 0) * 0.85 + facilidadPara(c, de as Habilidad) * 0.15;
 }
 
 export const probabilidadPrueba = (valor: number, dificultad: number) => limitar(0.5 + (valor - dificultad) / 70, 0.07, 0.95);
@@ -277,7 +278,7 @@ function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string, sucesoId?: s
     ctx.emitir('persona.efecto', { personaId: yo, salud: efecto.salud, felicidad: efecto.felicidad });
   }
   if (efecto.atributos || efecto.habilidad) {
-    ctx.emitir('persona.aprende', { personaId: yo, atributos: efecto.atributos, habilidad: efecto.habilidad, pista: 0.34 });
+    ctx.emitir('persona.aprende', { personaId: yo, atributos: efecto.atributos, habilidad: efecto.habilidad});
   }
   if (efecto.caracter) ctx.emitir('caracter.vive', { rasgo: efecto.caracter[0], puntos: efecto.caracter[1] });
   if (efecto.dinero) ctx.emitir('dinero.mueve', { concepto: efecto.dinero[0], importe: Math.sign(efecto.dinero[1]) * aqui(mundo, Math.abs(efecto.dinero[1])) });

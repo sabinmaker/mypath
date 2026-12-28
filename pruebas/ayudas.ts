@@ -1,3 +1,9 @@
+import { ACCIONES_MUSICA, AGENCIAS, SELLOS, TEMAS_CUADRO, TRABAJOS_MODELO, type AccionMusica, type TrabajoModelo } from '../src/datos/escena';
+import { bandasLibres, motivoNoBanda, motivoNoFormar, motivoNoMusica, motivoNoRenegociar, motivoNoSello, motivoNoSolista, rolesTuyos } from '../src/sistemas/musico';
+import { motivoNoAgencia, motivoNoCasting, motivoNoMarca } from '../src/sistemas/modelo';
+import { motivoNoExamen as motivoNoCinturon } from '../src/sistemas/ocio';
+import { motivoNoExponer, motivoNoPintar, motivoNoVender as motivoNoCuadro } from '../src/sistemas/pintor';
+import { motivoNoDedicar } from '../src/sistemas/vocacion';
 import { motivoNoDoparse } from '../src/sistemas/dopaje';
 import { motivoNoSeleccion } from '../src/sistemas/seleccion';
 import { ARTES } from '../src/datos/obras';
@@ -344,6 +350,7 @@ export function oficioArteIdentidad(m: Mundo, semilla: number, turno: number): M
   const artes = tusArtes(m), arte = artes[turno % Math.max(1, artes.length)];
   if (arte === 'actor') { if (!motivoNoAudicion(m, turno % 3, turno % 2 === 0)) m = resolver(juego.irAudicion(m, turno % 3, turno % 2 === 0)); }
   else if (arte) { const t = ARTES[arte].tipos.findLast((x) => !motivoNoObra(m, arte, x.id) && x.coste * 8 < m.datos.dinero.efectivo + 1); if (t) m = resolver(juego.crearObra(m, arte, t.id, tituloPropuesto(m, arte), ARTES[arte].generos[turno % ARTES[arte].generos.length]!)); }
+  m = enEscena(m, semilla, turno);
   const con = m.datos.dinero.efectivo;
   if (semilla % 5 === 1 && m.anio - protagonista(m).nacimiento.anio === 17) { m = juego.meGustan(m, (['hombres', 'mujeres', 'ambos'] as const)[turno % 3]!); if (motivoNoContar(m) === null) m = resolver(juego.contarEnCasa(m)); }
   if (semilla % 3 === 1 && con > 9000 && turno % 6 === 0) {
@@ -355,6 +362,34 @@ export function oficioArteIdentidad(m: Mundo, semilla: number, turno: number): M
   }
   // Un nombre distinto cada vez: ponerse el que ya se tiene no se puede.
   if (semilla % 11 === 4 && turno % 13 === 0 && con > 3000 && !motivoNoNombre(m)) m = resolver(juego.cambiarNombre(m, protagonista(m).nombre === 'Alma' ? 'Noa' : 'Alma', 'Prueba'));
+  return m;
+}
+
+/** La carrera de artista, la música, la moda y los exámenes de cinturón. */
+function enEscena(m: Mundo, semilla: number, turno: number): Mundo {
+  for (const id of Object.keys(m.datos.ocio.cinturones)) if (!motivoNoCinturon(m, id)) m = resolver(juego.examinarseCinturon(m, id));
+  const vocacion = (['artista', 'escritor', 'actor', 'comico', 'bailarin'] as const)[semilla % 5]!;
+  if (semilla % 2 && !motivoNoDedicar(m, vocacion)) m = resolver(juego.dedicarse(m, vocacion));
+  if (!motivoNoPintar(m)) m = resolver(juego.pintarCuadro(m, tituloPropuesto(m, 'artista'), TEMAS_CUADRO[turno % TEMAS_CUADRO.length]!));
+  if (!motivoNoExponer(m)) m = resolver(juego.exponerCuadros(m));
+  const cuadro = m.datos.escena.pintor.cuadros.find((c) => !motivoNoCuadro(m, c.id));
+  if (cuadro) m = resolver(turno % 5 ? juego.venderCuadro(m, cuadro.id) : juego.guardarCuadro(m, cuadro.id, true));
+  if (semilla % 3 === 0) {
+    const b = bandasLibres(m).find((x) => !motivoNoBanda(m, x));
+    if (b) m = resolver(juego.probarBanda(m, b.cual));
+    if (turno % 3 === 0 && !motivoNoFormar(m)) m = resolver(juego.formarBanda(m, 'Los del Ensayo', rolesTuyos(m)[0]!));
+    if (turno % 3 === 1 && !motivoNoSolista(m)) m = resolver(juego.irDeSolista(m, 'Alma Sola'));
+    for (const id of Object.keys(ACCIONES_MUSICA) as AccionMusica[]) if (!motivoNoMusica(m, id)) m = resolver(juego.hacerMusica(m, id));
+    const s = SELLOS.findLast((x) => !motivoNoSello(m, x));
+    if (s) m = resolver(juego.firmarConSello(m, s.id));
+    if (turno % 7 === 0 && !motivoNoRenegociar(m)) m = resolver(juego.renegociarSello(m));
+  }
+  if (semilla % 4 === 1) {
+    const a = AGENCIAS.findLast((x) => !motivoNoAgencia(m, x));
+    if (a && turno % 3 === 0) m = resolver(juego.irAgencia(m, a.id));
+    for (const t of Object.keys(TRABAJOS_MODELO) as TrabajoModelo[]) if (!motivoNoCasting(m, t)) m = resolver(juego.castingModelo(m, t));
+    if (!motivoNoMarca(m)) m = resolver(juego.lanzarMarca(m, 'Prueba'));
+  }
   return m;
 }
 

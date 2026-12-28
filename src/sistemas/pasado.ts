@@ -1,4 +1,4 @@
-import { ATRIBUTOS, NOMBRE_HABILIDAD, type Habilidad } from '../datos/caracter';
+import { ATRIBUTOS } from '../datos/caracter';
 import { ciudadPorId, paisEnAnio, PAISES, paisPorId } from '../datos/paises';
 import { tituloPorId } from '../datos/titulos';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
@@ -45,14 +45,13 @@ declare module '../motor/tipos' {
 }
 
 type Detalle = { c: Caracter; a: Aspecto; e?: Expediente };
-const DONES = Object.keys(NOMBRE_HABILIDAD) as Habilidad[];
 const enLista = <K extends string>(claves: readonly K[], x: Record<K, number>) => claves.map((k) => x[k]);
 const deLista = <K extends string>(claves: readonly K[], x: number[]) => Object.fromEntries(claves.map((k, i) => [k, x[i]])) as Record<K, number>;
 /** Los números van en lista, sin repetir los nombres en cada persona: son cientos. */
-const apretar = ({ c, ...resto }: Detalle) => JSON.stringify({ c: { ...c, atributos: enLista(ATRIBUTOS, c.atributos), potencial: enLista(ATRIBUTOS, c.potencial), talentos: enLista(DONES, c.talentos) }, ...resto }).replaceAll('"', '~');
+const apretar = ({ c, ...resto }: Detalle) => JSON.stringify({ c: { ...c, atributos: enLista(ATRIBUTOS, c.atributos), potencial: enLista(ATRIBUTOS, c.potencial) }, ...resto }).replaceAll('"', '~');
 function desplegar(texto: string): Detalle {
   const { c, ...resto } = JSON.parse(texto.replaceAll('~', '"'));
-  return { c: { ...c, atributos: deLista(ATRIBUTOS, c.atributos), potencial: deLista(ATRIBUTOS, c.potencial), talentos: deLista(DONES, c.talentos) }, ...resto };
+  return { c: { ...c, atributos: deLista(ATRIBUTOS, c.atributos), potencial: deLista(ATRIBUTOS, c.potencial) }, ...resto };
 }
 const leidos = new Map<string, Caracter>();
 /** Su carácter, solo para consultarlo. Se lee cada año, así que se tiene a mano. */

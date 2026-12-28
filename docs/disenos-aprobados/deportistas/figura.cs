@@ -40,7 +40,7 @@ static int torso,manga,calzado,guantes,punoR,punoL,pelota,mango,munequera,rodill
 static double arr(V p,double f,double a){double n=ru(p*f)+.5*ru(p*(f*2.1)+v(7,7,7));return a*(Ab(n-.75)-.25);}
 static D pierna(V p,Pie k,D d){V r=k.r,t=k.t,atr=k.atr;double y=dot(p-r,k.sd),Ls=len(t-r),g=mujer?.93:1;
  if(pant<2){double th=cap(p,k.c,r,.092,.057*g);th=smin(th,eli((p-mix(k.c,r,.42))*k.mus,v(.076*(mujer?1.02:1),.086,.18)),.05);th=smin(th,len(p-r+atr*.014)-.050*g,.035);
-  double es=cap(p,r,t,.049*g,.033*g);es=smin(es,cap(p,mix(r,t,.16)+atr*.024,mix(r,t,.42)+atr*.024,.041*g,.034*g),.05);th=smin(th,es,.03);d=U(d,torso==1||torso==2||torso==5?Mx(th,dot(p-j[0],T1)+.04):th,1);
+  double es=cap(p,r,t,.049*g,.033*g);es=smin(es,cap(p,mix(r,t,.16)+atr*.024,mix(r,t,.42)+atr*.024,.041*g,.034*g),.05);th=smin(th,es,.03);d=U(d,torso==1||torso==2||torso==5?Mx(th,Mn(dot(p-j[0],T1)+.04,.15-dot(p-k.c,k.dc))):th,1);
   if(medias>0)d=U(d,Mx(es-.0070-.0012*S(y*95+3*ru(p*30))*ss(.62,.95,y/Ls),-(y-medias))*.9,5);
   if(pant<1.2&&pant>.12&&holg==0)d=U(d,Mx(th-.0075,Mx(dot(p-k.c,k.dc)-k.Lp*pant,torso==1?dot(p-j[0],T1):-1))*.9,4);
   if(rodilleras==1){double ro1=Mx(th-.012,Ab(y+.005)-.065);d=U(d,ro1*.8,9);}}
@@ -75,7 +75,7 @@ static D mapa(V p){D d=new D(1e3,0);if(coche1==2)return coche(p);if(bici==2)retu
   Bra b=br[i];e=Mn(cap(p,b.h,b.c,.10,.09),cap(p,b.c,b.m+(b.m-b.c)*.45,.085,guantes==2?.13:.085));if(e<.03)d=brazo(p,b,d);else d=U(d,e+.004,1);}
  double gc=mujer?.84:1;V dn=j[2]-j[1];d=U(d,cap(p,j[1]-dn*.1,j[2]-dn*.25,.056*gc,.050*gc),1);d=U(d,smin(cap(p,j[3]-T1*.02,j[2]-dn*.72,.026,.040*gc),cap(p,j[6]-T1*.02,j[2]-dn*.72,.026,.040*gc),.03),1);
  if(torso==5)d=U(d,Mx(cap(p,j[1]-dn*.05,j[1]+dn*.30,.082,.066),-cap(p,j[1],j[2],.058,.054)),9);
- V l=(p-j[0])*T;double by=Mx(Mx(Ab(l.x)-.27,Ab(l.z)-.2),Mx(l.y-H-.12,-l.y-.45));if(by>.05)d=U(d,by,2);else{
+ V l=(p-j[0])*T;/* El hueco donde se busca la ropa: con las piernas flexionadas el pantalón se adelanta. */double by=Mx(Mx(Ab(l.x)-(l.y<.05?.45:.27),Ab(l.z)-(l.y<.05?.50:.2)),Mx(l.y-H-.12,-l.y-.55));if(by>.05)d=U(d,by,2);else{
  {bool largo=pant>=1.2,cenido=torso==1&&holg==0;bool des=torso==0||torso==3;double y=l.y/H;double w=mix(.150,.180,ss(-.15,.72,y));w=mix(w,.110,ss(.80,1.04,y));double z=mix(.114,.128,ss(.1,.7,y));z=mix(z,.074,ss(.78,1.05,y));if(mujer){w*=mix(1.0,.90,ss(.3,.8,y));w-=.018*ss(.30,.0,Ab(y-.28));z*=.92;}double zz=l.z-.014*S(y*3.1);
  double a=Sq(l.x*l.x/(w*w)+zz*zz/(z*z)),g=Sq(l.x*l.x/(w*w*w*w)+zz*zz/(z*z*z*z));double t=a*(a-1)/Mx(g,1e-3);t=Mx(t,l.y-H*1.02);double hr=mujer?.056:.064;
  t=smin(t,cap(p,j[3],j[1]-T1*.045,hr,.062),.05);t=smin(t,cap(p,j[6],j[1]-T1*.045,hr,.062),.05);
@@ -102,7 +102,7 @@ static bool banador(V l){double ax=Ab(l.x),y=l.y/H;if(l.y<-.135+1.15*ax)return f
 static int color(int m,V p,V n,out V c,out double mas){c=v(0,0,0);mas=0;V l=(p-j[0])*T,nl=n*T;
  if(torso==4&&(m==1||m==2||m==4)){if(l.y<H*1.02&&Ab(l.x)<.21&&!tapaBrazo(p)&&banador(l)){c=v(cl((l.x+.22)/.44,0,1),cl(1-(l.y+.13)/.66,0,1),1);return 2;}if(m!=1)m=1;}
  if(m==1){if((torso==0||torso==3||torso==4)&&nl.z>0&&l.y>-.13&&Ab(l.x)<.22&&l.y<H*1.02&&!tapaBrazo(p))mas=.42*lin1(.5+l.x/.44,1-(l.y+.13)/.66)*(mujer?.45:1);return 1;}
- if(m==2){double ax=Ab(l.x),y=l.y/H;
+ if(m==2){double ax=Ab(l.x),y=l.y/H;if(torso<3&&torso>0&&pant<1.2&&l.y<-.026)return 4;
   if(torso==0||torso==3||torso==4){bool ropa=false;if(torso==3)ropa=y>.44&&y<.80+.10*ss(.03,.12,ax)||y>=.80&&ax>.070&&ax<.105&&y<1.0;if(torso==4)ropa=y<.72&&ax<.17||y>=.72&&ax>.050+.03*ss(.95,.75,y)&&ax<.115-.02*ss(.7,1,y)&&y<.99||y<.80&&ax<.12;
    if(!ropa){if(nl.z>0)mas=.42*lin1(.5+l.x/.44,1-(l.y+.13)/.66)*(mujer?.45:1);return 1;}if(torso==3&&y<.475)return 6;if(torso==3)return 4;}
   if(torso==2){double sisa=mix(.172,.098,ss(.60,.80,y));double e=(l.y-H*1.03)/.115,q=l.x/.072;bool cu=e*e+q*q<1&&nl.z>-.2,bo=e*e*.72+q*q*.70<1&&nl.z>-.2;if(ax>sisa&&y>.58||cu)return 1;if(ax>sisa-.016&&y>.58||bo)return 6;}
@@ -112,7 +112,7 @@ static int color(int m,V p,V n,out V c,out double mas){c=v(0,0,0);mas=0;V l=(p-j
   c=v(cl((l.x+.22)/.44,0,1),cl(1-(l.y+.13)/.66,0,1),nl.z>-.05?1:0);return 2;}
  if(m==3){for(int i=0;i<2;i++){Bra b=br[i];double y=dot(p-b.h,b.dh);if(manga==2&&torso==5&&cap(p,b.h,b.c,.09,.07)<0){if(y>.10&&y<.135){c=v(.95,.95,.96);return 7;}if(y>.02&&y<=.10&&Ab(l.x)>.17)return 6;}if(manga==2&&cap(p,b.c,b.m,.08,.07)<0&&dot(p-b.c,nm(b.m-b.c))>len(b.m-b.c)*.86)return 6;}return 3;}
  if(m==4){if(pant>=1.2){for(int i=0;i<2;i++){Pie k=pi[i];double y=dot(p-k.r,k.sd);V ej=y>0?mix(k.r,k.t,cl(y/len(k.t-k.r),0,1)):mix(k.c,k.r,cl(dot(p-k.c,k.dc)/k.Lp,0,1));if(len(p-ej)<.13){double lat=dot(p-ej,T1)*(i==0?1:-1);if(O("raya")>0&&lat>.050)return 6;}}if(Ab(l.y-.005)<.022){c=v(.12,.12,.14);return 7;}return 4;}
-  for(int i=0;i<2;i++){double y=dot(p-pi[i].c,pi[i].dc);if(pant>.12&&l.y<-.08&&Ab(y-pi[i].Lp*(pant-.035))<.007&&cap(p,pi[i].c,pi[i].r,.15,.15)<0)return 6;}if(torso==0&&(guantes==2)&&l.y>.03)return 6;if(torso==4&&pant<.12&&nl.z>0){c=v(cl((l.x+.22)/.44,0,1),cl(1-(l.y+.13)/.66,0,1),1);return 2;}return 4;}
+  for(int i=0;i<2;i++){double y=dot(p-pi[i].c,pi[i].dc);if(pant>.12&&l.y<-.08&&Ab(y-pi[i].Lp*(pant-.035))<.007&&cap(p,pi[i].c,pi[i].r,.19,.19)<0)return 6;}if(torso==0&&(guantes==2)&&l.y>.03)return 6;if(torso==4&&pant<.12&&nl.z>0){c=v(cl((l.x+.22)/.44,0,1),cl(1-(l.y+.13)/.66,0,1),1);return 2;}return 4;}
  if(m==5){for(int i=0;i<2;i++){Pie k=pi[i];if(medias<.1&&cap(p,k.r,k.t,.08,.08)<0){double y=dot(p-k.r,k.sd);if((y>.105&&y<.122)||(y>.134&&y<.151))return 6;}}return 5;}
  if(m==6){c=fx(calzado==1?"#e8b21c":calzado==4?"#e6e9ed":calzado==3?"#1c2026":O("zap")==1?"#eef1f5":O("zap")==2?"#1a1d24":O("zap")==3?"#e4502c":O("zap")==4?"#6b4326":"#eef1f5");V neg=O("zap")==2||calzado==3?v(.85,.86,.88):v(.16,.18,.24);for(int i=0;i<2;i++){Pie k=pi[i];V q=(p-k.t)*k.B;if(calzado<3&&O("zap")!=4&&q.z>-.08&&q.z<k.L+.1&&Ab(q.x)<.07&&Ab(q.y)<.12){double f=q.z/k.L-(q.y+.05)*5;if(Ab(q.x)>.022&&(Ab(f-.42)<.05||Ab(f-.62)<.05))c=neg;}if(calzado==3&&q.z>.0&&Ab(q.x)<.010&&q.y>-.03)c=neg;}return 7;}
  if(m==7){c=fx(calzado==4?"#c8303c":O("zap")==4||calzado==3?"#e8e4da":calzado==1?"#3a3f49":"#f4f6f8");return 7;}

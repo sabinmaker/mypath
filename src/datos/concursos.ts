@@ -87,9 +87,9 @@ export const ESCENAS: Record<'cocina' | 'convivencia', Escena[]> = {
     { id: 'caja', texto: 'Caja misteriosa: dentro hay un pescado que no habías visto nunca.', opciones: [
       o('Hacerlo a la plancha, sin inventos', ['cocina', 25], ['Sencillo y en su punto. Alguien ha rebañado.', 13], ['Lo has dejado crudo por dentro y lo han enseñado muy de cerca.', -14]),
       o('Inventar una salsa', ['creatividad', 55], ['La salsa era de naranja y no debería haber funcionado. Ha funcionado.', 24], ['La salsa era de naranja. No ha funcionado.', -17]),
-      o('Preguntar cómo se cocina', ['social', 40], ['Tu rival te lo ha explicado con todo detalle. Os habéis hecho gracia, y al público también.', 13], ['Tu rival te lo ha explicado mal. Muy sonriente.', -12]) ] },
+      o('Preguntar cómo se cocina', ['carisma', 40], ['Tu rival te lo ha explicado con todo detalle. Os habéis hecho gracia, y al público también.', 13], ['Tu rival te lo ha explicado mal. Muy sonriente.', -12]) ] },
     { id: 'equipo', texto: 'Prueba por equipos: hay que dar de comer a cien bomberos y nadie quiere mandar.', opciones: [
-      o('Ponerte al mando', ['social', 55], ['Has organizado a seis personas con una cuchara de madera. Han comido los cien.', 24], ['Has mandado a dos personas a por la misma cebolla. Cuatro veces.', -17]),
+      o('Ponerte al mando', ['carisma', 55], ['Has organizado a seis personas con una cuchara de madera. Han comido los cien.', 24], ['Has mandado a dos personas a por la misma cebolla. Cuatro veces.', -17]),
       o('Encargarte del arroz', ['cocina', 38], ['El arroz ha salido suelto. Un bombero ha repetido tres veces.', 18], ['El arroz se podía cortar con cuchillo. Lo han hecho.', -16]),
       o('Fregar y ayudar a todos', ['disciplina', 40], ['Has fregado cuarenta ollas sin quejarte. El público te ha cogido cariño.', 13], ['Te has quedado fregando y casi nadie ha sabido que estabas.', -9]) ] },
     { id: 'postre', texto: 'Un postre delante de quien lo inventó.', opciones: [
@@ -107,19 +107,19 @@ export const ESCENAS: Record<'cocina' | 'convivencia', Escena[]> = {
       o('Echarlo a suertes con mucho teatro', ['carisma', 48], ['Has montado un sorteo con calcetines. Ha sido lo más visto de la noche.', 19], ['Tu sorteo ha acabado en discusión, y la discusión ha acabado en antena.', -13]),
       o('Correr y elegir la mejor', ['fisico', 45], ['Has llegado a la mejor cama de un salto. A la gente le ha hecho gracia el salto.', 8], ['Has corrido, has resbalado y no te has quedado ni con la cama.', -9]) ] },
     { id: 'comida', texto: 'Alguien se está comiendo la comida de todos por la noche. Lo has visto.', opciones: [
-      o('Hablarlo a solas', ['social', 45], ['Lo habéis hablado en la despensa. Ha pedido perdón y ha compartido las galletas.', 17], ['Le has hablado en voz baja, con el micrófono puesto.', -12]),
+      o('Hablarlo a solas', ['carisma', 45], ['Lo habéis hablado en la despensa. Ha pedido perdón y ha compartido las galletas.', 17], ['Le has hablado en voz baja, con el micrófono puesto.', -12]),
       o('Contarlo en la cena', ['carisma', 55], ['Lo has contado con tanta gracia que se ha reído hasta quien robaba.', 20], ['Se ha hecho un silencio larguísimo. Lo han puesto entero.', -17]),
       o('Callarte y pedir una galleta', ['inteligencia', 45], ['Ahora sois dos comiendo galletas a las tres de la mañana. El público os adora.', 14], ['Os han pillado a los dos. Tú tenías la boca llena.', -15]) ] },
     { id: 'pelea', texto: 'Dos personas de la casa llevan dos días sin hablarse y las dos quieren que elijas.', opciones: [
-      o('Sentarlas a hablar', ['social', 55], ['Han hablado, han llorado y han hecho una tarta. Has quedado de maravilla.', 21], ['Ahora no se hablan entre ellas ni contigo.', -14]),
+      o('Sentarlas a hablar', ['carisma', 55], ['Han hablado, han llorado y han hecho una tarta. Has quedado de maravilla.', 21], ['Ahora no se hablan entre ellas ni contigo.', -14]),
       o('Decir lo que piensas de cada una', ['carisma', 60], ['Has dicho la verdad y la han puesto con música. Has subido como la espuma.', 23], ['Has dicho la verdad. Toda. En directo.', -21]),
       o('Irte a regar las plantas', ['disciplina', 40], ['Has pasado la semana regando. Eres la persona más tranquila de la televisión.', 10], ['Has regado las plantas hasta ahogarlas. También ha salido.', -8]) ] },
     { id: 'llamada', texto: 'Te dejan un minuto de teléfono con tu casa, a cambio de que esta semana la casa entera coma solo arroz.', opciones: [
       o('Renunciar a la llamada', ['disciplina', 45], ['Has colgado antes de marcar. Todo el mundo te ha abrazado y ha comido macarrones.', 19], ['Has renunciado y lo has recordado en cada comida.', -9]),
-      o('Llamar y pedir perdón', ['social', 50], ['Has llorado un minuto exacto. El arroz ha sabido a poco, pero nadie se ha quejado.', 16], ['Han contestado y estaban viendo otro programa.', -12]),
+      o('Llamar y pedir perdón', ['carisma', 50], ['Has llorado un minuto exacto. El arroz ha sabido a poco, pero nadie se ha quejado.', 16], ['Han contestado y estaban viendo otro programa.', -12]),
       o('Negociar que pongan la llamada y la comida', ['inteligencia', 60], ['Has convencido a la voz que da las órdenes. Nadie lo había conseguido.', 25], ['Has negociado tan bien que os habéis quedado sin llamada y con arroz.', -16]) ] },
     { id: 'final', texto: 'Última semana. Te piden un minuto para despedirte del público.', opciones: [
-      o('Dar las gracias, sin más', ['social', 45], ['Has dado las gracias a cada persona por su nombre, también a quien limpia el estudio.', 18], ['Has dado las gracias y te has olvidado de tu mejor amistad de la casa.', -10]),
+      o('Dar las gracias, sin más', ['carisma', 45], ['Has dado las gracias a cada persona por su nombre, también a quien limpia el estudio.', 18], ['Has dado las gracias y te has olvidado de tu mejor amistad de la casa.', -10]),
       o('Hacer reír', ['carisma', 62], ['Has imitado a toda la casa en un minuto. Han tenido que parar el programa.', 28], ['La imitación era buena. La persona imitada estaba delante, y no se ha reído.', -19]),
       o('Contar algo que nadie sabía', ['carisma', 50], ['Has contado algo tuyo, bajito, y el país ha bajado el volumen de todo lo demás.', 21], ['Lo que has contado ya lo había contado tu primo en una revista.', -12]) ] },
   ],

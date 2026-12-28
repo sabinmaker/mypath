@@ -4,18 +4,18 @@ import { elige, type FichaSuceso } from './fichas';
 export const MAS_VIDA: FichaSuceso[] = [
   // Infancia
   elige('m-cumple', 5, 10, 'Es tu cumpleaños y puedes elegir cómo celebrarlo.', [
-    ['Invitar a toda la clase', [2, 'Han venido casi todos. Ha sobrado un zapato y no ha faltado de nada.', { felicidad: 8, atributos: { social: 1 } }], [1, 'Han venido cuatro. Han sido los cuatro mejores.', { felicidad: 5 }]],
+    ['Invitar a toda la clase', [2, 'Han venido casi todos. Ha sobrado un zapato y no ha faltado de nada.', { felicidad: 8, atributos: { carisma: 1 } }], [1, 'Han venido cuatro. Han sido los cuatro mejores.', { felicidad: 5 }]],
     ['Una excursión con la familia', [1, 'Habéis comido tarta en el campo, con hormigas incluidas.', { felicidad: 7 }]],
     ['Quedarte en casa con tus juegos', [1, 'Nadie te ha dicho que apagaras la luz. El mejor regalo.', { felicidad: 5 }]],
   ]),
   elige('m-de-mayor', 5, 11, 'En el colegio toca contar qué quieres ser de mayor, delante de todas las familias.', [
     ['Contar la verdad', [2, 'Te han aplaudido. {madre} lo ha grabado entero.', { felicidad: 6, atributos: { carisma: 1 } }], [1, 'Te has quedado a la mitad, pero lo que has dicho era cierto.', { felicidad: 2 }]],
-    ['Decir algo gracioso', [1, 'Se ha reído hasta el director.', { felicidad: 6, atributos: { social: 1 } }]],
+    ['Decir algo gracioso', [1, 'Se ha reído hasta el director.', { felicidad: 6, atributos: { carisma: 1 } }]],
     ['Pasar el turno', [1, 'Has pasado. Por la noche se lo has contado a tu almohada.', { felicidad: -1 }]],
   ], { familiar: 'madre' }),
   elige('m-excursion', 6, 11, 'En la excursión del colegio te has separado del grupo.', [
     ['Quedarte donde estás', [1, 'Han tardado diez minutos en encontrarte. Lo has hecho perfecto.', { felicidad: 3, atributos: { disciplina: 1 } }]],
-    ['Buscar a un adulto con uniforme', [1, 'Han dicho tu nombre por megafonía. Te han saludado toda la visita.', { felicidad: 4, atributos: { social: 1 } }]],
+    ['Buscar a un adulto con uniforme', [1, 'Han dicho tu nombre por megafonía. Te han saludado toda la visita.', { felicidad: 4, atributos: { carisma: 1 } }]],
     ['Seguir andando', [1, 'Has dado con ellos por casualidad, delante de los helados.', { felicidad: 4 }], [1, 'Una hora de susto para todos. Nadie ha gritado, y eso ha sido peor.', { felicidad: -6 }]],
   ], { si: 'colegio' }),
   elige('m-mascota-clase', 6, 10, 'Este fin de semana te toca llevarte a casa el hámster de la clase.', [
@@ -26,7 +26,7 @@ export const MAS_VIDA: FichaSuceso[] = [
   elige('m-mentira', 6, 11, 'Has dicho en clase que tienes una piscina en casa. Ahora quieren venir.', [
     ['Reconocer que era mentira', [1, 'Se han reído un rato y luego se les ha olvidado. A ti también.', { felicidad: 1, caracter: ['leal', 1] }]],
     ['Decir que está en obras', [1, 'Ha colado. Llevas la obra ya por el tercer mes.', { felicidad: -2 }], [1, 'Alguien ha pasado por tu casa. No hay piscina ni obras.', { felicidad: -5, reputacion: -2 }]],
-    ['Invitarles a un barreño', [1, 'Ha sido la mejor piscina del barrio.', { felicidad: 7, atributos: { creatividad: 1, social: 1 } }]],
+    ['Invitarles a un barreño', [1, 'Ha sido la mejor piscina del barrio.', { felicidad: 7, atributos: { creatividad: 1, carisma: 1 } }]],
   ]),
   // Adolescencia
   elige('m-primer-beso', 14, 17, '{persona} y tú os habéis quedado a solas al salir de una fiesta. Hay un silencio de los que duran.', [
@@ -183,7 +183,7 @@ export const MAS_VIDA: FichaSuceso[] = [
     ['Llamar a su hijo', [1, 'Ha venido en veinte minutos con las llaves y unas flores.', { felicidad: 4, reputacion: 1 }]],
   ]),
   elige('m-apagon', 10, 85, 'Se ha ido la luz en todo el barrio. No vuelve hasta mañana.', [
-    ['Bajar a la calle con los vecinos', [1, 'Alguien ha sacado una guitarra. Has aprendido seis nombres.', { felicidad: 8, atributos: { social: 1 } }]],
+    ['Bajar a la calle con los vecinos', [1, 'Alguien ha sacado una guitarra. Has aprendido seis nombres.', { felicidad: 8, atributos: { carisma: 1 } }]],
     ['Contar historias a oscuras', [1, 'La última ha dado demasiado miedo. Habéis dormido todos juntos.', { felicidad: 6, atributos: { creatividad: 1 } }]],
     ['Irte a dormir a las nueve', [1, 'Hacía años que no descansabas así.', { salud: 2, energia: 6 }]],
   ]),
@@ -200,7 +200,7 @@ export const MAS_VIDA: FichaSuceso[] = [
   ]),
   elige('m-tren-equivocado', 17, 70, 'Te has subido al tren que no era. Próxima parada: dentro de dos horas.', [
     ['Bajarte y conocer el sitio', [1, 'Has comido el mejor guiso de tu vida en un pueblo de cuarenta casas.', { felicidad: 8 }], [1, 'El pueblo cerraba los lunes. Todo el pueblo.', { felicidad: 1 }]],
-    ['Hablar con quien va al lado', [1, 'También iba en el tren equivocado. Habéis partido un bocadillo y os habéis reído dos horas.', { felicidad: 7, atributos: { social: 1 } }]],
+    ['Hablar con quien va al lado', [1, 'También iba en el tren equivocado. Habéis partido un bocadillo y os habéis reído dos horas.', { felicidad: 7, atributos: { carisma: 1 } }]],
     ['Buscar cómo volver', [1, 'Has llegado a las once de la noche, con una historia.', { felicidad: -1, energia: -5 }]],
   ]),
   elige('m-carta-equivocada', 18, 80, 'Ha llegado a tu buzón una carta de amor. No es para ti.', [

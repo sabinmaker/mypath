@@ -5,16 +5,15 @@ import { GENES, NOMBRE_GEN } from '../../datos/genes';
 import { ADICCIONES, type Adiccion } from '../../datos/habitos';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { cambiarCobertura, consultar, cuidarMente, dejarAdiccion, hacerPrueba, irAlMedico, mirarseLaVista, operarse, practicar, rehabilitar, revisarseSiempre, seguirTratamiento, tratarse } from '../../sistemas';
+import { cambiarCobertura, consultar, cuidarMente, dejarAdiccion, hacerPrueba, irAlMedico, mirarseLaVista, operarse, rehabilitar, revisarseSiempre, seguirTratamiento, tratarse } from '../../sistemas';
 import {
   coberturas, costeCompleta, costeConsulta, costeOperacion, costePrueba, costeRehabilitar, costeSeguimiento, motivoNoCobertura, motivoNoConsulta, motivoNoOperar, motivoNoPrueba, motivoNoRehabilitar, motivoNoSeguimiento, probabilidadOperacion,
 } from '../../sistemas/atencion';
 import { ansiedadDe, bienestarDe, cansancioDe, causasCansancio, costeCuidado, motivoNoCuidado } from '../../sistemas/bienestar';
 import { antecedentes, costeRevisionMedica, costeTratamiento, EDAD_MEDICO, expediente, graveDe, motivoNoRevision, motivoNoTratar, viaNormal, type Via } from '../../sistemas/enfermedades';
 import { causasEstres, estresDe } from '../../sistemas/estres';
-import { motivoNoDejar, probabilidadDejar, seMueve } from '../../sistemas/habitos';
+import { motivoNoDejar, probabilidadDejar } from '../../sistemas/habitos';
 import { aqui } from '../../sistemas/lugar';
-import { motivoNoAficion, reqAficion } from '../../sistemas/ocio';
 import { llevaGafas, motivoNoMirarVista } from '../../sistemas/vista';
 import { Fila } from './actividades/piezas';
 import { enMoneda, segunGenero } from '../../sistemas/textos';
@@ -176,9 +175,8 @@ export function TuSalud({ mundo, alAbrirPersona, alCambiar }: Props) {
 
       {viva && edad >= 6 && (
         <section>
-          <h2>Ponte en forma y mira tu vista</h2>
+          <h2>Tu vista</h2>
           <ul className="listado">
-            <Fila dibujo={<Estampa de={'gimnasio'} />} titulo="Ir al gimnasio" detalle={seMueve(mundo) ? 'Este año te estás moviendo, y tu cuerpo lo nota' : 'Más salud, más energía y menos estrés'} precio={precio(mundo, reqAficion(mundo, 'gimnasio').coste ?? 0)} motivo={motivoNoAficion(mundo, 'gimnasio')} boton="Ir" etiqueta="Ir al gimnasio" alPulsar={() => alCambiar(practicar(mundo, 'gimnasio'))} />
             <Fila dibujo={<Estampa de={'gafas'} />} titulo="Prueba de la vista" detalle={vista.con === null ? 'No usas gafas' : vista.lentillas ? 'Usas lentillas' : llevaGafas(mundo) ? 'Usas gafas' : 'Necesitas gafas y no las llevas'} precio="Gratis" motivo={motivoNoMirarVista(mundo)} boton="Hacer" etiqueta="Hacer la prueba de la vista" alPulsar={() => alCambiar(mirarseLaVista(mundo))} />
           </ul>
         </section>

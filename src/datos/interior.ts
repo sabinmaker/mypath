@@ -105,7 +105,7 @@ export const LANCES_HOGAR: LanceHogar[] = [
     op('Cortar justo tu mitad', ['Ha quedado media rama perfectamente recta. En el barrio se habla de ello.', { felicidad: 0, reputacion: -1 }]),
   ] },
   { id: 'platos', texto: '{persona} vive en tu casa y lleva una semana sin fregar un plato. La pila tiene ya vistas.', con: 'h', opciones: [
-    op('Hablarlo con calma', ['Pensaba que preferías hacerlo tú. Habéis puesto un calendario en la nevera.', { persona: 4, felicidad: 2 }], { prueba: ['social', 44], mal: ['Se ha ofendido. Ahora friega de madrugada y con mucho ruido.', { persona: -6, felicidad: -2 }] }),
+    op('Hablarlo con calma', ['Pensaba que preferías hacerlo tú. Habéis puesto un calendario en la nevera.', { persona: 4, felicidad: 2 }], { prueba: ['carisma', 44], mal: ['Se ha ofendido. Ahora friega de madrugada y con mucho ruido.', { persona: -6, felicidad: -2 }] }),
     op('Fregarlos y callarte', ['Los has fregado tú. Por dentro has dado un discurso magnífico.', { felicidad: -3 }]),
     op('Dejarle la pila en su cuarto', ['Lo ha entendido enseguida. También ha entendido otras cosas.', { persona: -9, felicidad: 1 }]),
   ] },

@@ -1,18 +1,18 @@
 /** Lo que distingue a unas personas de otras: atributos, rasgos, talentos y habilidades. Aquí solo hay datos. */
 
 /** Atributos con un nivel propio, de 0 a 100. La felicidad, la salud, el estrés y la apariencia los calculan sus sistemas. */
-export const ATRIBUTOS = ['inteligencia', 'carisma', 'disciplina', 'creatividad', 'fisico', 'social'] as const;
+export const ATRIBUTOS = ['inteligencia', 'carisma', 'disciplina', 'creatividad', 'fisico', 'humor'] as const;
 export type Atributo = (typeof ATRIBUTOS)[number];
 export const NOMBRE_ATRIBUTO: Record<Atributo, string> = {
-  inteligencia: 'Inteligencia', carisma: 'Carisma', disciplina: 'Disciplina', creatividad: 'Creatividad', fisico: 'Condición física', social: 'Habilidades sociales',
+  inteligencia: 'Inteligencia', carisma: 'Carisma', disciplina: 'Disciplina', creatividad: 'Creatividad', fisico: 'Condición física', humor: 'Humor',
 };
 export const DETALLE_ATRIBUTO: Record<Atributo, string> = {
   inteligencia: 'Cuenta en las notas, en los exámenes y en los trabajos técnicos. Sube al estudiar a fondo, leer y aprender cosas nuevas, hasta cierto punto.',
-  carisma: 'Ayuda a gustar, a convencer y a que te digan que sí. Sube con el teatro, el baile, las citas y hablando en público.',
+  carisma: 'Ayuda a gustar, a convencer, a hacer y cuidar amigos y a que te sigan en las redes. Sube tratando con gente, con el teatro, el baile y las citas, y hablando en público.',
   disciplina: 'Es la constancia: practicas mejor, rindes más y dejas antes lo que te hace daño. Sube mucho si entrenas, estudias o trabajas en serio año tras año, y baja si lo dejas.',
   creatividad: 'Cuenta en el arte, en los inventos y en los trabajos creativos. Sube con la música, el dibujo, la escritura y las aficiones de crear.',
   fisico: 'Mejora tus deportes, te da energía y protege tu salud. Baja con los años y sube con el ejercicio.',
-  social: 'Ayuda a conocer gente, a cuidar las amistades y a arreglar los malos ratos. Sube tratando con la gente.',
+  humor: 'Tener gracia. Ayuda en las citas, con los amigos, en las redes y encima de un escenario. Sube con las bromas, los monólogos y el teatro.',
 };
 
 /** En qué se nota un rasgo. Cada sistema lee lo suyo con `porRasgos`. */
@@ -70,7 +70,7 @@ export const MAX_RASGOS = 4;
 /** Dos rasgos que no pueden darse a la vez. */
 export const chocan = (a: string, b: string) => !!RASGOS[a]?.opuestos?.includes(b) || !!RASGOS[b]?.opuestos?.includes(a);
 
-/** Las doce familias de talentos. Cada una es también una habilidad con su nivel. */
+/** Las doce capacidades: lo que se aprende practicando, desde cero. */
 export const HABILIDADES = ['musica', 'deporte', 'dibujo', 'cocina', 'escritura', 'manualidades', 'teatro', 'intelecto', 'social', 'negocios', 'liderazgo', 'ingenio'] as const;
 export type Habilidad = (typeof HABILIDADES)[number];
 export const NOMBRE_HABILIDAD: Record<Habilidad, string> = {
@@ -82,18 +82,26 @@ export const habilidadEnFrase = (h: Habilidad) => (h === 'deporte' ? 'el deporte
 /** El atributo que se pone en marcha con cada una. */
 export const ATRIBUTO_DE: Record<Habilidad, Atributo> = {
   musica: 'creatividad', deporte: 'fisico', dibujo: 'creatividad', cocina: 'creatividad', escritura: 'creatividad', manualidades: 'disciplina',
-  teatro: 'carisma', intelecto: 'inteligencia', social: 'social', negocios: 'carisma', liderazgo: 'social', ingenio: 'creatividad',
+  teatro: 'carisma', intelecto: 'inteligencia', social: 'carisma', negocios: 'carisma', liderazgo: 'carisma', ingenio: 'creatividad',
 };
 export const DETALLE_HABILIDAD: Record<Habilidad, string> = {
-  musica: 'Instrumentos, canto y baile', deporte: 'Fuerza, aguante y coordinación para cualquier deporte', dibujo: 'Dibujo, pintura, fotografía y diseño', cocina: 'Cocina y repostería',
-  escritura: 'Relatos, periodismo y guiones', manualidades: 'Oficios, reparaciones y huerto', teatro: 'Teatro, cine y magia', intelecto: 'Estudios, ciencia y ajedrez',
-  social: 'Tratar con personas y convencer', negocios: 'Vender, invertir y emprender', liderazgo: 'Dirigir equipos y organizar', ingenio: 'Inventar y resolver de otra manera',
+  musica: 'Para tocar, cantar, bailar y vivir de la música', deporte: 'Para que te acepten en un deporte y mejorar antes', dibujo: 'Para pintar, hacer fotos, diseñar y vender tus obras', cocina: 'Para cocinar en casa, en concursos y en restaurantes',
+  escritura: 'Para escribir libros, guiones y trabajar en prensa', manualidades: 'Para los oficios, las reparaciones y el huerto', teatro: 'Para actuar, hacer magia y salir en el cine', intelecto: 'Para la ciencia, los exámenes y el ajedrez',
+  social: 'Para atender a la gente, negociar y convencer', negocios: 'Para que tus empresas ganen más y vender mejor', liderazgo: 'Para ascender, dirigir equipos y la política', ingenio: 'Para inventar, programar y resolver averías',
 };
 
-/** Lo raro que es un talento. Por debajo de «destacado» es una facilidad corriente. */
-export const RAREZAS = [
-  { id: 'excepcional', desde: 92, nombre: 'Talento excepcional', practicas: 1 },
-  { id: 'notable', desde: 82, nombre: 'Gran talento', practicas: 2 },
-  { id: 'destacado', desde: 70, nombre: 'Talento destacado', practicas: 3 },
-] as const;
-export type Rareza = (typeof RAREZAS)[number]['id'];
+/** Un talento es raro, y nadie tiene más de uno. `en`: las capacidades que hace crecer. */
+export const TALENTOS = {
+  actuacion: { nombre: 'Actuación', detalle: 'Teatro, cine y todo lo que pasa encima de un escenario', en: ['teatro'] },
+  musica: { nombre: 'Música', detalle: 'Los instrumentos, el canto y el baile', en: ['musica'] },
+  deporte: { nombre: 'Deporte', detalle: 'Cualquier deporte se te dará mejor que a casi nadie', en: ['deporte'] },
+  crimen: { nombre: 'Crimen', detalle: 'Es menos probable que te pillen', en: [] },
+  arte: { nombre: 'Arte', detalle: 'Dibujar, pintar, esculpir y hacer fotos', en: ['dibujo'] },
+  escritura: { nombre: 'Escritura', detalle: 'Relatos, novelas, poesía y guiones', en: ['escritura'] },
+  estudios: { nombre: 'Estudios', detalle: 'Aprendes antes y sacas mejores notas', en: ['intelecto'] },
+  cocina: { nombre: 'Cocina', detalle: 'De los guisos de siempre a la alta cocina', en: ['cocina'] },
+} as const satisfies Record<string, { nombre: string; detalle: string; en: readonly Habilidad[] }>;
+export type Talento = keyof typeof TALENTOS;
+export const TALENTOS_IDS = Object.keys(TALENTOS) as Talento[];
+/** Una de cada diez personas nace con talento; una de cada cuatro, si lo tiene su padre o su madre. `seNota`: la edad a la que salta a la vista. */
+export const NACER_CON = { talento: 0.1, deFamilia: 0.25, mismo: 0.7, seNota: 6 };

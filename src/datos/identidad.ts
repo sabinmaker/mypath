@@ -28,16 +28,16 @@ export interface Cirugia {
   solo?: 'hombre' | 'mujer';
 }
 export const CIRUGIAS: Cirugia[] = [
-  { id: 'narizFina', nombre: 'Nariz más fina', detalle: 'Se estrecha la nariz', coste: 4800, rasgos: { narizAncha: -45, aletas: -35 }, gracia: 4, riesgo: 0.12 },
-  { id: 'narizCorta', nombre: 'Nariz más corta', detalle: 'Se acorta y se levanta un poco la punta', coste: 4800, rasgos: { narizLarga: -45, punta: 20 }, gracia: 4, riesgo: 0.12 },
-  { id: 'orejas', nombre: 'Orejas más pegadas', detalle: 'La operación más sencilla de todas', coste: 2300, rasgos: { orejas: -60, orejasTam: -15 }, gracia: 2, riesgo: 0.05 },
-  { id: 'labios', nombre: 'Labios más gruesos', detalle: 'Un poco más de volumen', coste: 900, rasgos: { labioSuperior: 40, labioInferior: 32 }, gracia: 2, riesgo: 0.14 },
-  { id: 'menton', nombre: 'Mentón y mandíbula', detalle: 'Una cara más marcada', coste: 5200, rasgos: { mandibula: 30, menton: 32 }, gracia: 3, riesgo: 0.13 },
-  { id: 'pomulos', nombre: 'Pómulos más altos', detalle: 'La cara gana relieve', coste: 3400, rasgos: { pomulos: 42, mejillas: -20 }, gracia: 3, riesgo: 0.13 },
-  { id: 'parpados', nombre: 'Párpados', detalle: 'La mirada, más despejada', coste: 2900, rasgos: { parpado: -35, ojos: 16 }, gracia: 3, riesgo: 0.08 },
-  { id: 'estirar', nombre: 'Estirar la cara', detalle: 'La piel, más tersa. En el retrato apenas se nota', coste: 8500, rasgos: { mejillas: -14 }, gracia: 7, riesgo: 0.17 },
-  { id: 'cuerpo', nombre: 'Quitar grasa del cuerpo', detalle: 'Bajas de talla sin pasar por el gimnasio', coste: 5600, peso: -34, gracia: 4, riesgo: 0.16 },
-  { id: 'pelo', nombre: 'Injerto de pelo', detalle: 'Vuelve el pelo que se fue', coste: 3200, pelo: true, gracia: 4, riesgo: 0.07, solo: 'hombre' },
+  { id: 'narizFina', nombre: 'Nariz más fina', detalle: 'Se estrecha la nariz', coste: 4800, rasgos: { narizAncha: -45, aletas: -35 }, gracia: 9, riesgo: 0.12 },
+  { id: 'narizCorta', nombre: 'Nariz más corta', detalle: 'Se acorta y se levanta un poco la punta', coste: 4800, rasgos: { narizLarga: -45, punta: 20 }, gracia: 9, riesgo: 0.12 },
+  { id: 'orejas', nombre: 'Orejas más pegadas', detalle: 'La operación más sencilla de todas', coste: 2300, rasgos: { orejas: -60, orejasTam: -15 }, gracia: 6, riesgo: 0.05 },
+  { id: 'labios', nombre: 'Labios más gruesos', detalle: 'Un poco más de volumen', coste: 900, rasgos: { labioSuperior: 40, labioInferior: 32 }, gracia: 6, riesgo: 0.14 },
+  { id: 'menton', nombre: 'Mentón y mandíbula', detalle: 'Una cara más marcada', coste: 5200, rasgos: { mandibula: 30, menton: 32 }, gracia: 9, riesgo: 0.13 },
+  { id: 'pomulos', nombre: 'Pómulos más altos', detalle: 'La cara gana relieve', coste: 3400, rasgos: { pomulos: 42, mejillas: -20 }, gracia: 8, riesgo: 0.13 },
+  { id: 'parpados', nombre: 'Párpados', detalle: 'La mirada, más despejada', coste: 2900, rasgos: { parpado: -35, ojos: 16 }, gracia: 8, riesgo: 0.08 },
+  { id: 'estirar', nombre: 'Estirar la cara', detalle: 'La piel, más tersa. En el retrato apenas se nota', coste: 8500, rasgos: { mejillas: -14 }, gracia: 15, riesgo: 0.17 },
+  { id: 'cuerpo', nombre: 'Quitar grasa del cuerpo', detalle: 'Bajas de talla sin pasar por el gimnasio', coste: 5600, peso: -34, gracia: 12, riesgo: 0.16 },
+  { id: 'pelo', nombre: 'Injerto de pelo', detalle: 'Vuelve el pelo que se fue', coste: 3200, pelo: true, gracia: 11, riesgo: 0.07, solo: 'hombre' },
 ];
 export const cirugiaPorId = (id: string): Cirugia => { const x = CIRUGIAS.find((c) => c.id === id); if (!x) throw new Error(`Cirugía desconocida: ${id}`); return x; };
-export const CIRUGIA = { edad: 18, hasta: 82, energia: 16, porAnio: 1, muchas: 4 };
+export const CIRUGIA = { edad: 18, hasta: 82, energia: 16, porAnio: 1, muchas: 4, /** Lo que baja si sale mal, por cada punto que habría subido. */ mal: 1.25 };

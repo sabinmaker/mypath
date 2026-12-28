@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { AppWindow, Armchair, Bath, Check, CookingPot, House, KeyRound, Layers, Shirt, Sprout, Sun, Tag, Thermometer, Umbrella, Warehouse, Waves, type LucideIcon } from 'lucide-react';
+import { AppWindow, Armchair, Bath, Check, CookingPot, Gift, House, KeyRound, Layers, Shirt, Sprout, Sun, Tag, Thermometer, Umbrella, Warehouse, Waves, type LucideIcon } from 'lucide-react';
 import { ciudadPorId } from '../../../datos/paises';
 import { NOMBRE_VIVIENDA, type TipoVivienda } from '../../../datos/precios';
 import { cabeMejora, CASAS, ENTRADAS, fichaMejora, GASTOS_VENTA, ORDEN_MEJORAS, PLAZOS, REFORMAS, ZONAS, type Mejora, type Reforma } from '../../../datos/viviendas';
 import type { Mundo } from '../../../motor/tipos';
-import { edadDe, persona, protagonista } from '../../../motor/consultas';
-import { alquilarCasa, cambiarRenta, cancelarHipoteca, comprarCasa, comprarSinPreguntar, consultarCasa, mejorarCasa, mudarse, reformarCasa, usarCasa, venderCasa } from '../../../sistemas';
+import { edadDe, nombreCompleto, persona, protagonista } from '../../../motor/consultas';
+import { alquilarCasa, cambiarRenta, cancelarHipoteca, comprarCasa, comprarSinPreguntar, consultarCasa, mejorarCasa, mudarse, reformarCasa, regalarCasa, usarCasa, venderCasa } from '../../../sistemas';
 import { conviviente, costeMudanza, costeVivienda, motivoNoMudar, padresVivos } from '../../../sistemas/dinero';
 import { conQuienConsultar } from '../../../sistemas/consulta';
 import { enMoneda } from '../../../sistemas/textos';
+import { aQuienCasa, motivoNoRegalarCasa } from '../../../sistemas/viviendas';
+import { etiqueta } from '../../../sistemas/vinculos';
 import {
   alquilerCasa, alVenderCasa, antiguedad, cobroPrevisto, costeCasa, facilidadAlquiler, motivoNoRenta, rangoAlquiler, rentaDe, costeEntrarDeAlquiler, costeMejora, costeReforma, describirCasa, estadoTras, mejorasDe, motivoNoMejorar, subeConMejora, ESTADO_ALQUILABLE, motivoNoAlquilar, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoVenderCasa, pisoAlquilado, presupuesto, tuParte, valorCasa, type OfertaCasa, type Vivienda,
 } from '../../../sistemas/viviendas';
@@ -125,9 +127,25 @@ function Vender({ mundo, alCambiar, casa, alCerrar }: PropsPatrimonio & { casa: 
   );
 }
 
+/** Dar una casa a alguien. */
+function Regalar({ mundo, alCambiar, casa, alCerrar }: PropsPatrimonio & { casa: Vivienda; alCerrar: () => void }) {
+  const gente = aQuienCasa(mundo), motivo = motivoNoRegalarCasa(mundo, casa), [para, setPara] = useState(gente[0] ?? '');
+  return (
+    <Dialogo titulo="¿Regalar esta casa?" alCerrar={alCerrar}>
+      <p>Vale {enMoneda(mundo, valorCasa(mundo, casa))}. Será suya para siempre, y podrá irse a vivir a ella.</p>
+      {gente.length > 0 && <label className="campo"><span>Para</span><select value={para} onChange={(e) => setPara(e.target.value)}>{gente.map((id) => <option key={id} value={id}>{nombreCompleto(persona(mundo, id))}, {etiqueta(mundo, id)}</option>)}</select></label>}
+      {motivo && <p className="impide">{motivo}.</p>}
+      <div className="acciones">
+        <button className="boton principal" disabled={!!motivo || !para} onClick={() => { alCambiar(regalarCasa(mundo, casa.id, para)); alCerrar(); }}>Regalar</button>
+        <button className="boton suave" onClick={alCerrar}>Quedármela</button>
+      </div>
+    </Dialogo>
+  );
+}
+
 const ICONO: Record<Mejora, LucideIcon> = { cocina: CookingPot, banos: Bath, ventanas: AppWindow, clima: Thermometer, suelos: Layers, vestidor: Shirt, terraza: Armchair, piscina: Waves, jardin: Sprout, garaje: Warehouse, porche: Umbrella, placas: Sun };
 /** Una casa tuya de cerca: qué hacer con ella, arreglarla y mejorarla. */
-function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alPoner }: PropsPatrimonio & { v: Vivienda; alCerrar: () => void; alVender: () => void; alPoner: () => void }) {
+function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alRegalar, alPoner }: PropsPatrimonio & { v: Vivienda; alCerrar: () => void; alVender: () => void; alRegalar: () => void; alPoner: () => void }) {
   const viva = !protagonista(mundo).fallecimiento, falta = v.hipoteca?.pendiente ?? 0, vivir = motivoNoUsar(mundo, v, 'hogar'), alquilar = motivoNoUsar(mundo, v, 'alquilada'), usar = (uso: Vivienda['uso']) => alCambiar(usarCasa(mundo, v.id, uso));
   const arreglos = (Object.keys(REFORMAS) as Reforma[]).filter((r, i, l) => estadoTras(v, r) - v.estado >= 1 && !l.slice(0, i).some((x) => estadoTras(v, x) >= estadoTras(v, r)));
   const caben = ORDEN_MEJORAS.filter((m) => cabeMejora(m, v.tipo)), tiene = mejorasDe(v), pegas = [...new Set([v.uso !== 'hogar' && vivir, v.uso === 'vacia' && alquilar].map((x) => (x ? propio(x) : null)).filter(Boolean))];
@@ -148,6 +166,7 @@ function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alPoner }: PropsPatrim
                 ? <button type="button" aria-pressed disabled={!!motivoNoRenta(mundo, v)} onClick={alPoner}><KeyRound aria-hidden size={20} />Cambiar el precio</button>
                 : <button type="button" disabled={!!alquilar} onClick={alPoner}><KeyRound aria-hidden size={20} />Alquilar</button>}
               <button type="button" onClick={alVender}><Tag aria-hidden size={20} />Vender</button>
+              {v.uso !== 'hogar' && <button type="button" onClick={alRegalar}><Gift aria-hidden size={20} />Regalar</button>}
             </div>
             {pegas.map((x) => <p key={String(x)} className="tranquilo">{x}.</p>)}
             {(v.uso === 'alquilada' || (v.hipoteca && !v.con && mundo.datos.dinero.efectivo >= falta)) && (
@@ -190,7 +209,7 @@ const DE_SIEMPRE = {
 
 export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
   const [ver, setVer] = useState<OfertaCasa | null>(null), [trato, setTrato] = useState<Trato>('compra');
-  const [vender, setVender] = useState<Vivienda | null>(null);
+  const [vender, setVender] = useState<Vivienda | null>(null), [regalar, setRegalar] = useState<Vivienda | null>(null);
   const [precio, setPrecio] = useState<Vivienda | null>(null), [abierta, setAbierta] = useState<number | null>(null);
   const yo = protagonista(mundo), viva = !yo.fallecimiento, { vivienda } = mundo.datos.dinero, { tuyas, ofertas } = mundo.datos.viviendas;
   const { vivienda: indice, interes } = mundo.datos.mercado;
@@ -256,9 +275,10 @@ export function Casa({ mundo, alCambiar, alMudarse }: PropsPatrimonio) {
           )}
         </section>
       )}
-      {ficha && !vender && !precio && <Ficha mundo={mundo} alCambiar={alCambiar} v={ficha} alCerrar={() => setAbierta(null)} alVender={() => setVender(ficha)} alPoner={() => setPrecio(ficha)} />}
+      {ficha && !vender && !regalar && !precio && <Ficha mundo={mundo} alCambiar={alCambiar} v={ficha} alCerrar={() => setAbierta(null)} alVender={() => setVender(ficha)} alRegalar={() => setRegalar(ficha)} alPoner={() => setPrecio(ficha)} />}
       {precio && <PonerPrecio mundo={mundo} alCambiar={alCambiar} casa={precio} alCerrar={() => setPrecio(null)} />}
       {ver && <Anuncio mundo={mundo} alCambiar={alCambiar} oferta={ver} trato={trato === 'alquiler' && ver.estado >= ESTADO_ALQUILABLE ? 'alquiler' : 'compra'} alCerrar={() => setVer(null)} />}
+      {regalar && <Regalar mundo={mundo} alCambiar={(m) => { setAbierta(null); alCambiar(m); }} casa={regalar} alCerrar={() => setRegalar(null)} />}
       {vender && <Vender mundo={mundo} alCambiar={alCambiar} casa={vender} alCerrar={() => setVender(null)} />}
     </>
   );

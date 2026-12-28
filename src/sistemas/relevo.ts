@@ -12,6 +12,7 @@ import { lazosDe } from './sociedad';
 import { FRACCION } from './trabajo';
 import { hogar, tuParte, valorCasa } from './viviendas';
 import { AMIGO, vinculoCon } from './vinculos';
+import { vocaciones } from './vocacion';
 
 const AMISTADES = 6;
 
@@ -40,6 +41,8 @@ function suTrabajo(mundo: Mundo, yo: Persona, negocio: ReturnType<typeof loSuyo>
   // Quien trabaja tiene siempre un oficio: es a lo que volverá si el negocio cierra.
   if (negocio) return { plan, empleo: { estado: 'trabaja', oficio: antes?.oficio ?? (RANGO[nivel] >= RANGO.eso ? 'comercial' : 'limpiador'), puesto: 0, sueldo: Math.max(Math.round(negocio.cobrado), renta(mundo, 16_000)), desde: negocio.desde, empresa: negocio.nombre, propio: { tipo: negocio.tipo, nombre: negocio.nombre, desde: negocio.desde } } };
   if (cuenta?.ficha.oficios[0]) return { plan, empleo: { estado: 'trabaja', oficio: cuenta.ficha.oficios[0], puesto: 0, sueldo: Math.max(cuenta.historial.at(-1)?.neto ?? 0, renta(mundo, 14_000)), desde: cuenta.desde } };
+  const [arte] = vocaciones(mundo);
+  if (arte) return { plan, empleo: { estado: 'trabaja', oficio: arte, puesto: 0, sueldo: renta(mundo, 17_000), desde: mundo.datos.escena.dedicado[arte]! } };
   const oficio = antes && { oficio: antes.oficio };
   if (t.jubilacion) return { plan, empleo: { estado: 'jubilado', ...oficio, puesto: antes?.puesto ?? 0, sueldo: t.jubilacion.pension, desde: t.jubilacion.desde } };
   return { plan, empleo: { estado: 'paro', ...oficio, puesto: 0, sueldo: 0, desde } };

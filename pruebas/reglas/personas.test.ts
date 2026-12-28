@@ -91,7 +91,7 @@ describe('carácter', () => {
     const musica = (talento: number, anios: number, disciplina: number) => {
       let m = nuevaVida(14, 2026, { atributos: { disciplina } });
       const c = () => m.datos.caracter[m.protagonistaId]!;
-      c().talentos.musica = talento;
+      c().talento = talento >= 80 ? 'musica' : null; if (talento < 80) c().potencial.creatividad = talento;
       m.anio += 6;
       m.datos.dinero.efectivo = 50_000;
       for (let i = 0; i < anios; i++) { m = practicar(m, 'musica'); m.anio++; m.datos.energia = { valor: 100, motivos: [], veces: {} }; m.datos.sucesos.pendiente = null; }

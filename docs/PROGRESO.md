@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.59.0: aficiones con ficha propia, veinte instrumentos y artes marciales por cinturones; artista por escalones, músico y modelo dentro de «Deporte y espectáculo»; edificios Fama e Imagen; un talento como mucho; delitos sin tope; regalar casas y guardado a elegir (D-280 a D-288). Corregidos los pantalones de los deportistas, las citas en claro y en el móvil y los seguidores de las cuentas nuevas. Guardado 33.
 - 0.58.0: tu personaje sale de cuerpo entero en los partidos, los resultados y las decisiones de cada deporte, con su cara, su piel y los colores de su equipo (D-279). El motociclismo sigue igual.
 - 0.57.0: la vida profesional por dentro. Carnet, concursos con diez preguntas, empresas con más tipos, política por etapas, ejército con guerra, astronauta e inteligencia, familia real dentro de «Trabajo» y gala benéfica por momentos (D-272 a D-278).
 - 0.56.0: vivir del deporte en cuatro partes, partidos que se juegan eligiendo en los 15 deportes, ficha de cada equipo con traspaso, escudos, camisetas y copas nuevos, cinco finales de temporada y acontecimientos propios de cada deporte (D-266 a D-271).
@@ -33,7 +34,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** los 46 puntos de `docs/LISTA_46.md`, por versiones. Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** versión 0.60.0: ligas de fútbol de Arabia Saudí, Argentina y Brasil, y sueldos aproximados a los reales en cada liga (pedido el 28-12-2026). Para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y nombres de las capacidades (P-12). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 

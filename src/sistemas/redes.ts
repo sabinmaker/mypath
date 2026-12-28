@@ -1,7 +1,7 @@
 /** Redes sociales: tus cuentas, lo que publicas, lo que ganas y los demás que también lo hacen. */
 import { enPrision } from './ausencia';
 import { teAfecta } from './normas';
-import { APODOS, BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, FICHAS_RED, FOTOS_PERFIL, formatoDe, MARCAS_PROMO, REDES, RITMO_REDES, TIRON, TEMAS, TEMAS_IDS, type FormatoId, type FotoPerfil, type Red, type Tema } from '../datos/redes';
+import { APODOS, BOTS, COLORES_PERFIL, CUENTA_EN, EDAD_REDES, EDAD_REDES_PERMISO, EMPUJE_MODA, ESTRENO, FICHAS_RED, FOTOS_PERFIL, formatoDe, MARCAS_PROMO, REDES, RITMO_REDES, TIRON, TEMAS, TEMAS_IDS, VER_MODA, type FormatoId, type FotoPerfil, type Red, type Tema } from '../datos/redes';
 import type { Azar } from '../motor/azar';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -77,7 +77,7 @@ export interface Disponible { red: Red; usuario: string; tema: Tema; seguidores:
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
-    redes: { cuentas: Cuenta[]; creadores: Record<string, Creador>; tendencias: Tema[]; disponibles: Disponible[]; /** Lo que dijeron en casa la última vez que lo pediste, antes de los 14. */ permiso?: { anio: number; dado: boolean } };
+    redes: { cuentas: Cuenta[]; creadores: Record<string, Creador>; tendencias: Tema[]; /** El año en que miraste qué se lleva, y en qué orden te lo contaron. */ moda?: { anio: number; temas: Tema[] }; disponibles: Disponible[]; /** Lo que dijeron en casa la última vez que lo pediste, antes de los 14. */ permiso?: { anio: number; dado: boolean } };
   }
   interface Eventos {
     /** Pedir en casa que te dejen tener redes antes de tiempo. */
@@ -88,6 +88,8 @@ declare module '../motor/tipos' {
     'redes.volver': { red: Red };
     /** Comprar seguidores falsos. */
     'redes.bots': { red: Red; cantidad: number };
+    /** Mirar qué se lleva este año. */
+    'redes.moda': Record<string, never>;
     'redes.publicar': { red: Red; formato: FormatoId; tema: Tema; titulo?: string };
     /** Una marca te paga por salir en lo que publicas: el número de su oferta. */
     'redes.promo': { red: Red; oferta: number };
@@ -168,7 +170,7 @@ export function faltaCobrar(mundo: Mundo, c: Cuenta): string[] {
 /** Lo que falta para que estudien tu verificación. */
 export function faltaVerificar(mundo: Mundo, c: Cuenta): string[] {
   const x = FICHAS_RED[c.red].verifica, lista: string[] = [];
-  if (popularidadDe(mundo) < x.popularidad) lista.push('Ser más popular');
+  if (popularidadDe(mundo) < x.popularidad) lista.push('Que te conozca más gente');
   if (c.seguidores < x.seguidores) lista.push(`${mil(x.seguidores)} ${FICHAS_RED[c.red].publico}`);
   if (mundo.anio - c.desde < x.anios) lista.push(x.anios === 1 ? 'Un año de trayectoria' : `${x.anios} años de trayectoria`);
   if (c.total.publicaciones < x.publicaciones) lista.push(`${x.publicaciones} publicaciones`);
@@ -214,11 +216,18 @@ export function ofertasDe(mundo: Mundo, c: Cuenta): Oferta[] {
 const reqPromo = (red: Red): Requisitos => ({ clave: `redes:promo:${red}`, porAnio: 4, edad: [18, 130] });
 export const motivoNoPromo = (mundo: Mundo, red: Red, oferta: number) => motivoCuenta(mundo, red) ?? (cuentaDe(mundo, red)!.anio.promos?.includes(oferta) ? 'Ya la has hecho este año' : motivoNoHacer(mundo, reqPromo(red)));
 
+const REQ_MODA: Requisitos = { clave: 'moda', energia: VER_MODA.energia, porAnio: 1 };
+/** Lo que has averiguado este año de lo que se lleva. */
+export const modaVista = (mundo: Mundo): Tema[] | null => { const { moda } = mundo.datos.redes; return moda?.anio === mundo.anio ? moda.temas : null; };
+export function motivoNoModa(mundo: Mundo): string | null {
+  return modaVista(mundo) ? 'Ya lo has mirado este año' : !mundo.datos.redes.tendencias.length ? 'Este año todavía no se sabe' : motivoNoHacer(mundo, REQ_MODA);
+}
+
 /** Cuánto gustas en una red por tu forma de ser: 1 es lo corriente. */
 export function tiron(mundo: Mundo, red: Red): number {
   const { atributos: a, rasgos } = caracterDe(mundo, mundo.protagonistaId), { encaja } = FICHAS_RED[red];
-  const n = rasgos.reduce((s, x) => s + (TIRON[x] ?? 0) + (encaja.includes(x) ? 0.14 : 0), 0) + (a.carisma - 50) * 0.008 + (a.social - 50) * 0.003;
-  return limitar(Math.exp(n), 0.4, 2.4);
+  const n = rasgos.reduce((s, x) => s + (TIRON[x] ?? 0) + (encaja.includes(x) ? 0.14 : 0), 0) + (a.carisma - 50) * 0.018;
+  return limitar(Math.exp(n), 0.35, 2.8);
 }
 export const describirTiron = (n: number) => (n >= 1.7 ? 'Encaja muchísimo' : n >= 1.2 ? 'Encaja bien' : n >= 0.85 ? 'Ni ayuda ni estorba' : n >= 0.6 ? 'Encaja poco' : 'Te cuesta mucho');
 /** Los seguidores que tendría esta cuenta solo por lo famoso que ya eres, publiques o no. */
@@ -247,7 +256,7 @@ export function calidad(mundo: Mundo, c: Cuenta, tema: Tema): number {
   // Cada tema pide lo suyo: hacer reír, saber explicarse, estar en forma…
   const encaja = CUENTA_EN[tema].reduce((n, [q, peso]) => n + (q === 'humor' ? humorDe(mundo, yo) : q === 'apariencia' ? aparienciaDe(mundo, yo) : a[q]) * peso, 0);
   const suyas = c.publicaciones.filter((x) => x.tema === tema).length / Math.max(1, c.publicaciones.length);
-  return limitar(dominio(mundo, tema) * 0.36 + encaja * 0.4 + a.creatividad * 0.06 + a.carisma * 0.06 + Math.min(12, Math.log2(1 + c.total.publicaciones) * 1.8)
+  return limitar(dominio(mundo, tema) * 0.36 + encaja * 0.4 + a.creatividad * 0.05 + a.carisma * 0.12 + Math.min(12, Math.log2(1 + c.total.publicaciones) * 1.8)
     + (p?.id === 'creador' ? (soloRatos(mundo) || p.dedicacion === 'ratos' ? 2 : 6) : 0) + (c.publicaciones.length > 3 ? (suyas - 0.4) * 5 : 0));
 }
 
@@ -255,8 +264,8 @@ export function calidad(mundo: Mundo, c: Cuenta, tema: Tema): number {
 function publicar(ctx: Contexto, c: Cuenta, formato: FormatoId, tema: Tema, titulo: string, junto?: { nombre: string; seguidores: number }, promo?: Oferta): Publicacion {
   const { mundo, azar } = ctx, red = FICHAS_RED[c.red], f = formatoDe(c.red, formato), yo = mundo.protagonistaId, cobraba = cobra(mundo, c), faltaba = !faltaCobrar(mundo, c).length, fama = popularidadDe(mundo);
   const q = limitar(calidad(mundo, c, tema) + azar.normal(9));
-  // Aparecer en lo que se lleva ayuda un poco, y en TikTok más. No se dice: hay que dar con ello.
-  const moda = mundo.datos.redes.tendencias.includes(tema) ? (c.red === 'tiktok' ? 1.4 : 1.2) : 1;
+  // Publicar sobre lo que se lleva ayuda, y en TikTok más. Se puede preguntar qué temas son, pero no cuál tira más.
+  const moda = (EMPUJE_MODA[mundo.datos.redes.tendencias.indexOf(tema)] ?? 1) * (c.red === 'tiktok' && mundo.datos.redes.tendencias.includes(tema) ? 1.15 : 1);
   const viral = f.viral > 0 && azar.ocurre(conSuerte(mundo, 0.013 * f.viral * (0.5 + q / 100) * Math.sqrt(moda), 0.004));
   const rodaje = 0.12 + 0.88 * Math.min(1, c.total.publicaciones / 24);
   let nuevas = (105 * Math.exp(q / 15) * rodaje * c.gancho * tiron(mundo, c.red) * (1 + fama / 35) * (c.verificada ? 1.1 : 1) + 0.5 * c.seguidores ** 0.86) * f.descubre * moda * lognormal(azar, c.red === 'tiktok' ? 0.95 : 0.65);
@@ -269,9 +278,10 @@ function publicar(ctx: Contexto, c: Cuenta, formato: FormatoId, tema: Tema, titu
   const fieles = reales(c) * f.alcance * (0.6 + q / 125) * lognormal(azar, 0.35);
   const vistas = Math.max(3, Math.round(fieles + nuevas));
   // Cuanta más gente tienes, menos queda por llegar.
-  const llegan = Math.round((nuevas * f.convence * (0.4 + q / 85)) / (1 + c.seguidores / 9_000_000));
-  // Cuando algo sale flojo, o te metes en un jardín, hay quien se va.
-  const sevan = Math.round(c.seguidores * (azar.decimal() * 0.002 + (q < 28 ? 0.008 : 0) + (promo ? 0.002 + (promo.choca ? 0.01 : 0) + (c.anio.promos?.length ?? 0) * 0.003 : 0) + (polemica ? 0.03 : 0)));
+  const llegan = Math.round((nuevas * f.convence * (0.4 + q / 85)) / (1 + c.seguidores / 25_000_000));
+  // Solo se va gente si algo sale mal, te metes en un jardín o cansas con la publicidad. Lo normal, como mucho, te deja como estabas.
+  const seenfada = q < 28 || polemica || !!promo, irian = Math.round(c.seguidores * (azar.decimal() * 0.002 + (q < 28 ? 0.008 : 0) + (promo ? 0.002 + (promo.choca ? 0.01 : 0) + (c.anio.promos?.length ?? 0) * 0.003 : 0) + (polemica ? 0.03 : 0)));
+  const sevan = seenfada ? irian : Math.min(irian, Math.floor(llegan * 0.6));
   const x: Publicacion = { anio: mundo.anio, formato, tema, titulo, vistas, gusta: Math.round(vistas * f.gusta * (0.5 + q / 100) * lognormal(azar, 0.2)), comenta: Math.round(vistas * f.comenta * (polemica ? 5 : 1) * lognormal(azar, 0.35)), llegan, sevan, ingresos: 0 };
   if (f.comparte) x.comparte = Math.round(vistas * f.comparte * lognormal(azar, 0.4));
   if (formato === 'directo') {
@@ -292,7 +302,7 @@ function publicar(ctx: Contexto, c: Cuenta, formato: FormatoId, tema: Tema, titu
   c.ultima = mundo.anio;
   c.publicaciones = [x, ...c.publicaciones].slice(0, 8);
   if (x.ingresos) ctx.emitir('dinero.mueve', { concepto: 'Redes sociales', importe: x.ingresos });
-  ctx.emitir('persona.aprende', { personaId: yo, atributos: { carisma: 0.12, creatividad: 0.12 }, habilidad: [TEMAS[tema].habilidad, 0.5], pista: 0.1 });
+  ctx.emitir('persona.aprende', { personaId: yo, atributos: { carisma: 0.12, creatividad: 0.12 }, habilidad: [TEMAS[tema].habilidad, 0.5]});
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: viral ? 5 : polemica ? -3 : q > 55 ? 0.6 : q < 28 ? -0.8 : 0.2 });
   if (viral) ctx.emitir('popularidad.cambia', { personaId: yo, puntos: limitar(Math.log10(vistas) - 4.5, 0, 3) * 2.5 });
   if (polemica) ctx.emitir('reputacion.cambia', { puntos: -3 });
@@ -324,7 +334,7 @@ export function rumbo(mundo: Mundo, c: Cuenta): number {
   if (parada > 1) return -Math.min(0.17, 0.05 + parada * 0.03);
   const venia = (c.seguidores - c.anio.empezo) / Math.max(50, c.anio.empezo), tema = c.publicaciones[0]?.tema ?? FICHAS_RED[c.red].temas[0]!;
   const gusta = (calidad(mundo, c, tema) - 42) / 260, constancia = Math.min(1, c.anio.publicaciones / 8) * 0.12 - 0.05;
-  const tope = Math.max(0, Math.log10(c.seguidores + 1) - 5) * 0.05, vieja = Math.max(0, mundo.anio - c.desde - 8) * 0.008;
+  const tope = Math.max(0, Math.log10(c.seguidores + 1) - 5) * 0.03, vieja = Math.max(0, mundo.anio - c.desde - 8) * 0.008;
   const n = gusta + constancia + limitar(venia * 0.2, -0.1, 0.12) + limitar(Math.log(c.gancho) * 0.05, -0.05, 0.05) + limitar(Math.log(tiron(mundo, c.red)) * 0.1, -0.08, 0.08) - tope - vieja;
   // Una cuenta pequeña la va encontrando la gente que te conoce.
   return c.seguidores < 500 ? limitar(n, 0.15, 0.3) : limitar(n, -0.15, 0.3);
@@ -392,7 +402,8 @@ export const redes: Sistema = {
 
   anual(ctx) {
     const { mundo, azar } = ctx, d = mundo.datos.redes, yo = protagonista(mundo);
-    d.tendencias = [azar.elegir(TEMAS_IDS), azar.elegir(TEMAS_IDS)];
+    d.tendencias = [];
+    while (d.tendencias.length < 3) { const t = azar.elegir(TEMAS_IDS); if (!d.tendencias.includes(t)) d.tendencias.push(t); }
     // Los demás: unos crecen, otros se estancan y otros lo dejan.
     for (const [id, c] of Object.entries(d.creadores)) {
       const p = mundo.personas[id];
@@ -414,7 +425,8 @@ export const redes: Sistema = {
     for (const c of d.cuentas) {
       const parada = mundo.anio - c.ultima, antes = c.seguidores, r = rumbo(mundo, c), gente = reales(c);
       // A quien es famoso lo siguen aunque no publique, y mientras lo sea no se le va la gente.
-      const faltan = Math.max(0, porFama(mundo, c) - gente), llegan = Math.round(faltan * (parada > 1 ? 0.25 : 0.35) * lognormal(azar, 0.2));
+      const otra = Math.max(0, ...d.cuentas.filter((x) => x !== c && !x.cerrada).map(reales)) * ESTRENO.hasta * limitar(tiron(mundo, c.red), 0.5, 1.4);
+      const faltan = Math.max(0, Math.max(porFama(mundo, c), parada > 1 ? 0 : otra) - gente), llegan = Math.round(faltan * ESTRENO.cadaAnio * (parada > 1 ? 0.6 : 1) * lognormal(azar, 0.2));
       if (llegan > 0) famosos += llegan;
       // Nunca se queda clavada: aunque sea por poco, sube o baja. Los falsos no traen a nadie y se van borrando.
       const solo = Math.round(gente * limitar(r + azar.normal(0.03), r < 0 ? -0.25 : 0, r < 0 ? 0 : 0.35)) || Math.sign(r), cambio = llegan > 0 ? Math.max(0, solo) + llegan : solo;
@@ -471,13 +483,13 @@ export const redes: Sistema = {
       const c = nueva(mundo, azar, { red, usuario, nombre: limpiar(nombre, 30) || nombreCompleto(protagonista(mundo)), foto: fotoValida(foto) });
       // Quien ya es famoso no empieza de cero; el resto, con la familia y los amigos.
       // La gente que ya te sigue en otra red se viene en cuanto lo anuncias.
-      const mejor = Math.max(0, ...cuentasActivas(mundo).map(reales)), traes = Math.round(mejor * (0.1 + azar.decimal() * 0.18) * limitar(tiron(mundo, red), 0.6, 1.5));
-      c.seguidores = traes + Math.round(azar.entero(4, 40) + Math.max(0, popularidadDe(mundo) - 15) ** 2.4 * 8 + porFama(mundo, c) * 0.2);
+      const mejor = Math.max(0, ...cuentasActivas(mundo).map(reales)), gancho = limitar(tiron(mundo, red), 0.7, 1.4) * (0.75 + azar.decimal() * 0.5);
+      c.seguidores = azar.entero(4, 40) + Math.round(Math.max(mejor * ESTRENO.deOtra, porFama(mundo, c) * ESTRENO.porFama) * gancho);
       c.anio.empezo = c.seguidores;
       // La que te cerraron deja sitio a la nueva.
       mundo.datos.redes.cuentas = [...mundo.datos.redes.cuentas.filter((x) => x.red !== red), c];
       if (!mundo.datos.redes.disponibles.length) sortearDisponibles(ctx);
-      ctx.emitir('diario.anotar', { texto: `Te has abierto una cuenta en ${FICHAS_RED[red].nombre}: @${usuario}.${c.seguidores >= 1000 ? ` Empiezas con ${mil(c.seguidores)} ${FICHAS_RED[red].publico}: ${traes > c.seguidores / 2 ? 'gran parte de tu público ha venido detrás' : 'tu nombre ya suena'}.` : ''}`, menor: c.seguidores < 10_000 });
+      ctx.emitir('diario.anotar', { texto: `Te has abierto una cuenta en ${FICHAS_RED[red].nombre}: @${usuario}.${c.seguidores >= 1000 ? ` Empiezas con ${mil(c.seguidores)} ${FICHAS_RED[red].publico}: ${mejor * ESTRENO.deOtra > porFama(mundo, c) * ESTRENO.porFama ? 'los primeros de tu público han venido detrás, y el resto se irá enterando' : 'tu nombre ya suena'}.` : ''}`, menor: c.seguidores < 10_000 });
     },
     'redes.editar'(ctx, { red, usuario, nombre, foto }) {
       const { mundo } = ctx, c = cuentaDe(mundo, red);
@@ -518,6 +530,15 @@ export const redes: Sistema = {
       // Un número redondo comprado no se celebra.
       c.hito = Math.max(c.hito, HITOS.findLast(([n]) => c.seguidores >= n)?.[0] ?? 0);
       ctx.emitir('diario.anotar', { texto: `Has comprado ${mil(cantidad)} ${FICHAS_RED[red].publico} falsos en ${FICHAS_RED[red].nombre}. Casi todos se llaman como una matrícula.`, menor: cantidad < 50_000 });
+    },
+    'redes.moda'(ctx) {
+      const { mundo, azar } = ctx, d = mundo.datos.redes, motivo = motivoNoModa(mundo);
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, REQ_MODA);
+      // Se cuentan desordenados: así no se sabe cuál es el más fuerte.
+      const quedan = [...d.tendencias], temas: Tema[] = [];
+      while (quedan.length) temas.push(...quedan.splice(azar.entero(0, quedan.length - 1), 1));
+      d.moda = { anio: mundo.anio, temas };
     },
     'redes.publicar'(ctx, { red, formato, tema, titulo }) {
       const { mundo, azar } = ctx, motivo = motivoNoPublicar(mundo, red, formato);

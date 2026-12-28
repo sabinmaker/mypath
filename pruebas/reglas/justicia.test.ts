@@ -25,6 +25,15 @@ const detenido = (delito: string, pruebas: number, dinero = 200_000) => motor.en
 const elegido = (m: Mundo, elige: number | 'oficio') => { const c = structuredClone(m); c.datos.justicia.enCurso!.elegido = elige; return probabilidadCondena(c); };
 
 describe('delitos y detenciones', () => {
+  it('se pueden cometer los que quieras en un año, mientras te quede energía', () => {
+    const hurto = delitoPorId('hurto');
+    let m = con(1000), van = 0;
+    m.datos.energia.valor = 100;
+    // Aquí se mira el tope, no la suerte: si te detienen a mitad, se quita de en medio y se sigue.
+    while (!motivoNoDelito(m, hurto) && van < 30) { m = structuredClone(cometerDelito(m, 'hurto', hurto.objetivos[0]!)); van++; m.datos.sucesos.pendiente = null; m.datos.sucesos.cola = []; m.datos.justicia.enCurso = null; }
+    expect(van).toBeGreaterThan(6);
+    expect(motivoNoDelito(m, hurto)).toMatch(/energía/i);
+  });
   it('hay delitos de las nueve clases y de tres gravedades, y solo se cometen si se eligen', () => {
     expect(new Set(DELITOS.map((d) => d.categoria)).size).toBe(9);
     for (const g of [1, 2, 3] as Gravedad[]) expect(DELITOS.filter((d) => d.gravedad === g).length).toBeGreaterThan(3);

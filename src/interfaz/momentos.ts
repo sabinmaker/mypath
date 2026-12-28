@@ -5,6 +5,7 @@ import { FICHAS_RED, formatoDe, TEMAS as TEMAS_RED } from '../datos/redes';
 import { aficionPorId } from '../datos/aficiones';
 import { GRUPOS_CLASE } from '../datos/colegio';
 import { FRUTOS } from '../datos/frutos';
+import { ACTOS_FAMA, PRODUCTOS, type IdActo, type TipoProducto } from '../datos/fama';
 import { COMPETICION } from '../datos/formacion';
 import { ZONAS, CASAS } from '../datos/viviendas';
 import { facilidadAlquiler, rentaDe } from '../sistemas/viviendas';
@@ -15,6 +16,7 @@ import { PREMIOS } from '../datos/loteria';
 import { totalPremios } from '../sistemas/loteria';
 import { DELITOS } from '../datos/justicia';
 import { REGIMENES } from '../datos/familia';
+import { CIRUGIAS } from '../datos/identidad';
 import { nombreNivel } from '../datos/lugares/escuelas';
 import { negocioPorId } from '../datos/negocios';
 import { objetoPorId } from '../datos/objetos';
@@ -39,7 +41,7 @@ import { idCurso, nombreEstudio } from '../sistemas/estudios';
 import { escuelaDe } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
 import { elOtro, hijosDe, parejaActual, sangreDe } from '../sistemas/parentesco';
-import { motivosFama, popularidadDe } from '../sistemas/popularidad';
+import { describirFama, famaDe, motivosFama } from '../sistemas/popularidad';
 import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
@@ -50,7 +52,13 @@ import { ocupacionDe } from '../sistemas/ocupaciones';
 import { cifrasDe, tituloDe } from './cifrasRed';
 import { corriente } from './corriente';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
-import type { NombreEstampa } from './estampas/tablas';
+import { dibujoCinturon, type NombreEstampa } from './estampas/tablas';
+import { ESCALONES } from '../datos/escena';
+import { CINTURONES } from '../datos/variantes';
+import { cinturonDe } from '../sistemas/ocio';
+import { nombreEscalon, ofertaDe, valorMedio } from '../sistemas/pintor';
+import { redondo } from '../sistemas/lugar';
+import type { Pintado } from './escenas/pinturas';
 import type { Gesto } from './retratos/gestos';
 import type { PorFuera } from './escenas/CasaEntera';
 import { destinoCiudad, destinoDe, viajeNuevo, type Destino } from './escenas/destino';
@@ -75,6 +83,8 @@ export interface Momento {
   /** Lo que pasa en tu casa se ve en su habitación. */
   cuarto?: { cuarto: Cuarto; estilo: Estilo };
   estampa?: NombreEstampa;
+  /** Un cuadro que has pintado, colgado en la pared. */
+  pintura?: Pintado;
   /** Quién lleva corona o tiara. */
   coronas?: Record<string, 'tiara' | 'corona'>;
   /** La cara que ponen todos, si no es la de siempre. */
@@ -157,13 +167,28 @@ const titulos: Mira = (a, m) => {
 /** Cómo acaba la temporada, al terminar el año. Si hay título, ya lo cuenta su cuadro. */
 /** La primera vez que te reconocen y la primera vez que eres famoso de verdad. */
 const fama: Mira = (a, m) => {
-  const { hito } = m.datos.popularidad, n = popularidadDe(m);
+  const { hito } = m.datos.popularidad, n = famaDe(m);
   if (hito <= a.datos.popularidad.hito || protagonista(m).fallecimiento) return null;
   const de = motivosFama(m, yo(m)).sort((x, y) => y[1] - x[1]).map(([t]) => t.toLowerCase());
   return {
-    tema: 'Redes y fama', titulo: hito === 2 ? 'Ya eres famos@'.replace('@', protagonista(m).sexo === 'hombre' ? 'o' : 'a') : 'Te reconocen por la calle', frase: hito === 2 ? 'Salir a por el pan te lleva el doble de tiempo.' : 'Te han pedido una foto. Has mirado detrás de ti por si era a otra persona.', lugar: 'escenario', gente: [yo(m)],
-    datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'Citas con gente famosa'] as [string, string]] : [])],
+    tema: 'Redes y fama', titulo: hito === 1 ? 'Ya eres famos@'.replace('@', protagonista(m).sexo === 'hombre' ? 'o' : 'a') : 'Te conoce todo el mundo', frase: hito === 2 ? 'Salir a por el pan te lleva el doble de tiempo.' : 'Te han pedido una foto. Has mirado detrás de ti por si era a otra persona.', lugar: 'escenario', gente: [yo(m)],
+    datos: [['Fama', `⭐ ${n} de 100`], ...(de.length ? [['Te la da', enLista(de)] as [string, string]] : []), ...(a.datos.popularidad.hito < 1 ? [['Se te abre', 'El edificio Fama y las citas con gente famosa'] as [string, string]] : [])],
   };
+};
+/** Lo que haces como persona famosa: qué ha pasado con tu fama y qué te han pagado. */
+const escaparate: Mira = (a, m) => {
+  const clave = a.anio === m.anio && Object.keys(m.datos.energia.veces).find((k) => k.startsWith('fama:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0)), rumor = a.anio === m.anio && a.datos.fama.rumor && !m.datos.fama.rumor;
+  const texto = escritoDesde(a, m).map((e) => e.texto).join(' ');
+  if (!(clave || rumor) || !texto || m.datos.popularidad.hito > a.datos.popularidad.hito) return null;
+  const cual = clave ? clave.slice(5) : '', antes = famaDe(a), n = famaDe(m), titulo = rumor ? 'El rumor' : cual === 'campana' ? 'Tu campaña' : cual in PRODUCTOS ? PRODUCTOS[cual as TipoProducto].nombre : ACTOS_FAMA[cual as IdActo].nombre;
+  const lugar: NombreLugar = rumor ? 'movil' : cual === 'tele' ? 'plato' : cual === 'solidario' ? 'comedor' : cual === 'autografos' || cual === 'libro' || cual in PRODUCTOS ? 'tienda' : cual === 'campana' ? 'ciudad' : 'gala';
+  return { tema: 'Redes y fama', titulo, frase: texto, lugar, gente: [yo(m)], gesto: n > antes ? 'bien' : n < antes ? 'triste' : 'bien', datos: [['Ahora tienes', `⭐ ${describirFama(n)}, ${n} de 100`]] };
+};
+/** Le das una casa a alguien. */
+const casaRegalada: Mira = (a, m) => {
+  const v = a.anio === m.anio && (m.datos.energia.veces['casa:regalar'] ?? 0) > (a.datos.energia.veces['casa:regalar'] ?? 0) && a.datos.viviendas.tuyas.find((x) => !m.datos.viviendas.tuyas.some((y) => y.id === x.id)), e = v && escritoDesde(a, m).find((x) => x.personas?.length), id = e && e.personas![0]!;
+  if (!v || !id || !m.personas[id]) return null;
+  return { tema: esMiPareja(m, id) ? 'Amor' : esFamilia(m, id) ? 'Familia' : 'Amistad', titulo: `Una casa para ${m.personas[id].nombre}`, frase: e.texto, lugar: 'casa', casa: v, gente: [yo(m), id], gesto: 'bien', datos: [['Para', mayuscula(tuPersona(m, id))], ['Vuestra relación', `${Math.round(vinculoCon(a, id)?.cercania ?? 0)} → ${Math.round(vinculoCon(m, id)?.cercania ?? 0)}`]] };
 };
 /** Cómo ha acabado el partido que acabas de jugar. */
 const partido: Mira = (a, m) => {
@@ -425,6 +450,16 @@ const fruto: Mira = (a, m) => {
   const [, aficion, id] = clave.split(':') as [string, string, string], x = FRUTOS[aficion]!.find((y) => y.id === id)!, dinero = Math.round(m.datos.dinero.efectivo - a.datos.dinero.efectivo), primera = (m.datos.ocio.frutos?.length ?? 0) > (a.datos.ocio.frutos?.length ?? 0);
   return { tema: aficionPorId(aficion).grupo === 'Arte' ? 'Arte' : aficionPorId(aficion).grupo === 'Cuerpo' ? 'Deporte' : 'Ocio', titulo: x.nombre, frase: m.datos.diario.at(-1)?.texto ?? '', lugar: x.lugar as NombreLugar, gente: [yo(m)], datos: [['Afición', aficionPorId(aficion).nombre], ...(primera ? [['Es', 'La primera vez que te sale'] as [string, string]] : []), ...(dinero ? [[dinero > 0 ? 'Ganas' : 'Te cuesta', enMoneda(m, Math.abs(dinero))] as [string, string]] : [])] };
 };
+/** Cómo has quedado después de operarte, y cuánto ha cambiado tu apariencia. */
+const quirofano: Mira = (a, m) => {
+  const x = m.datos.identidad.operaciones.at(-1);
+  if (!x?.cambia || m.datos.identidad.operaciones.length === a.datos.identidad.operaciones.length) return null;
+  const [era, es] = x.cambia, va = es - era;
+  return {
+    tema: 'La vida', titulo: x.bien ? 'Ha quedado muy bien' : 'No ha quedado como querías', frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'hospital', gente: [yo(m)], gesto: x.bien ? 'bien' : 'triste',
+    datos: [['Operación', CIRUGIAS.find((c) => c.id === x.id)?.nombre ?? 'Cirugía estética'], ['Tu apariencia', `${va > 0 ? 'Sube' : va < 0 ? 'Baja' : 'Sigue igual'}${va ? ` ${Math.abs(va)}` : ''}: de ${era} a ${es}`]],
+  };
+};
 /** Con quién vas en el patio. */
 const patio: Mira = (a, m) => {
   const g = m.datos.colegio?.grupo, antes = a.datos.colegio?.grupo, intento = (m.datos.energia.veces['colegio:grupo'] ?? 0) > (a.datos.energia.veces['colegio:grupo'] ?? 0) && a.anio === m.anio;
@@ -432,7 +467,29 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+/** Un examen de cinturón: el que te atan o el que tendrá que esperar. */
+const cinturon: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const id = Object.keys(CINTURONES).find((x) => (m.datos.energia.veces[`cinturon:${x}`] ?? 0) > (a.datos.energia.veces[`cinturon:${x}`] ?? 0));
+  if (!id) return null;
+  const f = CINTURONES[id]!, era = cinturonDe(a, id)!, es = cinturonDe(m, id)!, bien = es.grado !== era.grado || es.dan !== era.dan, arte = aficionPorId(id).nombre, frase = escritoDesde(a, m).at(-1)?.texto ?? '';
+  return bien
+    ? { tema: 'Deporte', titulo: es.dan ? `${es.dan}.º dan de ${arte.toLowerCase()}` : `${f.pieza} ${es.ahora.nombre}`, frase, lugar: 'gimnasio', gente: [yo(m)], gesto: 'bien', estampa: dibujoCinturon(f.pieza, es.ahora.nombre), datos: [['Arte marcial', arte], ['Antes', era.nombre], ['El siguiente', mayuscula(es.siguiente)]] }
+    : { tema: 'Deporte', titulo: 'Has suspendido el examen', frase, lugar: 'gimnasio', gente: [yo(m)], gesto: 'triste', datos: [['Arte marcial', arte], ['Te examinabas de', mayuscula(era.siguiente)], ['Podrás repetirlo', String(m.anio + 1)]] };
+};
+/** Tu carrera de artista: un escalón nuevo, un cuadro recién pintado o uno que cambia de manos. */
+const pintor: Mira = (a, m) => {
+  const d = m.datos.escena.pintor, x = a.datos.escena.pintor, frase = escritoDesde(a, m).map((e) => e.texto).join(' ');
+  if (d.escalon > x.escalon) return { tema: 'Arte', titulo: `Ya eres artista ${nombreEscalon(m, d.escalon).toLowerCase()}`, frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'taller', gente: [yo(m)], gesto: 'bien', estampa: (['puesto', 'caballete', 'celebrar', 'museo'] as const)[d.escalon]!, datos: [['Un cuadro tuyo vale ahora', enMoneda(m, redondo(valorMedio(m)))], ['Te ven en', ESCALONES[d.escalon]!.donde]] };
+  if (a.anio !== m.anio) return null;
+  const nuevo = d.cuadros.find((c) => !x.cuadros.some((y) => y.id === c.id));
+  if (nuevo) return { tema: 'Arte', titulo: `«${nuevo.titulo}»`, frase, lugar: 'taller', gente: [yo(m)], pintura: nuevo, datos: [['Tema', nuevo.tema], ['Crítica', `${nuevo.critica} de 100`], ['Te ofrecen', enMoneda(m, ofertaDe(m, nuevo))]] };
+  if (d.exposiciones !== x.exposiciones) return null;
+  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (y.vendido !== c.vendido || y.guardado !== c.guardado); });
+  return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
+};
+
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

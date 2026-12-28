@@ -91,7 +91,7 @@ export const podcast: Sistema = {
       if (f && !azar.ocurre(conSuerte(mundo, probabilidadInvitado(mundo, f)))) return ctx.emitir('diario.anotar', { texto: `Has intentado llevar a «${p.nombre}» a ${f.nombre}, ${f.oficio}. Su agente ha contestado con una sola palabra, y no era que sí.` });
       if (f?.pide) ctx.emitir('dinero.mueve', { concepto: 'Tu pódcast', importe: -f.pide });
       const yo = caracterDe(mundo, mundo.protagonistaId).atributos, t = TEMAS_PODCAST[p.tema];
-      const nota = Math.round(limitar(22 + yo.carisma * 0.34 + yo.inteligencia * 0.12 + yo.social * 0.12 + Math.min(14, p.episodios * 0.8) + azar.normal(11), 5, 99));
+      const nota = Math.round(limitar(22 + yo.carisma * 0.4 + yo.inteligencia * 0.12 + yo.humor * 0.06 + Math.min(14, p.episodios * 0.8) + azar.normal(11), 5, 99));
       const fuerza = f ? f.fuerza : tuyo ? 0.62 + popularidadDe(mundo, tuyo) / 45 : 0.55, antes = p.oyentes;
       const llegan = Math.round((60 + audienciaDe(mundo).total * 0.004 + popularidadDe(mundo) ** 2 * 2 + antes * 0.22 + (f ? 700 * f.fuerza : 0)) * fuerza * e.fuerza * t.tira * (nota / 55) ** 1.6 * Math.exp(azar.normal(0.4)));
       const sevan = Math.round(antes * (nota < 40 ? 0.12 : 0.04));

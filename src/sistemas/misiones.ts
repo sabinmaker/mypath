@@ -46,7 +46,7 @@ export function motivoNoPresentarse(mundo: Mundo, de: Especial): string | null {
   if (RANGO[nivel] < RANGO.bach) return 'Piden el título de secundaria superior';
   if (saludDe(mundo, yo.id) < f.salud) return 'No pasarías el reconocimiento médico';
   const { atributos } = caracterDe(mundo, yo.id), corto = f.atributos.find(([a, n]) => atributos[a as 'fisico'] < n);
-  if (corto) return { fisico: 'Te falta forma física', inteligencia: 'Las pruebas de lógica se te resisten', social: 'Te falta don de gentes' }[corto[0]] ?? 'Aún no das el perfil';
+  if (corto) return { fisico: 'Te falta forma física', inteligencia: 'Las pruebas de lógica se te resisten', carisma: 'Te falta don de gentes' }[corto[0]] ?? 'Aún no das el perfil';
   if (mundo.datos.sucesos.pendiente) return 'Antes tienes que tomar la decisión pendiente';
   return mundo.datos.misiones?.intento === mundo.anio ? 'Este año ya te has presentado' : null;
 }

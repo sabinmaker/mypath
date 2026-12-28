@@ -155,7 +155,7 @@ function terminar(ctx: Contexto) {
   const animo = f.animo * n.ilusion * caracter * (n.van.length ? 1.15 : 0.9) + (n.entrada === 'vip' ? 1 : 0) - (n.copas === 3 ? 1.5 : 0);
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: Math.round(animo * 10) / 10, ...(c.salud && { salud: c.salud }) });
   if (c.energia) ctx.emitir('energia.cambia', { puntos: c.energia });
-  ctx.emitir('persona.aprende', { personaId: yo, atributos: { social: 0.4 } });
+  ctx.emitir('persona.aprende', { personaId: yo, atributos: { carisma: 0.4 } });
   const vivas = n.van.filter((id) => mundo.personas[id] && !persona(mundo, id).fallecimiento);
   for (const personaId of vivas) {
     ctx.emitir('vinculo.cambia', { personaId, cercania: vivas.length === 1 ? 6 : 4 });

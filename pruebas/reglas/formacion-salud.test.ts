@@ -59,8 +59,9 @@ describe('educación', () => {
     expect(notaPrevista(con(m, (x) => void (x.datos.enfermedades.baja = 0.8)))).toBeLessThan(base);
     expect(notaPrevista(con(m, (x) => void (x.datos.habitos.adicciones.pantallas = 80)))).toBeLessThan(base);
     const accion = ACCIONES_ESTUDIO.find((a) => a.puntos >= 0.2 && !motivoNoAccion(m, a.id))!;
-    const despues = juego.estudiarMas(m, accion.id);
-    expect(despues.datos.estudios.refuerzo).toBeGreaterThan(0);
+    // Estudiando también pueden surgir imprevistos: se mira lo que pasa casi siempre.
+    const veces = Array.from({ length: 12 }, (_, i) => juego.estudiarMas(con(m, (x) => void (x.azar += i * 7919)), accion.id)), despues = veces[0]!;
+    expect(veces.filter((x) => x.datos.estudios.refuerzo > 0).length).toBeGreaterThan(8);
     expect(despues.datos.energia.valor).toBeLessThan(m.datos.energia.valor);
   });
 
@@ -70,7 +71,7 @@ describe('educación', () => {
         const yo = x.protagonistaId, c = x.datos.caracter[yo]!, e = x.datos.estudios, edad = etapa === 'primaria' ? 10 : etapa === 'eso' ? 14 : 21;
         x.personas[yo]!.nacimiento.anio = x.anio - edad; Object.assign(e.curso!, { etapa, id, adapta: 0 }); e.esfuerzo = 'mucho'; e.refuerzo = 1.2;
         const madurez = 1 - 0.5 * 0.88 ** edad;
-        Object.assign(c.atributos, { inteligencia: inteligencia * (etapa === 'titulo' ? 1 : madurez), disciplina: disciplina * madurez }); c.talentos.intelecto = intelecto;
+        Object.assign(c.atributos, { inteligencia: inteligencia * (etapa === 'titulo' ? 1 : madurez), disciplina: disciplina * madurez }); c.talento = intelecto >= 80 ? 'estudios' : null;
         x.datos.enfermedades.baja = 0; x.datos.estres[yo] = 30;
       });
       return notaPrevista(m);

@@ -25,7 +25,7 @@ import {
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
 import { paraDinero, puedeDejarte } from '../../sistemas/propuestas';
-import { describirPopularidad, popularidadDe, tieneFama } from '../../sistemas/popularidad';
+import { popularidadDe, tieneFama } from '../../sistemas/popularidad';
 import { FICHAS_RED, TEMAS } from '../../datos/redes';
 import { lazosDe } from '../../sistemas/sociedad';
 import { complexionDe, enMetros, estatura } from '../../sistemas/aspecto';
@@ -111,7 +111,7 @@ function situacion(mundo: Mundo, id: string): string[] {
   const frases: string[] = [parto && parto.id !== mundo.protagonistaId ? `${mayuscula(palabraGemelo(p))} de ${parto.nombre}` : null, enfermedadDe(mundo, id), trabajo && e?.estado === 'trabaja' && e.empresa && !e.propio ? `${trabajo} en ${e.empresa}` : trabajo].filter((x) => x !== null);
   const canal = mundo.datos.redes.creadores[id], fama = popularidadDe(mundo, id);
   if (canal) frases.push(`Publica en ${FICHAS_RED[canal.red].nombre} sobre ${TEMAS[canal.tema].nombre.toLowerCase()}: ${canal.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} ${FICHAS_RED[canal.red].publico}${canal.verificada ? ', con cuenta verificada' : ''}`);
-  if (fama >= 18 && !tieneFama(mundo, id)) frases.push(`Popularidad: ${fama} de 100, ${describirPopularidad(fama).toLowerCase()}`);
+  if (fama >= 18 && !tieneFama(mundo, id)) frases.push('Hay gente a la que le suena su cara');
   const casa = dondeVive(mundo, id), ahijados = ahijadosDe(mundo, id), suyos = padrinosDe(mundo, id).filter((x) => mundo.personas[x] && !mundo.personas[x]!.fallecimiento), nombres = (l: string[]) => l.map((x) => (x === mundo.protagonistaId ? 'ti' : persona(mundo, x).nombre)).join(' y ');
   if (casa) frases.push(casa);
   const rival = rivalDe(mundo, id);
@@ -168,13 +168,13 @@ function Pedida({ mundo, id, alCambiar, alCerrar }: { mundo: Mundo; id: string; 
 
 function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }: { mundo: Mundo; id: string; alSeguir: (id: string) => void; alCambiar: (mundo: Mundo) => void; alActuar: (accion: string) => void; alVolver: () => void; alElegir: (id: string) => void }) {
   const [confirmar, setConfirmar] = useState<{ id: string; nombre: string } | null>(null);
-  const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false), [extra, setExtra] = useState<'cumplido' | 'dinero' | 'dar' | 'regalo' | null>(null);
+  const [pedida, setPedida] = useState(false), [todas, setTodas] = useState(false), [extra, setExtra] = useState<'cumplido' | 'dinero' | 'dar' | 'regalo' | 'amor' | null>(null);
   const p = persona(mundo, id);
   const v = vinculoCon(mundo, id)!;
-  const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), acciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), mejores = recomendadas(mundo, id, acciones);
+  const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), todasAcciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), sinProteger = todasAcciones.find((a) => a.id === 'intimidadSin'), acciones = todasAcciones.filter((a) => a.id !== 'intimidadSin'), mejores = recomendadas(mundo, id, acciones);
   const boton = (a: AccionPosible) => (
-    <BotonIcono key={a.id} id={a.id} nombre={a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
-      onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : alActuar(a.id))} />
+    <BotonIcono key={a.id} id={a.id} nombre={a.id === 'intimidad' ? 'Hacer el amor' : a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
+      onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : a.id === 'intimidad' && sinProteger ? setExtra('amor') : alActuar(a.id))} />
   );
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
@@ -274,6 +274,14 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
       {pedida && <Pedida mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setPedida(false)} />}
       {(extra === 'dinero' || extra === 'dar') && <PedirDinero mundo={mundo} id={id} que={extra === 'dar' ? 'dar' : 'pedir'} alCambiar={alCambiar} alCerrar={() => setExtra(null)} />}
       {extra === 'regalo' && <HacerRegalo mundo={mundo} id={id} alCambiar={alCambiar} alCerrar={() => setExtra(null)} />}
+      {extra === 'amor' && (
+        <Dialogo titulo={`Hacer el amor con ${p.nombre}`} alCerrar={() => setExtra(null)}>
+          <div className="elecciones dobles">
+            <button onClick={() => { setExtra(null); alActuar('intimidad'); }}><strong>Con protección</strong><small>Casi seguro que no hay embarazo ni sustos</small></button>
+            <button disabled={!sinProteger || sinProteger.falta} onClick={() => { setExtra(null); alActuar('intimidadSin'); }}><strong>Sin protección</strong><small>Puede acabar en embarazo</small></button>
+          </div>
+        </Dialogo>
+      )}
       {extra === 'cumplido' && (
         <Dialogo titulo="¿Qué le dices?" alCerrar={() => setExtra(null)}>
           <div className="caminos">{cumplidos.map((a) => <button key={a.id} onClick={() => { setExtra(null); alActuar(a.id); }}>{a.nombre}</button>)}</div>
@@ -332,7 +340,7 @@ export function Relaciones({ mundo, elegida, alElegir, alCambiar, alActuar, alCo
   /** Un rato con todos a la vez, sin ir uno por uno. */
   const juntos = pestana !== 'otros' && viva ? { grupo: pestana as Cuadrilla, son: cuadrilla(mundo, pestana as Cuadrilla).length, no: motivoNoQuedar(mundo, pestana as Cuadrilla) } : null;
   const conTodos = juntos && juntos.son > 1 && <button className="boton" disabled={!!juntos.no} onClick={() => alQuedar(juntos.grupo)}><PartyPopper aria-hidden size={20} />Pasar tiempo con todos</button>;
-  const nota = juntos && juntos.son > 1 ? (juntos.no ? `${juntos.no}.` : `Mejora tu relación con ${pestana === 'amigos' ? 'tus' : 'los'} ${juntos.son}${pestana === 'amigos' ? ' amigos' : ' de tu familia'} a la vez.`) : null;
+  const nota = juntos && juntos.son > 1 ? (juntos.no ? `${juntos.no}.` : `Mejora tu relación con ${pestana === 'amigos' ? 'tus' : 'los'} ${juntos.son}${pestana === 'amigos' ? ' amigos' : ' de tu familia'} que viven en tu ciudad.`) : null;
 
   if (existe) return <Ficha key={elegida} mundo={mundo} id={elegida} alCambiar={alCambiar} alActuar={(a) => alActuar(elegida, a)} alVolver={() => alElegir(null)} alElegir={alElegir} alSeguir={alSeguir} />;
   return (

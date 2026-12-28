@@ -4,7 +4,7 @@ import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { cometerDelito, entregarse, moverBotin } from '../../../sistemas';
 import { antecedentesDe } from '../../../sistemas/ausencia';
-import { complicesPosibles, delitoPorId, justiciaAqui, motivoNoBotin, motivoNoDelito, oficioGolpes, probabilidadComplice, valeBotin, victimasPosibles, type ResultadoJuicio, type Sentencia } from '../../../sistemas/justicia';
+import { complicesPosibles, delitoPorId, justiciaAqui, motivoNoBotin, manaDelito, motivoNoDelito, oficioGolpes, policiaAtenta, probabilidadComplice, valeBotin, victimasPosibles, type ResultadoJuicio, type Sentencia } from '../../../sistemas/justicia';
 import { paisDe } from '../../../sistemas/lugar';
 import { enMoneda } from '../../../sistemas/textos';
 import { etiqueta, vinculoCon } from '../../../sistemas/vinculos';
@@ -30,6 +30,12 @@ function riesgo(mundo: Mundo, d: Delito) {
   return d.gravedad === 1 ? 'Si te descubren, lo normal es una multa. Si repites, puede haber prisión' : `Si te descubren, hasta ${anios(Math.max(1, tope))} de prisión`;
 }
 
+/** Una pista de lo fácil que es que te pillen, sin dar números: la suerte no se ve. */
+function pista(mundo: Mundo, d: Delito) {
+  const m = manaDelito(mundo, d), atenta = policiaAtenta(mundo);
+  return `${m >= 0.45 ? 'Se te da muy bien no dejar rastro' : m >= 0.1 ? 'Se te da bien no dejar rastro' : m > -0.3 ? 'No se te da ni bien ni mal' : 'Se te da mal: dejas rastro'}.${atenta >= 2 ? ' Este año llevas demasiado y la policía está muy atenta.' : atenta >= 1.2 ? ' Por lo que llevas este año, la policía está más atenta.' : ''}`;
+}
+
 function Cometer({ mundo, alCambiar, delito: d, alCerrar }: Props & { delito: Delito; alCerrar: () => void }) {
   const gente = victimasPosibles(mundo), objetivos = d.objetivos.filter((o) => o !== 'conocida' || gente.length > 0);
   const [objetivo, setObjetivo] = useState<Objetivo>(objetivos[0] ?? 'azar'), [quien, setQuien] = useState(gente[0] ?? '');
@@ -38,6 +44,7 @@ function Cometer({ mundo, alCambiar, delito: d, alCerrar }: Props & { delito: De
   return (
     <Dialogo titulo={d.nombre} alCerrar={alCerrar}>
       <p>{riesgo(mundo, d)}. {d.gravedad > 1 ? 'También puede costarte el trabajo y a gente que quieres.' : 'Aunque nadie se entere, tú lo sabrás.'}</p>
+      <p className="tranquilo antes">{pista(mundo, d)}</p>
       {objetivos.length > 1 && <Opciones nombre="A quién" valor={objetivo} opciones={objetivos.map((o): [Objetivo, string] => [o, OBJETIVO[o]])} alElegir={setObjetivo} />}
       {objetivo === 'conocida' && (
         <label className="campo antes"><span>Persona</span>

@@ -11,7 +11,7 @@ import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { guerraAbierta } from './noticias';
 import type { ComoVuelves, Guerra, Soldado } from './guerra';
-import { caracterDe } from './caracter';
+import { caracterDe, facilidadPara } from './caracter';
 import { azarDe } from './aparte';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
 import { tusTitulos } from './estudios';
@@ -177,7 +177,7 @@ export const ejercito: Sistema = {
     if (s.fase === 'instruccion') {
       s.fase = 'servicio';
       s.formacion = limitar(s.formacion + 12);
-      const posibles = ESPECIALIDADES_MILITARES.filter((x) => x.cuerpos.includes(s.cuerpo)).map((x) => ({ x, n: (c.habilidades[x.habilidad] ?? 0) * 0.65 + c.talentos[x.habilidad] * 0.35 + azar.entero(0, 12) })).sort((a, b) => b.n - a.n).slice(0, 4);
+      const posibles = ESPECIALIDADES_MILITARES.filter((x) => x.cuerpos.includes(s.cuerpo)).map((x) => ({ x, n: (c.habilidades[x.habilidad] ?? 0) * 0.65 + facilidadPara(c, x.habilidad) * 0.35 + azar.entero(0, 12) })).sort((a, b) => b.n - a.n).slice(0, 4);
       return ctx.emitir('decision.plantear', { origen: 'ejercito', sucesoId: 'especialidad', espera: true, texto: 'Has terminado la instrucción. Con tus notas puedes elegir especialidad.', opciones: posibles.map(({ x }) => ({ id: x.id, texto: x.nombre })) });
     }
     if (anios > 0 && anios % 10 === 0) condecorar(ctx, s, MEDALLAS.servicio);

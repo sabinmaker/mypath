@@ -62,13 +62,13 @@ export const SUCESOS_NOCHE: FichaSuceso[] = [
     ['Ya aparecerán', [1, 'No han aparecido.', { felicidad: -5, dinero: ['Imprevistos', -260] }]],
   ], n()),
   elige('n-famoso', 18, 70, 'En la zona VIP hay una cara que has visto mil veces en la tele. Te hace sitio en el sofá.', [
-    [{ texto: 'Hablarle con naturalidad', prueba: { de: 'social', dificultad: 46 } }, [1, 'Habéis hablado de perros media hora. Te ha apuntado en su lista para la próxima.', { felicidad: 8, popularidad: 3, reputacion: 2 }], [1, 'Has dicho «soy muy fan» cuatro veces seguidas.', { felicidad: 1 }]],
+    [{ texto: 'Hablarle con naturalidad', prueba: { de: 'carisma', dificultad: 46 } }, [1, 'Habéis hablado de perros media hora. Te ha apuntado en su lista para la próxima.', { felicidad: 8, popularidad: 3, reputacion: 2 }], [1, 'Has dicho «soy muy fan» cuatro veces seguidas.', { felicidad: 1 }]],
     ['Pedirle una foto', [2, 'Ha posado con mucho gusto y la foto ha dado la vuelta a tu barrio.', { felicidad: 5, seguidores: 0.04 }], [1, 'Su guardaespaldas ha tapado el objetivo con una mano enorme.', { felicidad: -2 }]],
     ['Hacer como si nada', [1, 'Te ha dado las gracias por no pedirle nada.', { felicidad: 3 }]],
   ], n({ repetirTras: 6 })),
   elige('n-negocio', 21, 65, 'En el reservado te presentan a {persona}. Busca gente para algo nuevo.', [
     [{ texto: 'Contarle tu mejor idea', prueba: { de: 'inteligencia', dificultad: 50 } }, [1, 'Te ha llamado el lunes a las nueve. Iba en serio.', { felicidad: 6, cercania: 12, oferta: true }], [1, 'Con aquella música ha entendido algo de unas ovejas.', { felicidad: 1, cercania: 3 }]],
-    ['Escuchar más que hablar', [1, 'Has salido con tres consejos buenos y un contacto.', { felicidad: 3, cercania: 10, atributos: { social: 1 } }]],
+    ['Escuchar más que hablar', [1, 'Has salido con tres consejos buenos y un contacto.', { felicidad: 3, cercania: 10, atributos: { carisma: 1 } }]],
     ['Hoy no se habla de trabajo', [1, 'Ha brindado por eso.', { felicidad: 3, cercania: 8 }]],
   ], n({ conoce: 34, repetirTras: 6 })),
   elige('n-cuenta', 18, 75, 'Llega la cuenta del reservado. Hay cosas que nadie recuerda haber pedido.', [

@@ -1,4 +1,5 @@
 import { AFICIONES } from './aficiones';
+import { CINTURONES } from './variantes';
 
 /** Lo que se puede hacer con una afición cuando ya se tiene nivel. */
 export interface Fruto {
@@ -15,6 +16,8 @@ export interface Fruto {
   fama?: number;
   prestigio?: number;
   edad?: number;
+  /** En las artes marciales no cuenta el nivel, sino el cinturón. */
+  cinturon?: string;
   lugar: string;
   bien: string;
   mal: string;
@@ -24,25 +27,18 @@ const clases = (de: string, nivel = 55, lugar: string = 'taller') => f('clases',
 
 const PROPIOS: Record<string, Fruto[]> = {
   dibujo: [
-    f('cuadro', 'Pintar un cuadro', 15, 0.7, 'taller', 'Has pintado un cuadro de principio a fin. Lo has colgado en casa y te paras delante cada vez que pasas.', 'Has pintado un cuadro. El cielo ha quedado bien. Lo demás, mirado de lejos, también.'),
-    f('vender', 'Vender una obra', 38, 0.55, 'tienda', 'Has vendido un cuadro a alguien que no te conocía de nada. Has envuelto el paquete tres veces.', 'Has puesto un cuadro a la venta. Lo ha mirado mucha gente, y todos han preguntado por el marco.', { paga: 420, edad: 14 }),
-    clases('pintura', 50),
-    f('exposicion', 'Hacer una exposición', 62, 0.58, 'subasta', 'Has inaugurado una exposición con tu nombre en la puerta. Ha venido más gente de fuera que familia.', 'Has hecho una exposición. Ha ido poca gente, y se han quedado casi todos hablando junto a la comida.', { paga: 3200, coste: 500, fama: 3, prestigio: 3, edad: 16 }),
-    f('encargo', 'Aceptar un gran encargo', 78, 0.62, 'taller', 'Te han encargado un mural y te ha llevado tres meses. La calle parece otra.', 'Has entregado el encargo, pero lo han cambiado tanto que ya casi no es tuyo.', { paga: 7500, fama: 4, prestigio: 3, edad: 18 }),
+    f('retratos', 'Hacer retratos en la calle', 24, 0.62, 'calle', 'Has pasado el verano haciendo retratos en la plaza. Casi todos se han reconocido.', 'Has hecho retratos en la plaza. Una señora ha dicho que era igualita a su hermana.', { paga: 260, edad: 12 }),
+    clases('pintura', 50),
   ],
   musica: [
     f('tocar', 'Tocar para los tuyos', 15, 0.75, 'salon', 'Has tocado en una reunión de casa y te han pedido otra.', 'Has tocado en casa. Te has perdido a la mitad y has seguido como si fuera así.'),
     f('bar', 'Actuar en un bar', 35, 0.6, 'bar', 'Has actuado en un bar. A la tercera canción han bajado el volumen de las conversaciones.', 'Has actuado en un bar. La máquina de hielo también, y a la vez que tú.', { paga: 180, fama: 1, edad: 16 }),
-    clases('música', 50),
-    f('disco', 'Grabar un disco', 66, 0.55, 'escenario', 'Has grabado un disco con tus canciones. Oírte en la radio de un coche ajeno ha sido rarísimo.', 'Has grabado un disco. Tienes cajas enteras en el pasillo.', { paga: 4200, coste: 1800, fama: 5, prestigio: 2, edad: 16 }),
-    f('concierto', 'Dar un concierto', 80, 0.62, 'escenario', 'Has llenado una sala. La última canción la han cantado ellos.', 'Has dado un concierto con media sala vacía. La otra media no ha parado de aplaudir.', { paga: 8500, coste: 1500, fama: 6, edad: 18 }),
+    clases('música', 50),
   ],
   escritura: [
     f('relato', 'Escribir un relato', 15, 0.72, 'dormitorio', 'Has terminado un relato y se lo has dejado leer a alguien. Lo ha leído dos veces.', 'Has terminado un relato. El final no convence, y el principio tampoco, pero el título es buenísimo.'),
     f('certamen', 'Presentarte a un certamen', 36, 0.42, 'escenario', 'Has ganado un certamen de relatos. Han leído tu nombre bien a la primera.', 'Te has presentado a un certamen y no has ganado. Han dado las gracias a los cuatrocientos participantes.', { paga: 900, prestigio: 2, edad: 12 }),
-    clases('escritura', 52, 'aula'),
-    f('novela', 'Publicar una novela', 64, 0.5, 'tienda', 'Has publicado una novela y la has visto en un escaparate, entre dos que sí conocías.', 'Has publicado una novela. Se ha vendido sobre todo en tu familia.', { paga: 5200, fama: 4, prestigio: 4, edad: 16 }),
-    f('firma', 'Firmar en una feria del libro', 80, 0.66, 'tienda', 'Has firmado libros toda una tarde. Había cola, y la cola daba la vuelta.', 'Has firmado en una feria. Casi todos preguntaban dónde estaba el baño.', { paga: 2400, fama: 5, edad: 16 }),
+    clases('escritura', 52, 'aula'),
   ],
   cocina: [
     f('cena', 'Cocinar para todos', 15, 0.75, 'cocina', 'Has cocinado para todos y han rebañado el plato con pan.', 'Has cocinado para todos. Habéis terminado pidiendo la cena por teléfono.', { coste: 60 }),
@@ -60,8 +56,7 @@ const PROPIOS: Record<string, Fruto[]> = {
   teatro: [
     f('obra', 'Actuar en una obra del barrio', 18, 0.68, 'escenario', 'Has actuado en una obra del barrio y se han reído cuando tocaba.', 'Te has quedado en blanco a mitad de la obra. Alguien del público te ha soplado la frase.'),
     f('protagonista', 'Conseguir el papel principal', 42, 0.48, 'escenario', 'Te han dado el papel principal. Al final han salido todos a saludar y te han empujado un paso adelante.', 'Has hecho la prueba para el papel principal y te han dado el del vecino que pasa por allí.', { fama: 1 }),
-    clases('teatro', 54, 'escenario'),
-    f('gira', 'Salir de gira con una compañía', 70, 0.6, 'escenario', 'Has recorrido doce pueblos con una compañía. En el último ya os sabíais los defectos de todos.', 'La gira se ha quedado en tres funciones y una furgoneta averiada.', { paga: 5600, fama: 4, edad: 18 }),
+    clases('teatro', 54, 'escenario'),
   ],
   coro: [
     f('solo', 'Cantar un solo', 20, 0.66, 'escenario', 'Has cantado un solo y nadie ha tosido.', 'Has cantado un solo medio tono por encima. El coro ha subido contigo, por solidaridad.'),
@@ -75,11 +70,28 @@ const PROPIOS: Record<string, Fruto[]> = {
     clases('fotografía', 52),
     f('exposicion', 'Exponer tus fotos', 64, 0.6, 'subasta', 'Has expuesto tus fotos. Una pareja se ha reconocido en una y se la ha llevado.', 'Has expuesto tus fotos en un bar. Han puesto una pizarra delante de la mejor.', { paga: 2600, coste: 450, fama: 3, prestigio: 2, edad: 16 }),
   ],
+  ceramica: [
+    f('vajilla', 'Hacer una vajilla', 18, 0.7, 'taller', 'Has hecho una vajilla para casa. Ahora fregar da un poco de pena.', 'El horno ha hecho su trabajo y de seis platos han salido cuatro y un cenicero.', { coste: 40 }),
+    f('mercado', 'Vender en un mercado de artesanía', 40, 0.62, 'tienda', 'Has vendido casi todas las piezas. Las tazas, las primeras.', 'Has vendido dos cuencos y te han preguntado seis veces por el baño.', { paga: 560, coste: 60, edad: 14 }),
+    clases('cerámica', 54),
+    f('restaurante', 'Hacer los platos de un restaurante', 72, 0.6, 'restaurante', 'Un restaurante sirve en platos tuyos. Has ido a cenar solo para verlos.', 'Has entregado los platos y no cabían en el lavavajillas.', { paga: 3900, coste: 500, prestigio: 2, edad: 18 }),
+  ],
+  costura: [
+    f('prenda', 'Hacerte una prenda', 15, 0.72, 'taller', 'Te has hecho una chaqueta y ya te han preguntado dónde la has comprado.', 'Te has hecho una chaqueta. Una manga opina otra cosa.', { coste: 30 }),
+    f('arreglos', 'Hacer arreglos a otros', 36, 0.76, 'taller', 'Has arreglado media ropa del edificio. Te pagan y te traen bizcocho.', 'Has acortado un pantalón. Los dos no, uno.', { paga: 540, edad: 14 }),
+    clases('costura', 52),
+    f('vestido', 'Coser un traje de boda', 70, 0.62, 'boda', 'Has cosido un traje de boda. Has llorado antes que la familia.', 'Has terminado el traje la misma mañana de la boda, dentro del coche.', { paga: 2300, coste: 300, prestigio: 2, edad: 18 }),
+  ],
+  dj: [
+    f('casa', 'Pinchar en una fiesta en casa', 15, 0.72, 'fiesta', 'Has pinchado en una fiesta y nadie ha pedido cambiar la canción.', 'Has pinchado en una fiesta. A la hora ya habían enchufado otro móvil.'),
+    f('bar', 'Pinchar en un bar', 36, 0.62, 'bar', 'Has pinchado en un bar y el dueño ha cerrado una hora más tarde.', 'Has pinchado en un bar. Te han pedido la misma canción once veces.', { paga: 190, fama: 1, edad: 16 }),
+    clases('mezclas', 54),
+    f('sala', 'Cerrar una gran sala', 70, 0.56, 'escenario', 'Has cerrado una gran sala. Con las luces encendidas seguían bailando.', 'Se ha ido el sonido en mitad de tu mejor momento.', { paga: 2600, fama: 4, edad: 18 }),
+  ],
   baile: [
     f('fiesta', 'Lucirte en una fiesta', 15, 0.75, 'fiesta', 'Te has puesto a bailar y han hecho corro.', 'Has intentado un giro. Hay vídeo.'),
     f('certamen', 'Ir a un campeonato', 42, 0.46, 'escenario', 'Has quedado en el podio de un campeonato de baile.', 'Has ido a un campeonato y se te ha soltado un zapato. Ha llegado más lejos que tú.', { paga: 450, fama: 1 }),
-    clases('baile', 54, 'gimnasio'),
-    f('compania', 'Bailar con una compañía', 74, 0.6, 'escenario', 'Has bailado una temporada con una compañía de verdad. Al abrirse el telón no veías nada, y daba igual.', 'La compañía ha cancelado media temporada. La otra media ha sido preciosa.', { paga: 6100, fama: 3, edad: 18 }),
+    clases('baile', 54, 'gimnasio'),
   ],
   lectura: [
     f('club', 'Montar un club de lectura', 25, 0.75, 'salon', 'Has montado un club de lectura y casi todos se leen el libro.', 'Has montado un club de lectura. Se habla de todo menos de libros.'),
@@ -166,7 +178,13 @@ const deporte = (nombre: string): Fruto[] => [
   f('exhibicion', 'Participar en una exhibición', 45, 0.62, 'estadio', `Te han invitado a una exhibición de ${nombre} y ha salido redonda.`, `Has hecho una exhibición de ${nombre}. El viento también ha participado.`, { fama: 1, edad: 12 }),
   { ...clases(nombre, 58, 'gimnasio'), nombre: `Enseñar ${nombre} a principiantes` },
 ];
+/** Lo de las artes marciales que van por cinturones. */
+const arteMarcial = (nombre: string): Fruto[] => [
+  f('amistoso', 'Hacer una exhibición con tu grupo', 12, 0.7, 'gimnasio', `Has hecho una exhibición de ${nombre} y tu familia ha grabado a la persona de al lado.`, `Has hecho una exhibición de ${nombre}. Se te ha desatado el cinturón a la mitad.`),
+  f('campeonato', 'Competir en un campeonato', 0, 0.5, 'estadio', `Has subido al podio de un campeonato de ${nombre}.`, `Te han eliminado pronto en el campeonato de ${nombre}. El rival te ha dado un abrazo.`, { paga: 420, fama: 1, coste: 40, edad: 12, cinturon: 'azul' }),
+  { ...clases(nombre, 0, 'gimnasio'), edad: 18, cinturon: 'negro' },
+];
 const CON_GRACIA = new Set(Object.keys(PROPIOS));
 
 /** Lo que se puede sacar de cada afición, de menos a más nivel. */
-export const FRUTOS: Record<string, Fruto[]> = Object.fromEntries(AFICIONES.filter((a) => a.id !== 'idiomas').map((a) => [a.id, CON_GRACIA.has(a.id) ? PROPIOS[a.id]! : deporte(a.nombre.toLowerCase())]));
+export const FRUTOS: Record<string, Fruto[]> = Object.fromEntries(AFICIONES.filter((a) => a.id !== 'idiomas').map((a) => [a.id, CON_GRACIA.has(a.id) ? PROPIOS[a.id]! : CINTURONES[a.id] ? arteMarcial(a.nombre.toLowerCase()) : deporte(a.nombre.toLowerCase())]));

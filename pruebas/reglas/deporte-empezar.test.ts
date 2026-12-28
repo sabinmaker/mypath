@@ -10,7 +10,7 @@ import { motivoNoElegir, motivoNoEntrenar, posibilidadEmpezar, techoTecnica } fr
 import { atleticoEn, caracterDe } from '../../src/sistemas/caracter';
 
 const resolver = (m: Mundo) => { for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) m = juego.decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
-const conEdad = (semilla: number, edad: number, deporte: number, fisico = 50) => { let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talentos: { deporte }, atributos: { fisico } }); for (let i = 0; i < edad; i++) m = resolver(juego.envejecer(m)); return m; };
+const conEdad = (semilla: number, edad: number, deporte: number, fisico = 50) => { let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talento: deporte >= 70 ? 'deporte' : null, atributos: { fisico } }); for (let i = 0; i < edad; i++) m = resolver(juego.envejecer(m)); return m; };
 const media = (n: number[]) => n.reduce((a, b) => a + b, 0) / n.length;
 const flojos = [1, 2, 3, 4, 5, 6].map((s) => conEdad(s, 9, 12, 12)), buenos = [1, 2, 3, 4, 5, 6].map((s) => conEdad(s, 9, 92, 88));
 
@@ -55,7 +55,7 @@ it('en ningún deporte salen todas las habilidades iguales, y las de tu puesto s
 
 it('entrenar no cuesta dinero y cada habilidad se trabaja una vez al año', () => {
   for (const f of DEPORTES) {
-    let m = buenos.map((x) => juego.elegirDeporte(x, f.id, 0)).find((x) => x.datos.atleta.deporte === f.id)!;
+    let m = buenos.map((x) => juego.elegirDeporte(x, f.id, 0)).find((x) => x.datos.atleta.deporte === f.id && !motivoNoEntrenar(x, 'fisico', FISICO[0]![0]))!;
     const dinero = m.datos.dinero.efectivo;
     for (const [tipo, h] of [['tecnico', f.tecnica[0]![0]], ['fisico', FISICO[0]![0]], ['tecnico', f.tecnica[1]![0]]] as const) {
       expect(motivoNoEntrenar(m, tipo, h)).toBeNull();

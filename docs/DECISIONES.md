@@ -1083,6 +1083,33 @@ La gala benéfica ya no es un botón con resultado: son tres momentos con opcion
 
 El usuario eligió el estilo 4 (28-12-2026): la cara y el pelo del personaje de siempre sobre un cuerpo plano, sin volumen, con el escudo del club grande. Hay uno de hombre y otro de mujer en los catorce deportes; el motociclismo se queda con sus motos. En los deportes de equipo se lleva la camiseta del club, o la de la selección si se juega con ella; en los individuales, los colores del país; el coche y la bici, los de un equipo inventado. No se copia ninguna equipación ni marca de verdad.
 
+### D-280. Delitos sin tope al año
+Se pueden cometer los que se quiera mientras quede energía. Que te pillen depende de la gravedad, de cuántos llevas, de tu maña y de una suerte propia de cada partida: a unos los pillan a la primera y a otros nunca.
+
+### D-281. Un talento como mucho, y capacidades que se aprenden
+Una de cada diez personas nace con un talento; una de cada cuatro si lo tiene su padre o su madre. Hay ocho. Las capacidades empiezan en cero y son solo lo aprendido. «Habilidades sociales» desaparece, porque lo recoge el carisma, y entra «Humor». La inteligencia puede subir hasta 15 puntos sobre la de nacimiento.
+
+### D-282. La fama tiene su edificio
+La barra sale cuando ya eres famoso y mide de 0 a 100. El edificio Fama abre entonces: campañas, televisión, revistas, libro, documental, producto propio, autógrafos, alfombra roja, acto solidario, representante y rumores. Lo que sale mal la baja.
+
+### D-283. Edificio Imagen, regalar casas y guardado a elegir
+Peluquería, ropa, tatuajes y cirugía están en Actividades; «Tú» ya no los repite. Una casa que no sea la tuya y sin hipoteca se puede regalar. El guardado puede ser automático (cada año y al salir) o manual, con un punto rojo si hay algo sin guardar.
+
+### D-284. Un solo nivel en Aficiones y en Trabajo
+La lista enseña dibujo, barra y flecha; al entrar sale tu personaje con su fondo y las cuatro maneras de practicar. Hay veinte instrumentos, cada uno con su barra, y estilos en siete aficiones. Lo que se practica cuenta en Trabajo, pero nada se vuelve trabajo sin decidirlo: al llegar a un nivel se pregunta una vez.
+
+### D-285. Artes marciales por cinturones
+Cada arte tiene su orden de colores y su ritmo (`src/datos/variantes.ts`). La barra lleva el color del cinturón; llena, permite el examen, y suspender obliga a esperar un año. Tras el negro vienen los danes. En muay thai son brazaletes; boxeo y lucha siguen con la barra normal. Se pide el azul para competir y el negro para dar clases.
+
+### D-286. Artista por escalones
+Aficionado, emergente, reconocido y consagrado. «Tu nombre en el arte» sustituye a los años: sube al vender, exponer, gustar a la crítica o ganar premios y baja si no sacas nada. Los cuadros son piezas que se venden o se guardan, y las guardadas valen más si tu nombre crece. El gran museo invita, no se pide.
+
+### D-287. Música: banda o solista
+Las bandas buscan un puesto concreto y se entra según el nivel con ese instrumento. Sin talento el público tiene un techo de salas pequeñas, salvo con muchísimos años de práctica. Discográficas, bandas y listas son inventadas. Las canciones y los discos siguen siendo obras del sistema de siempre.
+
+### D-288. Moda desde los 18
+Se empieza por una agencia, que pide apariencia y forma física. Hay catálogos, pasarela, portadas, campañas y desfiles fuera. Desde los 40 llaman menos, salvo para campañas de esa edad. Todas las marcas son inventadas.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

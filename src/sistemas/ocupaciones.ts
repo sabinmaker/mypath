@@ -13,7 +13,7 @@ import type { Contexto, Mundo, Persona, Sistema } from '../motor/tipos';
 import { marchaDe } from './noticias';
 import { asignacionReal, fueReal, tituloReal } from './corona';
 import { porLey } from './legislacion';
-import { caracterDe, type Caracter } from './caracter';
+import { caracterDe, type Caracter, facilidadPara } from './caracter';
 import { RASGOS } from '../datos/caracter';
 import { nombreLocal } from './nombres';
 import { ciudadDe, escuelaDe, factorSueldo, jubilacionDe, oportunidades, paisDe, renta, subsidio, sueldoEn } from './lugar';
@@ -127,15 +127,15 @@ function emplear(ctx: Contexto, p: Persona, plan: Plan, experiencia = 0, c?: Car
 const TRABAJAN = 0.08;
 function contratar(ctx: Contexto, p: Persona, plan: Plan, experiencia = 0, c: Caracter = caracterDe(ctx.mundo, p.id), entre: Oficio[] = OFICIOS): Empleo {
   const { azar, mundo } = ctx;
-  const { talentos, atributos } = c;
+  const { atributos } = c;
   const edad = p.fallecimiento?.edad ?? mundo.anio - p.nacimiento.anio;
   // El cuerpo de un deportista no dura siempre, y no en todas partes hay ejército.
   const cabe = (x: Oficio) => !oficioVetado(mundo, p, x) && (x.hasta === undefined || edad < x.hasta) && (x.aparte !== 'ejercito' || (tieneEjercito(p.paisId) && (edad <= 32 || experiencia >= edad - 32)));
   // Cada cual acaba más a menudo en lo que se le da bien.
-  const vale = (x: Oficio) => 0.35 + ((x.habilidad ? talentos[x.habilidad] : 25 + atributos[x.atributo] / 2) / 50) ** 2 * 0.65;
+  const vale = (x: Oficio) => 0.35 + ((x.habilidad ? facilidadPara(c, x.habilidad) : 25 + atributos[x.atributo] / 2) / 50) ** 2 * 0.65;
   const opciones = (lista: Oficio[]) => lista.map((x) => ({ x, peso: (lista.length > 1 && !cabe(x) ? 0 : 1) * encaje(x, plan.nivel, plan.titulos) * (x.oposicion ? 0.35 : 1) * vale(x) })).filter((x) => x.peso > 0);
   const suyas = opciones(entre), o = azar.elegirPorPeso(suyas.length ? suyas : opciones(OFICIOS)).x;
-  const puesto = Math.min(topePuesto(o), Math.floor((experiencia / azar.entero(9, 24)) * (0.55 + atributos.disciplina / 200 + talentos.liderazgo / 330 + (o.habilidad ? (talentos[o.habilidad] - 50) / 200 : 0) + enRasgos(c, 'ascenso'))));
+  const puesto = Math.min(topePuesto(o), Math.floor((experiencia / azar.entero(9, 24)) * (0.55 + atributos.disciplina / 200 + facilidadPara(c, 'liderazgo') / 330 + (o.habilidad ? (facilidadPara(c, o.habilidad) - 50) / 200 : 0) + enRasgos(c, 'ascenso'))));
   return { estado: 'trabaja', oficio: o.id, puesto, sueldo: sueldoDe(azar, o, puesto, suPais(mundo, p), suCiudad(p)), desde: mundo.anio - Math.floor(experiencia / 2), ...(p.fallecimiento ? {} : { empresa: empresaDe(ctx, o, p) }) };
 }
 
@@ -339,11 +339,11 @@ export function anioLaboral(ctx: Contexto, p: Persona, suyo: Ocupacion, c: Carac
   if (e.propio) {
     // Los primeros años son los más difíciles; quien aguanta suele quedarse.
     const anios = mundo.anio - e.propio.desde;
-    if (azar.ocurre((anios <= 3 ? 0.13 : 0.045) * crisis * (1.35 - c.talentos.negocios / 140))) {
+    if (azar.ocurre((anios <= 3 ? 0.13 : 0.045) * crisis * (1.35 - facilidadPara(c, 'negocios') / 140))) {
       suyo.empleo = { estado: 'paro', oficio: e.oficio, puesto: e.puesto, sueldo: base, desde: mundo.anio };
       return avisa('quiebra', e.propio.nombre);
     }
-    e.sueldo = Math.round(limitar(e.sueldo * (1 + azar.normal(0.12) + (c.talentos.negocios - 40) / 900), base * 0.5, base * 3.2));
+    e.sueldo = Math.round(limitar(e.sueldo * (1 + azar.normal(0.12) + (facilidadPara(c, 'negocios') - 40) / 900), base * 0.5, base * 3.2));
     return;
   }
   if (!o.oposicion) {
@@ -355,7 +355,7 @@ export function anioLaboral(ctx: Contexto, p: Persona, suyo: Ocupacion, c: Carac
       return avisa(aparte === 'politica' ? 'elecciones' : 'despido', empresa);
     }
     if (edad >= 24 && edad <= 58) {
-      if (azar.ocurre(EMPRENDER * (0.4 + c.talentos.negocios / 75) * (c.rasgos.includes('ambicioso') || c.rasgos.includes('valiente') ? 1.8 : 1))) {
+      if (azar.ocurre(EMPRENDER * (0.4 + facilidadPara(c, 'negocios') / 75) * (c.rasgos.includes('ambicioso') || c.rasgos.includes('valiente') ? 1.8 : 1))) {
         suyo.empleo = suNegocio(ctx, e, base);
         return avisa('negocio', e.empresa);
       }
@@ -369,7 +369,7 @@ export function anioLaboral(ctx: Contexto, p: Persona, suyo: Ocupacion, c: Carac
       }
     }
   }
-  if (e.puesto < (o.aparte === 'politica' ? MAS_ALTO[gobiernoDe(p.paisId)] : o.puestos.length - 1) && mundo.anio - e.desde >= 3 && azar.ocurre((e.puesto >= topePuesto(o) ? 0.15 : 1) * Math.max(0.005, 0.03 + c.atributos.disciplina / 2200 + enRasgos(c, 'ascenso') / 2 + (c.talentos[o.habilidad ?? 'liderazgo'] - 50) / 1800))) {
+  if (e.puesto < (o.aparte === 'politica' ? MAS_ALTO[gobiernoDe(p.paisId)] : o.puestos.length - 1) && mundo.anio - e.desde >= 3 && azar.ocurre((e.puesto >= topePuesto(o) ? 0.15 : 1) * Math.max(0.005, 0.03 + c.atributos.disciplina / 2200 + enRasgos(c, 'ascenso') / 2 + (facilidadPara(c, o.habilidad ?? 'liderazgo') - 50) / 1800))) {
     e.puesto += 1;
     e.sueldo = Math.max(e.sueldo, sueldoDe(azar, o, e.puesto, pais, suCiudad(p)));
     e.desde = mundo.anio;

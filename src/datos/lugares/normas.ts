@@ -71,8 +71,8 @@ export const PLANES_VETADOS: Partial<Record<Norma, Set<string>>> = {
   salir: conjunto('parque atracciones spa partido carreras'),
 };
 export const AFICIONES_VETADAS: Partial<Record<Norma, Set<string>>> = {
-  musica: conjunto('musica coro baile teatro'),
-  salir: conjunto('deporte gimnasio correr futbol baloncesto padel natacion ciclismo artes tenis golf rugby voleibol beisbol boxeo kickboxing muaythai karate taekwondo judo jiujitsu lucha karts motos esqui exploradores senderismo pesca'),
+  musica: conjunto('musica coro baile teatro dj'),
+  salir: conjunto('deporte escalada surf patinaje hipica correr futbol baloncesto padel natacion ciclismo artes tenis golf rugby voleibol beisbol boxeo kickboxing muaythai karate taekwondo judo jiujitsu lucha karts motos esqui exploradores senderismo pesca'),
 };
 /** Lo que cuentan los sucesos y las invitaciones que allí no podría pasar. */
 export const TEXTOS_VETADOS: Partial<Record<Norma, RegExp>> = {

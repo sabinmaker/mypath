@@ -31,13 +31,13 @@ const a = (id: string, nombre: string, detalle: string, coste: number, de: Atrib
 export const ACTOS: Acto[] = [
   a('mitin', 'Un gran mitin', 'Mucha gente, muchas banderas y un micrófono', 0.3, 'carisma', 56, 9, -4, 'Han faltado sillas. Han faltado hasta banderas.', 'Han sobrado sillas, y las cámaras han enfocado las sillas.'),
   a('mercado', 'Pasear por el mercado', 'Saludar puesto por puesto', 0.04, 'carisma', 46, 5, 0, 'Has salido con tres kilos de fruta y bastantes votos.', 'Has confundido un melón con una sandía delante de todos.'),
-  a('puerta', 'Ir puerta a puerta', 'Es lento. Funciona', 0.06, 'social', 26, 6, 1, 'Has subido a un quinto sin ascensor y te han dado de merendar.', 'Hoy no había nadie en casa. O eso decían desde dentro.'),
+  a('puerta', 'Ir puerta a puerta', 'Es lento. Funciona', 0.06, 'carisma', 26, 6, 1, 'Has subido a un quinto sin ascensor y te han dado de merendar.', 'Hoy no había nadie en casa. O eso decían desde dentro.'),
   a('video', 'Hacer un vídeo', 'Un minuto para que lo comparta todo el mundo', 0.18, 'creatividad', 54, 8, -3, 'Se ha compartido tanto que lo han visto hasta los otros partidos. Dos veces.', 'Se ha compartido mucho. Por la parte en la que tropiezas.'),
   a('fabrica', 'Visitar una fábrica', 'Casco, chaleco y preguntas', 0.06, 'inteligencia', 50, 5, -1, 'Has preguntado algo que nadie preguntaba y te lo han explicado media hora.', 'Has pulsado un botón. No había que pulsar ningún botón.'),
-  a('hospital', 'Escuchar en un hospital', 'Sin cámaras. O casi', 0.04, 'social', 30, 6, 0, 'Has escuchado más de lo que has hablado, y se ha sabido.', 'El ascensor se ha parado contigo dentro, tu equipo y una camilla.'),
+  a('hospital', 'Escuchar en un hospital', 'Sin cámaras. O casi', 0.04, 'carisma', 30, 6, 0, 'Has escuchado más de lo que has hablado, y se ha sabido.', 'El ascensor se ha parado contigo dentro, tu equipo y una camilla.'),
   a('carteles', 'Llenar la ciudad de carteles', 'Tu cara en cada farola', 0.26, 'negocios', 26, 6, 1, 'Ya te reconocen en la panadería.', 'A tu cara le han pintado bigote. En las cuatro mil.'),
   a('jovenes', 'Encuentro con jóvenes', 'Preguntas sin filtro', 0.08, 'carisma', 54, 7, -3, 'Te han hecho reír, y no era una risa de cartel.', 'Has usado una palabra de moda. Ya no lo está.'),
-  a('mayores', 'Merienda con los mayores', 'Café, baile y memoria larga', 0.07, 'social', 24, 6, 0, 'Has bailado un pasodoble y no lo has hecho mal del todo.', 'Te han recordado una promesa de alguien de tu partido. De hace treinta años.'),
+  a('mayores', 'Merienda con los mayores', 'Café, baile y memoria larga', 0.07, 'carisma', 24, 6, 0, 'Has bailado un pasodoble y no lo has hecho mal del todo.', 'Te han recordado una promesa de alguien de tu partido. De hace treinta años.'),
   a('pueblo', 'Recorrer los pueblos', 'Ocho plazas en un día', 0.14, 'disciplina', 52, 7, 1, 'En un pueblo de cuarenta vecinos han salido los cuarenta.', 'Os habéis perdido. El alcalde ha salido a buscaros en tractor.'),
 ];
 export const actoPorId = (id: string) => ACTOS.find((x) => x.id === id)!;
@@ -81,7 +81,7 @@ export type PuestoEquipo = keyof typeof EQUIPO;
 
 /** Las tres maneras de ganarse a tu propio partido. */
 export const JUGADAS_PRIMARIA = {
-  militantes: { nombre: 'Hablar con cada afiliado', detalle: 'Despacio y seguro', de: 'social' as Atributo | Habilidad, dificultad: 24, bien: 9, mal: 3, textos: ['Te sabes ya el nombre de media agrupación y de sus nietos.', 'Has llamado a cuarenta personas. Diez estaban cenando.'] },
+  militantes: { nombre: 'Hablar con cada afiliado', detalle: 'Despacio y seguro', de: 'carisma' as Atributo | Habilidad, dificultad: 24, bien: 9, mal: 3, textos: ['Te sabes ya el nombre de media agrupación y de sus nietos.', 'Has llamado a cuarenta personas. Diez estaban cenando.'] },
   discurso: { nombre: 'Un discurso en la asamblea', detalle: 'Puede darle la vuelta o hundirte', de: 'carisma' as Atributo | Habilidad, dificultad: 56, bien: 17, mal: -6, textos: ['Se han puesto de pie hasta quienes iban con otra persona.', 'Has dado las gracias a la agrupación equivocada.'] },
   acuerdo: { nombre: 'Llegar a un acuerdo con un rival', detalle: 'Te da sus votos, y luego pedirá algo', de: 'negocios' as Atributo | Habilidad, dificultad: 30, bien: 13, mal: 0, textos: ['Habéis salido del bar dándoos la mano. Pagó la otra parte, y eso ya es una señal.', 'Quería tu puesto. El que todavía no tienes.'] },
   trapos: { nombre: 'Sacar lo peor de los demás', detalle: 'Baja al favorito, y no queda bonito', de: 'inteligencia' as Atributo | Habilidad, dificultad: 52, bien: 14, mal: -9, textos: ['Era verdad y se ha comprobado. Aun así, en el pasillo te miran distinto.', 'Resulta que la foto era de otra persona.'] },

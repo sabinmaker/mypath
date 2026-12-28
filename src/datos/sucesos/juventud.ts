@@ -41,7 +41,7 @@ export const JUVENTUD: FichaSuceso[] = [
     ['Fregarlo todo tú', [1, 'Has tardado una tarde. En el fondo había una cuchara de tu abuela.', { felicidad: -2, energia: -5 }]],
   ], { si: 'alquila' }),
   elige('j-beca-extranjero', 18, 25, 'Te ofrecen pasar unos meses estudiando en otro país.', [
-    ['Irte', [2, 'Has vuelto con amigos en cuatro idiomas y una maleta menos.', { felicidad: 11, atributos: { social: 2, inteligencia: 1 } }], [1, 'Has pasado frío y te ha pesado la soledad. También eso te lo traes.', { felicidad: -2, atributos: { disciplina: 2 } }]],
+    ['Irte', [2, 'Has vuelto con amigos en cuatro idiomas y una maleta menos.', { felicidad: 11, atributos: { carisma: 2, inteligencia: 1 } }], [1, 'Has pasado frío y te ha pesado la soledad. También eso te lo traes.', { felicidad: -2, atributos: { disciplina: 2 } }]],
     ['Quedarte', [1, 'Has seguido con tu vida. Las fotos de los demás las has visto deprisa.', { felicidad: -1 }]],
     ['Preguntar si se puede el año que viene', [1, 'Han dicho que ya verán. Todos sabemos lo que significa.', { felicidad: 1 }]],
   ], { si: 'superior', peso: 1.3 }),

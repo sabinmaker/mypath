@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { CIRUGIA, CIRUGIAS, NOMBRE, ORIENTACIONES, SITIOS, TAMANOS_TATUAJE, TATUAJE, TATUAJES, type Cirugia, type MotivoTatuaje, type Orientacion, type SitioTatuaje, type TamanoTatuaje } from '../../datos/identidad';
-import { edadDe, protagonista } from '../../motor/consultas';
+import { CIRUGIAS, NOMBRE, ORIENTACIONES, SITIOS, TAMANOS_TATUAJE, TATUAJES, type Cirugia, type MotivoTatuaje, type Orientacion, type SitioTatuaje, type TamanoTatuaje } from '../../datos/identidad';
+import { protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
 import { borrarTatuaje, cambiarNombre, contarEnCasa, meGustan, operarEstetica, tatuarse } from '../../sistemas';
 import {
@@ -40,7 +40,7 @@ export function Nombre({ mundo, alCambiar }: Props) {
   );
 }
 
-function Tatuajes({ mundo, alCambiar }: Props) {
+export function Tatuajes({ mundo, alCambiar }: Props) {
   const [motivo, setMotivo] = useState<MotivoTatuaje>('golondrina'), [sitio, setSitio] = useState<SitioTatuaje>('brazo'), [tamano, setTamano] = useState<TamanoTatuaje>('pequeno');
   const no = motivoNoTatuar(mundo, sitio, tamano), { tatuajes } = mundo.datos.identidad, noBorrar = motivoNoBorrar(mundo);
   return (
@@ -65,7 +65,7 @@ function Tatuajes({ mundo, alCambiar }: Props) {
   );
 }
 
-function Cirugias({ mundo, alCambiar }: Props) {
+export function Cirugias({ mundo, alCambiar }: Props) {
   const { sexo } = protagonista(mundo), [elegida, setElegida] = useState<Cirugia | null>(null);
   return (
     <div className="ajuste">
@@ -89,15 +89,13 @@ function Cirugias({ mundo, alCambiar }: Props) {
   );
 }
 
-/** Quién te gusta y lo que cambias de tu cuerpo. */
+/** Quién te gusta. Lo que cambias de tu cuerpo está en el edificio Imagen. */
 export function Identidad({ mundo, alCambiar }: Props) {
-  const yo = protagonista(mundo), edad = edadDe(mundo, yo), noGustar = motivoNoGustar(mundo), noContar = motivoNoContar(mundo), { contado } = mundo.datos.identidad;
+  const yo = protagonista(mundo), noGustar = motivoNoGustar(mundo), noContar = motivoNoContar(mundo), { contado } = mundo.datos.identidad;
   if (yo.fallecimiento || noGustar) return null;
   return (
     <section className="identidad">
-      <h2>Quién eres</h2>
       <div className="ajuste">
-        <h3>Quién te gusta</h3>
         <Opciones<Orientacion> nombre="Quién te gusta" valor={teGustan(mundo)} opciones={Object.entries(ORIENTACIONES) as [Orientacion, string][]} alElegir={(orientacion) => alCambiar(meGustan(mundo, orientacion))} />
         {noContar !== false && (
           <>
@@ -107,8 +105,6 @@ export function Identidad({ mundo, alCambiar }: Props) {
         )}
         {contado && <p className="tranquilo">En casa lo saben desde {contado}.</p>}
       </div>
-      {edad >= Math.min(TATUAJE.edad, CIRUGIA.edad) ? <><Tatuajes mundo={mundo} alCambiar={alCambiar} /><Cirugias mundo={mundo} alCambiar={alCambiar} /></>
-        : <p className="tranquilo antes">A los {Math.min(TATUAJE.edad, CIRUGIA.edad)} años podrás tatuarte y pasar por el quirófano.</p>}
     </section>
   );
 }

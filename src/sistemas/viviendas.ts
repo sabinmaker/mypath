@@ -13,6 +13,8 @@ import { alquilerMetro, aqui, obra, redondo, ventaMetro } from './lugar';
 import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
 import { elOtro, parejaActual } from './parentesco';
+import { adultoEnCasa } from './hijos';
+import { AMIGO, esFamilia, esMiPareja } from './vinculos';
 
 /** Sigue siendo tu pareja, aunque ahora viváis en ciudades distintas. */
 const conPareja = (mundo: Mundo, id: string) => { const p = parejaActual(mundo, mundo.protagonistaId); return !!p && p.tipo !== 'noviazgo' && elOtro(p, mundo.protagonistaId) === id; };
@@ -54,6 +56,8 @@ declare module '../motor/tipos' {
     /** Irte a vivir de alquiler a una de las casas anunciadas. */
     'vivienda.alquilar': { ofertaId: number };
     'vivienda.vender': { id: number };
+    /** Dársela a alguien: se queda con ella para siempre. */
+    'vivienda.regalar': { id: number; personaId: string };
     'vivienda.reformar': { id: number; reforma: Reforma };
     /** Añadirle algo: una cocina, una piscina… Una vez cada cosa. */
     'vivienda.mejorar': { id: number; mejora: Mejora };
@@ -208,6 +212,13 @@ export function motivoNoVenderCasa(mundo: Mundo, v: Vivienda): string | null {
   const { tuyo } = alVenderCasa(mundo, v);
   return tuyo < 0 && mundo.datos.dinero.efectivo < -tuyo ? `La venta no cubre la hipoteca: te faltarían ${enMoneda(mundo, -tuyo)}` : null;
 }
+/** Se regala lo que es del todo tuyo y no tiene a nadie dentro. */
+export const motivoNoRegalarCasa = (mundo: Mundo, v: Vivienda): string | null => general(mundo) ?? (v.uso === 'hogar' ? 'No puedes regalar la casa en la que vives' : v.hipoteca ? 'Antes tienes que terminar de pagar la hipoteca' : v.con ? `La mitad es de ${persona(mundo, v.con).nombre}` : v.uso === 'alquilada' && v.inquilino !== null ? 'Ahora vive en ella tu inquilino' : aQuienCasa(mundo).length ? null : 'No tienes a nadie a quien regalársela');
+/** Tu pareja, tu familia adulta y tus amistades. */
+export const aQuienCasa = (mundo: Mundo): string[] => {
+  const { con } = mundo.datos.vinculos;
+  return Object.keys(con).filter((id) => { const p = persona(mundo, id); return !p.fallecimiento && !con[id]!.distante && edadDe(mundo, p) >= 18 && !!mundo.datos.riqueza[id] && (esMiPareja(mundo, id) || (esFamilia(mundo, id) ? con[id]!.cercania >= 15 : con[id]!.cercania >= AMIGO)); }).sort((a, b) => con[b]!.cercania - con[a]!.cercania);
+};
 /** Cómo quedaría después del arreglo. */
 export const estadoTras = (v: Vivienda, r: Reforma) => Math.max(v.estado, Math.min(REFORMAS[r].hasta, v.estado + REFORMAS[r].sube));
 export const costeReforma = (mundo: Mundo, v: Vivienda, r: Reforma) => redondo((estadoTras(v, r) - v.estado) * v.metros * COSTE_ESTADO * obra(v.ciudadId, mundo.anio) * tuParte(v));
@@ -403,6 +414,23 @@ export const viviendas: Sistema = {
       ctx.emitir('dinero.mueve', { concepto: 'Venta de una casa', importe: tuyo });
       if (era) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -3 });
       ctx.emitir('diario.anotar', { texto: `Has vendido ${v.vivida >= 3 ? `la casa en la que has vivido ${v.vivida} años` : 'una casa'} por ${enMoneda(mundo, precio)}. ${tuyo >= 0 ? `Tras pagar todo, te quedan ${enMoneda(mundo, tuyo)}.` : `Has tenido que poner ${enMoneda(mundo, -tuyo)} para cerrar la hipoteca.`}${era ? ' De momento, vives de alquiler.' : ''}`, importante: true, tipo: 'dinero' });
+    },
+
+    'vivienda.regalar'(ctx, { id, personaId }) {
+      const { mundo } = ctx, v = suya(mundo, id), motivo = motivoNoRegalarCasa(mundo, v), p = persona(mundo, personaId), r = mundo.datos.riqueza[personaId];
+      if (motivo) throw new Error(motivo);
+      if (!r || !aQuienCasa(mundo).includes(personaId)) throw new Error('No puedes regalársela');
+      const vale = valorCasa(mundo, v), { tipo, metros, zona, estado, ciudadId, encanto, construida, mejoras } = v, casa = { tipo, metros, zona, estado, ciudadId, encanto, construida, ...(mejoras && { mejoras }), debe: 0 };
+      const enCasa = adultoEnCasa(mundo, personaId), mejor = p.ciudadId === ciudadId && (!r.casa || vale > valorCasa(mundo, r.casa) - r.casa.debe), nombre = describirCasa(v).replace(/^./, (c) => c.toLowerCase());
+      mundo.datos.viviendas.tuyas = mundo.datos.viviendas.tuyas.filter((x) => x !== v);
+      // Se muda si le mejora la vida y está en su ciudad; si no, le queda como un buen pellizco.
+      if (mejor) { if (r.casa) r.ahorros += Math.max(0, Math.round(valorCasa(mundo, r.casa) * 0.94 - r.casa.debe)); r.casa = casa; if (enCasa) mundo.datos.hijos!.fuera[personaId] = mundo.anio; }
+      else r.ahorros += Math.round(vale * 0.94);
+      mundo.datos.energia.veces['casa:regalar'] = vecesHecho(mundo, 'casa:regalar') + 1;
+      ctx.emitir('vinculo.cambia', { personaId, cercania: 34, suceso: true });
+      ctx.emitir('persona.efecto', { personaId, felicidad: 14 });
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 6 });
+      ctx.emitir('diario.anotar', { texto: `Le has regalado a {persona} tu ${nombre}, en ${ciudadPorId(ciudadId).nombre}. ${mejor ? 'Ha abierto y cerrado la puerta cuatro veces, solo por usar la llave. Ya se está mudando.' : p.ciudadId === ciudadId ? 'Ya tiene donde vivir, así que la venderá, pero no podía ni hablar.' : 'Vive en otra ciudad y la venderá, pero no podía ni hablar.'}`, personas: [personaId], tipo: 'familia', importante: true });
     },
 
     'vivienda.reformar'(ctx, { id, reforma }) {

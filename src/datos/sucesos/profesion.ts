@@ -3,7 +3,7 @@ import { elige, pasa, type FichaSuceso } from './fichas';
 /** Lo que pasa en el trabajo, por cuenta propia, en un cuartel y en política. */
 export const PROFESION: FichaSuceso[] = [
   elige('prof-conflicto', 20, 66, '{persona} y tú lleváis semanas sin poneros de acuerdo, y ya se nota en todo el equipo.', [
-    [{ texto: 'Invitarle a un café y hablarlo', prueba: { de: 'social', dificultad: 26 } }, [1, 'Resulta que los dos estabais cansados de lo mismo. Os habéis reído y todo.', { cercania: 13, felicidad: 4, rendimiento: 3 }], [1, 'El café ha acabado frío y la conversación, también.', { cercania: -4, felicidad: -3 }]],
+    [{ texto: 'Invitarle a un café y hablarlo', prueba: { de: 'carisma', dificultad: 26 } }, [1, 'Resulta que los dos estabais cansados de lo mismo. Os habéis reído y todo.', { cercania: 13, felicidad: 4, rendimiento: 3 }], [1, 'El café ha acabado frío y la conversación, también.', { cercania: -4, felicidad: -3 }]],
     ['Pedir que os separen de mesa', [1, 'Ahora os separan tres mesas y una planta de plástico. Funciona.', { cercania: -5, felicidad: 1 }]],
     ['Contárselo a quien manda', [1, 'Han tomado nota y han puesto orden. El equipo también ha tomado nota.', { cercania: -13, rendimiento: 2 }], [1, 'Os han dicho que lo arregléis como adultos.', { cercania: -9, rendimiento: -3, felicidad: -3 }]],
   ], { con: 'companeroTrabajo', repetirTras: 9 }),

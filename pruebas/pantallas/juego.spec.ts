@@ -7,7 +7,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import { accionesCon, amistades } from '../../src/sistemas/vinculos';
 import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { equipoDe } from '../../src/sistemas/plantilla';
-import { responder, decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
+import { responder, decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, imagen, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
 const errores: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -115,7 +115,7 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await expect(page.getByRole('button', { name: 'Sociable' })).toBeDisabled();
   await page.getByRole('button', { name: 'Curiosa' }).click();
   await foto('37-crear-caracter');
-  await parteDe(page, 'Talentos');
+  await parteDe(page, 'Talento');
   await page.getByRole('button', { name: /^Música/ }).click();
   await parteDe(page, 'Aspecto');
   await page.getByRole('button', { name: 'Elegirlo' }).click();
@@ -189,12 +189,14 @@ test('una vida a medida: relaciones, práctica y diario', async ({ page }, info)
   await ir(page, 'Actividades');
   await page.getByRole('group', { name: 'Partes de las actividades' }).getByRole('button', { name: 'Aficiones' }).click();
   await page.getByRole('button', { name: 'Arte', exact: true }).click();
-  await page.getByRole('button', { name: 'Practicar tocar un instrumento' }).click();
+  await page.locator('.rejilla-aficiones').getByRole('button', { name: 'Dibujo y pintura' }).click();
+  await page.getByRole('button', { name: /^Practicar/ }).click();
   await libre(page);
-  await expect(page.getByRole('heading', { name: 'Tus aficiones' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Practicar tocar un instrumento' })).toContainText('Dedicarle más tiempo');
   // El talento elegido estaba oculto: se nota al practicar.
-  await expect(page.getByText(/^(Gran talento\. Puedes|Sigue practicando)/).first()).toBeVisible();
+  await expect(page.getByText(/^(Tienes talento para esto|Se te da)/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Aficiones', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Tus aficiones' })).toBeVisible();
+  await expect(page.locator('.tus-aficiones')).toContainText('Dibujo y pintura');
   await ir(page, 'Perfil');
   await desplegar(page, 'Carácter');
   await expect(page.getByRole('heading', { name: 'Tu carácter' })).toBeVisible();
@@ -391,7 +393,8 @@ test('salud y actividades', async ({ page }, info) => {
   await foto('22-salud');
   await sinDesbordes(page);
   await expect(page.getByRole('group', { name: 'Ejercicio' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Ir al gimnasio' })).toBeVisible();
+  // El gimnasio está en Aficiones.
+  await expect(page.getByRole('button', { name: 'Ir al gimnasio' })).toHaveCount(0);
   // La prueba de la vista: cinco letras y, si se suspende, gafas.
   await page.getByRole('button', { name: 'Hacer la prueba de la vista' }).click();
   await expect(page.getByRole('heading', { name: 'Mira el cartel' })).toBeVisible();
@@ -735,7 +738,7 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await parteDe(page, 'Carácter');
   await page.getByLabel(/^Carisma/).fill('90');
   await sinDesbordes(page);
-  await parteDe(page, 'Talentos');
+  await parteDe(page, 'Talento');
   await foto('39-crear-talentos');
   await parteDe(page, 'Aspecto');
   await page.getByRole('group', { name: 'Estilo de vestir' }).getByRole('button', { name: 'Clásico' }).click();
@@ -745,19 +748,20 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await expect(page.getByText('Has llegado a una casa donde el dinero no es un problema.')).toBeVisible();
   for (let i = 0; i < 6; i++) await unAnio(page);
   await libre(page);
-  await ir(page, 'Perfil');
-  await desplegar(page, 'Imagen');
+  await imagen(page);
   await expect(page.getByText(/Podrás teñirte el pelo/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cambiar de imagen' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Ropa', exact: true }).click();
   await page.getByRole('group', { name: 'Estilo de vestir' }).getByRole('button', { name: 'Deportivo' }).click();
   await reveladas(page);
   await foto('40-imagen');
   await sinDesbordes(page);
   await page.getByRole('button', { name: 'Cambiar de imagen' }).click();
   await expect(page.getByRole('button', { name: 'Cambiar de imagen' })).toBeDisabled();
+  await ir(page, 'Perfil');
   await desplegar(page, 'Carácter');
-  for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Habilidades sociales']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Por descubrir' })).toBeVisible();
+  for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Humor']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu talento' })).toBeVisible();
   await foto('41-capacidades');
   await sinDesbordes(page);
   await desplegar(page, 'Diario');
@@ -1165,9 +1169,8 @@ test('redes sociales: abrir cuenta, publicar, cobrar y colaborar', async ({ page
   await page.getByRole('button', { name: 'Abandonar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Volver a publicar' })).toBeVisible();
 
-  await ir(page, 'Perfil');
-  await desplegar(page, 'Carácter');
-  await expect(page.getByRole('meter', { name: 'Popularidad' })).toBeVisible();
+  // La fama no se enseña hasta que la hay.
+  await expect(page.getByRole('meter', { name: 'Fama' })).toHaveCount(0);
   expect(fuera).toEqual([]);
 });
 
@@ -1467,7 +1470,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
   await abrirPartida(page, 'colegial');
   await ir(page, 'Actividades');
   const ciudad = page.getByRole('group', { name: 'Partes de las actividades' });
-  await expect(ciudad.getByRole('button')).toHaveCount(16);
+  await expect(ciudad.getByRole('button')).toHaveCount(18);
   await ciudad.getByRole('button', { name: 'Tu casa' }).click();
   await expect(page.getByText('Casa de tu familia')).toBeVisible();
   // Se toca una habitación, se ve qué se puede hacer y quién está en ella.
@@ -1512,7 +1515,7 @@ test('el juego dibujado: ciudad, casa, escenas, álbum, trato y permiso para las
 
 test('lo propio del oficio, el arte, la identidad y el origen de cada persona', async ({ page }, info) => {
   const foto = (nombre: string) => page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-${nombre}.png`, fullPage: true });
-  await abrirPartida(page, 'artista');
+  await abrirCon(page, 'artista', (m) => { m.datos.caracter[m.protagonistaId]!.habilidades.teatro = 50; });
   await ir(page, 'Trabajo');
   await page.getByRole('group', { name: 'Partes de la vida profesional' }).getByRole('button', { name: 'Trabajo', exact: true }).click();
   const propio = page.locator('.ajuste', { has: page.getByRole('heading', { name: /^Lo propio de tu oficio/ }) });
@@ -1524,8 +1527,11 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await sinDesbordes(page);
   await foto('1-oficio');
 
-  await page.getByRole('button', { name: 'Tu arte', exact: true }).click();
+  await page.getByRole('button', { name: 'Otros caminos', exact: true }).click();
+  await page.getByRole('group', { name: 'Otros caminos' }).getByRole('button', { name: 'Deporte y espectáculo', exact: true }).click();
   await expect(page.getByText('La casa de sal').first()).toBeVisible();
+  await page.getByRole('button', { name: /^Empezar en solitario/ }).click();
+  await libre(page);
   await page.getByRole('button', { name: /^Canción/ }).click();
   await page.getByLabel('Título').fill('Canción de prueba');
   await page.getByRole('button', { name: 'Ponerte a ello' }).click();
@@ -1533,7 +1539,9 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await expect(page.locator('.listado strong', { hasText: 'Canción de prueba' })).toBeVisible();
   await sinDesbordes(page);
   await foto('2-musica');
-  await page.getByRole('button', { name: 'Interpretación', exact: true }).click();
+  await page.locator('.oficio-escena > .volver').click();
+  await page.getByRole('button', { name: /^Dedicarme a esto: Act/ }).click();
+  await libre(page);
   await expect(page.getByRole('heading', { name: 'Audiciones de este año' })).toBeVisible();
   await page.getByRole('button', { name: /^Ir a probar/ }).first().click();
   await libre(page);
@@ -1541,7 +1549,7 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await foto('3-audiciones');
 
   await ir(page, 'Perfil');
-  await desplegar(page, 'Imagen');
+  await desplegar(page, 'Quién te gusta');
   await page.getByRole('group', { name: 'Quién te gusta' }).getByRole('button', { name: 'Las mujeres', exact: true }).click();
   await ayuntamiento(page, 'Nombre');
   await page.getByRole('button', { name: 'Cambiar de nombre' }).first().click();
@@ -1550,11 +1558,12 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
   await foto('4-nombre');
   await dialogo.getByRole('button', { name: 'Cambiar de nombre' }).click();
   await expect(page.locator('.placa h1')).toContainText('Noa');
-  await ir(page, 'Perfil');
-  await desplegar(page, 'Imagen');
+  await imagen(page);
+  await page.getByRole('button', { name: 'Tatuajes', exact: true }).click();
   await page.getByRole('button', { name: /^Tatuarte por/ }).click();
   await libre(page);
   await expect(page.getByRole('button', { name: /^Borrar el tatuaje/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Cirugía', exact: true }).click();
   await page.getByRole('button', { name: /^Nariz más fina/ }).click();
   await foto('5-cirugia');
   await dialogo.getByRole('button', { name: 'Pensarlo mejor' }).click();
@@ -1836,7 +1845,10 @@ test('cada cosa lleva su imagen: planes, aficiones, trabajos, carnés, vehículo
   const boton = (name: string) => page.locator('main').getByRole('button', { name, exact: true }).first();
   const conImagenes = async () => { await expect(page.locator('main .listado > li > :is(svg, img)').first()).toBeVisible(); await expect(sinImagen).toHaveCount(0); await sinDesbordes(page); };
   await nav.nth(2).click();
-  for (const x of ['Planes', 'Aficiones', 'Concursos', 'Justicia', 'Inversiones']) { await boton(x).click(); await conImagenes(); }
+  await boton('Aficiones').click();
+  await expect(page.locator('.tus-aficiones button .estampa').first()).toBeVisible();
+  await expect(page.locator(':is(.tus-aficiones, .rejilla-aficiones) button:not(:has(.estampa))')).toHaveCount(0);
+  for (const x of ['Planes', 'Concursos', 'Justicia', 'Inversiones']) { await boton(x).click(); await conImagenes(); }
   await nav.nth(3).click();
   await boton('Oficios').click();
   await conImagenes();
@@ -1916,7 +1928,7 @@ test('barcos, paseos, cuidados y nombre de la mascota', async ({ page }) => {
 test('los dibujos acaban con su volumen, y en Viajes no hay mapa', async ({ page }) => {
   await abrirPartida(page, 'con-cosas');
   await ir(page, 'Actividades');
-  const edificios = page.locator('.manzana button svg');
+  const edificios = page.locator('.manzana .solar > svg');
   await expect.poll(() => edificios.evaluateAll((l) => l.every((x) => x.querySelector('image')?.getAttribute('href')?.startsWith('blob:'))), { timeout: 20_000 }).toBe(true);
   await page.locator('main').getByRole('button', { name: 'Viajes' }).click();
   await expect(page.getByRole('heading', { name: 'Organizar un viaje' })).toBeVisible();
@@ -2417,7 +2429,7 @@ test('el dinero sale junto al nombre, sin «Cómo vives», y un deportista tiene
 test('con fama salen la barra dorada y las citas con gente famosa', async ({ page }, info) => {
   await abrirCon(page, 'solteria', (m) => { m.datos.popularidad.de[m.protagonistaId] = 66; m.datos.popularidad.hito = 2; });
   await libre(page);
-  await expect(page.locator('.escena').getByRole('meter', { name: 'Fama' })).toHaveAttribute('aria-valuenow', '66');
+  await expect(page.locator('.escena').getByRole('meter', { name: 'Fama' })).toHaveAttribute('aria-valuenow', '43');
   await sinDesbordes(page);
   await ir(page, 'Gente');
   await gente(page, 'Amigos');

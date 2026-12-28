@@ -26,6 +26,7 @@ import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
 import { tocar } from './trato';
 import { esMiPareja, probabilidad, vinculoCon } from './vinculos';
+import { viveDelArte } from './vocacion';
 
 /** Qué haréis cuando nazca. */
 type PlanBebe = 'juntos' | 'aparte' | 'lejos' | 'adopcion';
@@ -91,7 +92,7 @@ export function motivoNoAdoptar(mundo: Mundo, edad: EdadAdopcion): string | null
 /** Lo bien que os verán al evaluaros. */
 export function idoneidad(mundo: Mundo): number {
   const yo = mundo.protagonistaId, { vivienda, efectivo } = mundo.datos.dinero;
-  return limitar(0.7 + (vivienda === 'propia' || vivienda === 'pareja' ? 0.12 : vivienda === 'alquiler' ? 0.05 : -0.25) + (mundo.datos.trabajo.empleo || mundo.datos.autonomo.actual ? 0.08 : -0.08) + (efectivo > renta(mundo, 15_000) ? 0.06 : 0)
+  return limitar(0.7 + (vivienda === 'propia' || vivienda === 'pareja' ? 0.12 : vivienda === 'alquiler' ? 0.05 : -0.25) + (mundo.datos.trabajo.empleo || mundo.datos.autonomo.actual || viveDelArte(mundo) ? 0.08 : -0.08) + (efectivo > renta(mundo, 15_000) ? 0.06 : 0)
     - (graveDe(mundo, yo) ? 0.35 : 0) - Object.keys(mundo.datos.habitos.adicciones).length * 0.22 - Math.max(0, 45 - (mundo.datos.animo[yo]?.valor ?? 60)) / 100, 0.05, 0.96);
 }
 
@@ -108,7 +109,7 @@ function pedirCustodia(ctx: Contexto, hijos: Persona[], otro: string) {
 /** Lo que decidiría un juez: cuenta quién los cuida, cómo estáis y, desde los doce años, lo que ellos digan. */
 function juez(ctx: Contexto, h: Persona, otro: string): Custodia {
   const { mundo, azar } = ctx, v = vinculoCon(mundo, h.id)?.cercania ?? 40, edad = edadDe(mundo, h), c = datos(mundo).crianza[h.id] ?? {};
-  let mio = (v - 55) / 60 + (mundo.datos.trabajo.empleo || mundo.datos.autonomo.actual ? 0.12 : -0.1) + (encajaConHijos(mundo) ?? 0) * 0.03 + (mundo.datos.dinero.vivienda === 'compartido' ? -0.25 : 0) - Object.keys(mundo.datos.habitos.adicciones).length * 0.3 - (c.ausencia ?? 0) * 0.05 - (c.disputas ?? 0) * 0.03;
+  let mio = (v - 55) / 60 + (mundo.datos.trabajo.empleo || mundo.datos.autonomo.actual || viveDelArte(mundo) ? 0.12 : -0.1) + (encajaConHijos(mundo) ?? 0) * 0.03 + (mundo.datos.dinero.vivienda === 'compartido' ? -0.25 : 0) - Object.keys(mundo.datos.habitos.adicciones).length * 0.3 - (c.ausencia ?? 0) * 0.05 - (c.disputas ?? 0) * 0.03;
   if (edad >= 12) mio += (v - 50) / 45;
   mio += azar.normal(0.22);
   if (!lejosDeTi(mundo, otro) && Math.abs(mio) < 0.42) return 'compartida';

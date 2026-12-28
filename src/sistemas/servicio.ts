@@ -82,7 +82,7 @@ function seguir(ctx: Contexto) {
   const { mundo, azar } = ctx, d = datos(mundo), a = d.actual!, personaId = mundo.protagonistaId, preso = enPrision(mundo);
   if (!preso) {
     ctx.emitir('dinero.mueve', { concepto: a.civil ? 'Paga del servicio civil' : 'Paga del servicio militar', importe: renta(mundo, 1800) });
-    ctx.emitir('persona.aprende', { personaId, atributos: { disciplina: a.civil ? 0.8 : 1.6, ...(a.civil && { social: 0.8 }) }, ...(!a.civil && { habilidad: ['deporte', 2] as ['deporte', number] }) });
+    ctx.emitir('persona.aprende', { personaId, atributos: { disciplina: a.civil ? 0.8 : 1.6, ...(a.civil && { carisma: 0.8 }) }, ...(!a.civil && { habilidad: ['deporte', 2] as ['deporte', number] }) });
   }
   const fuera = protagonista(mundo).paisId !== a.paisId;
   if (mundo.anio < a.hasta && !fuera && !preso) {

@@ -29,7 +29,7 @@ export const PRIMEROS: FichaSuceso[] = [
   elige('p-juguete', 2, 5, 'Otro niño quiere el camión con el que estás jugando y tira de él.', [
     ['Tirar más fuerte', [1, 'Has ganado el camión, sin una rueda.', { felicidad: 1 }], [1, 'Os habéis quedado los dos sentados en el suelo, llorando.', { felicidad: -4 }]],
     ['Dejárselo', [1, 'Se lo has dejado y al rato ha vuelto a pedirte que jugaras con él.', { felicidad: 4, caracter: ['generoso', 0.6] }]],
-    ['Proponer que uno conduce y otro carga', [1, 'Habéis movido media arena del parque. Obra terminada.', { felicidad: 6, atributos: { social: 1 } }]],
+    ['Proponer que uno conduce y otro carga', [1, 'Habéis movido media arena del parque. Obra terminada.', { felicidad: 6, atributos: { carisma: 1 } }]],
   ]),
   elige('p-supositorio', 2, 6, 'Toca vacuna. La enfermera esconde algo detrás de la espalda.', [
     ['Poner el brazo', [1, 'No ha sido para tanto. Te han dado una pegatina y la has llevado un mes.', { salud: 1, felicidad: 2 }]],
@@ -54,7 +54,7 @@ export const PRIMEROS: FichaSuceso[] = [
   elige('p-bichos', 3, 6, 'Has encontrado una fila de hormigas que cruza todo el patio.', [
     ['Seguirla hasta el final', [1, 'Terminaba en una magdalena de hace un mes. Has vuelto con noticias.', { felicidad: 5, atributos: { inteligencia: 1 } }]],
     ['Dejarles comida', [1, 'Al día siguiente había el triple. En la cocina.', { felicidad: 4 }]],
-    ['Llamar a alguien para que las vea', [1, 'Os habéis pasado la tarde tumbados boca abajo.', { felicidad: 5, atributos: { social: 0.5 } }]],
+    ['Llamar a alguien para que las vea', [1, 'Os habéis pasado la tarde tumbados boca abajo.', { felicidad: 5, atributos: { carisma: 0.5 } }]],
   ]),
   elige('p-dormir-fuera', 4, 7, 'Primera noche fuera de casa. Es la hora de apagar la luz.', [
     ['Aguantar', [2, 'Has aguantado. Por la mañana había tortitas y ya no querías irte.', { felicidad: 6, atributos: { disciplina: 1 } }], [1, 'A las dos han tenido que venir a buscarte en pijama.', { felicidad: -2 }]],

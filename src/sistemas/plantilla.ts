@@ -194,7 +194,7 @@ export const plantilla: Sistema = {
       e.caja -= costeJugada(mundo, e, j);
       cambioEnEmpresa(e, bien ? { fama: j.fama, clientes: j.clientes, caja: rentaEn(mundo, e.ciudadId, base * j.caja) } : { fama: j.fama > 0 ? -2 : j.fama, clientes: 0.99, caja: 0 });
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: bien ? 3 : -2 });
-      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, habilidad: ['negocios', 1], pista: 0.2 });
+      ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, habilidad: ['negocios', 1]});
       ctx.emitir('diario.anotar', { texto: bien ? j.bien : j.mal, decision: `${j.nombre}, en ${e.nombre}`, tipo: 'dinero' });
     },
 

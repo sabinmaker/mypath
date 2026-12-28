@@ -16,13 +16,15 @@ declare module '../motor/tipos' {
   interface Eventos { 'popularidad.cambia': { personaId: string; puntos: number } }
 }
 
-/** A partir de aquí te reconocen desconocidos, y a partir de aquí eres una persona famosa. */
+/** A partir de aquí eres una persona famosa, y a partir de aquí te conoce casi todo el mundo. */
 export const CONOCIDO = 40;
 export const FAMOSO = 60;
 export const popularidadDe = (mundo: Mundo, id = mundo.protagonistaId): number => Math.round(mundo.datos.popularidad.de[id] ?? 0);
 /** A partir de aquí se enseña la barra de fama y se abren las citas con gente famosa. */
 export const tieneFama = (mundo: Mundo, id = mundo.protagonistaId): boolean => popularidadDe(mundo, id) >= CONOCIDO;
-export const describirPopularidad = (n: number) => (n >= 82 ? 'Celebridad' : n >= FAMOSO ? 'Mucha fama' : n >= CONOCIDO ? 'Algo de fama' : n >= 18 ? 'Suena de algo' : 'Sin fama');
+export const describirFama = (n: number) => (n >= 85 ? 'Leyenda' : n >= 60 ? 'Celebridad' : n >= 33 ? 'Mucha fama' : n ? 'Algo de fama' : 'Sin fama');
+/** Lo famosa que es una persona famosa, de 1 a 100. Quien aún no lo es tiene 0: hasta entonces no se enseña nada. */
+export const famaDe = (mundo: Mundo, id = mundo.protagonistaId): number => { const n = mundo.datos.popularidad.de[id] ?? 0; return Math.round(n) < CONOCIDO ? 0 : Math.max(1, Math.min(100, Math.round(((n - CONOCIDO) / (100 - CONOCIDO)) * 100))); };
 /** Lo que suma la fama a una probabilidad: hasta 0,2. */
 export const porFama = (mundo: Mundo) => (mundo.datos.popularidad.de[mundo.protagonistaId] ?? 0) / 500;
 
@@ -98,7 +100,7 @@ export const popularidad: Sistema = {
     if (nivel <= d.hito || persona(mundo, yo).fallecimiento) return;
     d.hito = nivel;
     ctx.emitir('persona.efecto', { personaId: yo, felicidad: nivel === 2 ? 7 : 5 });
-    ctx.emitir('diario.anotar', { texto: nivel === 2 ? 'Ya eres una persona famosa. Hoy has pedido un café y te lo han traído con tu nombre bien escrito.' : 'Has notado que te miran por la calle. No llevabas nada en la cara: es que saben quién eres.', importante: true });
+    ctx.emitir('diario.anotar', { texto: nivel === 2 ? 'Ya te conoce casi todo el mundo. Hoy has pedido un café y te lo han traído con tu nombre bien escrito.' : 'Ya eres una persona famosa. Te miraban por la calle y no llevabas nada en la cara: es que saben quién eres.', importante: true });
   },
 
   /** Quien hereda la partida hereda también algo del apellido. */

@@ -5,7 +5,7 @@ import type { Oficio } from '../datos/oficios';
 import { tituloPorId } from '../datos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Mundo, Sistema } from '../motor/tipos';
-import { caracterDe } from './caracter';
+import { caracterDe, facilidadPara } from './caracter';
 import { motivoFamilia } from './cuna';
 import { costeEnergia, hacer, motivoNoHacer, type Requisitos } from './energia';
 import { mediaCurso } from './estudios';
@@ -93,7 +93,7 @@ export const formacion: Sistema = {
         ctx.emitir('vinculo.cambia', { personaId: con, cercania: a.con === 'profesor' ? 6 : 5, suceso: true });
       }
       if (a.id === 'competicion') {
-        const c = caracterDe(mundo, yo), opciones = conSuerte(mundo, limitar(0.12 + (c.atributos.inteligencia - 55) / 130 + (c.talentos.intelecto - 50) / 160, 0.04, 0.7)), gana = azar.ocurre(opciones);
+        const c = caracterDe(mundo, yo), opciones = conSuerte(mundo, limitar(0.12 + (c.atributos.inteligencia - 55) / 130 + (facilidadPara(c, 'intelecto') - 50) / 160, 0.04, 0.7)), gana = azar.ocurre(opciones);
         // Quien no gana llega más o menos lejos según lo que sabe y el día que tenga.
         const lejos = azar.decimal() * 0.9 + opciones * 0.35, puesto: PuestoAcademico = gana ? 'oro' : lejos > 0.84 ? 'plata' : lejos > 0.66 ? 'bronce' : lejos > 0.48 ? 'semifinal' : lejos > 0.26 ? 'segunda' : 'primera';
         const nombre = azar.elegir(COMPETICIONES), { textos, felicidad, puesto: hasta } = COMPETICION[puesto], frase = azar.elegir(textos), texto = `${nombre}, ${hasta.toLowerCase()}. ${frase}`;

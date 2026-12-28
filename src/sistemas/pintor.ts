@@ -1,0 +1,186 @@
+/** La carrera de artista: se pinta, se vende o se guarda, se expone y el nombre crece o se olvida. */
+import { ESCALONES, PARA_EXPONER, SE_CAE, TEMAS_CUADRO } from '../datos/escena';
+import { ARTES, tipoObra } from '../datos/obras';
+import { edadDe, protagonista } from '../motor/consultas';
+import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { caracterDe } from './caracter';
+import { hacer, motivoNoHacer, type Requisitos } from './energia';
+import { aqui, redondo, renta } from './lugar';
+import { motivoProfesion } from './normas';
+import { estrenar, fijo, limpiarTitulo, obrasDe } from './obras';
+import { limitar } from './salud';
+import { suerteDe } from './suerte';
+import { enMoneda, segunGenero } from './textos';
+import { nivelArte } from './vocacion';
+
+export interface Cuadro { id: number; titulo: string; tema: string; anio: number; /** De 0 a 100. */ critica: number; /** Guardado no se ofrece a nadie. */ guardado?: true; vendido?: { anio: number; por: number } }
+export interface Pintor {
+  /** Lo que suena tu nombre en el arte, de 0 a 100. */
+  nombre: number;
+  /** Aficionado, emergente, reconocido o consagrado, y en qué año llegó a cada uno. */
+  escalon: number; desde: Record<number, number>;
+  cuadros: Cuadro[]; siguiente: number;
+  exposiciones: number; museos: number; vendidos: number;
+  /** El último año en que enseñó o vendió algo. */
+  ultimo: number | null;
+}
+declare module '../motor/tipos' {
+  interface Eventos {
+    'pintor.pintar': { titulo: string; tema: string };
+    'pintor.vender': { id: number };
+    'pintor.guardar': { id: number; si: boolean };
+    'pintor.exponer': Record<string, never>;
+  }
+}
+const datos = (mundo: Mundo) => mundo.datos.escena.pintor;
+export const nombreEscalon = (mundo: Mundo, i: number) => segunGenero(ESCALONES[i]!.nombre, protagonista(mundo).sexo);
+export const tuyos = (mundo: Mundo) => datos(mundo).cuadros.filter((c) => !c.vendido);
+export const aLaVenta = (mundo: Mundo) => tuyos(mundo).filter((c) => !c.guardado);
+
+/** Lo que vale hoy un cuadro tuyo: según lo bueno que sea y lo que suene tu nombre. */
+export function valorCuadro(mundo: Mundo, critica: number): number {
+  const d = datos(mundo), [desde, hasta] = ESCALONES[d.escalon]!.paga, sube = ESCALONES[d.escalon + 1]?.pide.nombre ?? 100, base = ESCALONES[d.escalon]!.pide.nombre;
+  return redondo(aqui(mundo, desde + (hasta - desde) * limitar((critica / 100) ** 1.6 * 0.75 + limitar((d.nombre - base) / (sube - base), 0, 1) * 0.25, 0, 1)));
+}
+export const valorMedio = (mundo: Mundo) => { const c = datos(mundo).cuadros.slice(-5); return valorCuadro(mundo, c.length ? c.reduce((n, x) => n + x.critica, 0) / c.length : 30 + nivelArte(mundo, 'artista') * 0.5); };
+/** Lo que te ofrecen este año. No cambia por mucho que se mire. */
+export const ofertaDe = (mundo: Mundo, c: Cuadro) => redondo(valorCuadro(mundo, c.critica) * (0.82 + fijo(mundo, `cuadro:${c.id}:${mundo.anio}`).decimal() * 0.36));
+/** La media de las últimas exposiciones o, si aún no hay, de los últimos cuadros. */
+export function criticasPintor(mundo: Mundo): number {
+  const o = obrasDe(mundo, 'artista').slice(-3).map((x) => x.critica), x = o.length ? o : datos(mundo).cuadros.slice(-3).map((c) => c.critica);
+  return x.length ? Math.round(x.reduce((n, y) => n + y, 0) / x.length) : 0;
+}
+export interface Requisito { que: string; va: number; pide: number }
+/** Lo que falta para el siguiente escalón, sin contar el nombre, que tiene su propia barra. */
+export function requisitosDe(mundo: Mundo, escalon = datos(mundo).escalon + 1): Requisito[] {
+  const p = ESCALONES[escalon]?.pide, d = datos(mundo);
+  if (!p) return [];
+  return [
+    ...(p.critica ? [{ que: 'Buenas críticas', va: criticasPintor(mundo), pide: p.critica }] : []),
+    { que: 'Nivel de arte', va: Math.round(nivelArte(mundo, 'artista')), pide: p.nivel },
+    ...(p.vendidos ? [{ que: 'Cuadros vendidos', va: d.vendidos, pide: p.vendidos }] : []),
+    ...(p.exposiciones ? [{ que: 'Exposiciones en galería', va: d.exposiciones, pide: p.exposiciones }] : []),
+    ...(p.museos ? [{ que: 'Exposición en un gran museo', va: d.museos, pide: p.museos }] : []),
+  ];
+}
+
+export const REQ_PINTAR: Requisitos = { clave: 'pintor:pintar', energia: 8, porAnio: 4, edad: [6, 100] };
+export const REQ_EXPONER: Requisitos = { clave: 'pintor:exponer', energia: 13, porAnio: 1, edad: [16, 100] };
+const vetado = (mundo: Mundo) => motivoProfesion(mundo, 'artista');
+export const motivoNoPintar = (mundo: Mundo) => (nivelArte(mundo, 'artista') < 10 ? 'Practica un poco más el dibujo en Aficiones' : tuyos(mundo).length >= 24 ? 'No te caben más cuadros. Vende alguno' : null) ?? motivoNoHacer(mundo, REQ_PINTAR);
+export function motivoNoVender(mundo: Mundo, id: number): string | null {
+  const c = tuyos(mundo).find((x) => x.id === id), yo = protagonista(mundo);
+  return !c ? 'Ese cuadro ya no es tuyo' : yo.fallecimiento ? 'Esta vida ha terminado' : edadDe(mundo, yo) < 12 ? 'Podrás venderlos a los 12 años' : mundo.datos.sucesos.pendiente ? 'Antes tienes que tomar la decisión pendiente' : c.guardado ? 'Lo tienes guardado' : vetado(mundo) ?? motivoNoHacer(mundo, { clave: `pintor:vender:${id}` });
+}
+export function motivoNoExponer(mundo: Mundo): string | null {
+  const n = aLaVenta(mundo).length;
+  return (datos(mundo).escalon < 1 ? 'Primero tiene que fijarse en ti una galería' : n < PARA_EXPONER ? `Necesitas ${PARA_EXPONER} cuadros a la venta y tienes ${n || 'ninguno'}` : null) ?? vetado(mundo) ?? motivoNoHacer(mundo, REQ_EXPONER);
+}
+
+const nota = (ctx: Contexto, texto: string, importante = false) => ctx.emitir('diario.anotar', { texto, importante });
+function suena(ctx: Contexto, puntos: number) {
+  const d = datos(ctx.mundo);
+  // Cuanto más arriba, más cuesta.
+  d.nombre = Math.round(limitar(d.nombre + (puntos > 0 ? puntos * (1.1 - d.nombre / 135) : puntos)) * 10) / 10;
+  if (puntos > 0) d.ultimo = ctx.mundo.anio;
+}
+/** Sube de escalón en cuanto cumple todo. */
+function subir(ctx: Contexto) {
+  const { mundo } = ctx, d = datos(mundo), sig = ESCALONES[d.escalon + 1];
+  if (!sig || d.nombre < sig.pide.nombre || requisitosDe(mundo).some((r) => r.va < r.pide)) return;
+  d.escalon++;
+  d.desde[d.escalon] = mundo.anio;
+  ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 10 });
+  ctx.emitir('popularidad.cambia', { personaId: mundo.protagonistaId, puntos: [0, 1, 7, 14][d.escalon]! });
+  nota(ctx, sig.sube, true);
+}
+function venta(ctx: Contexto, c: Cuadro, por: number) {
+  const d = datos(ctx.mundo);
+  c.vendido = { anio: ctx.mundo.anio, por };
+  delete c.guardado;
+  d.vendidos++;
+}
+
+export const pintor: Sistema = {
+  id: 'pintor',
+  anual(ctx) {
+    const { mundo, azar } = ctx, d = mundo.datos.escena?.pintor;
+    if (!d || protagonista(mundo).fallecimiento) return;
+    if (d.ultimo !== null && mundo.anio - d.ultimo > 2 && d.nombre > 0) suena(ctx, -4);
+    if (d.nombre < SE_CAE[d.escalon]!) {
+      d.escalon--;
+      nota(ctx, `Llevas tiempo sin enseñar nada y tu nombre se va olvidando. Vuelves a ser artista ${nombreEscalon(mundo, d.escalon).toLowerCase()}.`, true);
+    }
+    subir(ctx);
+    // De los vendidos basta con los más recientes.
+    const vendidos = d.cuadros.filter((c) => c.vendido);
+    if (vendidos.length > 12) { const fuera = new Set(vendidos.slice(0, -12)); d.cuadros = d.cuadros.filter((c) => !fuera.has(c)); }
+    if (d.escalon >= 2 && d.nombre >= 60 && d.cuadros.some((c) => mundo.anio - c.anio <= 3) && !mundo.datos.sucesos.pendiente && azar.ocurre(0.38)) ctx.emitir('decision.plantear', {
+      origen: 'pintor', sucesoId: 'museo', texto: 'Un gran museo quiere dedicarte una exposición. Han llamado ellos, y han pronunciado bien tu apellido.',
+      opciones: [{ id: 'si', texto: 'Aceptar la invitación' }, { id: 'no', texto: 'Este año no' }],
+    });
+  },
+  escucha: {
+    'pintor.pintar'(ctx, { titulo, tema }) {
+      const { mundo, azar } = ctx, motivo = motivoNoPintar(mundo), nombre = limpiarTitulo(titulo), d = datos(mundo), yo = mundo.protagonistaId;
+      if (motivo) throw new Error(motivo);
+      if (!nombre) throw new Error('Ponle un título');
+      if (![...TEMAS_CUADRO, ...ARTES.artista.generos].includes(tema)) throw new Error('Elige un tema');
+      const rinde = hacer(ctx, REQ_PINTAR), c = caracterDe(mundo, yo);
+      const critica = Math.round(limitar(13 + nivelArte(mundo, 'artista') * 0.68 + (c.atributos.creatividad - 50) * 0.22 + suerteDe(mundo) * 4 + (rinde - 1) * 8 + azar.normal(9), 3, 100));
+      d.cuadros.push({ id: d.siguiente++, titulo: nombre, tema, anio: mundo.anio, critica });
+      ctx.emitir('persona.aprende', { personaId: yo, habilidad: ['dibujo', 1.4 * rinde], atributos: { creatividad: 0.4 * rinde } });
+      ctx.emitir('persona.efecto', { personaId: yo, felicidad: 2 });
+      nota(ctx, `Has pintado «${nombre}». ${critica >= 75 ? 'Te has alejado tres pasos y no has querido tocar nada más.' : critica >= 50 ? 'Ha quedado mejor de lo que tenías en la cabeza.' : critica >= 28 ? 'El cielo ha quedado bien. Lo demás, mirado de lejos, también.' : 'No es lo que querías pintar, pero es algo.'}`);
+      ctx.emitir('actividad.hecha', { clave: 'pintor:pintar', momentos: ['arte'] });
+    },
+    'pintor.vender'(ctx, { id }) {
+      const { mundo } = ctx, motivo = motivoNoVender(mundo, id);
+      if (motivo) throw new Error(motivo);
+      const c = tuyos(mundo).find((x) => x.id === id)!, por = ofertaDe(mundo, c);
+      hacer(ctx, { clave: `pintor:vender:${id}` });
+      venta(ctx, c, por);
+      ctx.emitir('dinero.mueve', { concepto: 'Venta de tus cuadros', importe: por });
+      suena(ctx, 1.1 + c.critica / 70);
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 2 });
+      nota(ctx, `Has vendido «${c.titulo}» por ${enMoneda(mundo, por)}. Has envuelto el paquete tres veces.`);
+      subir(ctx);
+    },
+    'pintor.guardar'(ctx, { id, si }) {
+      const { mundo } = ctx, c = tuyos(mundo).find((x) => x.id === id);
+      if (!c) throw new Error('Ese cuadro ya no es tuyo');
+      if (si) c.guardado = true; else delete c.guardado;
+      ctx.emitir('diario.anotar', { texto: si ? `Te quedas con «${c.titulo}». Has clavado el clavo dos veces, y la segunda está recto.` : `«${c.titulo}» vuelve a estar a la venta. En la pared queda un rectángulo más blanco.`, menor: true });
+    },
+    'pintor.exponer'(ctx) {
+      const { mundo, azar } = ctx, motivo = motivoNoExponer(mundo), d = datos(mundo);
+      if (motivo) throw new Error(motivo);
+      hacer(ctx, REQ_EXPONER);
+      const lleva = aLaVenta(mundo).sort((a, b) => b.critica - a.critica).slice(0, 8), media = lleva.reduce((n, c) => n + c.critica, 0) / lleva.length;
+      const o = estrenar(ctx, 'artista', tipoObra('artista', 'exposicion'), lleva[0]!.titulo, lleva[0]!.tema, { paga: 0, calidad: media + 4 });
+      const vendidos = lleva.filter(() => azar.ocurre(limitar(0.2 + o.publico / 130, 0.1, 0.92)));
+      let total = 0;
+      for (const c of vendidos) { const por = redondo(valorCuadro(mundo, c.critica) * 1.25 / 2); venta(ctx, c, por); total += por; }
+      o.dinero = total;
+      if (total) ctx.emitir('dinero.mueve', { concepto: 'Exposición en una galería', importe: total });
+      d.exposiciones++;
+      suena(ctx, Math.max(1.5, (o.critica - 30) / 5.5));
+      nota(ctx, vendidos.length ? `La galería ha vendido ${vendidos.length === 1 ? 'un cuadro tuyo' : `${vendidos.length} cuadros tuyos`} y, quitando su mitad, te quedan ${enMoneda(mundo, total)}.` : 'La galería no ha vendido ninguno, pero los han visto muchos ojos.');
+      subir(ctx);
+    },
+    'decision.respondida'(ctx, { origen, opcionId }) {
+      if (origen !== 'pintor') return;
+      const { mundo } = ctx, d = datos(mundo);
+      if (opcionId !== 'si') return nota(ctx, 'Le has pedido al museo que te esperen un año. Han dicho que lo entienden, con una pausa muy larga.');
+      const buenos = d.cuadros.slice(-8), o = estrenar(ctx, 'artista', tipoObra('artista', 'museo'), 'Una vida en cuadros', null, { paga: redondo(renta(mundo, 60_000)), calidad: 14 + (buenos.length ? buenos.reduce((n, c) => n + c.critica, 0) / buenos.length : nivelArte(mundo, 'artista')) });
+      d.museos++;
+      suena(ctx, 10 + o.critica / 8);
+      subir(ctx);
+    },
+    'obra.estrenada'(ctx, { id }) {
+      const o = ctx.mundo.datos.obras.hechas.find((x) => x.id === id);
+      if (o?.arte === 'artista' && o.tipo === 'mural') { suena(ctx, Math.max(1, (o.critica - 35) / 9)); subir(ctx); }
+    },
+    'obra.premiada'(ctx, { id }) { if (ctx.mundo.datos.obras.hechas.find((x) => x.id === id)?.arte === 'artista') { suena(ctx, 14); subir(ctx); } },
+  },
+};

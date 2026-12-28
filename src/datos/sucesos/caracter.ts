@@ -21,7 +21,7 @@ export const CARACTER: FichaSuceso[] = [
     ['Esconderte un poco', [1, 'El balón se ha ido a otro. Nadie te ha dicho nada.', { felicidad: -2, caracter: ['timido', 1.2] }]],
   ]),
   elige('car-delegado', 8, 17, 'En clase buscan a alguien que sea la voz de todos ante el profesorado.', [
-    [{ texto: 'Presentarte', prueba: { de: 'social', dificultad: 40 } }, [1, 'Has ganado. Ahora todo el mundo te cuenta sus problemas.', { felicidad: 6, habilidad: ['liderazgo', 5], atributos: { social: 1.5 }, caracter: ['responsable', 1.2] }], [1, 'Has sacado cuatro votos. Uno era tuyo.', { felicidad: -4, habilidad: ['liderazgo', 2] }]],
+    [{ texto: 'Presentarte', prueba: { de: 'carisma', dificultad: 40 } }, [1, 'Has ganado. Ahora todo el mundo te cuenta sus problemas.', { felicidad: 6, habilidad: ['liderazgo', 5], atributos: { carisma: 1.5 }, caracter: ['responsable', 1.2] }], [1, 'Has sacado cuatro votos. Uno era tuyo.', { felicidad: -4, habilidad: ['liderazgo', 2] }]],
     ['Hacer campaña por otra persona', [1, 'Has diseñado los carteles y ha arrasado.', { felicidad: 3, habilidad: ['ingenio', 2] }]],
     ['No levantar la mano', [1, 'Has estudiado con interés el estuche hasta que ha pasado el peligro.', { caracter: ['introvertido', 1.2] }]],
   ], { si: 'colegio' }),
@@ -33,8 +33,8 @@ export const CARACTER: FichaSuceso[] = [
 
   // Juventud
   elige('car-fiesta-sola', 14, 30, 'Te invitan a una fiesta en la que no conoces a nadie.', [
-    [{ texto: 'Ir y presentarte a todo el mundo', prueba: { de: 'social', dificultad: 45 } }, [1, 'A medianoche parecía tu fiesta.', { felicidad: 7, atributos: { social: 1.5 }, caracter: ['extrovertido', 1.8] }], [1, 'Has dicho tu nombre once veces y no recuerdas ninguno.', { felicidad: 0, atributos: { social: 1 }, caracter: ['extrovertido', 1] }]],
-    ['Ir y quedarte junto a la comida', [2, 'Has hablado con el perro de la casa. Muy interesante.', { felicidad: 2 }], [1, 'Junto a la comida estaba la mejor conversación de la noche.', { felicidad: 5, atributos: { social: 1 } }]],
+    [{ texto: 'Ir y presentarte a todo el mundo', prueba: { de: 'carisma', dificultad: 45 } }, [1, 'A medianoche parecía tu fiesta.', { felicidad: 7, atributos: { carisma: 1.5 }, caracter: ['extrovertido', 1.8] }], [1, 'Has dicho tu nombre once veces y no recuerdas ninguno.', { felicidad: 0, atributos: { carisma: 1 }, caracter: ['extrovertido', 1] }]],
+    ['Ir y quedarte junto a la comida', [2, 'Has hablado con el perro de la casa. Muy interesante.', { felicidad: 2 }], [1, 'Junto a la comida estaba la mejor conversación de la noche.', { felicidad: 5, atributos: { carisma: 1 } }]],
     ['Quedarte en casa', [1, 'Sofá, manta y ninguna conversación sobre el tiempo.', { felicidad: 3, caracter: ['introvertido', 1.6] }]],
   ], { repetirTras: 9 }),
   elige('car-grupo', 13, 26, 'En el trabajo en grupo nadie hace nada y se entrega mañana.', [

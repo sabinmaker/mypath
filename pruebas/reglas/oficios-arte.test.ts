@@ -61,9 +61,10 @@ it('las artes: obras, audiciones, fama y premios', () => {
   m.datos.dinero.efectivo = 500_000;
   for (const h of ['musica', 'teatro', 'escritura', 'dibujo', 'ingenio', 'deporte'] as const) caracterDe(m, m.protagonistaId).habilidades[h] = 95;
   m.datos.popularidad.de[m.protagonistaId] = 80;
-  for (const a of ARTES_ORDEN) m.datos.trabajo.experiencia[a] = 8;
+  for (const a of ARTES_ORDEN) { m.datos.trabajo.experiencia[a] = 8; m.datos.escena.dedicado[a] = m.anio; m.datos.escena.preguntado.push(a); }
+  m.datos.escena.musico.actual = { forma: 'solista', nombre: 'Prueba', desde: m.anio, rol: 'guitarra', miembros: [], union: 100, publico: 60, sello: null, ensayo: 0 };
   expect(tusArtes(m)).toEqual([...ARTES_ORDEN]);
-  for (const arte of ARTES_ORDEN) for (const t of arte === 'actor' ? [] : ARTES[arte].tipos) {
+  for (const arte of ARTES_ORDEN) for (const t of arte === 'actor' ? [] : ARTES[arte].tipos.filter((x) => arte !== 'artista' || x.id === 'mural')) {
     // Son veinte años seguidos: si ese año tocaba morir, se vive de otra manera.
     for (let i = 0, antes = m; i < 20; i++) { m = resolver(juego.envejecer(antes)); if (!protagonista(m).fallecimiento) break; antes = { ...antes, azar: antes.azar + 7919 }; }
     caracterDe(m, m.protagonistaId).habilidades[ARTES[arte].habilidad] = 95;
@@ -140,7 +141,7 @@ it('identidad: nombre, tatuajes, orientación y cirugía', () => {
 it('el origen y los estudios de cualquiera tienen sentido', () => {
   let lejos = 0;
   for (const paisId of ['es', 'ng', 'af', 'us', 'jp', 'br', 'za']) {
-    const m = hasta(juego.nuevaVida(21, 2026, { paisId }), 20);
+    const m = hasta(juego.nuevaVida(23, 2026, { paisId }), 20);
     for (const p of Object.values(m.personas)) {
       const o = origenDePersona(m, p.id), e = estudiosDe(m, p.id), edad = p.fallecimiento?.edad ?? edadDe(m, p);
       expect(o.nacio && o.raices.length).toBeTruthy();

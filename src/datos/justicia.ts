@@ -1,4 +1,4 @@
-import type { Habilidad } from './caracter';
+import type { Atributo, Habilidad } from './caracter';
 import type { Sector } from './oficios';
 
 /**
@@ -147,6 +147,13 @@ export const MODOS: Record<Modo, { nombre: string; detalle: string; sale: number
 };
 /** Ir con alguien ayuda, pero hay que repartir y esa persona sabe lo que hiciste. */
 export const COMPLICE = { sale: 0.14, pillan: 0.9, parte: 0.5, cercania: 40, hablaCadaAnio: 0.03, delatar: 0.7 };
+/** Qué atributos ayudan a que no te pillen en cada clase de delito. */
+export const MANA: Record<CategoriaDelito, Atributo[]> = {
+  robos: ['inteligencia', 'disciplina', 'fisico'], atracos: ['fisico', 'disciplina'], estafas: ['carisma', 'inteligencia'], economicos: ['inteligencia', 'disciplina'], empresas: ['inteligencia', 'carisma'],
+  sustancias: ['carisma', 'disciplina'], agresiones: ['fisico', 'disciplina'], propiedad: ['fisico', 'disciplina'], graves: ['inteligencia', 'disciplina'],
+};
+/** Que te pillen: cuánto pesan tu maña y la suerte de esta vida, y cuánto suma cada delito que ya llevas este año, según su gravedad. */
+export const PILLAR = { mana: 1.25, suerte: 0.85, minimo: 0.12, maximo: 2.6, repetir: { 1: 0.06, 2: 0.2, 3: 0.55 } as Record<Gravedad, number>, tope: 3.5 };
 /** Cada golpe que sale bien enseña un poco, hasta un tope. */
 export const OFICIO = { cada: 0.012, tope: 0.12 };
 export type Reaccion = 'seguir' | 'irse' | 'dejarlo';

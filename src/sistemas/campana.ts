@@ -139,7 +139,7 @@ const CERCA: Record<Ideologia, number> = { socialismo: 0, ecologismo: 1, sociald
 export function probabilidadPacto(mundo: Mundo, id: string): number {
   const mio = tuPartido(mundo), otro = partidoPorId(mundo, id);
   if (!mio || !otro) return 0;
-  return conSuerte(mundo, limitar(0.82 - Math.abs(CERCA[mio.ideologia] - CERCA[otro.ideologia]) * 0.13 + (nivel(mundo, 'social') - 30) / 220, 0.08, 0.93));
+  return conSuerte(mundo, limitar(0.82 - Math.abs(CERCA[mio.ideologia] - CERCA[otro.ideologia]) * 0.13 + (nivel(mundo, 'carisma') - 30) / 220, 0.08, 0.93));
 }
 const socios = (mundo: Mundo, n: Noche) => n.filas.filter((f) => f.id !== datos(mundo).partidoId && f.escanos > 0 && !n.intentos?.includes(f.id));
 export function hayQuePactar(mundo: Mundo, n: Noche): boolean {

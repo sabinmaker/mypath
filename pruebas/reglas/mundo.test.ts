@@ -194,6 +194,8 @@ describe('cambiar de residencia', () => {
     expect(pedida.datos.residencia.tramite?.paisId).toBe('jp');
     let espera = con(pedida, (x) => { x.datos.residencia.tramite!.responden = x.anio + 1; });
     espera = paso(espera);
+    // Si ese año ya hay otra decisión, contestan al siguiente.
+    for (let i = 0; i < 3 && espera.datos.sucesos.pendiente?.sucesoId !== 'renuncia'; i++) espera = paso(espera);
     expect(espera.datos.sucesos.pendiente?.sucesoId).toBe('renuncia');
     expect(decidir(espera, 'renunciar').datos.residencia).toMatchObject({ nacionalidades: ['jp'], permiso: null });
     // Con dos fallos se suspende, y hasta el año siguiente no se repite.
