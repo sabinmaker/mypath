@@ -15,6 +15,8 @@ import { cinturonDe, misAficiones, motivoNoAficion, motivoNoExamen, nivelAficion
 import { aLaVenta, motivoNoExponer, motivoNoPintar, ofertaDe, valorCuadro } from '../../src/sistemas/pintor';
 import { motivoNoDedicar, seDedica } from '../../src/sistemas/vocacion';
 import { resolver } from '../ayudas';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { aTexto, deTexto } from '../../src/guardado/formato';
 
 const pasa = (m: Mundo) => { let x = m; for (let i = 0; i < 20; i++) { x = resolver(juego.envejecer({ ...m, azar: m.azar + i * 7919 })); if (!protagonista(x).fallecimiento) break; } sano(x); return x; };
 const sano = (m: Mundo) => { m.datos.energia.valor = 100; m.datos.salud[m.protagonistaId]!.valor = 90; m.datos.enfermedades.baja = 0; m.datos.justicia.condena = null; m.datos.dinero.efectivo = Math.max(m.datos.dinero.efectivo, 50_000); return m; };
@@ -123,4 +125,17 @@ it('moda: hace falta agencia y ser mayor de edad', () => {
   for (let i = 0; i < 12; i++) { for (const t of ['catalogo', 'pasarela', 'portada', 'campana', 'extranjero'] as const) if (!motivoNoCasting(m, t)) m = resolver(juego.castingModelo(m, t)); algo = m.datos.escena.modelo.trabajos.length; m = pasa(m); }
   expect(algo).toBeGreaterThan(5); expect(m.datos.escena.modelo.cache).toBeGreaterThan(15);
   expect(probabilidadAgencia(m, AGENCIAS[3]!)).toBeLessThan(probabilidadAgencia(m, AGENCIAS[0]!));
+});
+
+it.runIf(process.env.PARTIDA_33)('escribe la partida de referencia', () => {
+  let m = con(deTexto(readFileSync('pruebas/partidas/con-cosas.json', 'utf8')).mundo, (x) => {
+    const h = yo(x).habilidades; h.dibujo = 57; h.musica = 61; x.datos.ocio.niveles['musica:guitarra'] = 61; x.datos.sucesos.pendiente = null;
+    x.datos.ocio.cinturones = { judo: { grado: 3, dan: 0, barra: 60, anios: [x.anio - 5, x.anio - 4, x.anio - 3, x.anio - 1] } };
+  });
+  m = resolver(juego.dedicarse(m, 'artista'));
+  for (const tema of ['Marina', 'Bodegón', 'Retrato']) m = resolver(juego.pintarCuadro(m, `${tema} de prueba`, tema));
+  m = resolver(juego.guardarCuadro(m, m.datos.escena.pintor.cuadros[0]!.id, true));
+  m = pasa(resolver(juego.formarBanda(sano(m), 'Los del Ensayo', 'guitarra')));
+  expect([m.datos.escena.pintor.cuadros.length, m.datos.escena.musico.actual?.nombre]).toEqual([3, 'Los del Ensayo']);
+  writeFileSync('pruebas/partidas/v33.json', aTexto(m, new Date('2026-12-28')));
 });

@@ -1,5 +1,5 @@
 /** La carrera de artista: se pinta, se vende o se guarda, se expone y el nombre crece o se olvida. */
-import { ESCALONES, PARA_EXPONER, SE_CAE } from '../datos/escena';
+import { ESCALONES, PARA_EXPONER, SE_CAE, TEMAS_CUADRO } from '../datos/escena';
 import { ARTES, tipoObra } from '../datos/obras';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -125,7 +125,7 @@ export const pintor: Sistema = {
       const { mundo, azar } = ctx, motivo = motivoNoPintar(mundo), nombre = limpiarTitulo(titulo), d = datos(mundo), yo = mundo.protagonistaId;
       if (motivo) throw new Error(motivo);
       if (!nombre) throw new Error('Ponle un título');
-      if (!ARTES.artista.generos.includes(tema)) throw new Error('Elige un tema');
+      if (![...TEMAS_CUADRO, ...ARTES.artista.generos].includes(tema)) throw new Error('Elige un tema');
       const rinde = hacer(ctx, REQ_PINTAR), c = caracterDe(mundo, yo);
       const critica = Math.round(limitar(13 + nivelArte(mundo, 'artista') * 0.68 + (c.atributos.creatividad - 50) * 0.22 + suerteDe(mundo) * 4 + (rinde - 1) * 8 + azar.normal(9), 3, 100));
       d.cuadros.push({ id: d.siguiente++, titulo: nombre, tema, anio: mundo.anio, critica });

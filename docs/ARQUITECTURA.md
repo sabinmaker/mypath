@@ -516,6 +516,13 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `aparte.ts`: azar propio para lo que ocurre sin el jugador, para no alterar el resto de la vida.
 - Todos los datos nuevos son opcionales, así que el guardado sigue en la versión 32.
 
+### Aficiones, arte, música y moda (0.59.0)
+- `datos/variantes.ts`: instrumentos, estilos y cinturones. `ocio.niveles` guarda cada variante con la clave `afición:variante`; `ocio.cinturones`, el grado, el dan, la barra y los años.
+- `datos/escena.ts`: vocaciones, escalones del artista, discográficas, agencias y marcas. `sistemas/vocacion.ts` da el nivel de cada una y dice si puedes dedicarte; `pintor.ts`, `musico.ts` y `modelo.ts` llevan cada carrera, y `escena.ts` hace la pregunta al llegar a un nivel. Todo está en `datos.escena`.
+- Canciones, discos y papeles siguen en `obras.ts`.
+- Pantallas en `pantallas/escena/` y `pantallas/actividades/Aficiones.tsx`. `escenas/pinturas.tsx` pinta los cuadros y la galería, con uno por tema.
+- El guardado pasa a la versión 33 (`guardado/de32a33.ts`).
+
 ## Los deportistas
 
 Cada figura es una hoja en `src/dibujos/deportistas`: arriba, qué zona es cada punto (piel, camiseta, manga, pantalón, medias, detalle o color fijo) y cuánta sombra lleva; abajo, su color o su sitio en la tela. `medidas.json` dice dónde van la cabeza y los pies, en metros. `src/interfaz/cuerpoEntero.ts` la tiñe con la piel del personaje y los colores del club, pinta el escudo y le pone la cabeza; `Deportista.tsx` la enseña sobre el campo.

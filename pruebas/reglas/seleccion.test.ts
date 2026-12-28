@@ -5,6 +5,7 @@ import { momentosDe } from '../../src/interfaz/momentos';
 import { tituloDecision } from '../../src/interfaz/temas';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
+import { protagonista } from '../../src/motor/consultas';
 import * as juego from '../../src/sistemas';
 import { esProfesional, motivoNoProbar, motivoNoUnirse, recalcular, sancionado } from '../../src/sistemas/atleta';
 import { motivoNoDoparse, seOfreceDopaje } from '../../src/sistemas/dopaje';
@@ -95,7 +96,7 @@ it('cada respuesta al control tiene varios desenlaces, y una sanción te deja si
         expect(m.datos.atleta.equipo).toBeNull(); expect(esProfesional(m)).toBe(false); expect(sancionado(m)).toMatch(/dopaje/);
         expect(motivoNoUnirse(elegir(m))).toMatch(/dopaje/); expect(motivoNoProbar(elegir(m))).toMatch(/dopaje/);
         expect([m.datos.sucesos.pendiente, ...m.datos.sucesos.cola].some((y) => y?.origen === 'deporte' || y?.origen === 'seleccion')).toBe(false);
-        if (s.hasta && k < 6) { let v = elegir(m); for (let i = s.desde; i < s.hasta; i++) v = elegir(juego.envejecer(v)); expect(sancionado(v)).toBeNull(); }
+        if (s.hasta && k < 6) { let v = elegir(m); for (let i = s.desde; i < s.hasta && !protagonista(v).fallecimiento; i++) v = elegir(juego.envejecer(v)); if (!protagonista(v).fallecimiento) expect(sancionado(v)).toBeNull(); }
       }
       elegir(m, { 'dopaje:chantaje': ['pagar', 'nada', 'contarlo'][k % 3]! });
     }

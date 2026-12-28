@@ -161,6 +161,13 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Se puede trabajar desde casa, trasladarse con la empresa, ser astronauta o espía y tener un pódcast.
 - Hay póker, dardos, ajedrez y un examen práctico de conducir que se juegan.
 
+### Aficiones, arte, fama e imagen
+- Cada afición tiene su ficha y un solo nivel, que también cuenta en Trabajo. Nada se vuelve trabajo sin decidirlo (D-284).
+- Las artes marciales van por cinturones, con examen (D-285).
+- Se puede vivir de pintar, de la música, de actuar, de escribir, del humor, del baile o de la moda, cada cosa con su camino (D-286 a D-288).
+- La fama y la imagen tienen su edificio (D-282 y D-283).
+- Un talento como mucho por persona (D-281). Los delitos no tienen tope al año (D-280).
+
 ## 10. Interfaz
 
 - Moderna, atractiva, intuitiva y con aspecto de videojuego comercial.
