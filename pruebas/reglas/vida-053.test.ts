@@ -36,6 +36,8 @@ it('cada afición lleva a algo: los frutos están completos y se consiguen con n
   expect(motivoNoFruto(m, 'dibujo', 'exposicion')).toBe('Todavía te falta práctica');
   caracterDe(m, m.protagonistaId).habilidades.dibujo = 70;
   expect(frutosDe(m, 'dibujo').ya.map((x) => x.id)).toEqual(['retratos', 'clases']);
+  // Con el nivel justo unas veces sale bien y otras no.
+  caracterDe(m, m.protagonistaId).habilidades.dibujo = FRUTOS.dibujo!.find((x) => x.id === 'clases')!.nivel;
   let bien = 0, mal = 0;
   for (let i = 0; i < 30; i++) {
     const n = juego.aprovecharAficion(conSuerte(m, i), 'dibujo', 'clases');

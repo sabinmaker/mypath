@@ -2129,7 +2129,7 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 .obras-venta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-bottom: 14px; }
 .obras-venta li { display: grid; align-content: start; gap: 2px; } .obras-venta .cuadro-pintado { margin-bottom: 4px; } .obras-venta small { color: var(--texto-2); }
 .obras-venta b { margin: 5px 0 9px; font-weight: 700; } .obras-venta .opciones { gap: 6px; } .obras-venta .boton { padding-inline: 14px; }
-.carreras-escena li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 0; }
+.listado.carreras-escena > li:not(#x) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 0; }
 .carreras-escena li > .estampa { width: 64px; height: 64px; } .carreras-escena li > div { display: grid; gap: 7px; justify-items: start; }
 .carreras-escena strong { font-size: 1.1rem; } .carreras-escena .medidor { width: 100%; max-width: 480px; } .carreras-escena .medidor > span { font-weight: 450; color: var(--texto-2); }
 .listado.carreras-escena li > div { grid-column: 2; justify-self: stretch; text-align: left; }
@@ -2148,7 +2148,7 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
   .cinturones { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cinturones small { font-size: .8rem; }
   .rejilla-aficiones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .portada-oficio .lugar { aspect-ratio: 16 / 9; } .portada-oficio .rotulo { padding: 14px 16px; } .portada-oficio .rotulo h2 { font-size: 1.45rem; }
-  .logros-camino li { gap: 10px; } .carreras-escena li { gap: 12px; grid-template-columns: 56px minmax(0, 1fr); } .carreras-escena li > .estampa { width: 56px; height: 56px; }
+  .logros-camino li { gap: 10px; } .listado.carreras-escena > li:not(#x) { gap: 12px; grid-template-columns: 56px minmax(0, 1fr); } .carreras-escena li > .estampa { width: 56px; height: 56px; }
 }
 
 .boton.principal .gasto:not(.falta) { color: inherit; opacity: .85; }

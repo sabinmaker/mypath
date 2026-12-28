@@ -118,3 +118,9 @@ export async function verTodas(p: Page) {
   const boton = p.getByRole('button', { name: /^Ver todas \(/ });
   if (await boton.count()) await boton.click();
 }
+
+/** Va al edificio Imagen: aspecto, cirugía, estilo y tatuajes. */
+export async function imagen(p: Page) {
+  await ir(p, 'Actividades');
+  await p.locator('main').getByRole('button', { name: /^Imagen/ }).first().click();
+}
