@@ -27,7 +27,7 @@ function alguien(edad: number, ciudadId?: string): Mundo {
   for (let s = 5; !guardados.has(clave); s += 101) {
     let m = juego.nuevaVida(s, 2026, ciudadId ? { ciudadId } : {});
     while (m.anio < 2026 + edad && !protagonista(m).fallecimiento) m = juego.envejecer(resolver(m));
-    if (protagonista(m).fallecimiento || (ciudadId && protagonista(m).ciudadId !== ciudadId)) continue;
+    if (protagonista(m).fallecimiento || m.datos.justicia.condena || (ciudadId && protagonista(m).ciudadId !== ciudadId)) continue;
     guardados.set(clave, con(lleno(m), (x) => {
       Object.assign(x.datos.trabajo, { empleo: null, jubilacion: null, paro: null });
       x.datos.estudios.curso = null;
