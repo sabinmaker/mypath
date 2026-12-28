@@ -14,7 +14,7 @@ export const ASIA: Pais[] = [
   golfo('qa', 'Catar', ['Riyal catarí', 'QR'], 'árabe', { arabe: 65, india: 20, musulmanaAsia: 15 }, [1.1, 1.45, 16, 3400, 1.5, 0.5, 81], {},
     'Doha 1200 1.2 c; Al Rayyan 830 0.95; Al Wakrah 300 0.85 c; Al Khor 200 0.75 c; Lusail 150 1.35 c'),
   golfo('sa', 'Arabia Saudí', ['Riyal saudí', 'SR'], 'árabe', { arabe: 88, musulmanaAsia: 8, india: 4 }, [0.85, 1, 8, 1500, 1.35, 5, 77], { leyes: { visado: 2, nacionalidad: 10, jubilacion: 62 } },
-    'Riad 7000 1.35; Yeda 3750 1.15 c; La Meca 2400 1.1; Medina 1400 0.85; Dammam 1390 0.9 c; Taif 690 0.6 m; Tabuk 620 0.6; Abha 335 0.65 m; Yanbu 250 0.7 c'),
+    'Riad 7000 1.35; Yeda 3750 1.15 c; La Meca 2400 1.1; Medina 1400 0.85; Dammam 1390 0.9 c; Taif 690 0.6 m; Tabuk 620 0.6; Abha 335 0.65 m; Yanbu 250 0.7 c; Jobar 410 1 c; Buraida 570 0.65; Hofuf 730 0.65; Ar Rass 130 0.55; Saihat 95 0.75 c; Al Majmaah 97 0.55; Harmah 16 0.55'),
   p('jo', 'Jordania', ['Dinar jordano', 'JD'], 'árabe', { arabe: 1 }, [0.75, 0.42, 5, 950, 1.3, 18, 78], { sanidad: ['mixta', 0.76, 350, 0.2], universidad: [1800, 4500], leyes: { jubilacion: 60, visado: 1, nacionalidad: 10 } },
     'Amán 4100 1.25; Zarqa 700 0.7; Irbid 570 0.8; Áqaba 200 0.95 c; Madaba 110 0.8; Wadi Musa 25 0.75 m'),
   p('lb', 'Líbano', ['Libra libanesa', 'L£'], 'árabe', { arabe: 95, francesa: 5 }, [0.75, 0.28, 6, 1300, 1.5, 28, 77], { sanidad: ['privada', 0.72, 600, 0.5], universidad: [300, 7000], pension: 0.3, ayudas: 0.15, leyes: { visado: 1, nacionalidad: 10 } },

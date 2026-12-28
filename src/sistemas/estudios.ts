@@ -297,6 +297,7 @@ function terminar(ctx: Contexto, c: Curso) {
     return ctx.emitir('estudios.vetados', {});
   }
   const yo = mundo.protagonistaId;
+  ctx.emitir('estudios.acaba', {});
   ctx.emitir('persona.efecto', { personaId: yo, felicidad: media >= 7 ? 10 : 7 });
   ctx.emitir('persona.aprende', { personaId: yo, atributos: { inteligencia: c.etapa === 'titulo' ? 1.5 : 1, disciplina: 0.5 }, });
   // Al acabar la secundaria aún no se sabe con quién seguirás.
@@ -465,6 +466,7 @@ function dejar(ctx: Contexto, motivo: string) {
   datos.dejados = [...datos.dejados.filter((x) => x.id !== id), { id, anio: mundo.anio, ...(c.notas.length && { notas: [...c.notas], de: c.de, paisId: protagonista(mundo).paisId }), ...(c.especialidad && { especialidad: c.especialidad }) }];
   datos.curso = null;
   renovarEntorno(ctx, 'estudios', []);
+  ctx.emitir('estudios.acaba', {});
   ctx.emitir('diario.anotar', { texto: motivo, importante: true });
 }
 

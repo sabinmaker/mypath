@@ -2,7 +2,8 @@
 /** Ligas reales y número de equipos. */
 export const LIGAS = {
   laliga: { nombre: 'LaLiga', paisId: 'es', equipos: 20 }, premier: { nombre: 'Premier League', paisId: 'gb', equipos: 20 }, seriea: { nombre: 'Serie A', paisId: 'it', equipos: 20 },
-  bundesliga: { nombre: 'Bundesliga', paisId: 'de', equipos: 18 }, ligue1: { nombre: 'Ligue 1', paisId: 'fr', equipos: 18 }, nba: { nombre: 'NBA', paisId: 'us', equipos: 30 },
+  bundesliga: { nombre: 'Bundesliga', paisId: 'de', equipos: 18 }, ligue1: { nombre: 'Ligue 1', paisId: 'fr', equipos: 18 },
+  saudi: { nombre: 'Saudi Pro League', paisId: 'sa', equipos: 18 }, argentina: { nombre: 'Liga Profesional Argentina', paisId: 'ar', equipos: 30 }, brasileirao: { nombre: 'Brasileirão', paisId: 'br', equipos: 20 }, nba: { nombre: 'NBA', paisId: 'us', equipos: 30 },
 } as const;
 /** Fase de liga de la Champions: los 8 primeros pasan a octavos y del 9.º al 24.º juegan una repesca. */
 export const CHAMPIONS = { equipos: 36, directos: 8, repesca: 24 };
@@ -35,4 +36,24 @@ export const PAIS_INVITADO: Record<string, string> = {
 /** Los clasificados reales de las cinco grandes ligas para la temporada en la que empieza el juego. */
 export const CHAMPIONS_2026 = ['premier-arsenal', 'premier-manchester-city', 'premier-manchester-united', 'premier-aston-villa', 'premier-liverpool', 'seriea-inter', 'seriea-napoli', 'seriea-roma', 'seriea-como', 'laliga-barcelona', 'laliga-real-madrid', 'laliga-villarreal', 'laliga-atletico-de-madrid', 'laliga-real-betis', 'bundesliga-bayern-munich', 'bundesliga-borussia-dortmund', 'bundesliga-rb-leipzig', 'bundesliga-stuttgart', 'ligue1-paris-saint-germain', 'ligue1-lens', 'ligue1-lille', 'ligue1-lyon'];
 export const PLAZAS_CHAMPIONS: Record<string, number> = { premier: 5, laliga: 5, seriea: 4, bundesliga: 4, ligue1: 4 };
-export const COPAS: Record<string, string> = { laliga: 'Copa del Rey', premier: 'FA Cup', seriea: 'Copa de Italia', bundesliga: 'Copa de Alemania', ligue1: 'Copa de Francia' };
+export const COPAS: Record<string, string> = { laliga: 'Copa del Rey', premier: 'FA Cup', seriea: 'Copa de Italia', bundesliga: 'Copa de Alemania', ligue1: 'Copa de Francia', saudi: 'Copa del Rey de Arabia Saudí', argentina: 'Copa Argentina', brasileirao: 'Copa de Brasil' };
+/** Cuántos bajan en las ligas que no siguen la regla general (tres, o dos si son dieciocho equipos). */
+export const DESCENSOS: Record<string, number> = { saudi: 3, argentina: 2, brasileirao: 4 };
+
+/**
+ * Lo que llega al bolsillo en un año, liga por liga: `tipico` es lo que gana un jugador de nivel `nivel` en un equipo de ese mismo nivel.
+ * De ahí sube o baja con lo que juegas (`salto`: puntos de nivel que multiplican la paga por 2,7) y con lo grande que es el club (`club`, igual).
+ * Calculado con cifras publicadas, consultadas el 28-12-2026, y pasado de bruto a neto; en Arabia Saudí no se paga impuesto por el sueldo:
+ * - Premier: media de 5,25 M€ por jugador (FootyStats) y 2.410 M€ en total, un 65 % más que LaLiga (Capology). Serie A: 1.170 M€ en total. Bundesliga: menos de la mitad que la Premier.
+ * - Arabia Saudí: media de 3,6 M€ (FootyStats), pero el jugador del medio ronda 0,9 M£ (Salarysport); las estrellas, de 24 a 208 M€ al año (The National).
+ * - Brasil: la plantilla del Flamengo cuesta 37,5 millones de reales al mes; Santos, 25; el sueldo más alto, 4,14 al mes (ge, MKT Esportivo).
+ * - Argentina: el mínimo de Primera ronda los 1.100 dólares al mes (AFA, Top Mercato). La media y las de Francia y la NBA son estimaciones sin consultar.
+ */
+export const SUELDOS_LIGA: Record<string, { tipico: number; nivel: number; salto: number; club: number }> = {
+  premier: { tipico: 2_100_000, nivel: 77, salto: 11, club: 30 }, laliga: { tipico: 800_000, nivel: 72, salto: 11, club: 30 }, seriea: { tipico: 700_000, nivel: 72, salto: 11, club: 30 },
+  bundesliga: { tipico: 750_000, nivel: 72, salto: 11, club: 30 }, ligue1: { tipico: 500_000, nivel: 70, salto: 11, club: 30 },
+  saudi: { tipico: 800_000, nivel: 60, salto: 9.5, club: 40 }, brasileirao: { tipico: 450_000, nivel: 68, salto: 11, club: 30 }, argentina: { tipico: 150_000, nivel: 66, salto: 11, club: 30 },
+  nba: { tipico: 3_200_000, nivel: 73, salto: 11, club: 40 },
+  'futbol-gb-2': { tipico: 300_000, nivel: 58, salto: 11, club: 30 }, 'futbol-de-2': { tipico: 150_000, nivel: 58, salto: 11, club: 30 }, 'futbol-es-2': { tipico: 110_000, nivel: 58, salto: 11, club: 30 }, 'futbol-it-2': { tipico: 110_000, nivel: 58, salto: 11, club: 30 },
+  'futbol-fr-2': { tipico: 90_000, nivel: 58, salto: 11, club: 30 }, 'futbol-sa-2': { tipico: 60_000, nivel: 52, salto: 11, club: 30 }, 'futbol-br-2': { tipico: 60_000, nivel: 58, salto: 11, club: 30 }, 'futbol-ar-2': { tipico: 25_000, nivel: 56, salto: 11, club: 30 },
+};

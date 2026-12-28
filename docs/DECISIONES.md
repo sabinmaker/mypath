@@ -376,7 +376,7 @@ Elegidos al construirlo. Aceptados por el usuario al dar por buena la versión 0
 
 - **Contratos profesionales** desde los 18 años.
 - **Competiciones** solo del sexo del protagonista.
-- **Ligas inventadas** solo en el país donde se vive, además de las segundas divisiones de las cinco grandes.
+- **Ligas inventadas** solo en el país donde se vive, además de las segundas divisiones de las grandes. Arabia Saudí, Argentina y Brasil tienen liga real desde D-289.
 - **Quien asciende** se refuerza hasta quedar algo por debajo de los que se salvaron.
 
 **Fuentes, consultadas el 22 de diciembre de 2026:** equipos de las cinco ligas y de la NBA, participantes de la Champions 2026-27, puntos de los torneos de tenis de 500 y 1000, y primas de la UFC. Sin consultar: organizaciones y pesos del boxeo, calendarios de los deportes simplificados y colores de los clubes.
@@ -1109,6 +1109,12 @@ Las bandas buscan un puesto concreto y se entra según el nivel con ese instrume
 
 ### D-288. Moda desde los 18
 Se empieza por una agencia, que pide apariencia y forma física. Hay catálogos, pasarela, portadas, campañas y desfiles fuera. Desde los 40 llaman menos, salvo para campañas de esa edad. Todas las marcas son inventadas.
+
+### D-289. Ligas de Arabia Saudí, Argentina y Brasil, y sueldos según la liga
+Pedido por el usuario (28-12-2026). Equipos reales de 2026 (18, 30 y 20) con escudo propio, segunda división, copa y descensos (3, 2 y 4). Existen vivas donde vivas, así que pueden ficharte desde fuera.
+- **Sueldos:** cada liga real tiene su propia tabla (`SUELDOS_LIGA`), calculada con cifras publicadas y pasada a neto. La saudí paga muchísimo más; la argentina, poco. Francia, Argentina y la NBA son estimaciones.
+- **Elegido al construirlo:** los cinco grandes saudíes van a por jugadores mejores que su equipo; en Argentina se juega una sola vuelta; no hay Libertadores ni Champions asiática.
+- **Partidas empezadas:** quien jugaba en la liga inventada de uno de esos países sigue en su equipo, contra los de verdad, y los contratos por debajo de lo que paga la liga se ponen al día.
 
 ## Pendientes
 

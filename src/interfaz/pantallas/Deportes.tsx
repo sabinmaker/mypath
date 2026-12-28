@@ -317,7 +317,7 @@ function Ranking({ mundo, lista, combate, campeones, tope = 20 }: { mundo: Mundo
   );
 }
 
-const LIGAS_FIJAS = ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1', 'nba'];
+const LIGAS_FIJAS = ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1', 'brasileirao', 'argentina', 'saudi', 'nba'];
 /** Clasificaciones, rankings y premios de todo lo que se está jugando. */
 export function Mundial({ mundo, alVer }: Props & { alVer: (id: string) => void }) {
   const d = mundo.datos.deportes, at = mundo.datos.atleta, mia = ligaDeClub(mundo, at.equipo?.clubId ?? null);

@@ -29,7 +29,7 @@ export interface FichaDeporte {
 }
 
 export const DEPORTES: FichaDeporte[] = [
-  { id: 'futbol', nombre: 'Fútbol', formato: 'equipo', completo: true, aficiones: ['futbol'], base: 1.35, compite: 8, pro: 16, tope: 41, fisico: 0.32, riesgo: 1.1, ligaReal: ['premier', 'laliga', 'bundesliga', 'seriea', 'ligue1'],
+  { id: 'futbol', nombre: 'Fútbol', formato: 'equipo', completo: true, aficiones: ['futbol'], base: 1.35, compite: 8, pro: 16, tope: 41, fisico: 0.32, riesgo: 1.1, ligaReal: ['premier', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'brasileirao', 'argentina', 'saudi'],
     tecnica: [['regate', 'Regate'], ['tiro', 'Tiro'], ['pase', 'Pase'], ['control', 'Control'], ['defensa', 'Defensa'], ['velocidad', 'Velocidad con balón'], ['aguante', 'Aguante'], ['aereo', 'Juego aéreo']],
     posiciones: [{ nombre: 'Porter[o|a]', titulares: 1, suplentes: 1, clave: ['defensa', 'aereo', 'control'] }, { nombre: 'Defensa', titulares: 4, suplentes: 2, clave: ['defensa', 'aereo', 'velocidad'] }, { nombre: 'Centrocampista', titulares: 3, suplentes: 2, clave: ['pase', 'control', 'aguante'] }, { nombre: 'Delanter[o|a]', titulares: 3, suplentes: 2, clave: ['tiro', 'regate', 'velocidad'] }],
     cifras: [{ nombre: 'Goles', peso: [0, 0.35, 1.1, 3.3] }, { nombre: 'Asistencias', peso: [0.03, 0.6, 1.9, 1.7], total: 1 }] },

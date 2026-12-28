@@ -152,7 +152,7 @@ describe('redes sociales', () => {
 
   it('la verificación no llega solo con seguidores, y cambiar de nombre la quita', () => {
     const m = llena(abrir(adulta, 'instagram'), 'instagram', 3_000_000);
-    expect(faltaVerificar(m, cuentaDe(m, 'instagram')!)).toEqual(['Ser más popular']);
+    expect(faltaVerificar(m, cuentaDe(m, 'instagram')!)).toEqual(['Que te conozca más gente']);
     const lista = con(m, (n) => { n.datos.popularidad.de[n.protagonistaId] = 65; n.datos.reputacion.valor = 60; });
     expect(motivoNoVerificar(lista, 'instagram')).toBeNull();
     let si = 0;

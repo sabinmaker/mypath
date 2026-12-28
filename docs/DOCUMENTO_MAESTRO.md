@@ -114,7 +114,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 
 - Algunos colegios, institutos y universidades tienen equipos de unos cuantos deportes, según el país y el tipo de centro.
 - Competiciones simuladas, decisiones en determinados partidos, estadísticas, clasificaciones, premios y evolución de equipos y deportistas.
-- Equipos reales en las cinco grandes ligas europeas de fútbol y todos los equipos reales de la NBA.
+- Equipos reales en las cinco grandes ligas europeas de fútbol, en las de Arabia Saudí, Argentina y Brasil, y todos los equipos reales de la NBA.
 - Otras ligas pueden usar equipos ficticios.
 - Equipos y deportistas tienen niveles de fuerza que afectan a su probabilidad de ganar. Barcelona y Real Madrid superan a clubes más modestos cuando corresponda.
 - La fuerza se muestra con indicadores segmentados de color verde.

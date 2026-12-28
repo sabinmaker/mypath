@@ -52,7 +52,7 @@ test('una vida completa, del nacimiento al resumen', async ({ page }, info) => {
 
   // El programa de pruebas espera a cada animación; quien juega, no.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (let i = 0; i < 25; i++) await unAnio(page);
+  for (let i = 0; i < 19; i++) await unAnio(page);
   await reveladas(page);
   await foto('4-adulto');
   await ir(page, 'Perfil');

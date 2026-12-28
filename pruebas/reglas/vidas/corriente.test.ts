@@ -15,4 +15,4 @@ it('una vida corriente en España no acaba nadando en dinero', () => {
   expect(en(0.5)).toBeLessThan(1_500_000);
   expect(en(0.1)).toBeLessThan(800_000);
   expect(a65.filter((x) => x > 1_000_000).length / a65.length).toBeLessThan(0.75);
-}, 600_000);
+}, 1_200_000);

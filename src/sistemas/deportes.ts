@@ -4,7 +4,7 @@
  * Lo guardado no se copia entero en cada acción: antes de cambiar un club, una liga o una lista hay que sustituirlos (ver `copia`).
  */
 import { CLUBES, type FichaClub, type LigaReal } from '../datos/deportes/clubes';
-import { CHAMPIONS, CHAMPIONS_2026, COPAS, GRAND_SLAMS, INVITADOS, LIGAS, PAIS_INVITADO, PESOS_UFC, PLAZAS_CHAMPIONS, PUNTOS_TENIS } from '../datos/deportes/competiciones';
+import { CHAMPIONS, CHAMPIONS_2026, COPAS, DESCENSOS, GRAND_SLAMS, INVITADOS, LIGAS, PAIS_INVITADO, PESOS_UFC, PLAZAS_CHAMPIONS, PUNTOS_TENIS } from '../datos/deportes/competiciones';
 import { BOXEO_ORGANIZACIONES, DEPORTES, deportePorId, NIVEL_PAIS, NOMBRES_CLUB, PESOS_BOXEO, type DeporteId, type FichaDeporte } from '../datos/deportes/deportes';
 import { nombrePremio, type PremioId } from '../datos/deportes/premios';
 import { nombresDe } from '../datos/lugares/culturas';
@@ -113,7 +113,7 @@ function llenar(az: Azar, club: Club, anio: number, sexo: Sexo): Club {
   return { ...club, plantilla: plazas(f).flatMap((x, p) => Array.from({ length: x.titulares + x.suplentes }, (_, i) => { const j = crearJugador(az, f, club, p, anio, sexo); return i < x.titulares ? j : { ...j, v: Math.max(10, j.v - 6) }; })) };
 }
 const ciudadEn = (paises: string[], nombre: string) => { for (const p of paises) { const c = PAISES.find((x) => x.id === p)?.ciudades.find((x) => x.nombre === nombre); if (c) return c; } return null; };
-const DE_LIGA: Record<LigaReal, string[]> = { laliga: ['es'], premier: ['gb'], seriea: ['it'], bundesliga: ['de'], ligue1: ['fr', 'mc'], nba: ['us', 'ca'] };
+const DE_LIGA: Record<LigaReal, string[]> = { laliga: ['es'], premier: ['gb'], seriea: ['it'], bundesliga: ['de'], ligue1: ['fr', 'mc'], saudi: ['sa'], argentina: ['ar'], brasileirao: ['br'], nba: ['us', 'ca'] };
 const entrenadorNuevo = (az: Azar, paisId: string, rep: number, anio: number, sexo: Sexo) => ({ n: nombreDe(az, az.ocurre(0.6) ? paisId : az.elegir(CANTERAS.otros!), az.ocurre(0.85) ? 'hombre' : sexo, anio - 50), v: Math.round(limitar(rep + az.normal(8), 10, 97)), desde: anio });
 function clubReal(az: Azar, x: FichaClub, liga: LigaReal, anio: number, sexo: Sexo): Club {
   const c = ciudadEn(DE_LIGA[liga], x.ciudad), paisId = c?.paisId ?? DE_LIGA[liga][0]!, deporte = liga === 'nba' ? 'baloncesto' as const : 'futbol' as const;
@@ -161,7 +161,9 @@ export function minutosDe(club: Club, extra = 0): number {
 
 // ───────── Ligas ─────────
 export const ligaReal = (id: string): id is LigaReal => id in LIGAS;
-const DE_PAIS: Record<string, string> = { es: 'laliga', gb: 'premier', it: 'seriea', de: 'bundesliga', fr: 'ligue1' };
+const DE_PAIS: Record<string, LigaReal> = { es: 'laliga', gb: 'premier', it: 'seriea', de: 'bundesliga', fr: 'ligue1', sa: 'saudi', ar: 'argentina', br: 'brasileirao' };
+/** El nivel de la segunda división, donde no es el de las cinco grandes. */
+const SEGUNDA: Record<string, number> = { sa: 50, ar: 55, br: 58 };
 /** La liga de un país en cada nivel: 1 la mejor, 2 la de ascenso y 3 la de aficionados. */
 export const idLiga = (deporte: DeporteId, paisId: string, nivel: 1 | 2 | 3): string => (deporte === 'futbol' && nivel === 1 && DE_PAIS[paisId]) || `${deporte}-${paisId}-${nivel}`;
 const nivelPais = (deporte: DeporteId, paisId: string) => NIVEL_PAIS[deporte]?.[paisId] ?? Math.round(Math.min(64, 44 + paisPorId(paisId).sueldos * 11));
@@ -170,7 +172,7 @@ const COLORES = ['#c8202f', '#1d4fa3', '#12805c', '#f6c921', '#5b2d8e', '#ee6c23
 
 function crearLiga(mundo: Mundo, az: Azar, id: string, deporte: DeporteId, paisId: string, nivel: 1 | 2 | 3, conPlantilla: boolean) {
   const d = datos(mundo), pais = paisPorId(paisId), cuantos = nivel === 2 ? 20 : nivel === 3 ? 12 : 16;
-  const rep = nivel === 3 ? 28 : nivel === 2 ? (DE_PAIS[paisId] ? 55 : nivelPais(deporte, paisId) - 13) : nivelPais(deporte, paisId);
+  const rep = nivel === 3 ? 28 : nivel === 2 ? (DE_PAIS[paisId] ? SEGUNDA[paisId] ?? 55 : nivelPais(deporte, paisId) - 13) : nivelPais(deporte, paisId);
   const suya = nivel === 3 && protagonista(mundo).paisId === paisId ? pais.ciudades.find((c) => c.id === protagonista(mundo).ciudadId) : undefined;
   const equipos: string[] = [], usados = new Set<string>();
   for (let i = 0; i < cuantos; i++) {
@@ -196,7 +198,7 @@ export function asegurarLigas(mundo: Mundo, deporte: DeporteId, paisId: string) 
   }
   // Las que ya no pintan nada se olvidan, salvo que juegues en ellas.
   const d = datos(mundo), mia = ligaDeClub(mundo, tuClub(mundo));
-  for (const l of Object.values(d.ligas)) if (!ligaReal(l.id) && !/^futbol-(es|gb|it|de|fr)-2$/.test(l.id) && l.id !== mia?.id && (l.paisId !== paisId || l.deporte !== deporte)) {
+  for (const l of Object.values(d.ligas)) if (!ligaReal(l.id) && !(l.deporte === 'futbol' && l.nivel === 2 && DE_PAIS[l.paisId]) && l.id !== mia?.id && (l.paisId !== paisId || l.deporte !== deporte)) {
     for (const c of l.equipos) delete d.clubes[c];
     delete d.ligas[l.id];
   }
@@ -240,12 +242,14 @@ export function vuelta(ids: string[]): [string, string][][] {
 /** 38 jornadas con veinte equipos, 34 con dieciocho y 82 partidos en la NBA. */
 export function calendario(l: Liga): [string, string][][] {
   const ida = vuelta(l.equipos), otra = ida.map((r) => r.map(([a, b]) => [b, a] as [string, string])), todo = [...ida, ...otra];
+  // En Argentina juegan treinta: todos contra todos, una sola vez.
+  if (l.id === 'argentina') return ida;
   return l.id === 'nba' ? [...todo, ...ida.slice(0, 24)] : todo;
 }
 /** Puestos que dan algo. */
 export function zonas(l: Liga): { europa: number; europaLeague: number; descenso: number; asciende: number; fase: number } {
   const n = l.equipos.length, reales = PLAZAS_CHAMPIONS[l.id] ?? 0, conSegunda = l.deporte === 'futbol' && l.nivel === 1;
-  return { europa: reales, europaLeague: reales ? 3 : 0, descenso: conSegunda ? (n === 18 ? 2 : 3) : 0, asciende: l.nivel === 2 ? (l.paisId === 'de' || l.paisId === 'fr' ? 2 : 3) : 0, fase: l.deporte === 'baloncesto' && l.nivel < 3 ? 8 : 0 };
+  return { europa: reales, europaLeague: reales ? 3 : 0, descenso: conSegunda ? DESCENSOS[l.id] ?? (n === 18 ? 2 : 3) : 0, asciende: l.nivel === 2 ? DESCENSOS[DE_PAIS[l.paisId] ?? ''] ?? (l.paisId === 'de' || l.paisId === 'fr' ? 2 : 3) : 0, fase: l.deporte === 'baloncesto' && l.nivel < 3 ? 8 : 0 };
 }
 
 interface Jugado extends Resultado { corte: NonNullable<Encuentro['corte']>; jornada: number; puesto: number; puestoRival: number; racha: string; rachaRival: string; interes: number; motivo: string; objetivo: string }
@@ -328,7 +332,7 @@ function repartirCifras(mundo: Mundo, az: Azar, l: Liga) {
       if (!juegan.length) continue;
       const peso = juegan.map((j) => (cifra.peso[j.p] ?? 0) * Math.exp((j.v - nivel) / (cifra.total && f.media ? 28 : 14)) * (j === yo ? mundo.datos.atleta.temporada?.minutos ?? 0.5 : 0.88)), suma = peso.reduce((a, b) => a + b, 0) || 1;
       const total = cifra.total ? cifra.total * fila.j : fila.gf;
-      juegan.forEach((j, i) => { const bruto = (total * peso[i]! * 0.92) / suma * Math.max(0.3, 1 + az.normal(0.16)); todos.push({ n: j.n, club: club.id, valor: f.media ? dec(bruto / Math.max(1, fila.j)) : Math.round(bruto), ...(j === yo && { tu: true as const }) }); });
+      juegan.forEach((j, i) => { const bruto = (total * peso[i]! * 0.92) / suma * Math.max(0.3, 1 + az.normal(0.16)); const porPartido = bruto / Math.max(1, fila.j); todos.push({ n: j.n, club: club.id, valor: f.media ? dec(l.deporte === 'baloncesto' && porPartido > 32 ? 32 + (porPartido - 32) * 0.5 : porPartido) : Math.round(bruto), ...(j === yo && { tu: true as const }) }); });
     }
     todos.sort((a, b) => b.valor - a.valor);
     const tuyo = todos.find((x) => x.tu);
@@ -877,6 +881,28 @@ export function jugarEncuentro(mundo: Mundo, e: Encuentro, ventaja: number, hech
   }
   at.combates.push({ rival: e.rivalNombre, gana, via, bolsa: bolsaDe(e.puesto ?? 0, !!e.titulo, at.deporte === 'mma'), ...(e.titulo && { titulo: e.titulo }) });
   return { gana, via };
+}
+
+/** Pone las ligas reales que le faltan a una partida empezada antes de que existieran. */
+export function anadirLigas(mundo: Mundo) {
+  const d = datos(mundo), az = dado(mundo);
+  for (const [pais, id] of Object.entries(DE_PAIS)) {
+    const antes = d.ligas[id], suya = tuClub(mundo), n = LIGAS[id].equipos;
+    if (antes && antes.equipos.every((x) => x === suya || x.startsWith(`${id}-`)) && antes.equipos.length === n && antes.equipos.every((x) => d.clubes[x])) continue;
+    if (antes && !['saudi', 'argentina', 'brasileirao'].includes(id)) continue;
+    // Si ya estabas en su liga, ocupas la plaza del más modesto.
+    const lista = [...CLUBES[id]].sort((a, b) => b.nivel - a.nivel), dentro = !!suya && !!antes?.equipos.includes(suya);
+    const entran = dentro ? lista.slice(0, -1) : lista;
+    for (const x of lista) d.clubes[x.id] = clubReal(az, x, id, mundo.anio, d.sexo);
+    d.ligas[id] = { ...(antes ?? { id, deporte: 'futbol' as const, paisId: pais, nivel: 1 as const, anio: mundo.anio, tabla: [], lideres: [], campeon: null, campeones: [], cerrada: true }), nombre: LIGAS[id].nombre, equipos: [...entran.map((x) => x.id), ...(dentro ? [suya!] : [])] };
+    const dos = idLiga('futbol', pais, 2);
+    if (!d.ligas[dos]) crearLiga(mundo, az, dos, 'futbol', pais, 2, false);
+    if (dentro) {
+      const l = tocarLiga(mundo, dos), peor = [...l.equipos].filter((x) => x !== suya).sort((a, b) => d.clubes[a]!.rep - d.clubes[b]!.rep)[0]!;
+      l.equipos = l.equipos.map((x) => (x === peor ? lista.at(-1)!.id : x));
+      delete d.clubes[peor];
+    }
+  }
 }
 
 /** Un mundo deportivo recién estrenado. También sirve para convertir partidas antiguas. */

@@ -34,7 +34,7 @@ function carrera(semilla: number, deporte: DeporteId, talento: number, hasta: nu
 describe('el mundo del deporte', () => {
   const inicial = nueva(5, 50);
   it('tiene todos los clubes reales de las cinco grandes ligas y de la NBA', () => {
-    expect(Object.fromEntries(Object.entries(CLUBES).map(([k, v]) => [k, v.length]))).toEqual({ laliga: 20, premier: 20, seriea: 20, bundesliga: 18, ligue1: 18, nba: 30 });
+    expect(Object.fromEntries(Object.entries(CLUBES).map(([k, v]) => [k, v.length]))).toEqual({ laliga: 20, premier: 20, seriea: 20, bundesliga: 18, ligue1: 18, saudi: 18, argentina: 30, brasileirao: 20, nba: 30 });
     for (const x of Object.values(CLUBES).flat()) { const c = inicial.datos.deportes.clubes[x.id]!; expect(c.ciudadId, x.nombre).toBeTruthy(); expect(c.plantilla.length).toBeGreaterThanOrEqual(10); }
     const f = CLUBES.laliga.map((x) => fuerzaDe(inicial.datos.deportes.clubes[x.id]!));
     expect(Math.max(...f) - Math.min(...f)).toBeGreaterThan(10);
@@ -51,7 +51,7 @@ describe('el mundo del deporte', () => {
       m = decidir(juego.envejecer(m));
       const d = m.datos.deportes, todos = Object.values(d.ligas).filter((l) => l.deporte === 'futbol' && l.nivel < 3).flatMap((l) => l.equipos);
       expect(new Set(todos).size).toBe(todos.length);
-      for (const [id, n, j] of [['laliga', 20, 38], ['premier', 20, 38], ['seriea', 20, 38], ['bundesliga', 18, 34], ['ligue1', 18, 34], ['nba', 30, 82]] as const) {
+      for (const [id, n, j] of [['laliga', 20, 38], ['premier', 20, 38], ['seriea', 20, 38], ['bundesliga', 18, 34], ['ligue1', 18, 34], ['saudi', 18, 34], ['argentina', 30, 29], ['brasileirao', 20, 38], ['nba', 30, 82]] as const) {
         const l = d.ligas[id]!;
         expect(l.cerrada).toBe(true);
         expect(l.tabla.length).toBe(n);
@@ -75,7 +75,7 @@ describe('el mundo del deporte', () => {
     expect(goles).toBeGreaterThan(12); expect(goles).toBeLessThan(55);
     expect(puntos).toBeGreaterThan(17); expect(puntos).toBeLessThan(45);
     // El guardado no puede crecer sin parar.
-    expect(JSON.stringify(m.datos.deportes).length).toBeLessThan(900_000);
+    expect(JSON.stringify(m.datos.deportes).length).toBeLessThan(1_100_000);
   });
 });
 
