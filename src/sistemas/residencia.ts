@@ -25,6 +25,7 @@ import { conocidosEn } from './emigracion';
 import { vinculoCon } from './vinculos';
 import { nivelQueFalta } from './condiciones';
 import { aniosAqui, pedir, responder, trasRenuncia, type Tramite, type ViaNacional } from './nacionalidad';
+import { viveDelArte } from './vocacion';
 
 /** Qué pasa con tu pareja cuando te vas. `siPuede`: viene si quiere y, si no, seguís a distancia. */
 export type ModoPareja = 'juntos' | 'distancia' | 'dejarlo' | 'siPuede';
@@ -210,7 +211,7 @@ export function motivoNoBuscarFuera(mundo: Mundo, ciudadId: string): string | nu
 /** Los trabajos a los que puedes optar en otra ciudad, con más peso cuanto mejor te entiendas en ellos. */
 function oficiosFuera(mundo: Mundo, paisId: string) {
   const { nivel, titulos } = tusTitulos(mundo), { experiencia: lleva } = mundo.datos.trabajo, edad = edadDe(mundo, protagonista(mundo));
-  return OFICIOS.filter((o) => !o.oposicion && !o.aparte && o.id !== 'exotico' && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edad < o.hasta - 4) && !idiomaQuePiden(mundo, paisId, o))
+  return OFICIOS.filter((o) => !o.oposicion && !o.aparte && !o.escena && o.id !== 'exotico' && nivelQueFalta(mundo, o) <= 0 && (!o.hasta || edad < o.hasta - 4) && !idiomaQuePiden(mundo, paisId, o))
     .map((o) => ({ o, peso: encaje(o, nivel, titulos) * (1 + Math.min(8, (lleva[o.id] ?? 0) * 2)) * (0.25 + entiendesEn(mundo, paisId, o) / 100) })).filter((x) => x.peso > 0);
 }
 export function probabilidadFuera(mundo: Mundo, ciudadId: string): number {
@@ -316,10 +317,10 @@ function cumple(mundo: Mundo, via: Via): boolean {
   const { empleo, paro, jubilacion } = mundo.datos.trabajo, yo = mundo.protagonistaId;
   switch (via) {
     case 'libre': case 'permanente': case 'asilo': case 'buscar': return true;
-    case 'trabajo': return !!empleo || !!paro || !!jubilacion || mundo.datos.empresas.tuyas.length > 0 || !!mundo.datos.autonomo.actual;
+    case 'trabajo': return !!empleo || !!paro || !!jubilacion || mundo.datos.empresas.tuyas.length > 0 || !!mundo.datos.autonomo.actual || viveDelArte(mundo);
     case 'estudios': return !!mundo.datos.estudios.curso || !!empleo;
     case 'familia': { const p = conviviente(mundo); return (!!p && !persona(mundo, p).origen) || protagonista(mundo).progenitores.some((id) => { const x = persona(mundo, id); return !x.fallecimiento && x.paisId === protagonista(mundo).paisId; }); }
-    case 'ahorros': return !!empleo || !!mundo.datos.autonomo.actual || !!jubilacion || !!parejaActual(mundo, yo) || mundo.datos.dinero.efectivo + valorInversiones(mundo) > costeVida(protagonista(mundo).ciudadId, mundo.anio) * 6;
+    case 'ahorros': return !!empleo || !!mundo.datos.autonomo.actual || viveDelArte(mundo) || !!jubilacion || !!parejaActual(mundo, yo) || mundo.datos.dinero.efectivo + valorInversiones(mundo) > costeVida(protagonista(mundo).ciudadId, mundo.anio) * 6;
   }
 }
 

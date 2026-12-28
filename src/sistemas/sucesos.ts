@@ -31,6 +31,7 @@ import { aqui } from './lugar';
 import { limitar } from './salud';
 import { rellenar } from './textos';
 import { AMIGO, amistades, conPapel, conPareja, edadesParaSalir, esMiPareja, presentar, vinculoCon } from './vinculos';
+import { viveDelArte } from './vocacion';
 
 export interface DecisionPendiente {
   sucesoId: string;
@@ -177,14 +178,14 @@ function enSituacion(mundo: Mundo, s: Situacion): boolean {
     case 'trabaja': return !!empleo && empleo.jornada !== 'verano' && !esProfesional(mundo);
     case 'mandas': return aTuCargo(mundo).length > 0;
     case 'prestigioso': return prestigioDe(mundo) >= 45;
-    case 'autonomo': return !!mundo.datos.autonomo.actual;
+    case 'autonomo': return !!mundo.datos.autonomo.actual || viveDelArte(mundo);
     case 'militar': return !!servicioDe(mundo);
     case 'deportePro': return esProfesional(mundo);
     case 'enEquipo': return mundo.datos.atleta.equipo?.tipo === 'pro';
     case 'politico': return !!mundo.datos.politica.partidoId;
     case 'sinPartido': return !mundo.datos.politica.partidoId && !mundo.datos.ejercito.actual;
     case 'empresaPrivada': return !!empleo && empleo.jornada === 'completa' && !oficioPorId(empleo.oficio).oposicion && !oficioPorId(empleo.oficio).aparte;
-    case 'paro': return !empleo && !mundo.datos.autonomo.actual && !curso && !jubilacion;
+    case 'paro': return !empleo && !mundo.datos.autonomo.actual && !viveDelArte(mundo) && !curso && !jubilacion;
     case 'jubilado': return !!jubilacion;
     case 'alquila': return vivienda === 'alquiler' || vivienda === 'compartido';
     case 'conCoche': return seMueveRapido(mundo);

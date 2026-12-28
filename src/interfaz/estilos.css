@@ -2072,3 +2072,83 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 /* Unas estrellas doradas, muy suaves, cuando eres famoso */
 .juego[data-famosa] > :is(.contenido, .barra) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='380' fill='%23d9a21b'%3E%3Cpath transform='translate(38 52) scale(0.75)' opacity='0.5' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(210 26) scale(0.4)' opacity='0.42' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(366 96) scale(0.95)' opacity='0.38' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(128 160) scale(0.45)' opacity='0.4' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(286 214) scale(0.6)' opacity='0.46' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(52 278) scale(1)' opacity='0.32' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(188 330) scale(0.5)' opacity='0.44' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3Cpath transform='translate(392 318) scale(0.42)' opacity='0.46' d='M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z'/%3E%3C/svg%3E"); background-size: 420px 380px; }
 .contenido .fama + p { margin-top: 10px; }
+
+/* ---------- Aficiones, arte y espectáculo ---------- */
+.portada-oficio { position: relative; border-radius: 20px; overflow: hidden; color: #fff; }
+.portada-oficio .lugar { aspect-ratio: 16 / 7; }
+.portada-oficio .lugar .quien { scale: .68; transform-origin: bottom; margin-left: 13%; }
+.portada-oficio .rotulo { position: absolute; inset: 0 auto 0 0; width: 62%; display: grid; align-content: end; padding: 18px 24px; background: linear-gradient(75deg, oklch(.17 .04 243 / .92), oklch(.17 .04 243 / .55) 45%, transparent 82%); }
+.portada-oficio .rotulo h2 { font-size: 1.9rem; line-height: 1.08; margin: 0 0 6px; max-width: 9em; overflow-wrap: anywhere; }
+.portada-oficio .autor { position: absolute; bottom: -5%; right: 2%; width: 42%; filter: drop-shadow(0 6px 10px #0006); }
+.portada-oficio .autor .foto { display: block; width: 100%; height: auto; background: none; }
+.galeria { display: block; aspect-ratio: 960 / 430; background: #4b3c2f; }
+.galeria img, .cuadro-pintado img { display: block; width: 100%; height: 100%; }
+.cuadro-pintado { display: block; aspect-ratio: 152 / 126; }
+.vitrina > .cuadro-pintado { width: 74%; height: 92%; } .vitrina > .cuadro-pintado img { object-fit: contain; }
+.habilidades.sola { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.habilidades > .medidor { border-top: 0; padding: 8px 0; margin: 0; align-content: start; }
+.vitrina > .estampa { width: 100%; height: 100%; border-radius: 0; }
+.sola .medidor > div, .tus-aficiones .medidor > div { height: 9px; }
+.barra-cinturon > div > i { box-shadow: inset 0 0 0 1px oklch(.3 .03 243 / .35); border-radius: 3px; }
+.barra-cinturon > div { background: var(--linea); }
+.tus-aficiones li { display: block; padding: 0; }
+.tus-aficiones button { display: grid; grid-template-columns: 60px minmax(0, 1fr) 20px; gap: 16px; align-items: center; width: 100%; padding: 12px 6px 12px 0; text-align: left; border-radius: 12px; }
+.tus-aficiones button > span:not(.estampa) { display: grid; gap: 5px; }
+.tus-aficiones .medidor > span:first-child { color: var(--texto-2); font-size: .95rem; }
+.tus-aficiones button:disabled { color: var(--texto-2); cursor: default; }
+.rejilla-aficiones { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+.rejilla-aficiones button { display: grid; justify-items: center; align-content: start; gap: 7px; width: 100%; padding: 8px 4px; border-radius: 16px; font-weight: 600; font-size: .95rem; line-height: 1.2; text-align: center; }
+.rejilla-aficiones .estampa { width: 78px; height: 78px; border-radius: 20px; }
+.una-aficion, .oficio-escena { display: grid; gap: 30px; }
+.elecciones.dobles { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.elecciones.dobles button.con-dibujo { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
+.elecciones.dobles .con-dibujo > .estampa { width: 56px; height: 56px; grid-area: auto; }
+.elecciones.dobles span:not(.estampa) { display: grid; gap: 2px; }
+.opciones.pie { margin-top: 14px; }
+.puente { display: grid; gap: 6px; justify-items: start; padding: 18px 20px; border-radius: 16px; background: var(--hueso); }
+.puente .boton { margin-top: 8px; } .puente small { color: var(--texto-2); font-size: .97rem; }
+.cinturones + .puente, .nota + .puente { margin-top: 16px; }
+.cinturones { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px 8px; }
+.cinturones li { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; text-align: center; }
+.cinturones .estampa { width: 62px; height: 62px; margin-bottom: 5px; }
+.cinturones li[aria-current] { background: var(--hondo); color: #fff; } .cinturones li[aria-current] small { color: oklch(.89 .035 var(--h)); }
+.cinturones .luego .estampa { filter: grayscale(1); opacity: .5; } .cinturones small { color: var(--texto-2); }
+.logros-camino, .peldanos, .requisitos, .obras-venta, .exitos { list-style: none; padding: 0; margin: 10px 0 0; }
+.logros-camino li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 0; }
+.logros-camino li:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 50%; height: 100%; width: 2px; background: var(--linea); }
+.logros-camino i { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--hueso); border: 2px solid var(--linea); }
+.logros-camino .hecho i { background: var(--hondo); border-color: var(--hondo); color: #fff; } .logros-camino .ya i { border: 3px solid var(--vivo); background: var(--hoja); }
+.logros-camino strong { display: block; font-weight: 650; } .logros-camino .luego strong, .logros-camino small { color: var(--texto-2); }
+.peldanos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.peldanos li { display: grid; justify-items: start; align-content: start; padding: 14px; border-radius: 16px; }
+.peldanos .estampa { width: 64px; height: 64px; margin-bottom: 9px; } .peldanos strong { font-size: 1.08rem; } .peldanos small { color: var(--texto-2); } .peldanos b { font-weight: 650; font-size: .92rem; margin-top: 7px; }
+.peldanos li[aria-current] { background: var(--hondo); color: #fff; } .peldanos li[aria-current] small { color: oklch(.89 .035 var(--h)); } .peldanos .luego .estampa { filter: saturate(.45); opacity: .75; }
+.requisitos li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--linea); }
+.requisitos b { font-weight: 650; } .requisitos i { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--texto-2); } .requisitos .si svg { color: oklch(.6 .16 150); }
+.con-dato { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.obras-venta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-bottom: 14px; }
+.obras-venta li { display: grid; align-content: start; gap: 2px; } .obras-venta .cuadro-pintado { margin-bottom: 4px; } .obras-venta small { color: var(--texto-2); }
+.obras-venta b { margin: 5px 0 9px; font-weight: 700; } .obras-venta .opciones { gap: 6px; } .obras-venta .boton { padding-inline: 14px; }
+.carreras-escena li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 0; }
+.carreras-escena li > .estampa { width: 64px; height: 64px; } .carreras-escena li > div { display: grid; gap: 7px; justify-items: start; }
+.carreras-escena strong { font-size: 1.1rem; } .carreras-escena .medidor { width: 100%; max-width: 480px; } .carreras-escena .medidor > span { font-weight: 450; color: var(--texto-2); }
+.listado.carreras-escena li > div { grid-column: 2; justify-self: stretch; text-align: left; }
+.carreras-escena .medidor > div { height: 9px; color: var(--vivo); } .carreras-escena .estado { color: var(--texto-2); }
+.sola .medidor > div { color: var(--vivo); }
+:is(.carreras-escena, .sola) .medidor u { width: 3px; background: var(--hondo); box-shadow: 0 0 0 2px var(--hoja); }
+.falta-nivel { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--texto-2); }
+.exitos { counter-reset: exito; columns: 2; column-gap: 34px; }
+.exitos li { counter-increment: exito; display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 8px 0; break-inside: avoid; }
+.exitos li::before { content: counter(exito); grid-row: 1 / 3; font-weight: 750; } .exitos small { color: var(--texto-2); }
+.exitos .tuya { background: var(--fondo); color: var(--tinta); border-radius: 12px; padding-left: 10px; } .exitos .tuya small { color: inherit; }
+@media (hover: hover) { :is(.tus-aficiones, .rejilla-aficiones) button:hover:enabled { background: var(--hueso); } }
+@media (max-width: 640px) {
+  .elecciones.dobles, .exitos { grid-template-columns: minmax(0, 1fr); columns: 1; }
+  .peldanos, .obras-venta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .peldanos li { padding: 12px; }
+  .cinturones { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cinturones small { font-size: .8rem; }
+  .rejilla-aficiones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portada-oficio .lugar { aspect-ratio: 16 / 9; } .portada-oficio .rotulo { padding: 14px 16px; } .portada-oficio .rotulo h2 { font-size: 1.45rem; }
+  .logros-camino li { gap: 10px; } .carreras-escena li { gap: 12px; grid-template-columns: 56px minmax(0, 1fr); } .carreras-escena li > .estampa { width: 56px; height: 56px; }
+}
+
+.boton.principal .gasto:not(.falta) { color: inherit; opacity: .85; }

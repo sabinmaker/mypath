@@ -35,13 +35,13 @@ it('cada afición lleva a algo: los frutos están completos y se consiguen con n
   const m = abrir(); m.datos.ocio.anios.dibujo = 6; caracterDe(m, m.protagonistaId).habilidades.dibujo = 5;
   expect(motivoNoFruto(m, 'dibujo', 'exposicion')).toBe('Todavía te falta práctica');
   caracterDe(m, m.protagonistaId).habilidades.dibujo = 70;
-  expect(frutosDe(m, 'dibujo').ya.map((x) => x.id)).toEqual(['cuadro', 'vender', 'clases', 'exposicion']);
+  expect(frutosDe(m, 'dibujo').ya.map((x) => x.id)).toEqual(['retratos', 'clases']);
   let bien = 0, mal = 0;
   for (let i = 0; i < 30; i++) {
-    const n = juego.aprovecharAficion(conSuerte(m, i), 'dibujo', 'exposicion');
+    const n = juego.aprovecharAficion(conSuerte(m, i), 'dibujo', 'clases');
     if (n.datos.ocio.frutos?.length) bien++; else mal++;
-    expect(motivoNoFruto(n, 'dibujo', 'exposicion')).toBeTruthy();
-    expect(momentosDe(m, n)[0]!.titulo).toBe('Hacer una exposición');
+    expect(motivoNoFruto(n, 'dibujo', 'clases')).toBeTruthy();
+    expect(momentosDe(m, n)[0]!.titulo).toBe('Dar clases de pintura');
   }
   expect(bien).toBeGreaterThan(8);
   expect(mal).toBeGreaterThan(1);

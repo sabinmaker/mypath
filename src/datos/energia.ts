@@ -56,6 +56,7 @@ export const COSTE = {
     tenis: 17, golf: 12, rugby: 20, voleibol: 15, beisbol: 15, boxeo: 20, kickboxing: 20, muaythai: 20, karate: 17, taekwondo: 18, judo: 18, jiujitsu: 18, lucha: 19, karts: 13, motos: 15, esqui: 17,
     teatro: 16, coro: 12, fotografia: 11, lectura: 8, ajedrez: 9, idiomas: 13, videojuegos: 8, astronomia: 9, magia: 10,
     senderismo: 17, huerto: 12, pesca: 11, aves: 9,
+    escalada: 18, surf: 18, patinaje: 15, hipica: 15, ceramica: 11, costura: 10, dj: 12,
     inventos: 12, debate: 10, mercadillo: 11, exploradores: 16,
   } as Record<string, number>,
   viajeCerca: 20,

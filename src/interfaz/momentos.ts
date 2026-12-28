@@ -52,7 +52,13 @@ import { ocupacionDe } from '../sistemas/ocupaciones';
 import { cifrasDe, tituloDe } from './cifrasRed';
 import { corriente } from './corriente';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
-import type { NombreEstampa } from './estampas/tablas';
+import { dibujoCinturon, type NombreEstampa } from './estampas/tablas';
+import { ESCALONES } from '../datos/escena';
+import { CINTURONES } from '../datos/variantes';
+import { cinturonDe } from '../sistemas/ocio';
+import { nombreEscalon, ofertaDe, valorMedio } from '../sistemas/pintor';
+import { redondo } from '../sistemas/lugar';
+import type { Pintado } from './escenas/pinturas';
 import type { Gesto } from './retratos/gestos';
 import type { PorFuera } from './escenas/CasaEntera';
 import { destinoCiudad, destinoDe, viajeNuevo, type Destino } from './escenas/destino';
@@ -77,6 +83,8 @@ export interface Momento {
   /** Lo que pasa en tu casa se ve en su habitación. */
   cuarto?: { cuarto: Cuarto; estilo: Estilo };
   estampa?: NombreEstampa;
+  /** Un cuadro que has pintado, colgado en la pared. */
+  pintura?: Pintado;
   /** Quién lleva corona o tiara. */
   coronas?: Record<string, 'tiara' | 'corona'>;
   /** La cara que ponen todos, si no es la de siempre. */
@@ -459,7 +467,29 @@ const patio: Mira = (a, m) => {
   return intento ? { tema: 'Amistad', titulo: 'Esta vez no ha podido ser', frase: m.datos.diario.at(-1)?.texto ?? '', lugar: 'columpios', gente: [yo(m)], datos: [] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+/** Un examen de cinturón: el que te atan o el que tendrá que esperar. */
+const cinturon: Mira = (a, m) => {
+  if (a.anio !== m.anio) return null;
+  const id = Object.keys(CINTURONES).find((x) => (m.datos.energia.veces[`cinturon:${x}`] ?? 0) > (a.datos.energia.veces[`cinturon:${x}`] ?? 0));
+  if (!id) return null;
+  const f = CINTURONES[id]!, era = cinturonDe(a, id)!, es = cinturonDe(m, id)!, bien = es.grado !== era.grado || es.dan !== era.dan, arte = aficionPorId(id).nombre, frase = escritoDesde(a, m).at(-1)?.texto ?? '';
+  return bien
+    ? { tema: 'Deporte', titulo: es.dan ? `${es.dan}.º dan de ${arte.toLowerCase()}` : `${f.pieza} ${es.ahora.nombre}`, frase, lugar: 'gimnasio', gente: [yo(m)], gesto: 'bien', estampa: dibujoCinturon(f.pieza, es.ahora.nombre), datos: [['Arte marcial', arte], ['Antes', era.nombre], ['El siguiente', mayuscula(es.siguiente)]] }
+    : { tema: 'Deporte', titulo: 'Has suspendido el examen', frase, lugar: 'gimnasio', gente: [yo(m)], gesto: 'triste', datos: [['Arte marcial', arte], ['Te examinabas de', mayuscula(era.siguiente)], ['Podrás repetirlo', String(m.anio + 1)]] };
+};
+/** Tu carrera de artista: un escalón nuevo, un cuadro recién pintado o uno que cambia de manos. */
+const pintor: Mira = (a, m) => {
+  const d = m.datos.escena.pintor, x = a.datos.escena.pintor, frase = escritoDesde(a, m).map((e) => e.texto).join(' ');
+  if (d.escalon > x.escalon) return { tema: 'Arte', titulo: `Ya eres artista ${nombreEscalon(m, d.escalon).toLowerCase()}`, frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'taller', gente: [yo(m)], gesto: 'bien', estampa: (['puesto', 'caballete', 'celebrar', 'museo'] as const)[d.escalon]!, datos: [['Un cuadro tuyo vale ahora', enMoneda(m, redondo(valorMedio(m)))], ['Te ven en', ESCALONES[d.escalon]!.donde]] };
+  if (a.anio !== m.anio) return null;
+  const nuevo = d.cuadros.find((c) => !x.cuadros.some((y) => y.id === c.id));
+  if (nuevo) return { tema: 'Arte', titulo: `«${nuevo.titulo}»`, frase, lugar: 'taller', gente: [yo(m)], pintura: nuevo, datos: [['Tema', nuevo.tema], ['Crítica', `${nuevo.critica} de 100`], ['Te ofrecen', enMoneda(m, ofertaDe(m, nuevo))]] };
+  if (d.exposiciones !== x.exposiciones) return null;
+  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (y.vendido !== c.vendido || y.guardado !== c.guardado); });
+  return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
+};
+
+const MIRADAS: Mira[] = [(a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {

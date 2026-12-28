@@ -1,5 +1,6 @@
 /** Cualquier cosa que haces o decides sale en su cuadro. Aquí se preparan los que no tienen uno propio: el título, el sitio y la gente salen de lo que se ha apuntado en «Este año». */
 import { AFICIONES } from '../datos/aficiones';
+import { varianteDe } from '../datos/variantes';
 import { objetoPorId } from '../datos/objetos';
 import { ACTOS } from '../datos/agenda';
 import { esReal } from '../sistemas/corona';
@@ -15,6 +16,7 @@ import { temaDecision, tituloDecision, type Tema } from './temas';
 type Sitio = [tema: Tema, lugar: NombreLugar | null, titulo: string];
 /** De qué va cada clase de acción. Sin sitio propio, lo dice el texto. */
 const DE: Record<string, Sitio> = {
+  pintor: ['Arte', 'taller', 'Tu carrera de artista'], musico: ['Arte', 'escenario', 'Tu música'], modelo: ['Arte', 'plato', 'La moda'], certamen: ['Ocio', 'escenario', 'El concurso'],
   aficion: ['Ocio', null, 'Tu afición'], plan: ['Ocio', null, 'Un buen rato'], descanso: ['Ocio', null, 'A descansar'], partida: ['Ocio', 'bar', 'Una partida'], viaje: ['Ocio', 'aeropuerto', 'De viaje'], travesura: ['Infancia', 'parque', 'Una travesura'],
   estudio: ['Educación', 'aula', 'Tus estudios'], curso: ['Educación', 'aula', 'Un curso'], colegio: ['Educación', 'aula', 'En el colegio'], centro: ['Educación', 'despacho', 'Tu centro'], acceso: ['Educación', 'aula', 'El acceso'],
   trabajo: ['Trabajo', 'oficina', 'En el trabajo'], proyecto: ['Trabajo', 'oficina', 'Un proyecto'], entrevista: ['Trabajo', 'despacho', 'La entrevista'], candidatura: ['Trabajo', 'despacho', 'Tu candidatura'], buscarOficio: ['Trabajo', 'despacho', 'Buscas trabajo'], buscarSector: ['Trabajo', 'despacho', 'Buscas trabajo'],
@@ -57,14 +59,14 @@ export function corriente(a: Mundo, m: Mundo): Momento | null {
     const lugar = lugarDeDecision(a, pendiente), suya = genteDeDecision(a, pendiente, lugar).filter(seVe(m));
     return { corriente: true, tema: temaDecision(a, pendiente), titulo: tituloDecision(pendiente), frase: texto, lugar, gente: suya.length > 1 ? suya : gente, datos: quererte(a, m) };
   }
-  const antes = a.datos.energia.veces, clave = Object.keys(m.datos.energia.veces).find((k) => m.datos.energia.veces[k]! > (antes[k] ?? 0)) ?? '', [que = '', cual = '', x = ''] = clave.split(':');
+  const antes = a.datos.energia.veces, clave = Object.keys(m.datos.energia.veces).filter((k) => m.datos.energia.veces[k]! > (antes[k] ?? 0)).sort((x, y) => Number(x.startsWith('pagado:')) - Number(y.startsWith('pagado:')))[0] ?? '', [que = '', cual = '', x = ''] = clave.split(':');
   const llega = m.datos.mascotas.tuyas.find((y) => !a.datos.mascotas.tuyas.some((z) => z.id === y.id)), animal = llega ?? (que === 'mascota' ? m.datos.mascotas.tuyas.find((y) => String(y.id) === x || String(y.id) === cual) : undefined);
   const cosa = m.datos.bienes.objetos.find((y) => !a.datos.bienes.objetos.some((z) => z.id === y.id));
   const suCasa = cosa || animal ? undefined : m.datos.viviendas.tuyas.find((v) => { const x = a.datos.viviendas.tuyas.find((y) => y.id === v.id); return !x || v.estado > x.estado || v.mejoras !== x.mejoras && Object.keys(v.mejoras ?? {}).length > Object.keys(x.mejoras ?? {}).length || v.uso !== x.uso; });
-  const [tema, sitio, nombre] = suCasa ? DE.casa! : animal ? DE.mascota! : cosa ? DE.compra! : DE[que] ?? RESTO, [titulo, frase] = partir(texto, llega ? `Llega ${llega.nombre}` : cosa ? objetoPorId(cosa.ficha).nombre : que === 'realeza' && ACTOS[cual] ? ACTOS[cual]!.nombre : que === 'aficion' ? AFICIONES.find((y) => y.id === cual)?.nombre ?? nombre : nombre);
+  const [tema, sitio, nombre] = suCasa ? DE.casa! : animal ? DE.mascota! : cosa ? DE.compra! : DE[que] ?? RESTO, [titulo, frase] = partir(texto, llega ? `Llega ${llega.nombre}` : cosa ? objetoPorId(cosa.ficha).nombre : que === 'realeza' && ACTOS[cual] ? ACTOS[cual]!.nombre : que === 'aficion' ? varianteDe(`${cual}:${x}`)?.nombre ?? AFICIONES.find((y) => y.id === cual)?.nombre ?? nombre : nombre);
   const preso = !!m.datos.justicia.condena, cuarto = EN_CASA.has(que) ? cuartoDe(que, cual, a, m) : null;
   return {
-    corriente: true, tema: que === 'aficion' && ARTE.has(cual) ? 'Arte' : tema, titulo, frase, gente, datos: quererte(a, m), lugar: preso && que !== 'prision' ? 'celda' : que === 'realeza' && ACTOS[cual] ? ACTOS[cual]!.lugar : (que === 'estudio' || que === 'trabajo' ? sitio : lugarDeTexto(texto) ?? sitio) ?? 'salon',
+    corriente: true, tema: que === 'aficion' && ARTE.has(cual) ? 'Arte' : tema, titulo, frase, gente, datos: quererte(a, m), lugar: preso && que !== 'prision' ? 'celda' : que === 'realeza' && ACTOS[cual] ? ACTOS[cual]!.lugar : (['estudio', 'trabajo', 'pintor', 'musico', 'modelo'].includes(que) ? sitio : lugarDeTexto(texto) ?? sitio) ?? 'salon',
     ...(cuarto && { cuarto: { cuarto, estilo: estiloDe(m, cuarto) } }),
     ...(animal && { animal: [animal.especie, animal.raza ?? ''] as [typeof animal.especie, string] }), ...(cosa && { objeto: cosa.ficha }), ...(suCasa && { casa: suCasa }),
   };

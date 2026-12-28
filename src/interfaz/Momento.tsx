@@ -13,6 +13,7 @@ import type { Momento } from './momentos';
 import { Equipacion, Escudo } from './Equipacion';
 import { Copa } from './Copa';
 import { Estampa } from './Estampa';
+import { CuadroPintado } from './escenas/pinturas';
 import { CasaEntera } from './escenas/CasaEntera';
 import { DibujoVehiculo } from './escenas/Vehiculo';
 import { Jugadas, Pista } from './Partido';
@@ -41,9 +42,10 @@ function Objeto({ x }: { x: Momento }) {
   if (x.copa) return <div className="vestuario"><Copa metal={x.copa} /></div>;
   if (x.animal) return <Dibujo clase="protagonista" vista={VISTA_MASCOTA} s={dibujoMascota(x.animal[0], x.animal[1])} bulto={LUZ_MASCOTA} />;
   if (x.objeto) return <Dibujo clase="articulo" vista={VISTA_OBJETO} corte="xMidYMid slice" s={dibujoObjeto(objetoPorId(x.objeto))} bulto={LUCES_OBJETO} />;
+  if (x.pintura) return <CuadroPintado cuadro={x.pintura} />;
   return <Estampa de={x.estampa!} />;
 }
-export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || x.copa || x.animal || x.objeto || x.estampa);
+export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || x.copa || x.animal || x.objeto || x.estampa || x.pintura);
 
 /** Algo que acaba de pasar, con su escena o con el objeto que lo recuerda, y con lo que ha cambiado. */
 export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: { mundo: Mundo; momento: Momento; cambios: Cambios | null; quedan: number; alSeguir: () => void }) {

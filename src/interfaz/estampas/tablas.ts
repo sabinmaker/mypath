@@ -18,8 +18,13 @@ export function dibujoDeOpcion(origen: string | undefined, sucesoId: string, opc
 export const DE_PLAN = (id: string) => id as NombreEstampa;
 export const DE_CATEGORIA_PLAN: Tabla = { fiestas: 'fiesta', cultura: 'teatro', restaurantes: 'cenar', libre: 'parque' };
 export const DE_AFICION: Tabla = {
+  escalada: 'escalada', surf: 'surf', patinaje: 'patinaje', ceramica: 'torno', costura: 'coser', dj: 'mezclas', hipica: 'silla',
   musica: 'guitarra', deporte: 'atletismo', dibujo: 'paleta', cocina: 'chef', escritura: 'pluma', manualidades: 'martillo', gimnasio: 'gimnasio', correr: 'correr', futbol: 'futbol', baloncesto: 'baloncesto', padel: 'padel', natacion: 'natacion', ciclismo: 'ciclismo', artes: 'artes', tenis: 'tenis', golf: 'golf', rugby: 'rugby', voleibol: 'voleibol', beisbol: 'beisbol', boxeo: 'boxeo', kickboxing: 'kickboxing', muaythai: 'muaythai', karate: 'karate', taekwondo: 'taekwondo', judo: 'judo', jiujitsu: 'jiujitsu', lucha: 'lucha', karts: 'karts', motos: 'motos', esqui: 'esqui', yoga: 'yoga', baile: 'baile', teatro: 'teatro', coro: 'monologos', fotografia: 'camara', lectura: 'libro', ajedrez: 'ajedrez', idiomas: 'bocadillos', videojuegos: 'mando', astronomia: 'telescopio', magia: 'chistera', inventos: 'robot', debate: 'atril', mercadillo: 'puesto', exploradores: 'fogata', senderismo: 'bota', huerto: 'regadera', pesca: 'pesca', aves: 'pajaro',
 };
+/** El dibujo de una afición o, en la música, el de su instrumento. */
+export const dibujoAficion = (id: string, estilo?: string): NombreEstampa => (id === 'musica' && estilo && estilo in ESTAMPAS ? estilo as NombreEstampa : DE_AFICION[id]!);
+/** El cinturón o el brazalete de ese color. */
+export const dibujoCinturon = (pieza: string, color: string) => `${pieza === 'Brazalete' ? 'brazalete' : 'cinturon'}-${color}` as NombreEstampa;
 export const DE_GRUPO_AFICION: Tabla = { Cuerpo: 'gimnasio', Arte: 'paleta', Mente: 'ajedrez', Casa: 'martillo', 'Aire libre': 'aire' };
 export const DE_DEPORTE: Tabla = { futbol: 'futbol', baloncesto: 'baloncesto', tenis: 'tenis', boxeo: 'boxeo', mma: 'mma', rugby: 'rugby', voleibol: 'voleibol', beisbol: 'beisbol', atletismo: 'atletismo', natacion: 'natacion', ciclismo: 'ciclismo', golf: 'golf', automovilismo: 'carreras', motociclismo: 'motos', invierno: 'esqui' };
 export const DE_DESCANSO: Tabla = { dias: 'palmera', dormir: 'cama', siesta: 'luna', meditar: 'yoga', querido: 'sofa', mascota: 'huella', masaje: 'spa', escapada: 'maleta', libres: 'calendario' };

@@ -14,7 +14,6 @@ import { nombrePuesto } from '../../sistemas/ocupaciones';
 import { colorPartido, seVota } from '../../sistemas/partidos';
 import { ACCIONES_POLITICAS, cargosDe, describirApoyo, motivoNoAfiliarse, motivoNoPolitica, motivoNoPresentarse, probabilidadGanar, probabilidadPolitica, tuCargo, tuPartido } from '../../sistemas/politica';
 import { enMoneda } from '../../sistemas/textos';
-import { Dialogo } from '../Dialogo';
 import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { probable } from './Empleo';
@@ -22,6 +21,9 @@ import { Faenas } from './Faenas';
 import { Cuartel, Guerra } from './Guerra';
 import { Campana, EnElPartido, Etapas, Fundar, Gobernar, UltimasElecciones } from './Politica';
 import { Casos } from './Casos';
+import { Dejar } from './Dejar';
+import { DeporteYEspectaculo } from './escena/DeporteYEspectaculo';
+import { viveDelArte } from '../../sistemas/vocacion';
 import { Especiales } from './Especiales';
 import { tuCarrera } from '../../sistemas/misiones';
 import { Estampa } from '../Estampa';
@@ -30,21 +32,6 @@ import { DE_ACCION_MILITAR, DE_CUERPO, DE_ESCALA, DE_POLITICA, DE_PROFESION } fr
 type Props = { mundo: Mundo; alCambiar: (mundo: Mundo) => void };
 
 /** Un botón que pide confirmación antes de cerrar una puerta. */
-function Dejar({ texto, titulo, detalle, alDejar }: { texto: string; titulo: string; detalle: string; alDejar: () => void }) {
-  const [abierto, setAbierto] = useState(false);
-  return (
-    <>
-      <button className="boton delicado" onClick={() => setAbierto(true)}>{texto}</button>
-      {abierto && (
-        <Dialogo titulo={titulo} alCerrar={() => setAbierto(false)}>
-          <p>{detalle}</p>
-          <div className="acciones"><button className="boton principal" onClick={() => { setAbierto(false); alDejar(); }}>{texto}</button><button className="boton suave" onClick={() => setAbierto(false)}>Cancelar</button></div>
-        </Dialogo>
-      )}
-    </>
-  );
-}
-
 function PorTuCuenta({ mundo, alCambiar }: Props) {
   const [todas, setTodas] = useState(false), tuya = tuProfesion(mundo);
   if (tuya?.id === 'creador') {
@@ -242,15 +229,15 @@ function Politica({ mundo, alCambiar }: Props) {
   );
 }
 
-type Camino = 'cuenta' | 'ejercito' | 'politica' | 'mision';
-export function Caminos(props: Props) {
-  const { mundo } = props, [camino, setCamino] = useState<Camino>(() => (tuCarrera(mundo) ? 'mision' : servicioDe(mundo) ? 'ejercito' : mundo.datos.politica.partidoId ? 'politica' : 'cuenta'));
+export type Camino = 'cuenta' | 'escena' | 'ejercito' | 'politica' | 'mision';
+export function Caminos({ inicio, alDeporte, ...props }: Props & { inicio?: Camino | undefined; alDeporte: () => void }) {
+  const { mundo } = props, [camino, setCamino] = useState<Camino>(() => inicio ?? (tuCarrera(mundo) ? 'mision' : servicioDe(mundo) ? 'ejercito' : mundo.datos.politica.partidoId ? 'politica' : viveDelArte(mundo) ? 'escena' : 'cuenta'));
   return (
     <>
       <div className="fichas" role="group" aria-label="Otros caminos">
-        {([['cuenta', 'Por tu cuenta'], ['ejercito', 'Ejército'], ['politica', 'Política'], ['mision', 'Astronauta y espía']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}><Estampa de={id === 'cuenta' ? 'maletin' : id === 'ejercito' ? 'boina' : id === 'mision' ? 'telescopio' : 'urna'} mini />{t}</button>)}
+        {([['cuenta', 'Por tu cuenta'], ['escena', 'Deporte y espectáculo'], ['ejercito', 'Ejército'], ['politica', 'Política'], ['mision', 'Astronauta y espía']] as [Camino, string][]).map(([id, t]) => <button key={id} aria-pressed={camino === id} onClick={() => setCamino(id)}><Estampa de={id === 'cuenta' ? 'maletin' : id === 'escena' ? 'claqueta' : id === 'ejercito' ? 'boina' : id === 'mision' ? 'telescopio' : 'urna'} mini />{t}</button>)}
       </div>
-      {camino === 'cuenta' ? <PorTuCuenta {...props} /> : camino === 'ejercito' ? <Ejercito {...props} /> : camino === 'mision' ? <Especiales {...props} dejar={(texto) => <Dejar texto={texto} titulo="¿Dejar este trabajo?" detalle="Volver a entrar es casi imposible. Tus misiones se quedan en tu historia." alDejar={() => props.alCambiar(dejarMisiones(mundo))} />} /> : <Politica {...props} />}
+      {camino === 'escena' ? <DeporteYEspectaculo {...props} alDeporte={alDeporte} /> : camino === 'cuenta' ? <PorTuCuenta {...props} /> : camino === 'ejercito' ? <Ejercito {...props} /> : camino === 'mision' ? <Especiales {...props} dejar={(texto) => <Dejar texto={texto} titulo="¿Dejar este trabajo?" detalle="Volver a entrar es casi imposible. Tus misiones se quedan en tu historia." alDejar={() => props.alCambiar(dejarMisiones(mundo))} />} /> : <Politica {...props} />}
     </>
   );
 }

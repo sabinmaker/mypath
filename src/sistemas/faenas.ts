@@ -12,6 +12,7 @@ import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda, segunGenero } from './textos';
 import { protagonista } from '../motor/consultas';
+import { nombreVocacion, vocaciones } from './vocacion';
 
 declare module '../motor/tipos' {
   interface Eventos { 'faena.hacer': { oficio: string; cual: number } }
@@ -24,6 +25,7 @@ export function oficiosDeFaena(mundo: Mundo): { oficio: string; nombre: string; 
   if (e && e.jornada !== 'verano' && FAENAS[e.oficio]) lista.push({ oficio: e.oficio, nombre: nombrePuesto(e.oficio, e.puesto, yo), propio: false });
   const suyo = tuya?.ficha.oficios.find((o) => FAENAS[o]);
   if (tuya && suyo && !lista.some((x) => x.oficio === suyo)) lista.push({ oficio: suyo, nombre: segunGenero(tuya.ficha.nombre, yo.sexo), propio: true });
+  for (const a of vocaciones(mundo)) if (FAENAS[a] && !lista.some((x) => x.oficio === a)) lista.push({ oficio: a, nombre: nombreVocacion(mundo, a), propio: true });
   return lista;
 }
 export const faenasDe = (oficio: string): Faena[] => FAENAS[oficio] ?? [];

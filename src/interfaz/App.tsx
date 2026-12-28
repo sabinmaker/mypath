@@ -7,7 +7,7 @@ import type { Mundo, OpcionesVida } from '../motor/tipos';
 import { tieneFama } from '../sistemas/popularidad';
 import { lugarAlAzar } from '../sistemas/creacion';
 import {
-  abandonarEstudios, actuar, conocerGente, quedar, decidir, descansar, proyecto, entrevistarse, envejecer, esforzarse, gestionarTrabajo, matricular, motivoBloqueo, nuevaVida, practicar, reencontrarse, seguirCon,
+  abandonarEstudios, actuar, conocerGente, quedar, decidir, descansar, proyecto, entrevistarse, envejecer, esforzarse, gestionarTrabajo, matricular, motivoBloqueo, nuevaVida, reencontrarse, seguirCon,
 } from '../sistemas';
 import { Decision } from './Decision';
 import { Dialogo } from './Dialogo';
@@ -62,8 +62,8 @@ export function App() {
   const [elegida, setElegida] = useState<string | null>(null);
   const [parte, setParte] = useState<ParteActividades | null>(null);
   const [partePatrimonio, setPartePatrimonio] = useState<PartePatrimonio>('cuentas');
-  /** Entrar en «Trabajo y estudios» directamente por las empresas. */
-  const [empresas, setEmpresas] = useState(false);
+  /** Entrar en «Trabajo y estudios» directamente por una de sus partes. */
+  const [parteTrabajo, setParteTrabajo] = useState<'empresas' | 'escena' | null>(null);
   const [partePerfil, setPartePerfil] = useState<PartePerfil>('diario');
   const [sinGuardar, setSinGuardar] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -124,11 +124,11 @@ export function App() {
     setCreando(false);
     ir('anio');
   };
-  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setEmpresas(false); setVisita((n) => n + 1); };
+  const ir = (destino: Apartado, personaId: string | null = null) => { setApartado(destino); setElegida(personaId); setDesenlace(null); setCambios(null); setPartePerfil('diario'); setParte(null); setPartePatrimonio('cuentas'); setParteTrabajo(null); setVisita((n) => n + 1); };
   const irAActividades = (p: ParteActividades | null) => { ir('actividades'); setParte(p); };
   const irADinero = (p: SitioDinero) => {
     if (p === 'casa' || p === 'inversiones') irAActividades(p);
-    else if (p === 'empresas') { ir('profesional'); setEmpresas(true); }
+    else if (p === 'empresas') { ir('profesional'); setParteTrabajo('empresas'); }
     else { ir('patrimonio'); setPartePatrimonio(p); }
   };
   const irA = (destino: Salida) => {
@@ -257,13 +257,13 @@ export function App() {
               alReencontrar={(id) => { const nuevo = reencontrarse(mundo, id); cambiar(nuevo); if (nuevo.datos.vinculos.con[id]) setElegida(id); }} alSeguir={seguir} />
           )
           : apartado === 'actividades' ? (
-            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={ir} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} alSubastas={() => irADinero('subastas')} alDescansar={(id) => cambiar(descansar(mundo, id))} alPracticar={(id) => cambiar(practicar(mundo, id))}
+            <Actividades key={visita} mundo={mundo} inicio={parte} alIr={ir} alMudarse={() => { ir('perfil'); setPartePerfil('lugar'); }} alSubastas={() => irADinero('subastas')} alDescansar={(id) => cambiar(descansar(mundo, id))} alEscena={() => { ir('profesional'); setParteTrabajo('escena'); }}
               alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )
           : apartado === 'redes' ? <Redes key={mundo.protagonistaId} mundo={mundo} alCambiar={cambiar} alAbrirPersona={(id) => ir('relaciones', id)} />
           : apartado === 'noticias' ? <Noticias mundo={mundo} />
           : apartado === 'profesional' ? (
-            <VidaProfesional key={visita} mundo={mundo} empresas={empresas} alMatricular={(id, privado) => cambiar(matricular(mundo, id, privado))} alAbandonar={() => cambiar(abandonarEstudios(mundo))}
+            <VidaProfesional key={visita} mundo={mundo} inicio={parteTrabajo} alDeporte={() => irAActividades('deporte')} alMatricular={(id, privado) => cambiar(matricular(mundo, id, privado))} alAbandonar={() => cambiar(abandonarEstudios(mundo))}
               alEsforzarse={(en, esfuerzo) => cambiar(esforzarse(mundo, en, esfuerzo))} alEntrevistarse={(id, respuestas) => cambiar(entrevistarse(mundo, id, respuestas))}
               alProyecto={() => cambiar(proyecto(mundo))} alGestionar={(tipo) => cambiar(gestionarTrabajo(mundo, tipo))} alAbrirPersona={(id) => ir('relaciones', id)} alCambiar={cambiar} />
           )

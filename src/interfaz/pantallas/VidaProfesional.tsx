@@ -33,8 +33,6 @@ import { Faenas } from './Faenas';
 import { Casos } from './Casos';
 import { Espectaculo, PruebaSala } from './Espectaculo';
 import { DondeTrabajas } from './DondeTrabajas';
-import { TuArte } from './Obra';
-import { tusArtes } from '../../sistemas/obras';
 import { esReal } from '../../sistemas/corona';
 import { DespuesDeCompetir, OfertasClub } from './Deportes';
 import { TrabajoDeportivo } from './TuDeporte';
@@ -365,15 +363,15 @@ function Explorar({ mundo }: { mundo: Mundo }) {
   );
 }
 
-export function VidaProfesional({ empresas = false, ...props }: Props & { /** Abrir por las empresas. */ empresas?: boolean }) {
+export function VidaProfesional({ inicio = null, alDeporte, ...props }: Props & { /** Abrir por las empresas o por «Deporte y espectáculo». */ inicio?: 'empresas' | 'escena' | null; alDeporte: () => void }) {
   const { mundo } = props;
-  const [elegida, setParte] = useState<'trabajo' | 'arte' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (empresas ? 'empresas' : mundo.datos.ejercito.actual?.guerra ? 'caminos' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
-  const real = esReal(mundo), hayCorona = !real && !!mundo.datos.realeza.casa, hayArte = tusArtes(mundo).length > 0, parte = (elegida === 'arte' && !hayArte) || (elegida === 'realeza' && !hayCorona) ? 'trabajo' : elegida;
+  const [elegida, setParte] = useState<'trabajo' | 'estudios' | 'empresas' | 'caminos' | 'oficios' | 'realeza'>(() => (inicio === 'empresas' ? 'empresas' : inicio === 'escena' ? 'caminos' : mundo.datos.ejercito.actual?.guerra ? 'caminos' : mundo.datos.estudios.curso || edadDe(mundo, protagonista(mundo)) < edadTrabajar(mundo) ? 'estudios' : 'trabajo'));
+  const real = esReal(mundo), hayCorona = !real && !!mundo.datos.realeza.casa, parte = elegida === 'realeza' && !hayCorona ? 'trabajo' : elegida;
   return (
     <div className="perfil">
-      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ...(hayArte ? [['arte', 'Tu arte'] as ['arte', string]] : []), ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'La familia real'] as ['realeza', string]] : [])]} alElegir={setParte} />
+      <Opciones nombre="Partes de la vida profesional" valor={parte} opciones={[['trabajo', 'Trabajo'], ['estudios', 'Estudios'], ...(edadDe(mundo, protagonista(mundo)) >= 14 ? [['empresas', mundo.datos.empresas.tuyas.length ? 'Tus empresas' : 'Montar empresa'] as ['empresas', string]] : []), ['caminos', 'Otros caminos'], ['oficios', 'Oficios'], ...(hayCorona ? [['realeza', 'La familia real'] as ['realeza', string]] : [])]} alElegir={setParte} />
       {parte === 'trabajo' && real && <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} />}
-      {parte === 'trabajo' ? <Trabajo {...props} alEstudiar={() => setParte('estudios')} alCaminos={() => setParte('caminos')} /> : parte === 'arte' ? <TuArte mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
+      {parte === 'trabajo' ? <Trabajo {...props} alEstudiar={() => setParte('estudios')} alCaminos={() => setParte('caminos')} /> : parte === 'estudios' ? <Estudios {...props} /> : parte === 'empresas' ? <div className="lista patrimonio"><LoUltimo mundo={mundo} /><AvisoPendiente mundo={mundo} /><Negocios mundo={mundo} alCambiar={props.alCambiar} /></div> : parte === 'caminos' ? <Caminos mundo={mundo} alCambiar={props.alCambiar} alDeporte={alDeporte} inicio={inicio === 'escena' ? 'escena' : undefined} /> : parte === 'realeza' ? <Realeza mundo={mundo} alCambiar={props.alCambiar} alAbrirPersona={props.alAbrirPersona} /> : <Explorar mundo={mundo} />}
     </div>
   );
 }

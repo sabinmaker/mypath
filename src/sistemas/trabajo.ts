@@ -39,6 +39,7 @@ import { firmezaDe, VENTAJAS } from '../datos/condiciones';
 import { laboralDe } from '../datos/lugares/laboral';
 import type { Sector, Oficio } from '../datos/oficios';
 import { conPapel, dejarDeCoincidir, llegar, renovarEntorno, vinculoCon } from './vinculos';
+import { viveDelArte } from './vocacion';
 
 export type Jornada = 'completa' | 'parcial' | 'verano';
 /** Parte del sueldo de jornada completa que se cobra al año. */
@@ -234,7 +235,7 @@ export const motivoNoBuscarSector = (mundo: Mundo, sector: Sector): string | nul
 };
 /** Buscar un trabajo concreto. */
 export const BUSCAR_OFICIO = (id: string): Requisitos => ({ clave: `buscarOficio:${id}`, energia: 3, porAnio: 1 });
-export const oficiosBuscables = () => OFICIOS.filter((o) => !o.oposicion && !o.aparte);
+export const oficiosBuscables = () => OFICIOS.filter((o) => !o.oposicion && !o.aparte && !o.escena);
 export function motivoNoBuscarOficio(mundo: Mundo, id: string): string | null {
   const comun = motivoNoTrabajar(mundo), o = oficioPorId(id), edad = edadDe(mundo, protagonista(mundo));
   if (comun) return comun;
@@ -319,7 +320,7 @@ export function notaIdioma(mundo: Mundo, oferta: Pick<Oferta, 'oficio'>): { text
 /** Oficios para los que podrían llamarte. La experiencia abre puertas en lo que ya sabes hacer. */
 export function posiblesOficios(mundo: Mundo, sector?: Sector): { o: Oficio; peso: number }[] {
   const { nivel, titulos } = tusTitulos(mundo), { experiencia } = mundo.datos.trabajo, edad = edadDe(mundo, protagonista(mundo));
-  return OFICIOS.filter((o) => !o.oposicion && !o.aparte && !oficioVetado(mundo, protagonista(mundo), o) && (!sector || o.sector === sector) && (!o.hasta || edad < o.hasta - 4) && nivelQueFalta(mundo, o) <= (o.exige ?? 0) * 0.4)
+  return OFICIOS.filter((o) => !o.oposicion && !o.aparte && !o.escena && !oficioVetado(mundo, protagonista(mundo), o) && (!sector || o.sector === sector) && (!o.hasta || edad < o.hasta - 4) && nivelQueFalta(mundo, o) <= (o.exige ?? 0) * 0.4)
     .map((o) => ({ o, peso: encaje(o, nivel, titulos, paisDe(mundo)) * (1 + Math.min(4, experiencia[o.id] ?? 0)) * (o.exige && nivelQueFalta(mundo, o) === 0 ? 5 : 1) }))
     .filter((x) => x.peso > 0);
 }
@@ -771,7 +772,7 @@ export const trabajo: Sistema = {
       }
     }
     // Quien lleva su propio negocio cotiza como autónomo, casi siempre por el mínimo.
-    const negocio = mundo.datos.empresas.tuyas.length > 0 || mundo.datos.autonomo.actual?.dedicacion === 'completa';
+    const negocio = mundo.datos.empresas.tuyas.length > 0 || mundo.datos.autonomo.actual?.dedicacion === 'completa' || viveDelArte(mundo);
     if (negocio && !datos.empleo) {
       datos.cotizados += 1;
       datos.bases = [...datos.bases, renta(mundo, 15_000)].slice(-25);

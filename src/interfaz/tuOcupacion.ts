@@ -7,6 +7,7 @@ import { describirCurso } from '../sistemas/estudios';
 import { edadTrabajar } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
 import { mayuscula } from './textos';
+import { nombreVocacion, vocaciones } from '../sistemas/vocacion';
 
 /** A qué te dedicas ahora, en pocas palabras. */
 export function tuOcupacion(mundo: Mundo): string | null {
@@ -21,6 +22,7 @@ export function tuOcupacion(mundo: Mundo): string | null {
   if (real) partes.unshift(real);
   const porCuenta = tuProfesion(mundo), cargo = tuCargo(mundo);
   if (porCuenta) partes.push(nombreProfesion(mundo, porCuenta.ficha));
+  for (const a of vocaciones(mundo)) if (empleo?.oficio !== a) partes.push(nombreVocacion(mundo, a));
   if (cargo?.puesto === 0) partes.push(nombrePuesto('politico', 0, yo));
   if (partes.length) return partes.join('. ');
   if (fuera && mundo.anio - yo.nacimiento.anio < 18) return 'Ayudas en casa. Has dejado la escuela';

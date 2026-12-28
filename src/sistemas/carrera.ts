@@ -19,6 +19,7 @@ import { conSuerte } from './suerte';
 import { enMoneda } from './textos';
 import { crearOferta, probabilidadNegociar, sueldoMinimo, type MiEmpleo, type Oferta } from './trabajo';
 import { conPapel, vinculoCon } from './vinculos';
+import { viveDelArte } from './vocacion';
 
 export interface OfertaExterna { motivo: MotivoExterno; oferta: Oferta; ciudadId?: string }
 declare module '../motor/tipos' {
@@ -212,7 +213,7 @@ function anio(ctx: Contexto) {
   if (yo.fallecimiento) return;
   if (!e || e.jornada === 'verano') {
     // Quien deja de trabajar va dejando de sonar.
-    const sigue = mundo.datos.autonomo.actual || mundo.datos.empresas.tuyas.length;
+    const sigue = mundo.datos.autonomo.actual || viveDelArte(mundo) || mundo.datos.empresas.tuyas.length;
     if (!sigue) d.prestigio = Math.round(d.prestigio * (jubilacion ? 0.97 : 0.94) * 10) / 10;
     return;
   }
