@@ -61,7 +61,7 @@ it('contarlo duele a quien pierde, y se guarda igual', () => {
 it('un reparto desigual acaba en pelea a veces, y la casa va a quien dice el testamento', () => {
   let peleas = 0, calma = 0, casas = 0, pleitos = 0;
   for (let i = 0; i < 24; i++) {
-    const m = familia(i % 2), [a, b] = suyos(m), casa = `casa:${m.datos.viviendas.tuyas.at(-1)!.id}`;
+    const m = familia(i % 2), [a, b] = suyos(m), dejada = m.datos.viviendas.tuyas.at(-1)!, casa = `casa:${dejada.id}`;
     const firmado = hacerTestamento(m, { partes: [{ para: a!.id, parte: 100 }], cosas: { [casa]: a!.id } });
     firmado.azar = 1000 + i * 7919;
     const muerta = morir(firmado), h = muerta.datos.herencias;
@@ -75,7 +75,7 @@ it('un reparto desigual acaba en pelea a veces, y la casa va a quien dice el tes
     // Quien pierde se queja siempre, pero no siempre acaba en pelea.
     calma += h.lectura.filter((x) => x.personas.length === 2).length - h.pleitos.length;
     const sigue = seguirCon(muerta, a!.id);
-    if (sigue.datos.viviendas.tuyas.some((v) => v.heredada && v.metros === 80)) casas++;
+    if (sigue.datos.viviendas.tuyas.some((v) => v.heredada && v.metros === 80 && v.construida === dejada.construida)) casas++;
     // Con quien todavía es menor no hay juicio.
     if (h.pleitos.some((p) => p.b === a!.id && vinculoCon(sigue, p.a) && [p.a, p.b].every((id) => edadDe(sigue, persona(sigue, id)) >= 18))) {
       const d = [sigue.datos.sucesos.pendiente, ...sigue.datos.sucesos.cola].find((x) => x?.sucesoId.startsWith('disputa:'));
@@ -84,7 +84,7 @@ it('un reparto desigual acaba en pelea a veces, y la casa va a quien dice el tes
       pleitos++;
     }
     const otro = seguirCon(muerta, b!.id);
-    expect(otro.datos.viviendas.tuyas.some((v) => v.metros === 80 && v.heredada)).toBe(false);
+    expect(otro.datos.viviendas.tuyas.some((v) => v.metros === 80 && v.heredada && v.construida === dejada.construida)).toBe(false);
   }
   expect(peleas).toBeGreaterThan(3); expect(calma).toBeGreaterThan(1); expect(casas).toBeGreaterThan(20); expect(pleitos).toBeGreaterThan(0);
 });

@@ -5,6 +5,7 @@ import { ACTOS } from '../datos/agenda';
 import { esReal } from '../sistemas/corona';
 import { accionCasa, type Cuarto } from '../datos/interior';
 import type { Mundo } from '../motor/tipos';
+import { escritoDesde } from '../sistemas/diario';
 import { dondeSeHace, estiloDe, libresDe } from '../sistemas/interior';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
 import { genteDeDecision, lugarDeDecision, lugarDeTexto } from './escenas/lugares';
@@ -47,7 +48,7 @@ const quererte = (a: Mundo, m: Mundo): [string, string][] => { const n = a.datos
 /** Lo que se acaba de hacer, si no tiene un cuadro propio. */
 export function corriente(a: Mundo, m: Mundo): Momento | null {
   if (a.anio !== m.anio) return null;
-  const nuevas = m.datos.diario.slice(a.datos.diario.length), { pendiente } = a.datos.sucesos, sigue = m.datos.sucesos.pendiente;
+  const nuevas = escritoDesde(a, m), { pendiente } = a.datos.sucesos, sigue = m.datos.sucesos.pendiente;
   if (!nuevas.length) return null;
   const texto = nuevas.map((e) => e.texto).join(' '), gente = [m.protagonistaId, ...new Set(nuevas.flatMap((e) => e.personas ?? []))].filter((id, i, l) => l.indexOf(id) === i).filter(seVe(m)).slice(0, 4);
   if (pendiente && pendiente !== sigue && !(sigue && sigue.sucesoId === pendiente.sucesoId && sigue.texto === pendiente.texto)) {

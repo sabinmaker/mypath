@@ -2002,14 +2002,14 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 .guerra-estado .caras > * + * { margin-left: -10px; }
 .tablero-guerra { position: relative; width: min(100%, calc(var(--ancho) * 62px)); margin-inline: auto; aspect-ratio: var(--ancho) / var(--alto); overflow: hidden; border-radius: 16px; box-shadow: 0 10px 26px -14px #1a2412; }
 .terreno { position: absolute; inset: 0; width: 100%; height: 100%; }
-.casillas { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--ancho), 1fr); grid-template-rows: repeat(var(--alto), 1fr); }
-.casillas button { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: inset 0 0 0 .5px #2b341f66; background: #2f3a24b8; color: #fff; font-size: 1.15rem; font-weight: 800; opacity: 1; transition: background .16s; }
-.casillas button[data-llega] { background: #f4eccb70; cursor: pointer; }
-.casillas button[data-llega]:hover:not(:disabled) { background: #fff8dcc4; }
-.casillas button[data-vista] { background: transparent; text-shadow: 0 0 3px #f6f1d8, 0 0 3px #f6f1d8, 0 0 6px #f6f1d8, 0 0 8px #f6f1d8; }
-.casillas button[data-pisado] { background: #b5432b66; }
-.casillas button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
-.casillas svg { width: 58%; }
+.terreno-casillas { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--ancho), 1fr); grid-template-rows: repeat(var(--alto), 1fr); }
+.terreno-casillas button { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: inset 0 0 0 .5px #2b341f66; background: #2f3a24b8; color: #fff; font-size: 1.15rem; font-weight: 800; opacity: 1; transition: background .16s; }
+.terreno-casillas button[data-llega] { background: #f4eccb70; cursor: pointer; }
+.terreno-casillas button[data-llega]:hover:not(:disabled) { background: #fff8dcc4; }
+.terreno-casillas button[data-vista] { background: transparent; text-shadow: 0 0 3px #f6f1d8, 0 0 3px #f6f1d8, 0 0 6px #f6f1d8, 0 0 8px #f6f1d8; }
+.terreno-casillas button[data-pisado] { background: #b5432b66; }
+.terreno-casillas button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.terreno-casillas svg { width: 58%; }
 .guerra-aviso { min-height: 1.5em; margin: 12px 0; text-align: center; }
 .guerra-modos { margin-bottom: 12px; }
 .ir-camino { margin: 4px 0 14px; }

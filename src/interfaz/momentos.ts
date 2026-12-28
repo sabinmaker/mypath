@@ -25,6 +25,7 @@ import { tituloPorId } from '../datos/titulos';
 import { CARNETS, medioDe, vehiculoPorId, type Carnet } from '../datos/vehiculos';
 import { HISTORIAS, misionEspecial } from '../datos/misiones';
 import { edadDe, protagonista } from '../motor/consultas';
+import { escritoDesde } from '../sistemas/diario';
 import type { Cuarto, Estilo } from '../datos/interior';
 import type { Mundo } from '../motor/tipos';
 import type { VistaClub } from './Equipacion';
@@ -206,7 +207,7 @@ const seleccion: Mira = (a, m) => {
 const dopaje: Mira = (a, m) => {
   const s = m.datos.atleta.dopaje?.sancion, nueva = !!s && a.datos.atleta.dopaje?.sancion?.desde !== s.desde, decidido = a.datos.sucesos.pendiente?.origen === 'dopaje' && a.datos.sucesos.pendiente.sucesoId !== 'oferta' && m.datos.sucesos.pendiente?.sucesoId !== 'chantaje';
   if (!nueva && !decidido) return null;
-  const texto = m.datos.diario.slice(a.datos.diario.length).filter((x) => x.importante && /dopa|control|prueba|pagad|confesa|contado|investigación/i.test(x.texto)).at(-1)?.texto;
+  const texto = escritoDesde(a, m).filter((x) => x.importante && /dopa|control|prueba|pagad|confesa|contado|investigación/i.test(x.texto)).at(-1)?.texto;
   if (!texto) return null;
   return { tema: 'Deporte', titulo: nueva ? 'Sanción por dopaje' : 'Te has librado', frase: texto, lugar: nueva ? 'despacho' : 'hospital', gente: [yo(m)], datos: nueva ? [['Sin competir', s.hasta === null ? 'Para siempre' : `${anios(s.hasta - s.desde)}, hasta ${s.hasta}`], ['Veces que te han pillado', String(m.datos.atleta.dopaje!.positivos)]] : [] };
 };
@@ -269,7 +270,7 @@ const negocio: Mira = (a, m) => {
 };
 /** Cuando tus padres os llevan de viaje. */
 const veraneo: Mira = (a, m) => {
-  const v = m.datos.ocio.viajes.length > a.datos.ocio.viajes.length && m.datos.ocio.viajes.at(-1), p = protagonista(m), padres = v ? v.con.filter((x) => p.progenitores.includes(x)) : [], nueva = m.datos.diario.slice(a.datos.diario.length).find((e) => e.texto.startsWith('Has viajado'));
+  const v = m.datos.ocio.viajes.length > a.datos.ocio.viajes.length && m.datos.ocio.viajes.at(-1), p = protagonista(m), padres = v ? v.con.filter((x) => p.progenitores.includes(x)) : [], nueva = escritoDesde(a, m).find((e) => e.texto.startsWith('Has viajado'));
   if (!v || !nueva || !padres.length || edadDe(m, p) >= 18) return null;
   return { tema: 'Familia', titulo: `Viaje ${/^Has viajado (.+?)(?:,| con tus? |:)/.exec(nueva.texto)?.[1] ?? 'en familia'}`, frase: nueva.texto.split('. ').slice(1).join('. '), lugar: 'aeropuerto', gente: [yo(m), ...v.con.filter((x) => m.personas[x]).slice(0, 4)], datos: [['País', paisPorId(v.paisId).nombre], ['Días', String(v.dias)], ['Ha sido', NOTAS[v.nota ?? 3]!]] };
 };
@@ -279,7 +280,7 @@ const pais: Mira = (a, m) => {
 };
 /** Pedir la nacionalidad de un país y lo que contestan. */
 const nacional: Mira = (a, m) => {
-  const antes = a.datos.residencia, d = m.datos.residencia, frase = m.datos.diario.slice(a.datos.diario.length).findLast((e) => /nacionalidad/.test(e.texto))?.texto;
+  const antes = a.datos.residencia, d = m.datos.residencia, frase = escritoDesde(a, m).findLast((e) => /nacionalidad/.test(e.texto))?.texto;
   if (!frase) return null;
   const base = { tema: 'Un país nuevo' as Tema, frase, lugar: 'despacho' as NombreLugar, gente: [yo(m)] }, nueva = d.nacionalidades.find((x) => !antes.nacionalidades.includes(x));
   if (nueva) return { ...base, titulo: `Eres de ${paisPorId(nueva).nombre}`, lugar: 'atril', datos: [['Tus nacionalidades', enLista(d.nacionalidades.map((x) => paisPorId(x).nombre))]] };
@@ -291,7 +292,7 @@ const nacional: Mira = (a, m) => {
 const examen: Mira = (a, m) => {
   const antes = a.datos.bienes, d = m.datos.bienes, hecho = (Object.keys(d.examen) as Carnet[]).find((c) => d.examen[c] === m.anio && antes.examen[c] !== m.anio);
   if (!hecho) return null;
-  const bien = d.carnets.includes(hecho), frase = m.datos.diario.slice(a.datos.diario.length).findLast((e) => /aprobado|suspendido/.test(e.texto))?.texto ?? '';
+  const bien = d.carnets.includes(hecho), frase = escritoDesde(a, m).findLast((e) => /aprobado|suspendido/.test(e.texto))?.texto ?? '';
   return { tema: 'La vida', titulo: bien ? 'Tienes el carnet' : 'Has suspendido', frase, lugar: 'coche', gente: [yo(m)], datos: [['Examen', CARNETS[hecho].nombre], ...(bien ? [] : [['Puedes volver', 'El año que viene'] as [string, string]])] };
 };
 /** Presentarse a una oferta de trabajo: si quieren verte o no. */
@@ -301,7 +302,7 @@ const candidatura: Mira = (a, m) => {
   if (busco && texto) return { tema: 'Trabajo', titulo: 'Este año no hay nada', frase: texto, lugar: 'oficina', gente: [yo(m)], datos: [['Buscabas', nombrePuesto(busco, 0, protagonista(m))], ['El año que viene', 'Te avisaremos si sale algo']] };
   if (a.anio !== m.anio || d.empleo !== antes.empleo && d.empleo?.empresa !== antes.empleo?.empresa || (d.solicitudes <= antes.solicitudes && d.entrevistas <= antes.entrevistas)) return null;
   if (d.enMano && !antes.enMano) return null;
-  const nueva = m.datos.diario.slice(a.datos.diario.length).at(-1), o = antes.ofertas.find((x) => { const y = d.ofertas.find((z) => z.id === x.id); return !y || y.llaman !== x.llaman; });
+  const nueva = escritoDesde(a, m).at(-1), o = antes.ofertas.find((x) => { const y = d.ofertas.find((z) => z.id === x.id); return !y || y.llaman !== x.llaman; });
   if (!nueva || !o) return null;
   const llaman = d.ofertas.some((x) => x.id === o.id && x.llaman), puesto = nombrePuesto(o.oficio, o.puesto, protagonista(m));
   return { tema: 'Trabajo', titulo: llaman ? 'Quieren conocerte' : 'No te cogen', frase: nueva.texto, lugar: 'oficina', gente: [yo(m)], datos: [['Puesto', puesto], ['Empresa', o.empresa]] };
@@ -342,7 +343,7 @@ const trono: Mira = (a, m) => {
   if (ra.reinas === null && r.reinas !== null) return { tema: 'Palacio', titulo: 'Tu coronación', frase: `Ya eres ${tituloReal(m)!.toLowerCase()}. La corona pesa más de lo que parece en las fotos.`, lugar: 'palacio', gente: [p.id, ...(con ? [con] : [])], coronas: enReal(m, p.id, ...(con ? [con] : [])), gesto: 'bien', datos: [['Reinas en', pais], ['Casa', c.nombre], ['Edad', enAnios(edadDe(m, p))], ['Lo que te quieren', `${Math.round(r.popularidad)} de 100`]] };
   if (ra.reinas === null || r.reinas !== null) return null;
   const anios = m.anio - ra.reinas, sigue = r.casa ? sucesion(m)[0] : undefined;
-  return { tema: 'Palacio', titulo: r.casa ? 'Dejas la corona' : 'El país ya no tiene corona', frase: m.datos.diario.slice(a.datos.diario.length).map((e) => e.texto).find((x) => /abdica|corona|reina/i.test(x)) ?? 'Se cierra una puerta muy alta.', lugar: 'palacio', gente: [p.id, ...(sigue && 'id' in sigue && m.datos.aspecto[sigue.id] ? [sigue.id] : [])], coronas: sigue && 'id' in sigue ? { [sigue.id]: 'corona' } : {}, datos: [['Has reinado', anios < 1 ? 'Menos de un año' : enAnios(anios)], ...(sigue ? [['Ahora reina', 'id' in sigue ? m.personas[sigue.id]!.nombre : sigue.nombre] as [string, string]] : []), ['Lo que te quieren', `${Math.round((r.casa ? r : ra).popularidad)} de 100`]] };
+  return { tema: 'Palacio', titulo: r.casa ? 'Dejas la corona' : 'El país ya no tiene corona', frase: escritoDesde(a, m).map((e) => e.texto).find((x) => /abdica|corona|reina/i.test(x)) ?? 'Se cierra una puerta muy alta.', lugar: 'palacio', gente: [p.id, ...(sigue && 'id' in sigue && m.datos.aspecto[sigue.id] ? [sigue.id] : [])], coronas: sigue && 'id' in sigue ? { [sigue.id]: 'corona' } : {}, datos: [['Has reinado', anios < 1 ? 'Menos de un año' : enAnios(anios)], ...(sigue ? [['Ahora reina', 'id' in sigue ? m.personas[sigue.id]!.nombre : sigue.nombre] as [string, string]] : []), ['Lo que te quieren', `${Math.round((r.casa ? r : ra).popularidad)} de 100`]] };
 };
 /** Se casa alguien de la Casa, tú o quien sea de los tuyos. */
 const bodaReal: Mira = (a, m) => {
@@ -377,7 +378,7 @@ const mejores: Mira = (a, m) => {
   const id = Object.keys(m.datos.vinculos.con).find((x) => m.datos.vinculos.con[x]!.mejor === m.anio && a.datos.vinculos.con[x] && a.datos.vinculos.con[x]!.mejor === undefined);
   if (!id || !m.personas[id]) return null;
   const p = m.personas[id]!, mujeres = protagonista(m).sexo === 'mujer' && p.sexo === 'mujer', v = m.datos.vinculos.con[id]!, otro = mejoresAmigos(m).find((x) => x !== id);
-  return { tema: 'Amistad', titulo: `Sois mejores ${mujeres ? 'amigas' : 'amigos'}`, frase: m.datos.diario.slice(a.datos.diario.length).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), lugar: 'parque', gente: [yo(m), id], datos: [['Os conocéis desde', String(v.desde)], ['Vuestra relación', `${Math.round(a.datos.vinculos.con[id]!.cercania)} → ${Math.round(v.cercania)}`], ...(otro ? [['Junto a', m.personas[otro]!.nombre] as [string, string]] : [])] };
+  return { tema: 'Amistad', titulo: `Sois mejores ${mujeres ? 'amigas' : 'amigos'}`, frase: escritoDesde(a, m).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), lugar: 'parque', gente: [yo(m), id], datos: [['Os conocéis desde', String(v.desde)], ['Vuestra relación', `${Math.round(a.datos.vinculos.con[id]!.cercania)} → ${Math.round(v.cercania)}`], ...(otro ? [['Junto a', m.personas[otro]!.nombre] as [string, string]] : [])] };
 };
 /** Alguien pasa a ser amigo tuyo, se lo hayas pedido o haya salido solo. */
 const amistad: Mira = (a, m) => {
@@ -387,7 +388,7 @@ const amistad: Mira = (a, m) => {
     return x ? x.cercania < AMIGO && (x.maxima < AMIGO || x.fin !== undefined) : !a.datos.pasado.gente[id] || v.maxima < AMIGO + 8;
   });
   if (!nuevos.length) return null;
-  const id = nuevos[0]!, p = m.personas[id]!, v = ahora[id]!, vuelve = (antes[id]?.maxima ?? 0) >= AMIGO, texto = m.datos.diario.slice(a.datos.diario.length).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), mujeres = protagonista(m).sexo === 'mujer' && nuevos.every((x) => m.personas[x]!.sexo === 'mujer');
+  const id = nuevos[0]!, p = m.personas[id]!, v = ahora[id]!, vuelve = (antes[id]?.maxima ?? 0) >= AMIGO, texto = escritoDesde(a, m).filter((e) => e.personas?.includes(id)).map((e) => e.texto).join(' '), mujeres = protagonista(m).sexo === 'mujer' && nuevos.every((x) => m.personas[x]!.sexo === 'mujer');
   return {
     tema: 'Amistad', titulo: `${vuelve ? 'Volvéis a ser' : 'Ya sois'} ${mujeres ? 'amigas' : 'amigos'}`, frase: texto || (nuevos.length > 1 ? 'De un buen plan salen buenas amistades.' : `${p.nombre} y tú os habéis hecho ${mujeres ? 'amigas' : 'amigos'}.`), lugar: 'parque', gente: [yo(m), ...nuevos.slice(0, 4)],
     datos: nuevos.length > 1 ? [['Desde hoy', enLista(nuevos.map((x) => m.personas[x]!.nombre))]] : [[mujeres ? 'Tu amiga' : p.sexo === 'mujer' ? 'Tu amiga' : 'Tu amigo', `${p.nombre}, ${enAnios(edadDe(m, p))}`], ...(v.desde < m.anio ? [['Os conocéis desde', String(v.desde)] as [string, string]] : []), ['Vuestra relación', `${Math.round(v.cercania)} de 100`]],
@@ -398,7 +399,7 @@ const carrera: Mira = (a, m) => {
   const id = Object.keys(m.datos.campus?.de ?? {}).find((x) => a.datos.campus?.de[x]?.titulo !== m.datos.campus!.de[x]!.titulo), p = id && m.personas[id];
   if (!id || !p) return null;
   const x = m.datos.campus!.de[id]!, dura = x.hasta - m.anio;
-  return { tema: 'Educación', titulo: `${p.nombre} va a la universidad`, frase: m.datos.diario.slice(a.datos.diario.length).find((e) => e.personas?.includes(id))?.texto ?? 'Empieza una etapa nueva.', lugar: 'aula', gente: [yo(m), id], datos: [['Estudia', tituloPorId(x.titulo).nombre], ['Durante', anios(dura)], ['Pagas al año', enMoneda(m, x.coste)], ['Vuestra relación', `${Math.round(vinculoCon(m, id)?.cercania ?? 0)} de 100`]] };
+  return { tema: 'Educación', titulo: `${p.nombre} va a la universidad`, frase: escritoDesde(a, m).find((e) => e.personas?.includes(id))?.texto ?? 'Empieza una etapa nueva.', lugar: 'aula', gente: [yo(m), id], datos: [['Estudia', tituloPorId(x.titulo).nombre], ['Durante', anios(dura)], ['Pagas al año', enMoneda(m, x.coste)], ['Vuestra relación', `${Math.round(vinculoCon(m, id)?.cercania ?? 0)} de 100`]] };
 };
 /** Una red te cierra la cuenta por tener seguidores comprados. */
 const cuentaCerrada: Mira = (a, m) => {
@@ -445,14 +446,14 @@ const PLAN_CON: Record<Cuadrilla, [titulo: string, tema: Tema, lugar: NombreLuga
 function loRegalado(a: Mundo, m: Mundo): { cosa: string | null; coste: number } {
   const mio = a.datos.bienes.objetos.find((o) => !m.datos.bienes.objetos.some((x) => x.id === o.id));
   if (mio) return { cosa: objetoPorId(mio.ficha).nombre, coste: 0 };
-  const cosa = m.datos.diario.slice(a.datos.diario.length).map((e) => /: ([^.]+)\. /.exec(e.texto)?.[1]).find(Boolean) ?? null;
+  const cosa = escritoDesde(a, m).map((e) => /: ([^.]+)\. /.exec(e.texto)?.[1]).find(Boolean) ?? null;
   return { cosa: cosa && mayuscula(cosa), coste: Math.round(a.datos.dinero.efectivo - m.datos.dinero.efectivo) };
 }
 /** Cada cosa que haces con alguien se cuenta en su cuadro. Lo que se acaba de hacer es lo que ha subido en la cuenta del año. */
 const trato: Mira = (a, m) => {
   if (a.anio !== m.anio) return null;
   const antes = a.datos.energia.veces, clave = Object.keys(m.datos.energia.veces).find((k) => /^(con|regalo|pedir|dar|prestar|vecino|tumba|reencontrar|quedar|conocer)\b/.test(k) && m.datos.energia.veces[k]! > (antes[k] ?? 0));
-  const nuevas = m.datos.diario.slice(a.datos.diario.length);
+  const nuevas = escritoDesde(a, m);
   if (!clave || !nuevas.length) return null;
   const [que, x = '', y = ''] = clave.split(':'), frase = nuevas.map((e) => e.texto).join(' '), preso = !!m.datos.justicia.condena;
   if (que === 'quedar') {
@@ -482,7 +483,7 @@ const trato: Mira = (a, m) => {
 /** Salir a dar una vuelta, a navegar o a volar. */
 const paseo: Mira = (a, m) => {
   if (a.anio !== m.anio) return null;
-  const clave = Object.keys(m.datos.energia.veces).find((k) => k.startsWith('paseo:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0)), v = clave && m.datos.bienes.vehiculos.find((x) => x.id === Number(clave.split(':')[1])), nueva = m.datos.diario.slice(a.datos.diario.length)[0];
+  const clave = Object.keys(m.datos.energia.veces).find((k) => k.startsWith('paseo:') && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0)), v = clave && m.datos.bienes.vehiculos.find((x) => x.id === Number(clave.split(':')[1])), nueva = escritoDesde(a, m)[0];
   if (!v || !nueva) return null;
   const con = nueva.personas?.[0], ahora = con && Math.round(vinculoCon(m, con)?.cercania ?? 0);
   return { tema: !con ? 'La vida' : esMiPareja(m, con) ? 'Amor' : esFamilia(m, con) ? 'Familia' : 'Amistad', titulo: { tierra: 'Una vuelta', agua: 'Un día en el mar', aire: 'Un rato en el aire' }[medioDe(v.modelo)], frase: nueva.texto, lugar: 'coche', vehiculo: v.modelo, gente: [yo(m), ...(con ? [con] : [])], datos: con ? [['Con', mayuscula(tuPersona(m, con))], ['Vuestra relación', `${ahora} de 100`]] : [] };
@@ -491,7 +492,7 @@ const paseo: Mira = (a, m) => {
 /** Cada cosa que publicas en tus redes, y cada episodio de tu pódcast. */
 const publicacion: Mira = (a, m) => {
   if (a.anio !== m.anio) return null;
-  const nuevas = m.datos.diario.slice(a.datos.diario.length);
+  const nuevas = escritoDesde(a, m);
   const c = m.datos.redes.cuentas.find((x) => x.total.publicaciones > (a.datos.redes.cuentas.find((y) => y.red === x.red)?.total.publicaciones ?? x.total.publicaciones)), p = c?.publicaciones[0];
   if (c && p) {
     const f = formatoDe(c.red, p.formato), con = p.con ? nuevas.flatMap((e) => e.personas ?? []).find((id) => m.personas[id]?.nombre === p.con) : undefined, tema = TEMAS_RED[p.tema].nombre.toLowerCase();
@@ -514,7 +515,7 @@ const publicacion: Mira = (a, m) => {
 const adios: Mira = (a, m) => {
   const era = a.datos.mascotas.tuyas.find((x) => !m.datos.mascotas.tuyas.some((y) => y.id === x.id)), r = m.datos.mascotas.recordadas.at(-1);
   if (!era || !r || r.nombre !== era.nombre || m.datos.mascotas.recordadas.length === a.datos.mascotas.recordadas.length && a.datos.mascotas.recordadas.at(-1)?.nombre === r.nombre) return null;
-  const texto = m.datos.diario.slice(a.datos.diario.length).find((e) => e.texto.includes(era.nombre) && /Ha muerto|Adiós a/.test(e.texto))?.texto ?? '', pena = r.pena ?? 0;
+  const texto = escritoDesde(a, m).find((e) => e.texto.includes(era.nombre) && /Ha muerto|Adiós a/.test(e.texto))?.texto ?? '', pena = r.pena ?? 0;
   const cuanto = pena >= 11 ? 'la querías muchísimo' : pena >= 6 ? 'le tenías mucho cariño' : pena >= 3 ? 'te habías acostumbrado a su compañía' : '';
   return {
     tema: 'Mascotas', titulo: era.especie === 'peces' ? `Adiós a ${era.nombre}` : `Ha muerto ${era.nombre}`, frase: texto.replace(/^[^.]*\.\s*/, '') || texto, lugar: 'parque', gente: [], animal: [era.especie, era.raza ?? ''],

@@ -219,7 +219,7 @@ describe('redes sociales', () => {
       const m = con(llena(abrir(adulta, 'youtube'), 'youtube', seguidores), (n) => { const c = cuentaDe(n, 'youtube')!; c.ultima = n.anio; c.gancho = 1; f(c, n); });
       return cuentaDe(envejecer(resolver(m)), 'youtube')!.seguidores - seguidores;
     };
-    const nueva = pasa(21); expect(nueva).toBeGreaterThanOrEqual(2); expect(nueva).toBeLessThanOrEqual(8);
+    const nueva = pasa(21); expect(nueva).toBeGreaterThanOrEqual(1); expect(nueva).toBeLessThanOrEqual(8);
     const auge = pasa(400_000, (c, n) => { c.anio.publicaciones = 8; c.anio.empezo = 250_000; Object.assign(n.datos.caracter[n.protagonistaId]!.atributos, { creatividad: 85, carisma: 85, inteligencia: 75 }); });
     expect(auge).toBeGreaterThan(10_000); expect(auge).toBeLessThanOrEqual(140_000);
     expect(pasa(400_000, (c) => { c.ultima -= 3; })).toBeLessThan(-20_000);

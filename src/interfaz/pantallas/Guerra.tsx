@@ -55,7 +55,7 @@ export function Guerra({ mundo, alCambiar }: Props) {
       <div className="guerra-estado"><b data-n={n}>Heridas: {n} de {AVISOS_MAX}</b><span>Ayudas: {g.ayudas}</span>{u.length > 0 && <span className="caras">{u.map((x) => <span key={x.nombre} className="cara-examen" title={x.nombre}><Foto aspecto={x.aspecto} sexo={x.sexo} edad={x.edad} tamano="pequena" /></span>)}</span>}</div>
       <div className="tablero-guerra" style={{ '--ancho': g.ancho, '--alto': g.alto } as CSSProperties}>
         <Terreno g={g} />
-        <div className="casillas" role="group" aria-label="Terreno">
+        <div className="terreno-casillas" role="group" aria-label="Terreno">
           {Array.from({ length: g.ancho * g.alto }, (_, i) => {
             const vista = g.vistas.includes(i), pisado = g.pisados.includes(i), marca = g.marcas.includes(i), sabida = g.sabidas.includes(i) && !g.peligros.includes(i), cerca = vista ? cuantosCerca(g, i) : 0, llega = alcanzable(g, i);
             const nombre = `Fila ${g.alto - Math.floor(i / g.ancho)}, columna ${(i % g.ancho) + 1}: ${pisado ? 'peligro' : vista ? (cerca ? `${cerca} cerca` : 'libre') : marca ? 'marcada' : sabida ? 'segura' : 'sin mirar'}`;

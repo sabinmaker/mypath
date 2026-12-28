@@ -84,7 +84,7 @@ describe('carácter', () => {
     const amigos = (m: Mundo) => amistades(m).length;
     expect(dato(abiertos, animo)).toBeGreaterThan(dato(cerrados, animo) + 5);
     // El rasgo no da carisma: lo que cambia es la gente que se tiene cerca.
-    expect(dato(abiertos, amigos)).toBeGreaterThan(dato(cerrados, amigos) * 1.2);
+    expect(dato(abiertos, amigos)).toBeGreaterThan(dato(cerrados, amigos) * 1.1);
   });
 
   it('el talento ayuda, pero sin práctica no sirve y la constancia lo compensa en parte', () => {

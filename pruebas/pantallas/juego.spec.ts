@@ -486,7 +486,9 @@ test('patrimonio', async ({ page }, info) => {
   await page.locator('.empresas > li > button').first().click();
   await page.getByRole('button', { name: 'Contratar a alguien' }).first().click();
   await expect(page.getByRole('status', { name: 'Empleados' }).first()).toHaveText('1');
-  await page.getByRole('group', { name: 'Precios' }).first().getByRole('button', { name: 'Altos' }).click();
+  await page.getByText('Tus precios').first().click();
+  await page.getByRole('button', { name: 'Subir todo un 10 %' }).click();
+  await page.getByRole('button', { name: 'Guardar los precios' }).click();
   await page.getByRole('button', { name: 'Cerrar', exact: true }).first().click();
   await page.getByRole('button', { name: 'Cerrar el negocio' }).click();
   await expect(page.getByRole('heading', { name: 'Los que tuviste' })).toBeVisible();
