@@ -515,3 +515,9 @@ Cada versión del formato de guardado añade una partida a `pruebas/partidas`. E
 - `partidas.ts`, `datos/ajedrez.ts`, `datos/poker.ts` y `datos/practico.ts`: las reglas de cada juego, separadas de su pantalla.
 - `aparte.ts`: azar propio para lo que ocurre sin el jugador, para no alterar el resto de la vida.
 - Todos los datos nuevos son opcionales, así que el guardado sigue en la versión 32.
+
+## Los deportistas
+
+Cada figura es una hoja en `src/dibujos/deportistas`: arriba, qué zona es cada punto (piel, camiseta, manga, pantalón, medias, detalle o color fijo) y cuánta sombra lleva; abajo, su color o su sitio en la tela. `medidas.json` dice dónde van la cabeza y los pies, en metros. `src/interfaz/cuerpoEntero.ts` la tiñe con la piel del personaje y los colores del club, pinta el escudo y le pone la cabeza; `Deportista.tsx` la enseña sobre el campo.
+
+Para cambiar una postura o añadir un deporte: `docs/disenos-aprobados/deportistas/figuras.mjs`. Después se compila `figura.cs` con el compilador de C# de Windows y se ejecuta `hacer.mjs`, que vuelve a crear las hojas y las medidas.

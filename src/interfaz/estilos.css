@@ -1670,7 +1670,8 @@ dialog.cuadro.en-juego { width: min(860px, calc(100vw - 24px)); }
 .campo-juego { position: relative; container-type: inline-size; overflow: hidden; aspect-ratio: 16 / 9; background: oklch(.42 .04 235); }
 .campo-juego > .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: aclarar 260ms ease-out; }
 .campo-juego > .moto { position: absolute; animation: aclarar 320ms ease-out; }
-.quien-juega { position: absolute; right: 2%; bottom: -5%; width: 34%; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .4)); }
+.campo-juego > .deportista { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 260ms ease-out; }
+.campo-juego > .deportista[data-listo] { opacity: 1; }
 .marcador, .campo-juego .mapa, .llevas { position: absolute; background: rgb(11 28 40 / .88); color: #fff; border-radius: 14px; }
 .marcador { left: 2cqw; top: 2cqw; margin: 0; padding: 10px 16px; display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 14px; max-width: 72%; line-height: 1.25; }
 .marcador > span { display: flex; align-items: center; gap: 8px; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
@@ -1711,6 +1712,9 @@ dialog.cuadro.en-juego { width: min(860px, calc(100vw - 24px)); }
 .jugadas-hechas span { grid-column: 2; color: var(--texto-2); }
 .jugadas-hechas em { grid-column: 3; grid-row: 1; font-style: normal; font-weight: 700; }
 @media (max-width: 700px) {
+  /* Más alto, para que el marcador no tape la cara. */
+  .campo-juego:has(> .marcador):has(> .deportista) { aspect-ratio: 4 / 3; }
+  .campo-juego:has(> .marcador) > .deportista { inset: auto 0 0; height: auto; }
   .marcador { padding: 6px 10px; font-size: .86rem; gap: 0 8px; max-width: 78%; }
   .marcador > b { font-size: 1.15rem; }
   .marcador .escudo { width: 18px; }

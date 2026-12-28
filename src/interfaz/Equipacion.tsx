@@ -5,25 +5,25 @@ import { estiloDe, type Campo, type Emblema, type Forma, type Patron } from '../
 export interface VistaClub { id: string; nombre: string; colores: [string, string]; deporte?: string }
 const TINTA = '#17212e';
 /** De 0, negro, a 1, blanco. */
-function claridad(color: string): number {
+export function claridad(color: string): number {
   if (color.startsWith('oklch')) return Number(color.slice(6).trim().split(' ')[0]) ** 2;
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
   return 0.3 * r! + 0.59 * g! + 0.11 * b!;
 }
 const sobre = (fondo: string) => (claridad(fondo) > 0.5 ? TINTA : '#ffffff');
 /** El primero que se distinga bien del fondo. */
-const queSeVea = (fondo: string, ...colores: string[]) => colores.find((c) => Math.abs(claridad(c) - claridad(fondo)) > 0.28) ?? sobre(fondo);
+export const queSeVea = (fondo: string, ...colores: string[]) => colores.find((c) => Math.abs(claridad(c) - claridad(fondo)) > 0.28) ?? sobre(fondo);
 
 // ───────── Escudo ─────────
-const FORMAS: Record<Forma, string> = {
+export const FORMAS: Record<Forma, string> = {
   clasico: 'M6 6h68v42c0 24-18 34-34 42C24 82 6 72 6 48z', punta: 'M40 4c12 7 22 9 34 9v34c0 24-18 36-34 45C24 83 6 71 6 47V13c12 0 22-2 34-9z', redondo: 'M40 8a40 40 0 1 1 0 80 40 40 0 0 1 0-80z', recto: 'M8 6h64v66L40 92 8 72z',
   rombo: 'M40 3 77 48 40 93 3 48z', ovalo: 'M40 4c22 0 34 20 34 44S62 92 40 92 6 72 6 48 18 4 40 4z', cinta: 'M8 6h64v84L40 76 8 90z',
 };
-const CAMPOS: Record<Campo, string> = {
+export const CAMPOS: Record<Campo, string> = {
   liso: '', rayas: 'M0 0h12v96H0zM23 0h11v96H23zM46 0h11v96H46zM68 0h12v96H68z', partido: 'M40 0h40v96H40z', cuartos: 'M40 0h40v48H40zM0 48h40v48H0z', faja: 'M0 36h80v28H0z', banda: 'M0 0h22l58 74v22H60L0 20z', jefe: 'M0 0h80v34H0z',
 };
 /** Símbolos sencillos, en un cuadro de 24. */
-const EMBLEMAS: Record<Emblema, string> = {
+export const EMBLEMAS: Record<Emblema, string> = {
   balon: 'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6 4.8 3.5-1.8 5.6H9l-1.8-5.6z', estrella: 'm12 1 3.2 7.4 8 .7-6 5.3 1.8 7.9-7-4.2-7 4.2 1.8-7.9-6-5.3 8-.7z', corona: 'M2 19 1 6l6 5 5-8 5 8 6-5-1 13zM2 20.500h20V23H2z', torre: 'M4 2h4v3h2V2h4v3h2V2h4v7l-2 2v12h-4v-5a2 2 0 0 0-4 0v5H6V11L4 9z',
   olas: 'M1 6q3-4 6 0t5 0 5 0 6 0v4q-3 4-6 0t-5 0-5 0-6 0zM1 14q3-4 6 0t5 0 5 0 6 0v4q-3 4-6 0t-5 0-5 0-6 0z', sol: 'M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zM20 11h4v2h-4zM2.800 4.200l1.400-1.400 3 3-1.400 1.400zM16.800 18.200l1.400-1.400 3 3-1.400 1.400zM19.800 2.800l1.400 1.400-3 3-1.400-1.400zM5.800 16.800l1.400 1.400-3 3-1.400-1.400z',
   rayo: 'M14 0 3 14h7L8 24l13-15h-8z', alas: 'M12 21C10 13 6 14 0 5c5 1 8 1 10 5l1-3h2l1 3c2-4 5-4 10-5-6 9-10 8-12 16z', arbol: 'M12 0c5 0 8 4 7 8 4 1 4 8-1 8h-4v5h3v3H7v-3h3v-5H6c-5 0-5-7-1-8-1-4 2-8 7-8z', monte: 'M0 21 8 6l4 7 4-10 8 18z',
@@ -67,7 +67,7 @@ const CORTA = 'M78 14C90 28 130 28 142 14L172 25Q190 44 210 84L176 102L165 84Q16
 const TIRANTES = 'M74 12C78 64 142 64 146 12L166 16C162 54 170 78 188 90L182 206Q110 216 38 206L32 90C50 78 58 54 54 16Z';
 const MANGAS = 'M165 0h60v110l-49-8-11-18zM0 0h55v84l-11 18-44 8z';
 const veces = (n: number, d: (i: number) => string) => Array.from({ length: n }, (_, i) => d(i)).join('');
-const DIBUJO: Record<Patron, string> = {
+export const DIBUJO: Record<Patron, string> = {
   liso: '', rayas: veces(6, (i) => `M${23 + i * 38} 0h19v220h-19z`), finas: veces(13, (i) => `M${17 + i * 15.5} 0h3v220h-3z`), aros: veces(5, (i) => `M0 ${42 + i * 44}h220v22H0z`),
   franja: 'M0 92h220v42H0z', banda: 'M42 0h44l100 220h-46z', mitades: 'M110 0h110v220H110z', diagonal: 'M0 0l220 220H0z', cuartos: 'M110 0h110v112H110zM0 112h110v108H0z', mangas: MANGAS, faja: 'M84 0h52v220H84z', cruz: 'M100 0h20v220h-20zM0 86h220v20H0z', pico: 'M36 44 110 108l74-64v34l-74 64L36 78z', lado: 'M0 78h60q14 70-4 142H0zM220 78h-60q-14 70 4 142h56z',
 };
