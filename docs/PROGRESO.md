@@ -12,7 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
-- 0.60.0: ligas reales de Arabia Saudí, Argentina y Brasil, y sueldos parecidos a los de verdad en cada liga (D-289). Corregido un máximo anotador de la NBA con cifras imposibles. Guardado 34.
+- 0.60.0: ligas reales de Arabia Saudí, Argentina y Brasil, y sueldos parecidos a los de verdad en cada liga (D-289). Corregido un máximo anotador de la NBA con cifras imposibles. Al acabar la carrera en la recuperación (o al dejarla) ya no se quedan solo ofertas de media jornada. Guardado 34.
 - 0.59.0: aficiones con ficha propia, veinte instrumentos y artes marciales por cinturones; artista por escalones, músico y modelo dentro de «Deporte y espectáculo»; edificios Fama e Imagen; un talento como mucho; delitos sin tope; regalar casas y guardado a elegir (D-280 a D-288). Corregidos los pantalones de los deportistas, las citas en claro y en el móvil y los seguidores de las cuentas nuevas. Guardado 33.
 - 0.58.0: tu personaje sale de cuerpo entero en los partidos, los resultados y las decisiones de cada deporte, con su cara, su piel y los colores de su equipo (D-279). El motociclismo sigue igual.
 - 0.57.0: la vida profesional por dentro. Carnet, concursos con diez preguntas, empresas con más tipos, política por etapas, ejército con guerra, astronauta e inteligencia, familia real dentro de «Trabajo» y gala benéfica por momentos (D-272 a D-278).

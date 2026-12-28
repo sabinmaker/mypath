@@ -114,6 +114,8 @@ declare module '../motor/tipos' {
     'trabajo.curriculum': { oficio: string };
     /** Has empezado unos estudios. */
     'estudios.empieza': Record<string, never>;
+    /** Has acabado o dejado los estudios: ya puedes trabajar a jornada completa. */
+    'estudios.acaba': Record<string, never>;
     /** Otro sistema te da un puesto: una oferta aceptada, el ejército, un cargo. */
     'trabajo.entra': { entrada: Omit<Entrada, 'sueldo'> & { sueldo?: number }; fijo: boolean; rendimiento?: number };
     /** Dejas el puesto porque lo decide otro sistema. */
@@ -917,6 +919,15 @@ export const trabajo: Sistema = {
 
     /** Has empezado a estudiar con un trabajo de todo el día. */
     'estudios.empieza': (ctx) => compaginar(ctx),
+
+    /** Las ofertas de este año se prepararon cuando estudiabas: casi todas eran de media jornada o de verano. */
+    'estudios.acaba'(ctx) {
+      const d = ctx.mundo.datos.trabajo, { entrevistas, solicitudes } = d, buscadas = d.ofertas.filter((o) => o.llaman || o.nueva);
+      if (d.jubilacion || protagonista(ctx.mundo).fallecimiento || edadDe(ctx.mundo, protagonista(ctx.mundo)) < 18) return;
+      nuevasOfertas(ctx);
+      Object.assign(d, { entrevistas, solicitudes, ofertas: [...buscadas, ...d.ofertas.filter((o) => !buscadas.some((x) => x.oficio === o.oficio))] });
+    },
+
 
     'trabajo.entra'(ctx, { entrada, fijo, rendimiento }) {
       const { mundo, azar } = ctx;
