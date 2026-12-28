@@ -123,7 +123,7 @@ describe('prisión y después', () => {
     const cambios = Object.entries(m.datos.vinculos.con).map(([id, v]) => Math.sign(Math.round(v.cercania - (adulto.datos.vinculos.con[id]?.cercania ?? v.cercania))));
     expect(cambios.some((x) => x < 0)).toBe(true);
     let casos = 0, presos = 0;
-    for (let s = 1; s <= 6; s++) { const x = hasta(nuevaVida(s, 2026, { paisId: 'mx' }), 60); for (const [id, o] of Object.entries(x.datos.justicia.otros)) { casos++; if (o.hasta > x.anio && !persona(x, id).fallecimiento) { presos++; expect(ocupacionDe(x, id)).toMatch(/prisión/); } } }
+    for (let s = 1; s <= 8; s++) { const x = hasta(nuevaVida(s, 2026, { paisId: 'mx' }), 60); for (const [id, o] of Object.entries(x.datos.justicia.otros)) { casos++; if (o.hasta > x.anio && !persona(x, id).fallecimiento) { presos++; expect(ocupacionDe(x, id)).toMatch(/prisión/); } } }
     expect(casos).toBeGreaterThan(2);
     expect(casos).toBeLessThan(90);
     expect(presos).toBeLessThan(casos);

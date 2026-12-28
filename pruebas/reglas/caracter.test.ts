@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { conPermisos } from '../decidir';
 import { ATRIBUTOS, chocan, HABILIDADES, MAX_RASGOS, RASGOS } from '../../src/datos/caracter';
 import { AFICIONES } from '../../src/datos/aficiones';
 import { POR_ACCION, POR_AFICION, POR_PLAN } from '../../src/datos/madurez';
@@ -28,7 +29,7 @@ function dedicar(m: Mundo, id: string, anios: number): Mundo {
   }
   return m;
 }
-const deNinez = (semilla: number, o: OpcionesVida = {}) => { const m = nuevaVida(semilla, 2026, { origen: 'acomodada', ...o }); m.anio += 10; m.datos.dinero.efectivo = 99_999; return m; };
+const deNinez = (semilla: number, o: OpcionesVida = {}) => { const m = nuevaVida(semilla, 2026, { origen: 'acomodada', ...o }); m.anio += 10; m.datos.dinero.efectivo = 99_999; return conPermisos(m); };
 
 describe('atributos, rasgos y talentos', () => {
   it('toda vida empieza al nacer, con todos los datos completos', () => {

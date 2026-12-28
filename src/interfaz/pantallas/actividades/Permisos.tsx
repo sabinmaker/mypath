@@ -19,7 +19,7 @@ export function PermisoDeCasa({ mundo, alCambiar, clave }: Props & { clave: stri
   if (!clave || !falta) return null;
   const no = motivoNoPedir(mundo, clave);
   return (
-    <div className="puente permiso">
+    <div className="puente">
       <strong>{no && /apruebas/.test(falta) ? 'Te han puesto una condición' : no && /que no/.test(falta) ? 'Este año no te dejan' : 'Pide permiso en casa'}</strong>
       <small>{no ? `${falta}.` : cabeEnCasa(mundo, clave) ? `Que te digan que sí es ${probable(probabilidadPermiso(mundo, clave)).toLowerCase()}. Cuentan el dinero que hay, cómo os lleváis y tus notas.` : 'Ahora mismo en casa no llega para esto. Puedes preguntar, pero lo normal es que te digan que no.'}</small>
       {!no && <button className="boton principal" onClick={() => alCambiar(pedirPermiso(mundo, clave))}>Pedir permiso</button>}

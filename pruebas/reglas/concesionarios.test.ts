@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { paraPracticar } from '../../src/datos/material';
 import { expect, it } from 'vitest';
 import { tiendas } from '../../src/datos/concesionarios';
 import { CUIDADOS_OBJETO, tratoDe } from '../../src/datos/cuidados';
@@ -14,7 +15,7 @@ import { alVenderObjeto, alVenderVehiculo, conQuienPasear, examenTeorico, motivo
 const libre = (m: Mundo): Mundo => { while (m.datos.sucesos.pendiente) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
 function adulto(semilla: number, edad: number, efectivo = 200_000_000): Mundo {
   let m = nuevaVida(semilla, 2026);
-  while (edadDe(m, protagonista(m)) < edad) m = envejecer(libre(m));
+  while (edadDe(m, protagonista(m)) < edad) { m = envejecer(libre(m)); if (protagonista(m).fallecimiento) return adulto(semilla + 1, edad, efectivo); }
   m = structuredClone(libre(m));
   m.datos.dinero.efectivo = efectivo; m.datos.dinero.prestamos = [];
   // Aquí se prueban las compras: que esa vida haya acabado en prisión no viene al caso.
@@ -124,7 +125,7 @@ it('joyas, relojes, instrumentos y colecciones se desgastan, y cuidarlos les dev
   for (const f of OBJETOS.filter((o) => !o.dura)) {
     const x = structuredClone(base); x.datos.bienes.objetos = [{ id: 900, ficha: f.id, valor: Math.round(f.precio * 3), compra: 1, desde: 2020, estado: 30 }];
     const y = cuidarObjeto(x, 900, 'restaurar');
-    expect(y.datos.bienes.objetos[0]!.estado, f.id).toBe(70);
+    expect(y.datos.bienes.objetos[0]!.estado, f.id).toBe(paraPracticar(f) ? 96 : 70);
     expect(y.datos.dinero.efectivo + alVenderObjeto(y.datos.bienes.objetos[0]!), f.id).toBeLessThan(x.datos.dinero.efectivo + alVenderObjeto(x.datos.bienes.objetos[0]!));
     expect(objetoPorId(f.id).nombre).toBeTruthy();
   }

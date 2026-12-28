@@ -10,6 +10,7 @@ import { imagenA } from '../../src/sistemas/aspecto';
 import { nombreEstudio, probabilidadQuePaguen } from '../../src/sistemas/estudios';
 import { costeEntrada, puedeBeber, tiposDeNoche } from '../../src/sistemas/noches';
 import { motivoNoAficion } from '../../src/sistemas/ocio';
+import { sinFiestas } from '../../src/sistemas/noticias';
 import { borroso, vistaDe } from '../../src/sistemas/vista';
 
 const libre = (m: Mundo): Mundo => { for (let i = 0; m.datos.sucesos.pendiente && i < 60; i++) m = decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
@@ -19,6 +20,7 @@ function de(edad: number, semilla = 5): Mundo {
     while (!protagonista(m).fallecimiento && m.anio - protagonista(m).nacimiento.anio < edad) m = libre(envejecer(libre(m)));
     if (protagonista(m).fallecimiento) continue;
     m = structuredClone(libre(m));
+    if (sinFiestas(m)) continue;
     m.datos.dinero.efectivo = 50_000; m.datos.energia.valor = 100; m.datos.enfermedades.baja = 0; m.datos.salud[m.protagonistaId]!.valor = 80; m.datos.popularidad.de[m.protagonistaId] = 0;
     return m;
   }

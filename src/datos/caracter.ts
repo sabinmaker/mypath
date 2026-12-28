@@ -90,7 +90,7 @@ export const TALENTOS = {
   actuacion: { nombre: 'Actuación', detalle: 'Teatro, cine y todo lo que pasa encima de un escenario', en: ['teatro'] },
   musica: { nombre: 'Música', detalle: 'Los instrumentos, el canto y el baile', en: ['musica'] },
   deporte: { nombre: 'Deporte', detalle: 'Todos los deportes y ponerte en forma', en: ['deporte'] },
-  crimen: { nombre: 'Crimen', detalle: 'Es menos probable que te pillen. Solo se sabe si te metes en líos', en: [] },
+  crimen: { nombre: 'Crimen', detalle: 'Que no te pillen. Solo se sabe si te metes en líos', en: [] },
   arte: { nombre: 'Arte', detalle: 'Dibujar, pintar, esculpir y hacer fotos', en: ['dibujo'] },
   escritura: { nombre: 'Escritura', detalle: 'Relatos, novelas, poesía y guiones', en: ['escritura'] },
   estudios: { nombre: 'Estudios', detalle: 'Aprender antes y sacar mejores notas', en: ['intelecto'] },

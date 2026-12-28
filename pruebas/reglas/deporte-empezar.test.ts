@@ -7,10 +7,11 @@ import { aTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
 import { motivoNoElegir, motivoNoEntrenar, posibilidadEmpezar, techoTecnica } from '../../src/sistemas/atleta';
+import { conPermisos } from '../decidir';
 import { atleticoEn, caracterDe } from '../../src/sistemas/caracter';
 
 const resolver = (m: Mundo) => { for (let k = 0; k < 40 && m.datos.sucesos.pendiente; k++) m = juego.decidir(m, m.datos.sucesos.pendiente.opciones.find((o) => !o.no)!.id); return m; };
-const conEdad = (semilla: number, edad: number, deporte: number, fisico = 50) => { let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talento: deporte >= 70 ? 'deporte' : null, atributos: { fisico } }); for (let i = 0; i < edad; i++) m = resolver(juego.envejecer(m)); return m; };
+const conEdad = (semilla: number, edad: number, deporte: number, fisico = 50) => { let m = juego.nuevaVida(semilla, 2026, { origen: 'acomodada', talento: deporte >= 70 ? 'deporte' : null, atributos: { fisico } }); for (let i = 0; i < edad; i++) m = resolver(juego.envejecer(m)); return conPermisos(m); };
 const media = (n: number[]) => n.reduce((a, b) => a + b, 0) / n.length;
 const flojos = [1, 2, 3, 4, 5, 6].map((s) => conEdad(s, 9, 12, 12)), buenos = [1, 2, 3, 4, 5, 6].map((s) => conEdad(s, 9, 92, 88));
 

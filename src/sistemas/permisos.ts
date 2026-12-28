@@ -61,7 +61,7 @@ const pagan = (mundo: Mundo) => Object.entries(mundo.datos.permisos.de).filter((
 export const cabeEnCasa = (mundo: Mundo, clave: string) => { const { tope } = HOLGURAS[mundo.datos.cuna.holgura], c = cuesta(clave); return c <= tope * 1.25 && pagan(mundo) + c <= tope * 2.6; };
 
 /** La nota del último curso. */
-export const ultimaNota = (mundo: Mundo): number | null => mundo.datos.estudios.curso?.notas.at(-1) ?? mundo.datos.estudios.logros.at(-1)?.nota ?? null;
+export const ultimaNota = (mundo: Mundo): number | null => mundo.datos.estudios.curso?.ultima ?? mundo.datos.estudios.curso?.notas.at(-1) ?? mundo.datos.estudios.logros.at(-1)?.nota ?? null;
 /** Lo que pesa cómo os lleváis y cómo vas en los estudios. */
 function animoEnCasa(mundo: Mundo): number {
   const v = deciden(mundo).map((id) => vinculoCon(mundo, id)).filter((x) => x !== undefined), nota = ultimaNota(mundo);
@@ -124,24 +124,24 @@ export const permisos: Sistema = {
   anual(ctx) {
     const { mundo, azar } = ctx, d = mundo.datos.permisos, yo = protagonista(mundo), personas = deciden(mundo);
     if (yo.fallecimiento) return;
-    const edad = edadDe(mundo, yo), nota = ultimaNota(mundo), contar = (texto: string) => ctx.emitir('diario.anotar', { texto, personas, tipo: 'familia' });
+    const edad = edadDe(mundo, yo), nota = ultimaNota(mundo), enElAire = mundo.datos.estudios.curso?.recupera !== undefined, contar = (texto: string) => ctx.emitir('diario.anotar', { texto, personas, tipo: 'familia' });
     if (edad >= 18) { d.de = {}; if (!d.regalo?.ficha) d.regalo = null; }
     // Lo prometido: por el cumpleaños o en Navidad.
     const r = d.regalo;
-    if (r?.ficha && r.anio < mundo.anio) {
+    if (r?.ficha && r.anio < mundo.anio && !(r.siAprueba && enElAire)) {
       const f = TIENDA.find((o) => o.id === r.ficha)!;
       if (r.siAprueba && nota !== null && nota < 5) contar(`Te habían prometido ${unMaterial(r.aficion, r.estilo)} si aprobabas. Con esas notas, tendrá que esperar.`);
       else { entregar(ctx, f); ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 7 }); contar(`${azar.elegir(['Por tu cumpleaños te han regalado', 'En Navidad había un paquete enorme con tu nombre:'])} ${unMaterial(r.aficion, r.estilo)}. Lo tienes en «Patrimonio».`); }
       d.regalo = null;
     }
     if (edad >= 18) return;
-    for (const [clave, p] of Object.entries(d.de)) if (p.siAprueba && p.anio < mundo.anio) {
+    for (const [clave, p] of Object.entries(d.de)) if (p.siAprueba && p.anio < mundo.anio && !enElAire) {
       if (nota === null || nota >= 5) { d.de[clave] = { anio: mundo.anio, dado: true }; ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 4 }); contar(`Has aprobado, y en casa cumplen lo que dijeron: ya puedes ir a ${enTexto(clave).replace(/^clases/, 'las clases')}.`); }
       else { delete d.de[clave]; contar(`No has aprobado, así que en casa no te dejan ir a ${enTexto(clave).replace(/^clases/, 'las clases')}. Podrás volver a pedirlo.`); }
     }
     // Un permiso se puede perder: por las notas o porque en casa ya no llega.
     const suelto = Object.entries(d.de).filter(([k, p]) => p.dado && p.anio < mundo.anio && !(mundo.datos.atleta.deporte && claveDeporte(mundo.datos.atleta.deporte) === k)).map(([k]) => k), { tope } = HOLGURAS[mundo.datos.cuna.holgura];
-    const caro = suelto.filter((k) => cuesta(k) > tope * 1.6).sort((a, b) => cuesta(b) - cuesta(a))[0], quita = caro && azar.ocurre(0.5) ? caro : nota !== null && nota < 5 && suelto.length && azar.ocurre(0.4) ? azar.elegir(suelto) : null;
+    const caro = suelto.filter((k) => cuesta(k) > tope * 1.6).sort((a, b) => cuesta(b) - cuesta(a))[0], quita = caro && azar.ocurre(0.5) ? caro : nota !== null && nota < 5 && !enElAire && suelto.length && azar.ocurre(0.4) ? azar.elegir(suelto) : null;
     if (quita) {
       d.de[quita] = { anio: mundo.anio, dado: false };
       ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -4 });

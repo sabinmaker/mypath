@@ -10,7 +10,7 @@ import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
 import { motivoNoElegir, motivoNoProbar, motivoNoUnirse, pruebasPosibles } from '../../src/sistemas/atleta';
 import { audienciaDe, costeBots, cuentaDe, motivoNoAbrir, motivoNoBots, motivoNoPublicar, reales, riesgoBots } from '../../src/sistemas/redes';
-import { decidirTodo } from '../decidir';
+import { conPermisos, decidirTodo } from '../decidir';
 
 const abrir = (n: string) => { const m = structuredClone(decidirTodo(deTexto(readFileSync(`pruebas/partidas/${n}.json`, 'utf8')).mundo)); m.datos.dinero.efectivo = 90_000; m.datos.energia.valor = 100; return m; };
 const conCuenta = () => { const m = abrir('con-cosas'); m.datos.redes.cuentas = []; return juego.abrirCuenta(m, 'instagram', 'prueba.bots', 'Prueba', { que: 'gato', color: 0 }); };
@@ -62,6 +62,7 @@ it('la competición académica acaba con su cuadro, se gane o se pierda', () => 
 it('desde una cantera se puede probar en otra: si te cogen te cambias y si no, sigues', () => {
   let m = juego.nuevaVida(31, 2026, { sexo: 'mujer', talento: 'deporte' });
   while (m.anio - protagonista(m).nacimiento.anio < 13) m = decidirTodo(juego.envejecer(m));
+  m = conPermisos(m);
   expect(motivoNoElegir(m, 'voleibol')).toBeNull();
   for (let i = 0; m.datos.atleta.deporte !== 'voleibol'; i++) { const x = decidirTodo(juego.elegirDeporte(suerte(m, i), 'voleibol', 0)); if (x.datos.atleta.deporte === 'voleibol') m = x; else if (i > 60) throw new Error('No la cogen'); }
   if (!motivoNoUnirse(m)) m = juego.competir(m);

@@ -57,10 +57,10 @@ export function Caracter({ mundo }: { mundo: Mundo }) {
       <section>
         <h2>Tu talento</h2>
         <p className="tranquilo">Estos son los talentos posibles. Para saber cómo se te da cada uno, tienes que practicarlo.</p>
-        <ul className="listado">
+        <ul className="talentos">
           {TALENTOS_IDS.map((id) => {
             const x = comoSeTeDa(mundo, id);
-            return <li key={id} className="con-estampa"><Estampa de={DE_TALENTO[id]!} /><span><strong>{TALENTOS[id].nombre}</strong><small>{TALENTOS[id].detalle}</small></span><span className="cifra"><b>{x.nivel}</b>{x.ritmo && <small>{x.ritmo}</small>}</span></li>;
+            return <li key={id}><Estampa de={DE_TALENTO[id]!} /><span><strong>{TALENTOS[id].nombre}</strong><small>{TALENTOS[id].detalle}</small></span><span className="como"><b>{x.nivel}</b>{x.ritmo && <small>{x.ritmo}</small>}</span></li>;
           })}
         </ul>
       </section>
