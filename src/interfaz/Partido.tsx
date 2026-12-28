@@ -13,11 +13,10 @@ import { clubPorId } from '../sistemas/deportes';
 import { comoVa, conRuedas, jugadaDe, opcionesPartido, type JugadaHecha, type Partido } from '../sistemas/partido';
 import { nombreEquipo } from '../sistemas/seleccion';
 import { coloresSeleccion } from '../datos/deportes/selecciones';
+import { Deportista } from './Deportista';
 import { Escudo, type VistaClub } from './Equipacion';
-import { figura } from './escenas/Escenario';
 import { imagenConLuces } from './escenas/realce';
 import { useFoto } from './escenas/revelado';
-import { Foto } from './Retrato';
 import type { Gesto } from './retratos/gestos';
 
 /** El partido que se está jugando, si lo que hay que decidir es suyo. */
@@ -38,13 +37,13 @@ function motos(final: Final, puesto: number): Moto[] {
 }
 /** El campo o la pista, con quien juega delante. */
 export function Pista({ mundo, deporte, final, puesto = 3, children }: { mundo: Mundo; deporte: DeporteId; final: Final; puesto?: number; children?: React.ReactNode }) {
-  const enMoto = deporte === 'motociclismo', seSale = enMoto && final === 'mal', yo = figura(mundo, mundo.protagonistaId), gesto: Gesto | null = final === 'bien' ? 'bien' : final === 'mal' ? 'triste' : null;
+  const enMoto = deporte === 'motociclismo', seSale = enMoto && final === 'mal', gesto: Gesto | null = final === 'bien' ? 'bien' : final === 'mal' ? 'triste' : null;
   const foto = useFoto(`pista|${deporte}|${seSale}`, () => imagenConLuces(VISTA_PISTA, seSale ? circuito({ ox: 6.5, extra: POLVO }) : pista(deporte), { luces: '', foto: 1200 }));
   return (
     <div className="campo-juego" data-final={final ?? undefined}>
       {foto && <img className="fondo" src={foto} alt="" />}
       {enMoto ? motos(final, puesto).map(([src, x, y, t, cx = 0.33], i) => <img key={i} className="moto" src={src} alt="" style={{ left: `${(x - t * cx) / 9.6}%`, top: `${(y - t * 0.915) / 5.4}%`, width: `${t / 9.6}%` }} />)
-        : yo && <span className="quien-juega" aria-hidden><Foto aspecto={yo.aspecto} sexo={yo.sexo} edad={yo.edad} tamano="busto" elegido gesto={gesto} /></span>}
+        : <Deportista mundo={mundo} deporte={deporte} gesto={gesto} />}
       {children}
     </div>
   );

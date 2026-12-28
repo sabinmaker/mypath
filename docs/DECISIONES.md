@@ -1050,7 +1050,7 @@ Con relieve y pliegues, inventados. El estadio de cada equipo también tiene nom
 Campeón, segundo, ascenso, descenso y fin de temporada, cada uno con su cuadro.
 
 ### D-271. Acontecimientos propios de cada deporte
-Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 años y salen con su cancha de fondo (`src/datos/sucesos/canchas.ts`). Los dibujos de los deportistas esperan a que el usuario los apruebe.
+Al menos 25 posibles por deporte. Los propios no se repiten hasta pasados 11 años y salen con su cancha de fondo (`src/datos/sucesos/canchas.ts`). Quien juega sale dibujado delante (D-279).
 
 ### D-272. Los concursos por dentro
 «La última respuesta» tiene diez preguntas, más de 300 en el banco (con tema) y tres ayudas, una de ellas llamar a alguien de tu vida, que acierta según su inteligencia y te dice lo segura que está. Lo que das por última respuesta queda guardado en la partida (`dicha`): no se puede cambiar saliendo de la pantalla. Los castings se pagan aunque no te cojan. En los otros dos programas salen cuatro pruebas al azar de veinte y la final, contra seis rivales con cara; a quien va en cabeza no se le echa.
@@ -1078,6 +1078,10 @@ Si eres de la familia real, tu vida en palacio está dentro de «Trabajo», arri
 ### D-278. La gala se juega por momentos
 
 La gala benéfica ya no es un botón con resultado: son tres momentos con opciones que dicen qué cuenta, y puedes irte a casa en cualquiera. La persona que conoces existe desde el principio, pero solo se queda en tu vida si acabáis bien; si no, se borra. Que sea de la familia real no se dice hasta el final. Quien ya es de la familia organiza la suya.
+
+### D-279. Tu personaje, de cuerpo entero en cada deporte
+
+El usuario eligió el estilo 4 (28-12-2026): la cara y el pelo del personaje de siempre sobre un cuerpo plano, sin volumen, con el escudo del club grande. Hay uno de hombre y otro de mujer en los catorce deportes; el motociclismo se queda con sus motos. En los deportes de equipo se lleva la camiseta del club, o la de la selección si se juega con ella; en los individuales, los colores del país; el coche y la bici, los de un equipo inventado. No se copia ninguna equipación ni marca de verdad.
 
 ## Pendientes
 
