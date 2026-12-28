@@ -61,6 +61,10 @@ import type { Adiccion } from '../src/datos/habitos';
 import { expediente, motivoNoRevision, motivoNoTratar } from '../src/sistemas/enfermedades';
 import { motivoNoDejar } from '../src/sistemas/habitos';
 import { cuidadosDe, motivoNoAdoptar, motivoNoCuidar } from '../src/sistemas/mascotas';
+import { TIENDA } from '../src/datos/objetos';
+import { haceFalta, sirvePara } from '../src/datos/material';
+import { tuMaterial } from '../src/sistemas/material';
+import { claveDeporte, clavePermiso, motivoNoPedir as motivoNoPermiso, motivoNoPedirRegalo } from '../src/sistemas/permisos';
 import { conQuien, frutosDe, motivoNoAficion, motivoNoFruto, motivoNoPlan } from '../src/sistemas/ocio';
 import { motivoNoAdoptar as motivoNoAdoptarHijo } from '../src/sistemas/descendencia';
 import { motivoNoBoda } from '../src/sistemas/romance';
@@ -289,6 +293,16 @@ function atenderse(m: Mundo, turno: number): Mundo {
 /** Una de cada tres se cuida, otra hace vida normal y otra se descuida. */
 export const cuidado = (semilla: number) => (['sano', 'normal', 'descuidado'] as const)[semilla % 3]!;
 
+/** De menor, pide permiso; y si hace falta un instrumento o una bici, lo pide en casa o lo compra. */
+export function prepararse(m: Mundo, id: string, estilo?: string): Mundo {
+  const clave = clavePermiso(id);
+  if (clave && !motivoNoPermiso(m, clave)) m = resolver(juego.pedirPermiso(m, clave));
+  if (!haceFalta(id) || tuMaterial(m, id, estilo).length) return m;
+  if (!motivoNoPedirRegalo(m, id, estilo)) return resolver(juego.pedirQueTeCompren(m, id, estilo));
+  const f = TIENDA.filter((o) => sirvePara(o, id, estilo)).sort((a, b) => a.precio - b.precio)[0]!;
+  return motivoNoObjeto(m, f.id) ? m : resolver(juego.comprarObjeto(m, f.id));
+}
+
 function disfrutar(m: Mundo, semilla: number, turno: number, modo: ReturnType<typeof cuidado>): Mundo {
   // Quien se cuida va al gimnasio; quien se descuida, no.
   if (modo === 'sano' && !motivoNoAficion(m, 'gimnasio')) m = practicar(m, 'gimnasio');
@@ -307,6 +321,7 @@ function disfrutar(m: Mundo, semilla: number, turno: number, modo: ReturnType<ty
     if (ahora && (c === 'tratar' || (turno + x.id) % 3 === 0) && !motivoNoCuidar(m, ahora, c)) m = resolver(cuidarMascota(m, x.id, c));
   }
   const fija = AFICIONES[semilla % AFICIONES.length]!.id;
+  m = prepararse(m, fija);
   if (!motivoNoAficion(m, fija)) m = practicar(m, fija);
   for (const x of frutosDe(m, fija).ya) if (!motivoNoFruto(m, fija, x.id)) m = resolver(juego.aprovecharAficion(m, fija, x.id));
   const plan = PLANES[turno % PLANES.length]!.id, gente = conQuien(m);
@@ -325,6 +340,7 @@ function disfrutar(m: Mundo, semilla: number, turno: number, modo: ReturnType<ty
 function competir(m: Mundo, semilla: number, turno: number): Mundo {
   if (semilla % 4 !== 1) return m;
   const at = m.datos.atleta, f = DEPORTES[(semilla >> 2) % DEPORTES.length]!;
+  if (!at.deporte && !motivoNoPermiso(m, claveDeporte(f.id))) m = resolver(juego.pedirPermiso(m, claveDeporte(f.id)));
   if (!at.deporte && !motivoNoElegir(m, f.id)) m = resolver(juego.elegirDeporte(m, f.id, turno % 4));
   for (const [tipo, foco] of [...f.tecnica.map(([h]) => ['tecnico', h] as const), ...FISICO.map(([x]) => ['fisico', x] as const)]) if (m.datos.atleta.deporte === f.id && !motivoNoEntrenar(m, tipo, foco)) m = resolver(juego.entrenar(m, tipo, foco));
   if (!motivoNoUnirse(m)) m = resolver(juego.competir(m));

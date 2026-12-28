@@ -1,12 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, enLaTienda, GRUPOS_OBJETO, objetoPorId, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
+import { CALIDADES, CLASES_ACCESORIO, enLaJoyeria, enLaTienda, enLaTiendaDe, GRUPOS_OBJETO, objetoPorId, type ClaseObjeto, type FichaObjeto, type GrupoObjeto } from '../../../datos/objetos';
+import { FAMILIAS, paraPracticar } from '../../../datos/material';
 import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { CUIDADOS_OBJETO, tratoDe, type CuidadoObjeto } from '../../../datos/cuidados';
 import type { Medio } from '../../../datos/vehiculos';
-import { comprarObjeto, cuidarObjeto, guardarObjeto, pedirMatrimonio, regalarObjeto, venderObjeto } from '../../../sistemas';
+import { comprarObjeto, cuidarObjeto, guardarObjeto, pedirMatrimonio, practicar, regalarObjeto, venderObjeto } from '../../../sistemas';
 import { alVenderObjeto, aQuienRegalar, costeCuidadoObjeto, motivoNoCuidarObjeto, motivoNoObjeto, objetoEn, valorObjeto, type Objeto } from '../../../sistemas/bienes';
+import { costeEnergia } from '../../../sistemas/energia';
+import { motivoNoAficion, nivelDe, reqAficion } from '../../../sistemas/ocio';
 import { enMoneda } from '../../../sistemas/textos';
+import { Gasto } from './piezas';
 import { accionesCon, esMiPareja, etiqueta } from '../../../sistemas/vinculos';
 import { Dialogo } from '../../Dialogo';
 import { Dibujo } from '../../escenas/Escenario';
@@ -35,26 +39,27 @@ function Regalar({ mundo, alCambiar, objeto, alCerrar }: Props & { objeto: Objet
 }
 
 /** De dónde salió y para qué vale. */
-export const deDonde = (mundo: Mundo, o: Objeto) => { const f = objetoPorId(o.ficha); return [o.de ? `Era de ${o.de}. Lo tienes desde ${o.desde}` : `Costó ${enMoneda(mundo, o.compra)} en ${o.desde}`, f.aficion && 'Ayuda a practicar', f.dura && 'Se estropea si no lo regalas este año'].filter(Boolean).join('. '); };
+export const deDonde = (mundo: Mundo, o: Objeto) => { const f = objetoPorId(o.ficha); return [o.regalo === 'antes' ? 'Ya lo tenías' : o.regalo ? `Te lo compraron en casa en ${o.desde}` : o.de ? `Era de ${o.de}. Lo tienes desde ${o.desde}` : `Costó ${enMoneda(mundo, o.compra)} en ${o.desde}`, paraPracticar(f) ? 'Practicar lo gasta un poco' : f.aficion && 'Ayuda a practicar', f.dura && 'Se estropea si no lo regalas este año'].filter(Boolean).join('. '); };
 
 /** Lo que se puede hacer con algo tuyo: cuidarlo, lucirlo, guardarlo, pedir matrimonio, regalarlo o venderlo. */
 export function AccionesObjeto({ mundo, alCambiar, o }: Props & { o: Objeto }) {
-  const [regalando, setRegalando] = useState(false), f = objetoPorId(o.ficha), quieto = !!mundo.datos.sucesos.pendiente;
+  const [regalando, setRegalando] = useState(false), f = objetoPorId(o.ficha), quieto = !!mundo.datos.sucesos.pendiente, p = paraPracticar(f), modo = p && { ...(p.estilo && { estilo: p.estilo }), como: 'cuenta' as const, objeto: o.id }, sinPracticar = p && motivoNoAficion(mundo, p.aficion, modo!), nino = edadDe(mundo, protagonista(mundo)) < 14;
   const pareja = Object.keys(mundo.datos.vinculos.con).find((id) => esMiPareja(mundo, id) && accionesCon(mundo, id).some((a) => a.id === 'casarse' && !a.falta));
   const cuidados = CUIDADOS_OBJETO[tratoDe(f)];
   return (
     <>
       {!f.dura && <>
         <div className="desgaste"><Medidor nombre="Estado" valor={o.estado} texto={palabraEstado(o.estado)} /></div>
+        {p && <><div className="desgaste"><Medidor nombre="Tu nivel" valor={Math.round(nivelDe(mundo, p.aficion, p.estilo))} texto="" /></div><div className="opciones"><button className="boton principal" disabled={!!sinPracticar} onClick={() => alCambiar(practicar(mundo, p.aficion, modo!))}>Practicar<Gasto mundo={mundo} energia={costeEnergia(mundo, reqAficion(mundo, p.aficion, modo!))} /></button></div>{sinPracticar && <p className="tranquilo">{sinPracticar}</p>}</>}
         <div className="opciones">
-          {(['disfrutar', 'limpiar', 'restaurar'] as CuidadoObjeto[]).map((que) => <Cuidado key={que} nombre={cuidados[que][0]} de={f.nombre} coste={costeCuidadoObjeto(mundo, o, que) ? enMoneda(mundo, costeCuidadoObjeto(mundo, o, que)) : null} motivo={motivoNoCuidarObjeto(mundo, o, que)} alPulsar={() => alCambiar(cuidarObjeto(mundo, o.id, que))} />)}
-          <button className="boton" disabled={quieto} onClick={() => alCambiar(guardarObjeto(mundo, o.id))}>{o.guardado ? 'Volver a sacar' : cuidados.guardar}<small>{o.guardado ? 'Para poder usarlo' : 'Se gasta mucho menos'}</small></button>
+          {((p ? ['limpiar', 'restaurar'] : ['disfrutar', 'limpiar', 'restaurar']) as CuidadoObjeto[]).map((que) => <Cuidado key={que} nombre={cuidados[que][0]} de={f.nombre} coste={costeCuidadoObjeto(mundo, o, que) ? enMoneda(mundo, costeCuidadoObjeto(mundo, o, que)) : null} motivo={motivoNoCuidarObjeto(mundo, o, que)} alPulsar={() => alCambiar(cuidarObjeto(mundo, o.id, que))} />)}
+          <button className="boton" disabled={quieto || nino} onClick={() => alCambiar(guardarObjeto(mundo, o.id))}>{o.guardado ? 'Volver a sacar' : cuidados.guardar}<small>{o.guardado ? 'Para poder usarlo' : 'Se gasta mucho menos'}</small></button>
         </div>
       </>}
       <div className="opciones">
       {f.clase === 'anillo' && pareja && <button className="boton principal" onClick={() => alCambiar(pedirMatrimonio(mundo, pareja, o.id))} aria-label={`Pedir matrimonio a ${persona(mundo, pareja).nombre} con ${f.nombre}`}>Pedir matrimonio</button>}
-      {aQuienRegalar(mundo).length > 0 && <button className="boton" disabled={quieto} onClick={() => setRegalando(true)} aria-label={`Regalar ${f.nombre}`}>Regalar</button>}
-      <button className="boton suave" disabled={quieto} onClick={() => alCambiar(venderObjeto(mundo, o.id))} aria-label={`Vender ${f.nombre}`}>Vender por {enMoneda(mundo, alVenderObjeto(o))}</button>
+      {!nino && aQuienRegalar(mundo).length > 0 && <button className="boton" disabled={quieto} onClick={() => setRegalando(true)} aria-label={`Regalar ${f.nombre}`}>Regalar</button>}
+      <button className="boton suave" disabled={quieto || nino} onClick={() => alCambiar(venderObjeto(mundo, o.id))} aria-label={`Vender ${f.nombre}`}>{nino ? 'Podrás venderlo a los 14 años' : `Vender por ${enMoneda(mundo, alVenderObjeto(o))}`}</button>
       </div>
       {regalando && <Regalar mundo={mundo} alCambiar={alCambiar} objeto={o} alCerrar={() => setRegalando(false)} />}
     </>
@@ -109,10 +114,10 @@ function Producto({ dibujo, titulo, detalle, precio, motivo, boton, etiqueta, al
 
 type Tienda = GrupoObjeto | Medio;
 const VEHICULOS: [Tienda, string][] = [['tierra', 'Coches y motos'], ['agua', 'Barcos'], ['aire', 'Helicópteros y aviones']];
-export function Compras({ mundo, alCambiar }: Props) {
-  const [grupo, setGrupo] = useState<Tienda>('Accesorios'), [clase, setClase] = useState<ClaseObjeto>('anillo'), yo = protagonista(mundo), medio = grupo === 'tierra' || grupo === 'agua' || grupo === 'aire' ? grupo : null;
-  const lista = (grupo === 'Accesorios' ? enLaJoyeria(clase, mundo.anio, mundo.semilla) : medio ? [] : enLaTienda(grupo as GrupoObjeto, mundo.anio, mundo.semilla)).map((o) => objetoEn(mundo, o.id));
-  const uso = (o: FichaObjeto) => (o.clase === 'anillo' ? 'Sirve para pedir matrimonio' : o.aficion ? 'Ayuda a practicar' : o.para === 'ninos' ? 'Para los más pequeños' : o.para === 'pareja' ? 'Ideal para tu pareja' : o.dura ? 'Regálalo pronto' : o.grupo === 'Regalos' ? null : o.tendencia > 0.01 ? 'Puede ganar valor' : o.tendencia < -0.02 ? 'Pierde valor' : 'Mantiene el valor');
+export function Compras({ mundo, alCambiar, inicio = 'Accesorios' }: Props & { inicio?: GrupoObjeto }) {
+  const [grupo, setGrupo] = useState<Tienda>(inicio), [clase, setClase] = useState<ClaseObjeto>('anillo'), yo = protagonista(mundo), practica = grupo === 'Instrumentos' || grupo === 'Material' ? FAMILIAS[grupo] : null, [familia, setFamilia] = useState(''), deCual = practica?.find(([f]) => f === familia) ?? practica?.[0], medio = grupo === 'tierra' || grupo === 'agua' || grupo === 'aire' ? grupo : null;
+  const lista = (grupo === 'Accesorios' ? enLaJoyeria(clase, mundo.anio, mundo.semilla) : deCual ? enLaTiendaDe(deCual[2], mundo.anio, mundo.semilla) : medio ? [] : enLaTienda(grupo as GrupoObjeto, mundo.anio, mundo.semilla)).map((o) => objetoEn(mundo, o.id));
+  const uso = (o: FichaObjeto) => (o.clase === 'anillo' ? 'Sirve para pedir matrimonio' : paraPracticar(o) ? 'Hace falta para practicar' : o.aficion ? 'Ayuda a practicar' : o.para === 'ninos' ? 'Para los más pequeños' : o.para === 'pareja' ? 'Ideal para tu pareja' : o.dura ? 'Regálalo pronto' : o.grupo === 'Regalos' ? null : o.tendencia > 0.01 ? 'Puede ganar valor' : o.tendencia < -0.02 ? 'Pierde valor' : 'Mantiene el valor');
   const tienes = (o: FichaObjeto) => { const n = mundo.datos.bienes.objetos.filter((x) => x.ficha === o.id).length; return n > 1 ? `Ya tienes ${n}` : n ? 'Ya tienes uno igual' : null; };
   return (
     <>
@@ -121,6 +126,7 @@ export function Compras({ mundo, alCambiar }: Props) {
           <h2>De compras</h2>
           <div className="fichas" role="group" aria-label="Tipo de tienda">{[...(GRUPOS_OBJETO as [Tienda, string][]), ...VEHICULOS].map(([g, nombre]) => <button key={g} aria-pressed={grupo === g} onClick={() => setGrupo(g)}>{nombre}</button>)}</div>
           {grupo === 'Accesorios' && <div className="fichas menores" role="group" aria-label="Tipo de accesorio">{CLASES_ACCESORIO.map(([c, nombre]) => <button key={c} aria-pressed={clase === c} onClick={() => setClase(c)}>{nombre}</button>)}</div>}
+          {practica && deCual && <div className="fichas menores" role="group" aria-label={grupo === 'Material' ? 'Tipo de material' : 'Tipo de instrumento'}>{practica.map(([f, nombre]) => <button key={f} aria-pressed={deCual[0] === f} onClick={() => setFamilia(f)}>{nombre}</button>)}</div>}
           {!medio && <><ul className="listado escaparate">
             {lista.map((o) => <Producto key={o.id} dibujo={<Articulo ficha={o} />} titulo={conMarca(o)} detalle={[o.detalle, CALIDADES[o.calidad], uso(o), tienes(o)].filter(Boolean).join('. ')} precio={enMoneda(mundo, o.precio)} motivo={motivoNoObjeto(mundo, o.id)} boton="Comprar" etiqueta={`Comprar ${o.nombre.toLowerCase()}`} alPulsar={() => alCambiar(comprarObjeto(mundo, o.id))} />)}
           </ul>

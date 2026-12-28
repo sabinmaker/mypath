@@ -3,12 +3,12 @@ import type { FichaObjeto, GrupoObjeto } from './objetos';
 import type { TipoVehiculo } from './vehiculos';
 
 /** Puntos de estado que pierde al año. */
-export const GASTO_OBJETO: Record<GrupoObjeto, [min: number, max: number]> = { Accesorios: [2, 6], Lujo: [1, 4], Instrumentos: [3, 7], Coleccionables: [2, 5], Antiguos: [2, 6], Regalos: [2, 5] };
+export const GASTO_OBJETO: Record<GrupoObjeto, [min: number, max: number]> = { Accesorios: [2, 6], Lujo: [1, 4], Instrumentos: [2, 5], Material: [2, 6], Coleccionables: [2, 5], Antiguos: [2, 6], Regalos: [2, 5] };
 export const GUARDADO_GASTA = 0.35;
 
-export type Trato = 'joya' | 'reloj' | 'instrumento' | 'coleccion' | 'arte';
+export type Trato = 'joya' | 'reloj' | 'instrumento' | 'material' | 'coleccion' | 'arte';
 export type CuidadoObjeto = 'limpiar' | 'restaurar' | 'disfrutar';
-export const tratoDe = (f: FichaObjeto): Trato => (f.grupo === 'Accesorios' ? (f.clase === 'reloj' ? 'reloj' : 'joya') : f.grupo === 'Instrumentos' ? 'instrumento' : f.grupo === 'Coleccionables' ? 'coleccion' : 'arte');
+export const tratoDe = (f: FichaObjeto): Trato => (f.grupo === 'Accesorios' ? (f.clase === 'reloj' ? 'reloj' : 'joya') : f.grupo === 'Instrumentos' ? 'instrumento' : f.grupo === 'Material' ? 'material' : f.grupo === 'Coleccionables' ? 'coleccion' : 'arte');
 /** El nombre del botón y cómo se cuenta. */
 export const CUIDADOS_OBJETO: Record<Trato, Record<CuidadoObjeto, [nombre: string, ...cuenta: string[]]> & { guardar: string }> = {
   joya: {
@@ -25,9 +25,15 @@ export const CUIDADOS_OBJETO: Record<Trato, Record<CuidadoObjeto, [nombre: strin
   },
   instrumento: {
     limpiar: ['Limpiar y afinar', 'Limpio y afinado. El vecino también lo ha notado.', 'Ha costado afinarlo, pero ahora suena como debe.'],
-    restaurar: ['Arreglo en el taller de música', 'En el taller han cambiado lo gastado y ajustado lo demás.'],
+    restaurar: ['Reparar en el taller de música', 'En el taller han cambiado lo gastado y ajustado lo demás.'],
     disfrutar: ['Tocar un rato', 'Has tocado hasta que se ha hecho de noche.', 'Te ha salido entera esa canción que se te resistía.', 'Alguien ha aplaudido desde otro piso.'],
     guardar: 'Guardar en su funda',
+  },
+  material: {
+    limpiar: ['Limpiar y ajustar', 'Limpio, ajustado y listo para otra temporada.', 'Has sacado polvo de sitios que no sabías que existían.'],
+    restaurar: ['Reparar en el taller', 'En el taller han cambiado las piezas gastadas. Funciona como el primer día, o casi.'],
+    disfrutar: ['Usar un rato', 'Se te ha pasado la tarde sin mirar la hora.'],
+    guardar: 'Guardar en el trastero',
   },
   coleccion: {
     limpiar: ['Quitar el polvo y ordenar', 'Todo limpio, en su sitio y por orden.', 'Has empezado a ordenar y has acabado mirándolo todo pieza a pieza.'],

@@ -2152,3 +2152,8 @@ dialog:has(.calle), dialog:has(.nota-examen) { width: min(860px, calc(100vw - 24
 }
 
 .boton.principal .gasto:not(.falta) { color: inherit; opacity: .85; }
+
+.puente .lo-que-usas { width: 100%; }
+.elecciones + .puente { margin-top: 16px; }
+.puente + .puente { margin-top: 12px; }
+.puente > .opciones { margin-top: 0; }

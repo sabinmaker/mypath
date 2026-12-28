@@ -25,6 +25,7 @@ export const DE_AFICION: Tabla = {
 export const dibujoAficion = (id: string, estilo?: string): NombreEstampa => (id === 'musica' && estilo && estilo in ESTAMPAS ? estilo as NombreEstampa : DE_AFICION[id]!);
 /** El cinturón o el brazalete de ese color. */
 export const dibujoCinturon = (pieza: string, color: string) => `${pieza === 'Brazalete' ? 'brazalete' : 'cinturon'}-${color}` as NombreEstampa;
+export const DE_TALENTO: Tabla = { actuacion: 'claqueta', musica: 'guitarra', deporte: 'futbol', crimen: 'llaves', arte: 'paleta', escritura: 'pluma', estudios: 'libro', cocina: 'chef' };
 export const DE_GRUPO_AFICION: Tabla = { Cuerpo: 'gimnasio', Arte: 'paleta', Mente: 'ajedrez', Casa: 'martillo', 'Aire libre': 'aire' };
 export const DE_DEPORTE: Tabla = { futbol: 'futbol', baloncesto: 'baloncesto', tenis: 'tenis', boxeo: 'boxeo', mma: 'mma', rugby: 'rugby', voleibol: 'voleibol', beisbol: 'beisbol', atletismo: 'atletismo', natacion: 'natacion', ciclismo: 'ciclismo', golf: 'golf', automovilismo: 'carreras', motociclismo: 'motos', invierno: 'esqui' };
 export const DE_DESCANSO: Tabla = { dias: 'palmera', dormir: 'cama', siesta: 'luna', meditar: 'yoga', querido: 'sofa', mascota: 'huella', masaje: 'spa', escapada: 'maleta', libres: 'calendario' };

@@ -3,8 +3,8 @@ import { aparecido } from './epocas';
 import { escaparate, fabricar, type Gema, type Metal } from './joyas';
 import { deTemporada, PINTAS, surtir } from './tienda';
 
-export type GrupoObjeto = 'Accesorios' | 'Lujo' | 'Instrumentos' | 'Coleccionables' | 'Regalos' | 'Antiguos';
-export const GRUPOS_OBJETO: [GrupoObjeto, nombre: string][] = [['Accesorios', 'Joyas y accesorios'], ['Lujo', 'Artículos de lujo'], ['Instrumentos', 'Instrumentos'], ['Coleccionables', 'Coleccionables'], ['Regalos', 'Regalos']];
+export type GrupoObjeto = 'Accesorios' | 'Lujo' | 'Instrumentos' | 'Material' | 'Coleccionables' | 'Regalos' | 'Antiguos';
+export const GRUPOS_OBJETO: [GrupoObjeto, nombre: string][] = [['Accesorios', 'Joyas y accesorios'], ['Lujo', 'Artículos de lujo'], ['Instrumentos', 'Instrumentos'], ['Material', 'Material de aficiones'], ['Coleccionables', 'Coleccionables'], ['Regalos', 'Regalos']];
 export type ClaseObjeto = 'anillo' | 'cadena' | 'collar' | 'pulsera' | 'pendientes' | 'reloj' | 'broche';
 export const CLASES_ACCESORIO: [ClaseObjeto, nombre: string][] = [['anillo', 'Anillos'], ['cadena', 'Cadenas'], ['collar', 'Collares'], ['pulsera', 'Pulseras'], ['pendientes', 'Pendientes'], ['reloj', 'Relojes'], ['broche', 'Broches']];
 /** De 1 a 4. */
@@ -150,7 +150,7 @@ export const OBJETOS: FichaObjeto[] = [
 ];
 /** Ya no se venden, pero en las partidas antiguas puede haber quien los tenga. */
 const vieja = (id: string, nombre: string, precio: number, tendencia: number, aficion?: string): FichaObjeto => cosa('Antiguos', id, nombre, undefined, '', 2, precio, tendencia, 0.05, { ...(aficion && { aficion }) });
-const RETIRADOS = [vieja('movil', 'Móvil de gama alta', 1150, -0.35), vieja('portatil', 'Ordenador portátil', 1300, -0.3), vieja('consola', 'Consola de videojuegos', 520, -0.25, 'videojuegos'), vieja('camara', 'Cámara de fotos profesional', 2100, -0.18, 'fotografia'), vieja('televisor', 'Televisor enorme', 1600, -0.32), vieja('telescopio', 'Telescopio motorizado', 1450, -0.12, 'astronomia')];
+const RETIRADOS = [vieja('movil', 'Móvil de gama alta', 1150, -0.35), vieja('portatil', 'Ordenador portátil', 1300, -0.3), vieja('consola', 'Consola de videojuegos', 520, -0.25, 'videojuegos'), vieja('camara', 'Cámara de fotos profesional', 2100, -0.18, 'fotografia'), vieja('televisor', 'Televisor enorme', 1600, -0.32), cosa('Material', 'telescopio', 'Telescopio motorizado', undefined, '', 2, 1450, -0.12, 0.05, { aficion: 'astronomia' })];
 
 for (const x of [...OBJETOS, ...RETIRADOS]) if (PINTAS[x.id]) x.pinta = PINTAS[x.id]!;
 /** Todo lo que se vende y no es una joya. */
@@ -162,6 +162,10 @@ for (const x of JOYAS) porId.set(x.id, x);
 /** Lo que hay en la joyería un año. `vida` cambia el orden de una vida a otra. */
 export const enLaJoyeria = (clase: ClaseObjeto, anio: number, vida: number) => escaparate(JOYAS, clase, anio, vida);
 const EN_ESCAPARATE: Partial<Record<GrupoObjeto, number>> = { Lujo: 18, Instrumentos: 18, Coleccionables: 18, Regalos: 27 };
+/** Lo que se necesita para practicar está siempre: de cada clase, lo más barato y lo que toque ese año. */
+export function enLaTiendaDe(formas: string[], anio: number, vida: number): FichaObjeto[] {
+  return formas.flatMap((forma) => { const todos = TIENDA.filter((o) => (o.grupo === 'Instrumentos' || o.grupo === 'Material') && o.pinta?.[0] === forma && aparecido('objeto', o.id, anio)).sort((a, b) => a.precio - b.precio); return [...new Set([...todos.slice(0, 1), ...deTemporada(todos, anio, vida, 3)])]; }).sort((a, b) => a.precio - b.precio);
+}
 /** Lo que hay en las demás tiendas un año. */
 export const enLaTienda = (grupo: GrupoObjeto, anio: number, vida: number) => deTemporada(TIENDA.filter((o) => o.grupo === grupo && aparecido('objeto', o.id, anio)), anio, vida, EN_ESCAPARATE[grupo] ?? 18);
 export function objetoPorId(id: string): FichaObjeto {

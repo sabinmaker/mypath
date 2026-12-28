@@ -5,7 +5,7 @@ type Extra = Partial<Pick<FichaObjeto, 'aficion' | 'para' | 'dura' | 'gusta'>>;
 /** Nombre | precio | color | marca | detalle propio, si lo tiene. */
 interface Modelo { grupo: GrupoObjeto; forma: string; detalle: string; tendencia: number; oscila: number; extra: Extra; lista: string }
 const de = (grupo: GrupoObjeto) => (forma: string, detalle: string, tendencia: number, oscila: number, extra: Extra, lista: string): Modelo => ({ grupo, forma, detalle, tendencia, oscila, extra, lista });
-const lujo = de('Lujo'), musica = de('Instrumentos'), coleccion = de('Coleccionables'), regalo = de('Regalos'), toca = { aficion: 'musica' }, fan = (...gusta: string[]): Extra => ({ gusta });
+const lujo = de('Lujo'), musica = de('Instrumentos'), coleccion = de('Coleccionables'), material = de('Material'), regalo = de('Regalos'), toca = { aficion: 'musica' }, fan = (...gusta: string[]): Extra => ({ gusta });
 
 const MODELOS: Modelo[] = [
   lujo('pluma', 'Plumín pulido a mano y cartucho recargable', -0.03, 0.04, { aficion: 'escritura' }, 'Pluma de resina azul|65|#2b4f9c|Tintal;Pluma de madera de olivo|120|#a8713c|Tintal;Pluma lacada en rojo|240|#a3282f|Lerroux;Pluma de nácar verde|690|#2f7f6a|Lerroux;Pluma de edición numerada|2900|#4a2f7a|Brandt & Oriel'),
@@ -52,6 +52,14 @@ const MODELOS: Modelo[] = [
   musica('banjo', 'Alegre hasta cuando no quiere', -0.02, 0.04, toca, 'Banjo de cinco cuerdas|320|#8a5433|Costa Brava;Banjo de feria|1250|#5a2f22|Costa Brava'),
   musica('tambor', 'Parche tensado con cuerda', -0.03, 0.03, toca, 'Tambor de banda|70|#c1283c|Redwave;Tambor de desfile|310|#2f5fae|Redwave'),
   musica('xilofono', 'Láminas afinadas una a una', -0.03, 0.03, toca, 'Xilófono de colores|45|#c1283c|Volari;Xilófono de orquesta|2700|#23272e|Volari'),
+
+  musica('viola', 'Algo mayor que el violín y más grave', 0, 0.05, toca, 'Viola de estudio|210|#8a4424|Volari;Viola de orquesta|1700|#7a3f1f|Taller Ansaldi;Viola de autor|13500|#6b2f18|Taller Ansaldi'),
+  musica('contrabajo', 'Se toca de pie y se nota en el suelo', 0, 0.05, toca, 'Contrabajo de estudio|890|#8a5433|Volari;Contrabajo de jazz|4600|#6b3a1e|Taller Ansaldi;Contrabajo de gran orquesta|32000|#5a2a16|Taller Ansaldi'),
+  musica('trombon', 'Con vara y sin botones', -0.03, 0.04, toca, 'Trombón de estudio|260|#d9a942|Lemaire;Trombón plateado|1500|#c3ccd4|Lemaire;Trombón de solista|4800|#c98a3a|Lemaire'),
+
+  material('bicicleta', 'Con timbre y luces', -0.12, 0.03, { aficion: 'ciclismo' }, 'Bicicleta de paseo|170|#3a7ab8|Rodalía;Bicicleta de montaña|480|#2f7a5a|Rodalía;Bicicleta de carretera|1350|#c1283c|Rodalía;Bicicleta de carbono|5200|#23272e|Cumbrera;Bicicleta de equipo profesional|11800|#e07a2f|Cumbrera'),
+  material('telescopio', 'Trípode firme y dos oculares', -0.08, 0.03, { aficion: 'astronomia' }, 'Telescopio de iniciación|120|#3a63b8|Alta Noche;Telescopio de jardín|460|#26508f|Alta Noche;Telescopio de gran apertura|1900|#23272e|Alta Noche;Telescopio de observatorio|9400|#e3e0da|Alta Noche'),
+  material('mesadj', 'Dos platos y un mezclador', -0.12, 0.03, { aficion: 'dj' }, 'Mesa de DJ para empezar|190|#3a63b8|Redwave;Mesa de DJ de fiesta|620|#30363d|Redwave;Mesa de DJ de sala|2300|#7a2f3a|Redwave;Mesa de DJ de festival|6900|#4a2f7a|Redwave'),
 
   coleccion('cromos', 'De los que ya nadie cambia', 0.005, 0.3, {}, 'Sobre de cromos antiguos|25|#c1283c;Cromos de un Mundial|190|#2f6fc4;Cromo con un error de imprenta|2900|#d98a2f'),
   coleccion('figuras', 'Pintadas a mano, en su caja', 0, 0.12, {}, 'Tres soldados de plomo|45|#a3282f|Miniaturas Belmar;Guardia de honor|320|#23272e|Miniaturas Belmar;Regimiento completo|1800|#6a2f6f|Miniaturas Belmar'),

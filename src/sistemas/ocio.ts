@@ -26,6 +26,8 @@ import { enMoneda } from './textos';
 import { reputacionDe } from './reputacion';
 import { aparecido } from '../datos/epocas';
 import { motivoFamilia } from './cuna';
+import { cundeMaterial, gastarMaterial, materialPara } from './material';
+import { clavePermiso, faltaPermiso } from './permisos';
 import { lejosDeTi } from './residencia';
 import { motivoNoViajar, presupuestoViaje, quienesViajan, reqViaje, vivirViaje, type PlanViaje, type Viaje } from './viajes';
 import { amistades, conPapel, esFamilia, esMiPareja, presentar, sinAmistad, vinculoCon } from './vinculos';
@@ -63,7 +65,7 @@ declare module '../motor/tipos' {
 /** El cinturón de ahora, los danes si ya es negro, cuánto está preparado para el siguiente y en qué año llegó cada uno. */
 export interface Grado { grado: number; dan: number; barra: number; anios: number[]; suspenso?: number }
 export type Como = 'cuenta' | 'clases' | 'amigo' | 'concurso';
-export interface Practica { estilo?: string; como?: Como; con?: string }
+export interface Practica { estilo?: string; como?: Como; con?: string; /** El instrumento o la bici que usas, si tienes varios. */ objeto?: number }
 /** Cuánto cunde cada manera. Sin decir ninguna, lo corriente. */
 const CUNDE: Record<Como, number> = { cuenta: 0.75, clases: 1.5, amigo: 0.6, concurso: 1.05 };
 /** A quiénes pagas: a todos, a nadie o solo a algunos. */
@@ -102,9 +104,10 @@ export const reqPlan = (mundo: Mundo, id: string, con: string | null = null, inv
 const esFisica = (a: FichaAficion) => a.grupo === 'Cuerpo' || a.id === 'senderismo';
 
 const chico = (mundo: Mundo, coste: number) => (edadDe(mundo, protagonista(mundo)) < EDAD_OCIO ? `Podrás elegir a partir de los ${EDAD_OCIO} años` : motivoFamilia(mundo, coste));
+const faltaPorEdad = (mundo: Mundo, r: Requisitos) => (r.edad && edadDe(mundo, protagonista(mundo)) < r.edad[0] ? `A partir de los ${r.edad[0]} años` : null);
 export function motivoNoAficion(mundo: Mundo, id: string, p: Practica = {}): string | null {
   const r = reqAficion(mundo, id, p), nivel = p.como === 'concurso' ? (CINTURONES[id] ? 25 : nivelDe(mundo, id, p.estilo)) : 0;
-  return (aparecido('aficion', id, mundo.anio) ? aficionVetada(mundo, id) ?? chico(mundo, p.como ? (p.como === 'clases' ? aficionPorId(id).coste : aficionPorId(id).coste >= 600 ? aficionPorId(id).coste * 0.6 : 0) : r.coste === 0 && vecesHecho(mundo, r.clave) ? 0 : aficionPorId(id).coste) : 'Todavía no existe')
+  return (aparecido('aficion', id, mundo.anio) ? aficionVetada(mundo, id) ?? chico(mundo, 0) ?? faltaPorEdad(mundo, r) ?? faltaPermiso(mundo, clavePermiso(id, p.como, p.estilo)) ?? materialPara(mundo, id, p).falta : 'Todavía no existe')
     ?? (p.como === 'concurso' ? (nivel < 20 ? 'Todavía te falta nivel' : vecesHecho(mundo, `certamen:${claveAficion(id, p.estilo)}`) ? 'Este año ya has ido a uno' : null) : p.como === 'amigo' && !companeroDe(mundo, p.con) ? 'No tienes con quién' : null)
     ?? motivoNoHacer(mundo, r);
 }
@@ -293,14 +296,16 @@ export const ocio: Sistema = {
   },
 
   escucha: {
-    'ocio.aficion'(ctx, { id, estilo, como, con }) {
+    'ocio.aficion'(ctx, { id, estilo, como, con, objeto }) {
       const { mundo } = ctx, variante = estilo ? varianteDe(estiloDe(id, estilo)) : undefined;
       if (estilo && !variante) throw new Error('Eso no se practica aquí');
-      const motivo = motivoNoAficion(mundo, id, { estilo, como, con });
+      const motivo = motivoNoAficion(mundo, id, { estilo, como, con, objeto });
       if (motivo) throw new Error(motivo);
+      const material = materialPara(mundo, id, { estilo, como, objeto });
       const a = aficionPorId(id), d = mundo.datos.ocio, yo = mundo.protagonistaId, clave = claveAficion(id, estilo), va = como === 'amigo' ? companeroDe(mundo, con) : null, r = reqAficion(mundo, id, { estilo, como });
       const hacerlo = id === 'gimnasio' && teAfecta(mundo, 'salir') ? 'entrenar en casa' : id === 'gimnasio' && edadDe(mundo, persona(mundo, yo)) >= SUAVE ? 'hacer gimnasia suave' : variante?.hacer ?? a.hacer;
-      const { ilusion, repetido: vez } = gastar(ctx, r, como === 'clases' ? `Clases de ${(variante?.nombre ?? a.nombre).toLowerCase()}` : 'Aficiones'), repetido = vez * (como ? CUNDE[como] : 1);
+      const { ilusion, repetido: vez } = gastar(ctx, r, como === 'clases' ? `Clases de ${(variante?.nombre ?? a.nombre).toLowerCase()}` : 'Aficiones'), repetido = vez * (como ? CUNDE[como] : 1) * cundeMaterial(material);
+      if (material.usa) gastarMaterial(ctx, material.usa);
       if (como && r.coste) hacer(ctx, { clave: `pagado:${como}:${clave}` });
       const primera = vez === 1;
       if (primera) d.anios[clave] = (d.anios[clave] ?? 0) + 1;
@@ -315,7 +320,7 @@ export const ocio: Sistema = {
       const cuenta = () => {
         const quien = va ? { personas: [va] } : {};
         if (certamen) return;
-        ctx.emitir('diario.anotar', { texto: va ? `Has quedado con {persona} para ${hacerlo}. Se os ha ido la tarde.` : primera ? `Has dedicado parte del año a ${hacerlo}${como === 'clases' ? ', con clases' : ''}.` : `Has vuelto a ${hacerlo} en cuanto has tenido un rato.`, menor: true, ...quien });
+        ctx.emitir('diario.anotar', { texto: va ? `Has quedado con {persona} para ${hacerlo}. Se os ha ido la tarde.` : primera ? `Has dedicado parte del año a ${hacerlo}${como === 'clases' ? `, con clases${material.prestado ? ' y con uno prestado' : ''}` : ''}.` : `Has vuelto a ${hacerlo} en cuanto has tenido un rato.`, menor: true, ...quien });
       };
       // Cada instrumento y cada estilo tiene su barra; lo aprendido en uno ayuda en los demás.
       if (variante) {

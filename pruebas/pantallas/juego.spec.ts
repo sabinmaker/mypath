@@ -762,7 +762,8 @@ test('una persona completa que se puede cambiar entera, y un cambio de imagen de
   await desplegar(page, 'Carácter');
   for (const x of ['Apariencia', 'Inteligencia', 'Carisma', 'Disciplina', 'Creatividad', 'Condición física', 'Humor']) await expect(page.locator('.caracter').getByRole('meter', { name: x })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tu talento' })).toBeVisible();
-  await foto('41-capacidades');
+  await expect(page.getByText('Tus capacidades')).toHaveCount(0);
+  await foto('41-caracter');
   await sinDesbordes(page);
   await desplegar(page, 'Diario');
   await expect(page.getByText(/^Has cambiado de imagen: la forma de vestir/)).toBeVisible();

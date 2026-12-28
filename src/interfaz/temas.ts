@@ -1,5 +1,5 @@
 /** De qué va una decisión: su tema, su título y lo que conviene tener a la vista. */
-import { NOMBRE_ATRIBUTO, NOMBRE_HABILIDAD, ATRIBUTOS, type Atributo, type Habilidad } from '../datos/caracter';
+import { NOMBRE_ATRIBUTO, habilidadEnFrase, ATRIBUTOS, type Atributo, type Habilidad } from '../datos/caracter';
 import { SUCESOS, type FichaSuceso } from '../datos/sucesos';
 import { TITULO_SUCESO } from '../datos/sucesos/titulos';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -78,7 +78,7 @@ export function medidasDecision(mundo: Mundo, d: DecisionPendiente): Medida[] {
   if (d.origen === 'campus' && d.personaId) { const [que, , k] = d.sucesoId.split(':'), id = que === 'apuro' ? matriculaDe(mundo, d.personaId)?.titulo : mundo.datos.ocupaciones.de[d.personaId]?.plan.titulos[Number(k)]; if (id) m.push({ tipo: 'dato', nombre: que === 'apuro' ? 'Estudia' : 'Quiere estudiar', valor: tituloPorId(id).nombre }); }
   for (const de of new Set((s?.opciones ?? []).filter((o) => d.opciones.some((x) => x.id === o.id)).flatMap((o) => (o.prueba ? [o.prueba.de] : [])))) {
     const propio = (ATRIBUTOS as readonly string[]).includes(de);
-    m.push({ tipo: 'medidor', nombre: propio ? NOMBRE_ATRIBUTO[de as Atributo] : de === 'deporte' ? 'Tu práctica en el deporte' : NOMBRE_HABILIDAD[de as Habilidad], valor: Math.round(propio ? c.atributos[de as Atributo] : c.habilidades[de as Habilidad] ?? 0) });
+    m.push({ tipo: 'medidor', nombre: propio ? NOMBRE_ATRIBUTO[de as Atributo] : `Tu práctica: ${habilidadEnFrase(de as Habilidad)}`, valor: Math.round(propio ? c.atributos[de as Atributo] : c.habilidades[de as Habilidad] ?? 0) });
   }
   const tema = temaDecision(mundo, d), cuesta = tema === 'Dinero' || s?.opciones?.some((o) => o.resultados.some((r) => (r.dinero?.[1] ?? 0) < 0)) || d.opciones.some((o) => o.detalle?.includes(enMoneda(mundo, 1).replace(/[\d\s]/g, '')));
   if (edad >= 16 && cuesta) m.push({ tipo: 'dato', nombre: 'Tienes', valor: enMoneda(mundo, mundo.datos.dinero.efectivo) });
