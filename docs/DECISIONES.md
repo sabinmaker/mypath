@@ -1167,6 +1167,21 @@ Tras el baile de fin de curso hay votación. Cuentan la apariencia, el carisma o
 ### D-303. Tener un rollo, solo entre mayores de 18
 Con una amistad la opción se llama «Tener un rollo»; si te rechaza, baja la relación. El usuario pidió abrirlo desde los 15 y permitir hacer el amor entre menores: no se hace, ni con la misma edad. Tampoco hay acontecimientos nuevos de padres jóvenes, que descartó.
 
+### D-304. Visitar a tu gente cuando viajas
+Pedido por el usuario. Si viajas a un sitio donde viven familiares, tu pareja o amistades, se pregunta a quién vas a ver: a todos, a quienes marques o a nadie. Mejora la relación con cada persona visitada; no pasar a ver a quien te quiere mucho la baja un poco. Los conocidos no cuentan. Si te llevan tus padres, a la familia se la visita sin preguntar. Está en `sistemas/visitas.ts`. Una decisión con `varias` se contesta `ver:` y los elegidos.
+
+### D-305. Verificar una cuenta sube la fama
+Pedido por el usuario. La primera vez que verifican cada cuenta, la fama sube un poco en el momento, y cada cuenta verificada la sostiene los años siguientes, con un tope (`INSIGNIA` en `sistemas/redes.ts`).
+
+### D-306. Las ideas de mural se eligen a ciegas
+Pedido por el usuario. Las tres ideas salen en el cuadro del centro, revueltas y sin decir cuánto paga cada una, para que no se elija siempre la mejor pagada. Se cobra al pintarlo.
+
+### D-307. En la aplicación de citas no siempre coincidís
+Pedido por el usuario. Coincidir es menos probable (como mucho, seis de cada diez). Se puede borrar a alguien con quien has coincidido, y al darte de baja desaparece toda esa gente, menos quien ya sea amistad o algo más. Quien conociste en una cita a ciegas no depende de la aplicación y se queda.
+
+### D-308. De fiesta, conocer a alguien es la excepción
+Pedido por el usuario. Cada noche se decide antes si puede aparecer alguien nuevo (menos de la mitad de las veces) y nunca más de una persona. Su cuadro enseña su apariencia, su humor, su edad, si tiene pareja (o a qué se dedica, si es por negocios) y lo que le gusta. Cuando la decisión va de otra persona no se enseñan los atributos del protagonista.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

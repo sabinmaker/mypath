@@ -123,6 +123,8 @@ export function esMiPareja(mundo: Mundo, id: string): boolean {
 /** Qué es esta persona para ti, en minúscula. */
 /** «tu hermana Lucía», «tu madre». */
 export const tuPersona = (mundo: Mundo, id: string): string => { const que = etiqueta(mundo, id); return /^(padre|madre)$/.test(que) ? `tu ${que}` : `tu ${que} ${persona(mundo, id).nombre}`; };
+/** «Lucía, tu madre»: con el nombre y lo que es para ti. */
+export const nombreYQuien = (mundo: Mundo, id: string): string => `${persona(mundo, id).nombre}, tu ${etiqueta(mundo, id)}`;
 /** «Lucía, tu hermana,», «tu madre». */
 export const tuPersonaAntes = (mundo: Mundo, id: string): string => { const que = etiqueta(mundo, id); return /^(padre|madre)$/.test(que) ? `tu ${que}` : `${persona(mundo, id).nombre}, tu ${que},`; };
 export function etiqueta(mundo: Mundo, id: string): string {

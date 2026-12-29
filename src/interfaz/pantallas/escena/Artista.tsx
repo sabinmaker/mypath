@@ -2,8 +2,9 @@ import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { CLIENTES_MURAL, ESCALONES, TEMAS_CUADRO } from '../../../datos/escena';
 import { protagonista } from '../../../motor/consultas';
-import { crearObra, exponerCuadros, guardarCuadro, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
+import { crearObra, exponerCuadros, guardarCuadro, pensarMural, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
 import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
+import { abrirDecision } from '../../Decision';
 import type { IdeaMural } from '../../../sistemas/pintor';
 import { redondo, renta } from '../../../sistemas/lugar';
 import { limpiarTitulo, motivoNoObra, tituloPropuesto } from '../../../sistemas/obras';
@@ -102,7 +103,7 @@ function Murales({ mundo, alCambiar }: PropsEscena) {
   return (
     <section>
       <h2>Pintar un mural</h2>
-      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedírselo una vez al año a cada uno. Cuentan tu dibujo, tu creatividad, tu nombre y a qué nivel has llegado. Si te dicen que sí, te darán tres ideas y cobrarás según la que elijas.</p>
+      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedírselo una vez al año a cada uno. Cuentan tu dibujo, tu creatividad, tu nombre y a qué nivel has llegado. Si te dicen que sí, te darán tres ideas para elegir una, sin decirte cuánto paga cada una.</p>
       <ul className="listado">
         {CLIENTES_MURAL.map((c, i) => { const no = motivoNoProponer(mundo, c.id), cerrado = mundo.datos.escena.pintor.escalon < c.escalon; return (
           <li key={c.id} className={`con-dibujo${cerrado ? ' cerrado' : ''}`}><Estampa de={PARED[i]!} /><span><strong>{c.nombre}</strong><small>{c.detalle}. Paga {entreMoneda(mundo, pagaMural(mundo, c.id))}</small>{propio(no) ? <small className="falta">{propio(no)}</small> : <small>{probable(probabilidadMural(mundo, c.id))} que acepten</small>}</span>
@@ -113,21 +114,25 @@ function Murales({ mundo, alCambiar }: PropsEscena) {
   );
 }
 
-/** Ya tienes pared: eliges una de las tres ideas, le pones título y la pintas. */
+/** Ya tienes pared: la idea se elige en el cuadro del centro. Aquí le pones título y la pintas. */
 function PintarMural({ mundo, alCambiar, pared }: PropsEscena & { pared: { quien: string; hasta: number; opciones: IdeaMural[] } }) {
-  const [idea, setIdea] = useState<number | null>(null), [vuelta, setVuelta] = useState(0), [escrito, setEscrito] = useState<string | null>(null), c = clienteMural(pared.quien);
-  const titulo = escrito ?? tituloPropuesto(mundo, 'artista', vuelta), no = motivoNoObra(mundo, 'artista', 'mural') ?? (idea === null ? 'Elige una de las tres ideas' : limpiarTitulo(titulo) ? null : 'Ponle un título');
+  const [vuelta, setVuelta] = useState(0), [escrito, setEscrito] = useState<string | null>(null), c = clienteMural(pared.quien), idea = pared.opciones.length === 1 ? pared.opciones[0]! : null;
+  const titulo = escrito ?? tituloPropuesto(mundo, 'artista', vuelta), no = motivoNoObra(mundo, 'artista', 'mural') ?? (limpiarTitulo(titulo) ? null : 'Ponle un título'), sitio = `${c.nombre} te deja ${c.detalle[0]!.toLowerCase()}${c.detalle.slice(1)}.`;
+  if (!idea) return (
+    <section>
+      <h2>Tu mural</h2>
+      <p className="nota">{sitio} Te han dado tres ideas y te falta elegir una. Tienes hasta el final de {pared.hasta}.</p>
+      <button className="boton principal" onClick={() => (mundo.datos.sucesos.pendiente ? abrirDecision() : alCambiar(pensarMural(mundo)))}>Elegir qué pintar</button>
+    </section>
+  );
   return (
     <section>
       <h2>Tu mural</h2>
-      <p className="nota">{c.nombre} te deja {c.detalle[0]!.toLowerCase()}{c.detalle.slice(1)}. Te han dado tres ideas y cada una se paga a su precio. Tienes hasta el final de {pared.hasta}.</p>
+      <p className="nota">{sitio} Vas a pintar «{idea.que}». Te pagarán cuando lo termines. Tienes hasta el final de {pared.hasta}.</p>
       <div className="ajuste">
-        <div className="elecciones" role="group" aria-label="Qué vas a pintar">
-          {pared.opciones.map((x, i) => <button key={x.que} aria-pressed={idea === i} onClick={() => setIdea(i)}><strong>{x.que}</strong><small>{x.genero}. Pagan {enMoneda(mundo, x.paga)}</small></button>)}
-        </div>
         <label className="campo"><span>Título</span><input value={titulo} maxLength={48} onChange={(e) => setEscrito(e.target.value)} /></label>
         <div className="opciones">
-          <button className="boton principal" disabled={!!no} onClick={() => alCambiar(crearObra(mundo, 'artista', 'mural', titulo, '', undefined, idea!))}>Pintar el mural</button>
+          <button className="boton principal" disabled={!!no} onClick={() => alCambiar(crearObra(mundo, 'artista', 'mural', titulo, '', undefined, 0))}>Pintar el mural</button>
           <button className="boton suave" onClick={() => { setEscrito(null); setVuelta(vuelta + 1); }}>Otro título</button>
         </div>
         {no && <p className="tranquilo">{no}</p>}

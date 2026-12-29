@@ -14,6 +14,7 @@ import { destinoCerrado, efectoMundo } from './noticias';
 import { hijosDe, parejaActual } from './parentesco';
 import { distancia, dominio, lejosDeTi } from './residencia';
 import { amistades, esFamilia, esMiPareja, presentar, vinculoCon } from './vinculos';
+import { llegar } from './visitas';
 
 /** `familia`: tu pareja y tus hijos pequeños. `parientes`: además, padres, hermanos y los demás. */
 export type Compania = 'solo' | 'pareja' | 'familia' | 'parientes' | 'amigos' | { amigo: string };
@@ -162,19 +163,14 @@ export function vivirViaje(ctx: Contexto, plan: Omit<PlanViaje, 'con'>, grupo: s
     importante: (primera && fuera) || nota === 5 || nota === 1 || padres.length > 0,
     ...(grupo.length > 0 && { personas: grupo, tipo: padres.length ? 'familia' : grupo.some((x) => esMiPareja(mundo, x)) ? 'amor' : grupo.some((x) => persona(mundo, x).progenitores.includes(yo.id)) ? 'familia' : 'amistad' }),
   });
-  encuentros(ctx, plan.paisId, grupo, nota);
+  encuentros(ctx, plan.paisId, grupo, nota, padres.length > 0);
   ctx.emitir('actividad.hecha', { clave: claveViaje(plan), momentos: mar ? ['vacaciones'] : grupo.length ? ['viaje', 'vacaciones'] : ['viaje'], ...(grupo[0] && { personaId: grupo[0] }) });
 }
 
-/** A quién te encuentras: alguien que se fue a vivir allí, una cara nueva o un roce con quien te acompaña. */
-function encuentros(ctx: Contexto, paisId: string, grupo: string[], nota: number) {
-  const { mundo, azar } = ctx, yo = protagonista(mundo);
-  const alli = Object.keys(mundo.datos.vinculos.con).find((id) => { const p = persona(mundo, id), v = vinculoCon(mundo, id)!; return !p.fallecimiento && p.paisId === paisId && lejosDeTi(mundo, id) && v.cercania >= 25 && !v.enemistad; });
-  if (alli) {
-    ctx.emitir('vinculo.cambia', { personaId: alli, cercania: 10 });
-    ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 3 });
-    return ctx.emitir('diario.anotar', { texto: 'Has aprovechado el viaje para ver a {persona}, que vive allí. Os habéis abrazado en la estación más de la cuenta.', personas: [alli], tipo: 'amistad' });
-  }
+/** A quién te encuentras: tu gente que vive allí, una cara nueva o un roce con quien te acompaña. */
+function encuentros(ctx: Contexto, paisId: string, grupo: string[], nota: number, conPadres: boolean) {
+  const { mundo, azar } = ctx;
+  if (llegar(ctx, paisId, grupo, conPadres)) return;
   if (grupo.length && nota <= 2 && azar.ocurre(0.4)) {
     const con = azar.elegir(grupo);
     ctx.emitir('vinculo.cambia', { personaId: con, cercania: -6 });

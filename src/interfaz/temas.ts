@@ -6,7 +6,11 @@ import { edadDe, protagonista } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
 import { tituloPorId } from '../datos/titulos';
 import { matriculaDe } from '../sistemas/campus';
-import { caracterDe } from '../sistemas/caracter';
+import { aparienciaDe } from '../sistemas/apariencia';
+import { caracterDe, humorDe } from '../sistemas/caracter';
+import { ocupacionDe } from '../sistemas/ocupaciones';
+import { interesesDe, nombreInteres } from '../sistemas/preferencias';
+import { parejaActual } from '../sistemas/parentesco';
 import type { DecisionPendiente } from '../sistemas/sucesos';
 import { enMoneda } from '../sistemas/textos';
 import { esFamilia, vinculoCon } from '../sistemas/vinculos';
@@ -32,15 +36,15 @@ const POR_MOMENTO: Partial<Record<NonNullable<DecisionPendiente['momento']>, Tem
 const POR_ORIGEN: Record<string, Tema> = {
   escena: 'Arte', pintor: 'Arte', musico: 'Arte', modelo: 'Arte', misiones: 'Trabajo', destinos: 'Trabajo', acuerdos: 'Amor', celos: 'Amor', prestamo: 'Dinero', espectaculo: 'Trabajo', armario: 'Familia', campus: 'Educación', plantilla: 'Amor',
   rivales: 'Amistad', anfitrion: 'De fiesta', podcast: 'Redes y fama', celebraciones: 'Familia', hijos: 'Familia', consulta: 'Amor',
-  invitar: 'Dinero', interior: 'Familia', apellidos: 'Familia', veraneo: 'Familia', apuros: 'Dinero', banda: 'La banda', carrera: 'Trabajo', citas: 'Amor', romance: 'Amor', coleccion: 'Dinero', colegio: 'Educación', demandas: 'Justicia', deporte: 'Deporte', seleccion: 'Deporte', dopaje: 'Deporte', descendencia: 'Familia', despedidas: 'Familia', herencias: 'Familia', ejercito: 'Ejército', servicio: 'Ejército',
+  invitar: 'Dinero', interior: 'Familia', apellidos: 'Familia', veraneo: 'Familia', visitas: 'Familia', apuros: 'Dinero', banda: 'La banda', carrera: 'Trabajo', citas: 'Amor', romance: 'Amor', coleccion: 'Dinero', colegio: 'Educación', demandas: 'Justicia', deporte: 'Deporte', seleccion: 'Deporte', dopaje: 'Deporte', descendencia: 'Familia', despedidas: 'Familia', herencias: 'Familia', ejercito: 'Ejército', servicio: 'Ejército',
   emigracion: 'Familia', residencia: 'Un país nuevo', empresas: 'Dinero', oportunidades: 'Dinero', estudios: 'Educación', limites: 'Educación', justicia: 'Justicia', prision: 'Justicia', mascotas: 'Mascotas', obras: 'Arte', ocio: 'Trabajo', politica: 'Política', propuestas: 'Amistad', realeza: 'Palacio', gala: 'Ocio', trabajo: 'Trabajo', vecinos: 'Vecinos', vinculos: 'Amistad', salud: 'Salud', vista: 'Salud', noches: 'De fiesta',
 };
 /** El título de lo que plantea cada sistema. Se mira de arriba abajo. */
 const TITULOS: [RegExp, string][] = [
-  [/^escena/, '¿Quieres dedicarte a esto?'], [/^pintor mural/, 'Te encargan un mural'], [/^pintor/, 'Te llama un gran museo'], [/^musico/, 'Roces en la banda'], [/^modelo/, 'Quieren que seas su imagen'],
+  [/^escena/, '¿Quieres dedicarte a esto?'], [/^pintor mural/, 'Te encargan un mural'], [/^pintor idea/, '¿Qué vas a pintar?'], [/^pintor/, 'Te llama un gran museo'], [/^musico/, 'Roces en la banda'], [/^modelo/, 'Quieren que seas su imagen'],
   [/^misiones sospecha/, 'Una pregunta incómoda'], [/^misiones descubierto/, 'Preguntan por ti'], [/^misiones acceso/, 'Las pruebas de acceso'], [/^misiones astronauta/, 'En el espacio'], [/^misiones/, 'En plena misión'], [/^destinos/, 'Tu empresa te quiere en otro sitio'], [/^empresas refundar/, 'Volver a empezar'],
   [/^acuerdos manana/, 'A la mañana siguiente'], [/^acuerdos discusion/, 'Una discusión de las gordas'], [/^acuerdos quien/, 'Falta una persona'], [/^acuerdos norma/, 'Vuestra regla'], [/^acuerdos propone/, 'Quiere abrir la relación'], [/^acuerdos (alguien|dudas|cuentas)/, 'Vuestra relación abierta'], [/^acuerdos/, 'Lo de aquella noche'],
-  [/^invitar/, 'Se sale de presupuesto'], [/^veraneo/, 'Viaje en familia'], [/^celos/, 'Celos por una amistad'], [/^prestamo/, 'No te ha devuelto el dinero'], [/^espectaculo casa/, 'Lo que dicen en casa'], [/^espectaculo/, 'En la sala'],
+  [/^invitar/, 'Se sale de presupuesto'], [/^veraneo/, 'Viaje en familia'], [/^visitas/, 'Tu gente vive aquí'], [/^celos/, 'Celos por una amistad'], [/^prestamo/, 'No te ha devuelto el dinero'], [/^espectaculo casa/, 'Lo que dicen en casa'], [/^espectaculo/, 'En la sala'],
   [/^armario luego/, 'Una conversación pendiente'], [/^armario volver/, 'Lo que quedó sin arreglar'], [/^armario/, 'Algo que contarte'], [/^campus apuro/, 'No llega para la universidad'], [/^campus/, 'Quiere ir a la universidad'], [/^plantilla salir/, 'Algo más que trabajo'],
   [/^rivales/, 'Tu rival de siempre'], [/^anfitrion/, 'Fiesta en tu casa'], [/^interior lance:(platos|ruido)/, 'Vivir con alguien'], [/^interior lance:casero/, 'Tu casero llama a la puerta'], [/^interior/, 'Cosas de casa'], [/^podcast/, 'Lío en tu pódcast'],
   [/^celebraciones despedida/, 'Tu despedida'], [/^celebraciones lance:(beso|tatuaje|anillo|dudas|video|apuesta)/, 'Noche de despedida'], [/^celebraciones secreto/, 'Lo de aquella noche'], [/^celebraciones bienvenida/, 'Alguien nuevo en casa'], [/^celebraciones padrino/, 'Padrino o madrina'], [/^celebraciones/, 'Luna de miel'],
@@ -74,9 +78,19 @@ export type Medida = { tipo: 'medidor'; nombre: string; valor: number } | { tipo
 export function medidasDecision(mundo: Mundo, d: DecisionPendiente): Medida[] {
   const m: Medida[] = [], yo = mundo.protagonistaId, s = d.origen ? undefined : ficha.get(d.sucesoId), c = caracterDe(mundo, yo), edad = edadDe(mundo, protagonista(mundo));
   const v = d.personaId && mundo.personas[d.personaId] && !mundo.personas[d.personaId]!.fallecimiento ? vinculoCon(mundo, d.personaId) : null;
+  // De quien acabas de conocer se enseña cómo es, no lo que se te da bien a ti.
+  if (v && s?.conoce && edadDe(mundo, mundo.personas[d.personaId!]!) >= 18) {
+    const id = d.personaId!, p = mundo.personas[id]!, gustos = interesesDe(mundo, id).slice(0, 2).map(nombreInteres).join(' y '), trabajo = ocupacionDe(mundo, id);
+    return [
+      { tipo: 'medidor', nombre: 'Su apariencia', valor: Math.round(aparienciaDe(mundo, id)) }, { tipo: 'medidor', nombre: 'Su humor', valor: Math.round(humorDe(mundo, id)) }, { tipo: 'dato', nombre: 'Edad', valor: `${edadDe(mundo, p)} años` },
+      ...(s.id === 'n-negocio' && trabajo ? [{ tipo: 'dato' as const, nombre: 'Se dedica a', valor: trabajo }] : [{ tipo: 'dato' as const, nombre: 'Pareja', valor: v.vida?.pareja || parejaActual(mundo, id) ? 'Tiene' : 'No tiene' }]),
+      ...(gustos ? [{ tipo: 'dato' as const, nombre: 'Le gusta', valor: gustos }] : []),
+    ];
+  }
   if (v) m.push({ tipo: 'medidor', nombre: 'Vuestra afinidad', valor: Math.round(v.cercania) });
   if (d.origen === 'campus' && d.personaId) { const [que, , k] = d.sucesoId.split(':'), id = que === 'apuro' ? matriculaDe(mundo, d.personaId)?.titulo : mundo.datos.ocupaciones.de[d.personaId]?.plan.titulos[Number(k)]; if (id) m.push({ tipo: 'dato', nombre: que === 'apuro' ? 'Estudia' : 'Quiere estudiar', valor: tituloPorId(id).nombre }); }
-  for (const de of new Set((s?.opciones ?? []).filter((o) => d.opciones.some((x) => x.id === o.id)).flatMap((o) => (o.prueba ? [o.prueba.de] : [])))) {
+  // Con otra persona delante, lo tuyo no se enseña.
+  for (const de of new Set((v ? [] : s?.opciones ?? []).filter((o) => d.opciones.some((x) => x.id === o.id)).flatMap((o) => (o.prueba ? [o.prueba.de] : [])))) {
     const propio = (ATRIBUTOS as readonly string[]).includes(de);
     m.push({ tipo: 'medidor', nombre: propio ? NOMBRE_ATRIBUTO[de as Atributo] : `Tu práctica: ${habilidadEnFrase(de as Habilidad)}`, valor: Math.round(propio ? c.atributos[de as Atributo] : c.habilidades[de as Habilidad] ?? 0) });
   }

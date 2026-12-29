@@ -152,11 +152,12 @@ dialog.cuadro { padding: 0; overflow: hidden auto; width: min(448px, calc(100vw 
 .por-decidir strong { display: block; font-size: 1.1rem; }
 .contenido > .suelto { margin-bottom: 38px; max-width: 780px; }
 .medidas > * { flex: 1 1 180px; max-width: 300px; }
-.medidas .medidor { margin: 0; }
+.medidas > .medidor { flex-basis: 260px; max-width: none; }
+.medidas .medidor, .medidas .medidor + .medidor:not(.medidores *) { margin: 0; }
 .medidas .medidor > div { height: 9px; border-radius: 5px; background: color-mix(in oklab, currentColor 20%, transparent); }
-.medidas .cuenta { display: grid; gap: 2px; align-content: start; }
+.cuadro .medidas .cuenta { display: grid; gap: 2px; align-content: start; flex: 1 1 110px; margin: 0; padding: 0; }
 .medidas .cuenta span { font-weight: 650; }
-.medidas .cuenta b { font-size: 1.15rem; line-height: 1; }
+.medidas .cuenta b { font-size: 1.05rem; line-height: 1.2; }
 .vestuario { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 24px 20px 18px; }
 .vestuario .equipacion { height: 100%; max-height: 210px; min-width: 0; }
 .vestuario .escudo { width: 74px; height: auto; flex: none; }
@@ -395,6 +396,14 @@ dd { margin: 0; font-weight: 650; }
 .con-quien { max-width: 420px; margin-bottom: 16px; }
 .casilla { display: flex; align-items: center; gap: 10px; min-height: 44px; width: fit-content; margin: -8px 0 10px; font-weight: 500; }
 .casilla input[type=checkbox] { flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--hondo); }
+.varias { border: 0; padding: 0; margin: 14px 0 10px; }
+.varias legend { float: left; padding: 0; margin: 10px 0 0; font-weight: 700; }
+.varias legend + .boton { float: right; }
+.varias ul { clear: both; list-style: none; padding: 6px 0; margin: 0; max-height: 264px; overflow-y: auto; }
+.varias li + li { border-top: 1px solid var(--linea); }
+.varias .casilla, .varias .casilla:has(small) { width: 100%; align-items: center; gap: 12px; min-height: 48px; margin: 0; }
+.varias .casilla small { display: block; }
+.varias .principal { width: 100%; margin-top: 8px; }
 .fichas.menores { margin-top: 10px; }
 .fichas.menores button { min-height: 38px; font-size: .95rem; }
 .viajar .campo { max-width: 460px; }
@@ -1560,6 +1569,7 @@ dialog .pruebas + h3 { margin: 18px 0 8px; }
 .citas .ver-perfil .quien small { color: oklch(.88 .035 15); margin-top: 3px; }
 .con-fama { display: block; width: 100%; padding: 5px 16px; background: oklch(.86 .13 88); color: oklch(.27 .07 60); font-weight: 650; font-size: .88rem; }
 .citas .candidatos .opciones { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.citas .candidatos .borrar { grid-column: 1 / -1; }
 .citas .candidatos .boton { padding-inline: 8px; gap: 6px; white-space: nowrap; }
 @media (hover: hover) { .ver-perfil:hover > .retrato { transform: scale(1.03); } .citas .boton.principal:hover:enabled, .perfil-cita .boton.principal:hover:enabled { background: oklch(.5 .2 12); } }
 .citas :focus-visible, .perfil-cita :focus-visible { outline-color: #fff; }

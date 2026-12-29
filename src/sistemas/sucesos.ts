@@ -45,6 +45,8 @@ export interface DecisionPendiente {
   origen?: string;
   /** Es algo rutinario: si llega otra cosa el mismo año, se pregunta después. */
   cede?: true;
+  /** De aquí se puede elegir a más de una persona: se contesta `ver:` y sus nombres internos, separados por comas. */
+  varias?: { id: string; texto: string; detalle?: string }[];
 }
 /** Lo mismo, pero si ya hay algo pendiente se pregunta después en vez de perderse. */
 /** Con `espera` se pone a la cola; con `ya` pasa delante, porque sigue a lo que se acaba de responder. */
@@ -468,9 +470,10 @@ export const sucesos: Sistema = {
       const { pendiente } = datos, elegida = pendiente?.opciones.find((o) => o.id === opcionId);
       if (protagonista(mundo).fallecimiento) return siguiente(mundo);
       if (elegida?.no) throw new Error(elegida.no);
-      if (pendiente?.origen && pendiente.opciones.some((o) => o.id === opcionId)) {
+      const juntas = opcionId.startsWith('ver:') && pendiente?.varias, varias = !!juntas && opcionId.slice(4).split(',').every((id) => juntas.some((x) => x.id === id));
+      if (pendiente?.origen && (varias || pendiente.opciones.some((o) => o.id === opcionId))) {
         datos.pendiente = null;
-        apuntar(mundo, pendiente.sucesoId.split(':')[0]!, opcionId);
+        apuntar(mundo, pendiente.sucesoId.split(':')[0]!, opcionId.split(':')[0] === 'ver' ? 'ver' : opcionId);
         ctx.emitir('decision.respondida', { origen: pendiente.origen, sucesoId: pendiente.sucesoId, opcionId });
         return ctx.emitir('decision.sigue', {});
       }

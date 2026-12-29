@@ -45,6 +45,8 @@ export interface Cuenta {
   pago: number;
   /** Año en que la verificaron. */
   verificada: number | null;
+  /** Ya se notó en tu fama la primera vez que la verificaron. */
+  insignia?: true;
   /** Si la red reparte contigo lo que gana: hay que pedirlo. Sin esto, es una cuenta de antes, que ya cobraba. */
   monetiza?: boolean;
   /** Último año en que publicaste. */
@@ -129,6 +131,9 @@ export function audienciaDe(mundo: Mundo, id = mundo.protagonistaId): { total: n
   const c = cuentasActivas(mundo), mayor = Math.max(0, ...c.map(reales)), todos = c.reduce((n, x) => n + reales(x), 0);
   return { total: Math.round(mayor + (todos - mayor) * 0.4), anios: c.length ? mundo.anio - Math.min(...c.map((x) => x.desde)) : 0 };
 }
+/** Lo que sube tu fama el día que verifican una cuenta, y lo que la sostiene cada año: la primera insignia y las demás. */
+export const INSIGNIA = { alMomento: 6, primera: 4, otra: 2, tope: 10 };
+export const famaInsignias = (mundo: Mundo, id: string): number => { const n = id === mundo.protagonistaId ? cuentasActivas(mundo).filter((c) => c.verificada).length : Number(verificadaEn(mundo, id)); return n ? Math.min(INSIGNIA.tope, INSIGNIA.primera + INSIGNIA.otra * (n - 1)) : 0; };
 export const verificadaEn = (mundo: Mundo, id: string) => (id === mundo.protagonistaId ? cuentasActivas(mundo).some((c) => c.verificada) : !!mundo.datos.redes.creadores[id]?.verificada);
 
 /** Con permiso de casa se empieza antes. */
@@ -564,7 +569,10 @@ export const redes: Sistema = {
       if (motivo) throw new Error(motivo);
       hacer(ctx, VERIFICAR(red));
       const si = !faltaVerificar(mundo, c).length && azar.ocurre(conSuerte(mundo, limitar(0.4 + (popularidadDe(mundo) - f.verifica.popularidad) / 70 + (reputacionDe(mundo) - 50) / 250, 0.1, 0.9)));
-      if (si) c.verificada = mundo.anio;
+      if (si) {
+        c.verificada = mundo.anio;
+        if (!c.insignia) { c.insignia = true; ctx.emitir('popularidad.cambia', { personaId: mundo.protagonistaId, puntos: INSIGNIA.alMomento }); }
+      }
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 6 : -2 });
       ctx.emitir('diario.anotar', { texto: si ? `${f.nombre} ha verificado tu cuenta. Es una insignia minúscula y la has mirado con lupa.` : `Ups, no se puede verificar tu cuenta de ${f.nombre}. No dicen por qué.`, importante: si });
     },

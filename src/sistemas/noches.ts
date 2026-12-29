@@ -27,6 +27,8 @@ export interface Noche {
   lances: string[];
   /** Cuántos quedan por vivir. */
   quedan: number;
+  /** Si esta noche puedes conocer a alguien: la mayoría no, y nunca a más de una persona. */
+  gente?: boolean;
   /** Te has ido con alguien: no vuelves a casa con los demás. */
   fuera?: true;
 }
@@ -119,7 +121,7 @@ const ENCAJA: Record<string, (n: Noche, mundo: Mundo) => number> = {
 const POSIBLES = () => SUCESOS.filter((s) => s.id in ENCAJA);
 /** Lo que podría pasar esta noche, con su peso. */
 export function lancesPosibles(mundo: Mundo, n: Noche) {
-  return POSIBLES().filter((s) => !n.lances.includes(s.id) && (!s.con || quienPuede(mundo, n).length > 0) && puedeOcurrir(mundo, s)).map((s) => ({ s, peso: ENCAJA[s.id]!(n, mundo) * s.peso })).filter((x) => x.peso > 0);
+  return POSIBLES().filter((s) => !n.lances.includes(s.id) && (!s.conoce || n.gente !== false) && (!s.con || quienPuede(mundo, n).length > 0) && puedeOcurrir(mundo, s)).map((s) => ({ s, peso: ENCAJA[s.id]!(n, mundo) * s.peso })).filter((x) => x.peso > 0);
 }
 /** De quienes han ido, los que cuentan como amistad. */
 const quienPuede = (mundo: Mundo, n: Noche) => n.van.filter((id) => mundo.personas[id] && !esFamilia(mundo, id) && !esMiPareja(mundo, id));
@@ -132,6 +134,7 @@ function vivir(ctx: Contexto) {
   const { s } = azar.elegirPorPeso(posibles);
   n.quedan -= 1;
   n.lances.push(s.id);
+  if (s.conoce) n.gente = false;
   ctx.emitir('suceso.ahora', { suceso: s.id, momento: 'fiesta', ...(s.con && { personaId: azar.elegir(quienPuede(mundo, n)) }) });
 }
 function volver(ctx: Contexto) {
@@ -209,7 +212,7 @@ export const noches: Sistema = {
   escucha: {
     'noche.salir'(ctx, { con }) {
       const { mundo } = ctx;
-      mundo.datos.noches.actual = { paso: 'antes', van: con ? acompanantes(mundo, 'fiesta', con) : [], tipo: null, entrada: 'libre', copas: 0, ilusion: 1, lances: [], quedan: ctx.azar.ocurre(0.4) ? 2 : 1 };
+      mundo.datos.noches.actual = { paso: 'antes', van: con ? acompanantes(mundo, 'fiesta', con) : [], tipo: null, entrada: 'libre', copas: 0, ilusion: 1, lances: [], quedan: ctx.azar.ocurre(0.4) ? 2 : 1, gente: ctx.azar.ocurre(con ? 0.25 : 0.4) };
       if (con) preguntarSitio(ctx); else preguntarConQuien(ctx);
     },
     'noche.vive': (ctx) => { if (ctx.mundo.datos.noches.actual) vivir(ctx); },
@@ -234,6 +237,7 @@ export const noches: Sistema = {
       if (!n) return;
       if (sucesoId === 'con') {
         if (opcionId === 'no') { d.actual = null; return; }
+        if (opcionId !== 'solo' && n.gente) n.gente = azar.ocurre(0.6);
         n.van = opcionId === 'solo' ? [] : acompanantes(mundo, 'fiesta', opcionId);
         return preguntarSitio(ctx);
       }

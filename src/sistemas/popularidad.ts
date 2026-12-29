@@ -4,7 +4,7 @@ import { edadDe, persona } from '../motor/consultas';
 import type { Mundo, Sistema } from '../motor/tipos';
 import { famaReal } from './corona';
 import { famaObras } from './obras';
-import { audienciaDe, verificadaEn } from './redes';
+import { audienciaDe, famaInsignias } from './redes';
 import { limitar } from './salud';
 import { vinculoCon } from './vinculos';
 
@@ -69,7 +69,7 @@ export function motivosFama(mundo: Mundo, id: string): [texto: string, puntos: n
   const obra = id === mundo.protagonistaId ? famaObras(mundo) : 0;
   if (obra >= 1) lista.push(['Tus obras', obra]);
   const { total, anios } = audienciaDe(mundo, id), redes = famaPorAudiencia(total);
-  if (redes) lista.push(['Tu audiencia en redes', Math.round(redes + (redes > 12 ? Math.min(8, anios) : 0) + (verificadaEn(mundo, id) ? 4 : 0))]);
+  if (redes) lista.push(['Tu audiencia en redes', Math.round(redes + (redes > 12 ? Math.min(8, anios) : 0) + famaInsignias(mundo, id))]);
   return lista;
 }
 /** Adónde tiende su fama si todo sigue igual. */

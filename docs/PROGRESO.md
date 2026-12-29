@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.65.0: al viajar eliges a quién visitar de tu gente que vive allí (D-304), y verificar una cuenta sube la fama (D-305). Las ideas de mural se eligen en el cuadro del centro y sin saber lo que pagan (D-306). En la aplicación de citas no siempre coincidís, se puede borrar a alguien y al darte de baja desaparece esa gente (D-307). De fiesta ya no conoces a alguien cada noche, y su cuadro enseña su apariencia y datos suyos (D-308).
 - 0.64.1: el baile de fin de curso ya no sale en todas las vidas.
 - 0.64.0: diez acontecimientos nuevos con opciones, rey o reina del baile con su corona (D-302), recuerdos que no se venden (D-300), años en familia en todo lo que tienes (D-301) y «Tener un rollo» entre adultos (D-303).
 - 0.63.0: murales sin energía y con tres ideas a elegir, más fáciles de conseguir cuanto más nivel (D-297); lo que se cobra por la fama es un intervalo (D-298); lugar de nacimiento en vez de origen (D-299). Corregido: los peinados de niño salían todos iguales antes de elegir, y los concesionarios salían sin imagen.

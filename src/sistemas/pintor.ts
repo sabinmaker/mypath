@@ -36,6 +36,8 @@ declare module '../motor/tipos' {
     'pintor.guardar': { id: number; si: boolean };
     'pintor.exponer': Record<string, never>;
     'pintor.proponer': { quien: string };
+    /** Volver a mirar las ideas del mural que aún no has elegido. */
+    'pintor.pensar': Record<string, never>;
   }
 }
 const datos = (mundo: Mundo) => mundo.datos.escena.pintor;
@@ -100,12 +102,19 @@ export function pagaMural(mundo: Mundo, id: string): [number, number] {
   const p = clienteMural(id).ideas.map((x) => x[2]);
   return [redondo(pagaNormal(mundo, id, 0) * Math.min(...p)), redondo(pagaNormal(mundo, id, 1) * Math.max(...p))];
 }
-/** Tres ideas al azar: una sencilla, una normal y una grande. */
+/** Tres ideas al azar: una sencilla, una normal y una grande, revueltas para que el orden no diga cuál se paga más. */
 function proponen(ctx: Contexto, id: string): IdeaMural[] {
   const { ideas } = clienteMural(id), n = ideas.length / 3;
-  return [0, 1, 2].map((i) => { const [que, genero, paga] = ctx.azar.elegir(ideas.slice(i * n, (i + 1) * n)); return { que, genero, paga: redondo(pagaNormal(ctx.mundo, id, ctx.azar.decimal()) * paga) }; });
+  const tres = [0, 1, 2].map((i) => { const [que, genero, paga] = ctx.azar.elegir(ideas.slice(i * n, (i + 1) * n)); return { que, genero, paga: redondo(pagaNormal(ctx.mundo, id, ctx.azar.decimal()) * paga) }; });
+  return tres.map((x) => ({ x, n: ctx.azar.decimal() })).sort((a, b) => a.n - b.n).map(({ x }) => x);
 }
-const pared = (ctx: Contexto, quien: string) => { const opciones = proponen(ctx, quien); return { quien, paga: opciones[1]!.paga, hasta: ctx.mundo.anio + 1, opciones }; };
+/** Se elige sin saber cuánto paga cada una. */
+function plantearIdeas(ctx: Contexto) {
+  const p = datos(ctx.mundo).mural;
+  if (!p?.opciones || p.opciones.length < 2) return;
+  ctx.emitir('decision.plantear', { origen: 'pintor', sucesoId: 'idea', espera: true, texto: `${clienteMural(p.quien).nombre} te da a elegir entre tres ideas para la pared. Lo que cobres dependerá de la que pintes, y no te lo dicen hasta el final.`, opciones: p.opciones.map((x, i) => ({ id: String(i), texto: x.que, detalle: x.genero })) });
+}
+const pared = (ctx: Contexto, quien: string) => { const opciones = proponen(ctx, quien); return { quien, paga: [...opciones].sort((a, b) => a.paga - b.paga)[1]!.paga, hasta: ctx.mundo.anio + 1, opciones }; };
 /** Lo menos y lo más que puedes cobrar por la pared que tienes. */
 export const pagaPared = ({ paga, opciones }: { paga: number; opciones?: IdeaMural[] }): [number, number] => { const l = opciones?.map((x) => x.paga) ?? [paga]; return [Math.min(...l), Math.max(...l)]; };
 export function motivoNoProponer(mundo: Mundo, id: string): string | null {
@@ -232,6 +241,11 @@ export const pintor: Sistema = {
       if (si) d.mural = pared(ctx, quien);
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 4 : -2 });
       nota(ctx, si ? c.si : c.no);
+      if (si) plantearIdeas(ctx);
+    },
+    'pintor.pensar'(ctx) {
+      if (ctx.mundo.datos.sucesos.pendiente) throw new Error('Antes tienes que tomar la decisión pendiente');
+      if (paredDe(ctx.mundo)) plantearIdeas(ctx);
     },
     // Una pared no se muda contigo.
     'residencia.cambia'({ mundo }, { antes }) { if (mundo.datos.escena && protagonista(mundo).ciudadId !== antes.ciudadId) delete datos(mundo).mural; },
@@ -242,7 +256,14 @@ export const pintor: Sistema = {
         if (!d.mural) return;
         if (opcionId !== 'si') { delete d.mural; return nota(ctx, 'Has dicho que no al mural. La pared se queda como estaba.'); }
         delete d.mural.ofrecen;
-        return nota(ctx, 'Has aceptado el encargo del mural. Ya tienes pared, y vértigo.');
+        nota(ctx, 'Has aceptado el encargo del mural. Ya tienes pared, y vértigo.');
+        return plantearIdeas(ctx);
+      }
+      if (sucesoId === 'idea') {
+        const x = d.mural?.opciones?.[Number(opcionId)];
+        if (!d.mural || !x) return;
+        Object.assign(d.mural, { opciones: [x], paga: x.paga });
+        return nota(ctx, `Ya sabes qué vas a pintar en la pared: «${x.que}».`);
       }
       if (opcionId !== 'si') return nota(ctx, 'Le has pedido al museo que te esperen un año. Han dicho que lo entienden, con una pausa muy larga.');
       const buenos = d.cuadros.slice(-8), o = estrenar(ctx, 'artista', tipoObra('artista', 'museo'), 'Una vida en cuadros', null, { paga: redondo(renta(mundo, 60_000)), calidad: 14 + (buenos.length ? buenos.reduce((n, c) => n + c.critica, 0) / buenos.length : nivelArte(mundo, 'artista')) });

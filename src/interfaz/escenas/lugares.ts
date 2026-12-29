@@ -7,6 +7,7 @@ import type { DecisionPendiente } from '../../sistemas/sucesos';
 import type { NombreLugar } from '../../dibujos/lugares.mjs';
 import { destinoDe, type Destino } from './destino';
 import { convivientes } from '../../sistemas/interior';
+import { genteEn } from '../../sistemas/visitas';
 
 const POR_MOMENTO: Record<Momento, NombreLugar> = {
   viaje: 'ciudad', vacaciones: 'playa', restaurante: 'restaurante', deporte: 'estadio', fiesta: 'fiesta', trabajo: 'oficina', entrevista: 'despacho', cultura: 'escenario', arte: 'taller',
@@ -19,7 +20,7 @@ const POR_ORIGEN: Regla[] = [
   [/^invitar viaje.*crucero/, 'crucero'], [/^invitar viaje/, 'aeropuerto'], [/^invitar plan.*restaurante/, 'restaurante'], [/^invitar/, 'movil'], [/^misiones sospecha/, 'cocina'], [/^misiones descubierto/, 'portal'], [/^misiones acceso:a/, 'nave'], [/^misiones acceso/, 'despacho'], [/^misiones espia:(barco|paraguas)/, 'crucero'], [/^misiones espia:golondrina3/, 'restaurante'], [/^misiones espia:(feria|idioma)/, 'atril'], [/^misiones espia:gala/, 'fiesta'], [/^misiones espia:topo/, 'oficina'], [/^misiones espia/, 'ciudad'], [/^misiones/, 'nave'], [/^destinos/, 'oficina'], [/^empresas refundar/, 'despacho'],
   [/^celebraciones (despedida|lance:(beso|tatuaje|anillo|dudas|video|apuesta))/, 'fiesta'], [/^celebraciones secreto/, 'cocina'], [/^celebraciones (bienvenida|padrino)/, 'bebe'], [/^celebraciones lance:maletas/, 'aeropuerto'], [/^celebraciones lance:cuenta/, 'restaurante'], [/^celebraciones lance:aventura/, 'campo'], [/^celebraciones/, 'hotel'],
   [/^rivales lance:(merito|ascenso|queja|proyecto|cafe)/, 'oficina'], [/^rivales lance:boda-ajena/, 'boda'], [/^rivales lance:(rumor|triunfo)/, 'movil'], [/^rivales/, 'calle'], [/^anfitrion lance:comida/, 'cocina'], [/^anfitrion lance:vecino/, 'portal'], [/^anfitrion/, 'fiesta'], [/^podcast lance:gira/, 'escenario'], [/^podcast/, 'movil'],
-  [/^acuerdos manana/, 'cocina'], [/^acuerdos (discusion|norma)/, 'dormitorio'], [/^acuerdos quien/, 'restaurante'], [/^acuerdos luego:(mensaje|sigue|cuentan)/, 'movil'], [/^acuerdos luego:repetir/, 'cocina'], [/^acuerdos/, 'salon'], [/^celos/, 'comedor'], [/^veraneo/, 'salon'], [/^vinculos (pelea|golpe|zona)clase|^colegio buscan/, 'aula'], [/^vinculos (pelea|golpe|zona)/, 'dormitorio'], [/^prestamo/, 'bar'],
+  [/^acuerdos manana/, 'cocina'], [/^acuerdos (discusion|norma)/, 'dormitorio'], [/^acuerdos quien/, 'restaurante'], [/^acuerdos luego:(mensaje|sigue|cuentan)/, 'movil'], [/^acuerdos luego:repetir/, 'cocina'], [/^acuerdos/, 'salon'], [/^celos/, 'comedor'], [/^veraneo/, 'salon'], [/^visitas/, 'aeropuerto'], [/^vinculos (pelea|golpe|zona)clase|^colegio buscan/, 'aula'], [/^vinculos (pelea|golpe|zona)/, 'dormitorio'], [/^prestamo/, 'bar'],
   [/^espectaculo (casa|pareja)/, 'cocina'], [/^espectaculo video/, 'movil'], [/^espectaculo encargado/, 'oficina'], [/^espectaculo/, 'escenario'],
   [/^armario hijo.*(coche)/, 'coche'], [/^armario hijo.*(platos)/, 'cocina'], [/^armario amigo.*(vaso)/, 'cocina'], [/^armario amigo.*(acera)/, 'calle'], [/^armario amigo/, 'movil'], [/^armario padre.*comer/, 'restaurante'], [/^armario hermano/, 'dormitorio'], [/^armario volver.*calle/, 'calle'], [/^armario volver/, 'movil'], [/^armario/, 'salon'], [/^campus/, 'cocina'], [/^plantilla salir/, 'oficina'],
   [/^hijos adopcion/, 'despacho'], [/^hijos/, 'salon'], [/^consulta/, 'cocina'],
@@ -61,6 +62,8 @@ export function lugarDeDecision(mundo: Mundo, d: DecisionPendiente): NombreLugar
 export function genteDeDecision(mundo: Mundo, d: DecisionPendiente, lugar: NombreLugar): string[] {
   const gente = [mundo.protagonistaId, ...(d.personaId && mundo.personas[d.personaId] ? [d.personaId] : [])];
   if (lugar === 'comedor' && /famili|tu madre|tu padre/i.test(d.texto) && !mundo.datos.justicia.condena) for (const id of convivientes(mundo).mayores) if (gente.length < 4 && !gente.includes(id)) gente.push(id);
+  // Al llegar de viaje, quienes viven allí.
+  if (d.origen === 'visitas') for (const id of genteEn(mundo, d.sucesoId.split(':')[1]!, mundo.datos.ocio.viajes.at(-1)?.con ?? [])) if (gente.length < 4 && !gente.includes(id)) gente.push(id);
   return gente;
 }
 

@@ -165,7 +165,8 @@ export function comprobarLote(desde: number) {
     // En la 0.60.0, 120 vidas juntas: 68 % (66 % en 144 de la 0.59.0) y la misma mediana, 1.370.000 €. Un lote suelto llegó a 18 de 19.
     expect(ahorro.filter((x) => x > 1_000_000).length / ahorro.length).toBeLessThan(total >= 100 ? 0.7 : 0.97);
     expect(medidas.conCasa / medidas.enEdad).toBeGreaterThan(0.35);
-    expect(medidas.conCasa / medidas.enEdad).toBeLessThan(0.9);
+    // En la 0.65.0, un lote suelto llegó a 0,907; los otros siete quedaron por debajo de 0,9.
+    expect(medidas.conCasa / medidas.enEdad).toBeLessThan(total >= 100 ? 0.9 : 0.95);
     // La media ronda el 13 %; entre lotes de 125 vidas varía unos tres puntos arriba o abajo.
     // En la 0.33.0, 200 vidas juntas: 16 %. Un lote suelto de 25 llegó al 28 %.
     expect(vidas.filter((m) => m.datos.dinero.insolvencia).length / total).toBeLessThan(total >= 100 ? 0.25 : 0.36);

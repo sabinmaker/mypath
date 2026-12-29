@@ -10,6 +10,7 @@ import { aqui } from './lugar';
 import { hayNorma, teAfecta } from './normas';
 import { consagrar } from './ocupaciones';
 import { parejaActual } from './parentesco';
+import { archivar } from './pasado';
 import { popularidadDe, tieneFama } from './popularidad';
 import { sortearSexo } from './personas';
 import { encaje } from './preferencias';
@@ -31,6 +32,8 @@ declare module '../motor/tipos' {
       ven: string[];
       /** Con quién has coincidido y todavía podéis quedar. */
       coinciden: string[];
+      /** De esa gente, a quién conociste en una cita a ciegas y no en la aplicación. */
+      ciegas?: string[];
       /** La cita que está pasando ahora. */
       cita: { con: string; sitio: string; puntos: number; usados: string[]; ciegas?: true; /** Le has dicho que tienes pareja. */ sabe?: boolean } | null;
       /** Lo último que ha pasado en la aplicación. */
@@ -42,6 +45,8 @@ declare module '../motor/tipos' {
     'citas.buscar': { /** Solo gente famosa. */ famosos?: boolean };
     'citas.responder': { personaId: string; gusta: boolean };
     'citas.quedar': { personaId: string };
+    /** Quitar a alguien con quien has coincidido. */
+    'citas.borrar': { personaId: string };
     'citas.ciegas': Record<string, never>;
   }
 }
@@ -83,11 +88,26 @@ function alguien(ctx: Contexto, de: number, a: number, famoso = false): Persona 
   }
   return p;
 }
-/** Lo probable que es que también le gustes. */
+/** Lo probable que es que también le gustes. Lo normal es que no: hasta a la persona más guapa la descartan muchas veces. */
 export function probabilidadGustar(mundo: Mundo, id: string): number {
   const yo = protagonista(mundo), { perfil } = mundo.datos.citas, dif = Math.abs(edadDe(mundo, yo) - edadDe(mundo, persona(mundo, id)));
-  return limitar(0.42 + (aparienciaDe(mundo, yo.id) - 50) / 160 + encaje(mundo, yo.id, id) / 220 + (perfil?.foto === 'favorecida' ? 0.12 : 0) + popularidadDe(mundo) / 500 - Math.max(0, popularidadDe(mundo, id) - popularidadDe(mundo) - 10) / 150 - Math.max(0, dif - 6) * 0.02 - Math.max(0, aparienciaDe(mundo, id) - aparienciaDe(mundo, yo.id) - 15) / 150, 0.08, 0.9);
+  return limitar(0.24 + (aparienciaDe(mundo, yo.id) - 50) / 200 + encaje(mundo, yo.id, id) / 250 + (perfil?.foto === 'favorecida' ? 0.08 : 0) + popularidadDe(mundo) / 600 - Math.max(0, popularidadDe(mundo, id) - popularidadDe(mundo) - 10) / 150 - Math.max(0, dif - 6) * 0.02 - Math.max(0, aparienciaDe(mundo, id) - aparienciaDe(mundo, yo.id) - 15) / 150, 0.04, 0.6);
 }
+/** Con quién puedes quedar: sin la aplicación, solo quien conociste en una cita a ciegas. */
+export const conQuienQuedar = (mundo: Mundo): string[] => { const { perfil, coinciden, ciegas } = mundo.datos.citas; return perfil ? coinciden : coinciden.filter((id) => ciegas?.includes(id)); };
+function quitar(mundo: Mundo, id: string) {
+  const d = mundo.datos.citas;
+  d.coinciden = d.coinciden.filter((x) => x !== id);
+  if (d.ciegas) d.ciegas = d.ciegas.filter((x) => x !== id);
+}
+/** Sale de la lista y de tu vida, salvo que ya seáis amigos o tengáis algo. */
+function borrar(ctx: Contexto, id: string) {
+  quitar(ctx.mundo, id);
+  const v = vinculoCon(ctx.mundo, id);
+  if (v && ctx.mundo.personas[id] && v.cercania < AMIGO) archivar(ctx, id);
+}
+/** Sin la aplicación no queda nada de lo que hubo en ella. */
+function vaciar(ctx: Contexto) { const siguen = conQuienQuedar(ctx.mundo); for (const id of [...ctx.mundo.datos.citas.coinciden]) if (!siguen.includes(id)) borrar(ctx, id); }
 function limpiar(ctx: Contexto) {
   const d = ctx.mundo.datos.citas, sobran = d.ven;
   d.ven = [];
@@ -124,7 +144,7 @@ export const citas: Sistema = {
   iniciar: ({ mundo }) => void (mundo.datos.citas = citasInicial()),
   olvida({ mundo }, id) {
     const d = mundo.datos.citas;
-    d.ven = d.ven.filter((x) => x !== id); d.coinciden = d.coinciden.filter((x) => x !== id);
+    d.ven = d.ven.filter((x) => x !== id); quitar(mundo, id);
     if (d.cita?.con === id) d.cita = null;
   },
 
@@ -132,6 +152,7 @@ export const citas: Sistema = {
     const { mundo } = ctx, d = mundo.datos.citas;
     limpiar(ctx);
     d.aviso = null; d.cita = null;
+    vaciar(ctx);
     d.coinciden = d.coinciden.filter((id) => mundo.personas[id] && !persona(mundo, id).fallecimiento && vinculoCon(mundo, id) && !conPareja(mundo, id));
   },
 
@@ -140,6 +161,7 @@ export const citas: Sistema = {
       if (![a, b].includes(ctx.mundo.protagonistaId)) return;
       limpiar(ctx);
       ctx.mundo.datos.citas.coinciden = [];
+      delete ctx.mundo.datos.citas.ciegas;
     },
 
     'citas.perfil'(ctx, { perfil }) {
@@ -148,6 +170,7 @@ export const citas: Sistema = {
       if (perfil && !(perfil.de >= 18 && perfil.a >= perfil.de)) throw new Error('Revisa las edades');
       limpiar(ctx);
       mundo.datos.citas.perfil = perfil;
+      vaciar(ctx);
       mundo.datos.citas.aviso = perfil ? 'Ya estás dentro. Mira quién hay.' : null;
     },
 
@@ -184,6 +207,15 @@ export const citas: Sistema = {
       return aEscondidas(mundo) ? sincerarse(ctx, id) : elegirSitio(ctx, id);
     },
 
+    'citas.borrar'(ctx, { personaId: id }) {
+      const { mundo } = ctx, d = mundo.datos.citas;
+      if (!d.coinciden.includes(id)) throw new Error('Ya no está en tu lista');
+      if (d.cita?.con === id) throw new Error('Antes tienes que terminar la cita');
+      const { nombre } = persona(mundo, id);
+      borrar(ctx, id);
+      d.aviso = `Has borrado a ${nombre}. Ya no puede escribirte.`;
+    },
+
     'citas.ciegas'(ctx) {
       const { mundo, azar } = ctx, motivo = motivoNoCiegas(mundo);
       if (motivo) throw new Error(motivo);
@@ -205,7 +237,7 @@ export const citas: Sistema = {
       if (sucesoId === 'verdad') {
         if (opcionId === 'anular') { d.cita = null; ctx.emitir('vinculo.cambia', { personaId: c.con, cercania: -4 }); return ctx.emitir('diario.anotar', { texto: 'Has anulado la cita con {persona}. Has dicho que te había surgido algo, y es verdad: una pareja.', tipo: 'amor', personas: [c.con], menor: true }); }
         if (opcionId === 'decir' && !azar.ocurre(limitar(0.42 + (v.quimica - 40) / 130 + es(['impulsivo', 'egoista']) * 0.15 - es(['leal', 'responsable']) * 0.18, 0.08, 0.88))) {
-          d.cita = null; d.coinciden = d.coinciden.filter((x) => x !== c.con);
+          d.cita = null; quitar(mundo, c.con);
           ctx.emitir('vinculo.cambia', { personaId: c.con, cercania: -8 });
           return ctx.emitir('diario.anotar', { texto: 'Le has dicho a {persona} que tienes pareja. Te ha dado las gracias por decirlo y no ha querido quedar.', tipo: 'amor', personas: [c.con] });
         }
@@ -239,7 +271,7 @@ export const citas: Sistema = {
         ctx.emitir('diario.anotar', { texto, tipo, personas: [c.con] });
       };
       v.quimica = limitar(v.quimica + puntos * 4);
-      const fuera = () => { d.coinciden = d.coinciden.filter((x) => x !== c.con); };
+      const fuera = () => quitar(mundo, c.con), sigue = () => { if (d.coinciden.includes(c.con)) return; d.coinciden = [c.con, ...d.coinciden].slice(0, TOPE_COINCIDEN); if (c.ciegas) d.ciegas = [c.con, ...(d.ciegas ?? [])]; };
       if (aEscondidas(mundo)) {
         // Callarlo tiene un precio, y alguien puede haberos visto.
         if (c.sabe === false && azar.ocurre(0.14)) { fuera(); return cierra('{persona} ha visto en tu móvil una foto con tu pareja. Se ha levantado de la mesa y se ha ido.', -6, -20); }
@@ -256,7 +288,7 @@ export const citas: Sistema = {
       if (opcionId === 'nada') { fuera(); return cierra('Has tenido una cita con {persona}. Os habéis dado las gracias en la puerta y no habéis vuelto a escribiros.', -1, -8); }
       if (opcionId === 'amistad') { fuera(); return cierra('La cita con {persona} no era para eso, pero os habéis caído de maravilla. Habéis quedado como amigos.', 4, puntos > 0 ? 18 : 8, 'amistad'); }
       if (opcionId === 'otra') {
-        if (quiere && azar.ocurre(conSuerte(mundo, Math.min(0.97, gusto + 0.2)))) { if (!d.coinciden.includes(c.con)) d.coinciden = [c.con, ...d.coinciden].slice(0, TOPE_COINCIDEN); return cierra(azar.elegir(['Buena cita con {persona}. Habéis quedado en repetir, y no era por educación.', 'Has vuelto a casa andando después de tu cita con {persona}. Podías haber ido más rápido, pero no querías.']), 6, 12 + Math.max(0, puntos) * 2); }
+        if (quiere && azar.ocurre(conSuerte(mundo, Math.min(0.97, gusto + 0.2)))) { sigue(); return cierra(azar.elegir(['Buena cita con {persona}. Habéis quedado en repetir, y no era por educación.', 'Has vuelto a casa andando después de tu cita con {persona}. Podías haber ido más rápido, pero no querías.']), 6, 12 + Math.max(0, puntos) * 2); }
         fuera(); return cierra('Le has propuesto a {persona} veros otro día. Te ha dicho que lo ha pasado bien y que prefiere dejarlo ahí.', -4, -2);
       }
       if (quiere && azar.ocurre(conSuerte(mundo, limitar(gusto - 0.2 + v.cercania / 220, 0.03, 0.92))) && !parejaActual(mundo, yo.id)) {
@@ -269,7 +301,7 @@ export const citas: Sistema = {
       }
       cierra(puntos >= 1 && quiere ? 'Le has pedido salir a {persona}. Dice que va muy deprisa, pero que le ha gustado que se lo pidieras.' : 'Le has pedido salir a {persona}. Ha buscado las palabras un buen rato para decir que no.', -4, puntos >= 1 ? 3 : -5);
       if (!(puntos >= 1 && quiere)) fuera();
-      else if (!d.coinciden.includes(c.con)) d.coinciden = [c.con, ...d.coinciden].slice(0, TOPE_COINCIDEN);
+      else sigue();
     },
   },
 };

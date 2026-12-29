@@ -23,22 +23,32 @@ const artista = () => { const m = structuredClone(base); m.datos.escena.dedicado
 
 it('un mural no cansa y se elige entre tres ideas que cambian', () => {
   for (const c of CLIENTES_MURAL) { expect(c.ideas).toHaveLength(12); for (const [, g] of c.ideas) expect(ARTES.artista.generos).toContain(g); }
-  const m = artista(), vistas = new Set<string>(), [menos, mas] = pagaMural(m, 'colegio');
+  const m = artista(), vistas = new Set<string>(), primeras = new Set<number>(), [menos, mas] = pagaMural(m, 'colegio');
   let uno = null as typeof m | null;
   for (let i = 0; i < 80; i++) {
     const x = juego.proponerMural({ ...m, azar: m.azar + i * 7919 }, 'colegio'), p = x.datos.escena.pintor.mural;
     if (!p) continue;
     uno = x; expect(p.opciones).toHaveLength(3);
     const pagas = p.opciones!.map((o) => o.paga);
-    expect(pagas[2]).toBeGreaterThan(pagas[0]!); expect(Math.min(...pagas)).toBeGreaterThanOrEqual(menos); expect(Math.max(...pagas)).toBeLessThanOrEqual(mas);
+    primeras.add(pagas.indexOf(Math.max(...pagas))); expect(Math.min(...pagas)).toBeGreaterThanOrEqual(menos); expect(Math.max(...pagas)).toBeLessThanOrEqual(mas);
     vistas.add(p.opciones!.map((o) => o.que).join());
   }
   expect(vistas.size).toBeGreaterThan(10);
+  // El orden no dice cuál se paga más, y el cuadro del centro tampoco enseña dinero.
+  expect(primeras.size).toBe(3);
+  const p = uno!.datos.sucesos.pendiente!, ideas = uno!.datos.escena.pintor.mural!.opciones!;
+  expect([p.origen, p.sucesoId]).toEqual(['pintor', 'idea']); expect(p.opciones.map((o) => o.texto)).toEqual(ideas.map((o) => o.que));
+  expect(JSON.stringify(p)).not.toMatch(/[€$£¥]|\d{3}/);
+  const elegido = juego.decidir(uno!, '1'), pintado = juego.crearObra(elegido, 'artista', 'mural', 'Patio', '').datos.obras.hechas.at(-1)!;
+  expect(elegido.datos.escena.pintor.mural!.opciones).toEqual([ideas[1]]); expect(pintado.dinero).toBe(ideas[1]!.paga);
+  // Una pared de antes, con las ideas sin elegir, vuelve a enseñar el cuadro.
+  const antes = structuredClone(uno!); antes.datos.sucesos.pendiente = null;
+  expect(juego.pensarMural(antes).datos.sucesos.pendiente!.sucesoId).toBe('idea');
   expect(uno!.datos.energia.valor).toBe(0);
-  for (const cual of [0, 2]) { const h = juego.crearObra(uno!, 'artista', 'mural', 'Patio', '', undefined, cual), o = h.datos.obras.hechas.at(-1)!; expect(o.dinero).toBe(uno!.datos.escena.pintor.mural!.opciones![cual]!.paga); expect(o.genero).toBe(uno!.datos.escena.pintor.mural!.opciones![cual]!.genero); expect(h.datos.energia.valor).toBe(0); }
-  expect(() => juego.crearObra(uno!, 'artista', 'mural', 'Patio', '', undefined, 7)).toThrow();
+  for (const cual of [0, 2]) { const h = juego.crearObra(juego.decidir(uno!, String(cual)), 'artista', 'mural', 'Patio', ''), o = h.datos.obras.hechas.at(-1)!; expect(o.dinero).toBe(uno!.datos.escena.pintor.mural!.opciones![cual]!.paga); expect(o.genero).toBe(uno!.datos.escena.pintor.mural!.opciones![cual]!.genero); expect(h.datos.energia.valor).toBe(0); }
+  expect(() => juego.crearObra(juego.decidir(uno!, '0'), 'artista', 'mural', 'Patio', '', undefined, 7)).toThrow();
   // Una pared de una partida anterior no trae ideas y se cobra lo pactado.
-  const vieja = structuredClone(uno!); delete vieja.datos.escena.pintor.mural!.opciones; vieja.datos.escena.pintor.mural!.paga = 1234;
+  const vieja = structuredClone(uno!); vieja.datos.sucesos.pendiente = null; delete vieja.datos.escena.pintor.mural!.opciones; vieja.datos.escena.pintor.mural!.paga = 1234;
   expect(juego.crearObra(vieja, 'artista', 'mural', 'Patio', 'Urbano').datos.obras.hechas.at(-1)!.dinero).toBe(1234);
 });
 

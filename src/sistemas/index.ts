@@ -75,6 +75,7 @@ import type { TipoVivienda } from '../datos/precios';
 import { epoca } from './epoca';
 import { cuna } from './cuna';
 import { veraneo } from './veraneo';
+import { visitas } from './visitas';
 import { emigracion } from './emigracion';
 import { residencia } from './residencia';
 import type { Via as ViaResidencia } from '../datos/residencia';
@@ -164,7 +165,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, permisos, herencias, despedidas, ocio, veraneo, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, permisos, herencias, despedidas, ocio, veraneo, visitas, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -233,6 +234,7 @@ export const dejarDeDedicarse = (mundo: Mundo, a: Vocacion): Mundo => motor.envi
 export const pintarCuadro = (mundo: Mundo, titulo: string, tema: string): Mundo => motor.enviar(mundo, 'pintor.pintar', { titulo, tema });
 export const venderCuadro = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'pintor.vender', { id });
 export const guardarCuadro = (mundo: Mundo, id: number, si: boolean): Mundo => motor.enviar(mundo, 'pintor.guardar', { id, si });
+export const pensarMural = (mundo: Mundo): Mundo => motor.enviar(mundo, 'pintor.pensar', {});
 export const proponerMural = (mundo: Mundo, quien: string): Mundo => motor.enviar(mundo, 'pintor.proponer', { quien });
 export const exponerCuadros = (mundo: Mundo): Mundo => motor.enviar(mundo, 'pintor.exponer', {});
 export const probarBanda = (mundo: Mundo, cual: number): Mundo => motor.enviar(mundo, 'musico.probar', { cual });
@@ -282,6 +284,7 @@ export const perfilCitas = (mundo: Mundo, perfil: Perfil | null): Mundo => motor
 export const buscarCitas = (mundo: Mundo, famosos = false): Mundo => motor.enviar(mundo, 'citas.buscar', { famosos });
 export const responderCita = (mundo: Mundo, personaId: string, gusta: boolean): Mundo => motor.enviar(mundo, 'citas.responder', { personaId, gusta });
 export const quedarCita = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'citas.quedar', { personaId });
+export const borrarCita = (mundo: Mundo, personaId: string): Mundo => motor.enviar(mundo, 'citas.borrar', { personaId });
 export const citaACiegas = (mundo: Mundo): Mundo => motor.enviar(mundo, 'citas.ciegas', {});
 export const repartirCartas = (mundo: Mundo, apuesta: number): Mundo => motor.enviar(mundo, 'casino.repartir', { apuesta });
 export const jugarMano = (mundo: Mundo, que: 'pedir' | 'plantarse' | 'doblar'): Mundo => motor.enviar(mundo, 'casino.jugar', { que });

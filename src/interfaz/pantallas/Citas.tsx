@@ -1,15 +1,15 @@
-import { Heart, X } from 'lucide-react';
+import { Heart, Trash2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BUSCA, FOTOS, type Busca, type FotoPerfil } from '../../datos/citas';
 import { RASGOS } from '../../datos/caracter';
 import { ciudadPorId } from '../../datos/paises';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { buscarCitas, citaACiegas, perfilCitas, quedarCita, responderCita } from '../../sistemas';
+import { borrarCita, buscarCitas, citaACiegas, perfilCitas, quedarCita, responderCita } from '../../sistemas';
 import { aparienciaDe } from '../../sistemas/apariencia';
 import { enMetros, estatura } from '../../sistemas/aspecto';
 import { caracterDe, humorDe } from '../../sistemas/caracter';
-import { aEscondidas, motivoNoApp, motivoNoBuscarCita, motivoNoCiegas, motivoNoCita, motivoNoFamosos } from '../../sistemas/citas';
+import { aEscondidas, conQuienQuedar, motivoNoApp, motivoNoBuscarCita, motivoNoCiegas, motivoNoCita, motivoNoFamosos } from '../../sistemas/citas';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
 import { describirFama, famaDe, tieneFama } from '../../sistemas/popularidad';
 import { encaje, enComun, interesesDe, nombreInteres, objetivoDe } from '../../sistemas/preferencias';
@@ -80,7 +80,7 @@ export function Citas({ mundo, alCambiar, alElegir }: Props) {
   const [editando, setEditando] = useState(false), [viendo, setViendo] = useState<string | null>(null);
   const yo = protagonista(mundo), d = mundo.datos.citas, motivo = motivoNoApp(mundo);
   if (yo.fallecimiento || edadDe(mundo, yo) < 18 || motivo === 'En prisión no puedes') return null;
-  const buscar = motivoNoBuscarCita(mundo), ciegas = motivoNoCiegas(mundo), conFama = tieneFama(mundo), famosos = motivoNoFamosos(mundo);
+  const buscar = motivoNoBuscarCita(mundo), ciegas = motivoNoCiegas(mundo), conFama = tieneFama(mundo), coinciden = conQuienQuedar(mundo), famosos = motivoNoFamosos(mundo);
   const tarjeta = (id: string, botones: ReactNode) => {
     const p = persona(mundo, id), rasgo = RASGOS[caracterDe(mundo, id).rasgos[0]!]!;
     return (
@@ -96,8 +96,8 @@ export function Citas({ mundo, alCambiar, alElegir }: Props) {
   };
   const responder = (id: string, gusta: boolean) => { setViendo(null); alCambiar(responderCita(mundo, id, gusta)); };
   const decidir = (id: string) => { const { nombre } = persona(mundo, id); return <><button className="boton" aria-label={`Pasar de ${nombre}`} onClick={() => responder(id, false)}><X aria-hidden size={19} />Pasar</button><button className="boton principal" aria-label={`Me gusta ${nombre}`} onClick={() => responder(id, true)}><Heart aria-hidden size={19} />Me gusta</button></>; };
-  const quedar = (id: string) => { const no = motivoNoCita(mundo, id), { nombre } = persona(mundo, id); return <><button className="boton" aria-label={`Ver a ${nombre}`} onClick={() => { setViendo(null); alElegir(id); }}>Su ficha</button><button className="boton principal" disabled={!!no} title={no ?? undefined} aria-label={`Quedar con ${nombre}`} onClick={() => { setViendo(null); alCambiar(quedarCita(mundo, id)); }}><Heart aria-hidden size={19} />Quedar</button></>; };
-  const abierto = viendo && mundo.personas[viendo] ? (d.ven.includes(viendo) ? decidir(viendo) : d.coinciden.includes(viendo) ? quedar(viendo) : null) : null;
+  const quedar = (id: string) => { const no = motivoNoCita(mundo, id), { nombre } = persona(mundo, id); return <><button className="boton" aria-label={`Ver a ${nombre}`} onClick={() => { setViendo(null); alElegir(id); }}>Su ficha</button><button className="boton principal" disabled={!!no} title={no ?? undefined} aria-label={`Quedar con ${nombre}`} onClick={() => { setViendo(null); alCambiar(quedarCita(mundo, id)); }}><Heart aria-hidden size={19} />Quedar</button><button className="boton suave borrar" aria-label={`Borrar a ${nombre}`} onClick={() => { setViendo(null); alCambiar(borrarCita(mundo, id)); }}><Trash2 aria-hidden size={17} />Borrar</button></>; };
+  const abierto = viendo && mundo.personas[viendo] ? (d.ven.includes(viendo) ? decidir(viendo) : coinciden.includes(viendo) ? quedar(viendo) : null) : null;
   return (
     <section className="citas">
       <div className="cabecera-grupo"><h2><Heart aria-hidden size={24} />Citas</h2>{!motivo && d.perfil && <button className="boton pequeno" onClick={() => setEditando(true)}>Tus preferencias</button>}</div>
@@ -113,7 +113,7 @@ export function Citas({ mundo, alCambiar, alElegir }: Props) {
           {(d.perfil ? buscar ?? ciegas : ciegas) && <p className="nota">{d.perfil && buscar ? buscar : `Cita a ciegas: ${ciegas!.charAt(0).toLowerCase()}${ciegas!.slice(1)}`}</p>}
           {d.aviso && <p className="lo-ultimo" aria-live="polite">{d.aviso}</p>}
           {d.ven.length > 0 && <ul className="candidatos" aria-label="Gente cerca">{d.ven.map((id) => tarjeta(id, decidir(id)))}</ul>}
-          {d.coinciden.length > 0 && <><h3>Habéis coincidido</h3><ul className="candidatos">{d.coinciden.map((id) => tarjeta(id, quedar(id)))}</ul></>}
+          {coinciden.length > 0 && <><h3>{d.perfil ? 'Habéis coincidido' : 'De tus citas a ciegas'}</h3><ul className="candidatos">{coinciden.map((id) => tarjeta(id, quedar(id)))}</ul></>}
         </>
       )}
       {editando && <Formulario mundo={mundo} alCambiar={alCambiar} alCerrar={() => setEditando(false)} />}

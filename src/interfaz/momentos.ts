@@ -43,12 +43,12 @@ import { escuelaDe } from '../sistemas/lugar';
 import { nombrePuesto } from '../sistemas/ocupaciones';
 import { elOtro, hijosDe, parejaActual, sangreDe } from '../sistemas/parentesco';
 import { describirFama, famaDe, motivosFama } from '../sistemas/popularidad';
-import { enMoneda, entreMoneda } from '../sistemas/textos';
+import { enMoneda } from '../sistemas/textos';
 import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
 import { ACCIONES_VECINO } from '../datos/vecinos';
 import { nombreLugar } from '../sistemas/emigracion';
-import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, etiqueta, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
+import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, etiqueta, grupoDe, esMiPareja, nombreYQuien, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
 import { cifrasDe, tituloDe } from './cifrasRed';
 import { corriente } from './corriente';
@@ -62,7 +62,7 @@ import { enfermedadPorId } from '../datos/enfermedades';
 import { ESCALONES } from '../datos/escena';
 import { CINTURONES } from '../datos/variantes';
 import { cinturonDe } from '../sistemas/ocio';
-import { clienteMural, nombreEscalon, ofertaDe, pagaPared, paredDe, valorMedio } from '../sistemas/pintor';
+import { clienteMural, nombreEscalon, ofertaDe, paredDe, valorMedio } from '../sistemas/pintor';
 import { redondo } from '../sistemas/lugar';
 import type { Pintado } from './escenas/pinturas';
 import type { Gesto } from './retratos/gestos';
@@ -305,6 +305,14 @@ const veraneo: Mira = (a, m) => {
   if (!v || !nueva || !padres.length || edadDe(m, p) >= 18) return null;
   return { tema: 'Familia', titulo: `Viaje ${/^Has viajado (.+?)(?:,| con tus? |:)/.exec(nueva.texto)?.[1] ?? 'en familia'}`, frase: nueva.texto.split('. ').slice(1).join('. '), lugar: 'aeropuerto', gente: [yo(m), ...v.con.filter((x) => m.personas[x]).slice(0, 4)], datos: [['País', paisPorId(v.paisId).nombre], ['Días', String(v.dias)], ['Ha sido', NOTAS[v.nota ?? 3]!]] };
 };
+/** A quién has ido a ver en un viaje, y cómo os deja. */
+const visita: Mira = (a, m) => {
+  const p = a.datos.sucesos.pendiente, nueva = p?.origen === 'visitas' && m.datos.sucesos.pendiente?.origen !== 'visitas' && escritoDesde(a, m).find((e) => /^Has (aprovechado el viaje|estado en)/.test(e.texto));
+  if (!p || !nueva) return null;
+  const vista = nueva.texto.startsWith('Has aprovechado'), ids = (nueva.personas ?? []).filter((x) => m.personas[x] && vinculoCon(m, x));
+  const datos = ids.flatMap((x): [string, string][] => { const n = Math.round(vinculoCon(m, x)!.cercania), d = n - Math.round(vinculoCon(a, x)?.cercania ?? n); return d ? [[nombreYQuien(m, x), `${n} (${d > 0 ? '+' : '−'}${Math.abs(d)})`]] : []; });
+  return { tema: ids.some((x) => esFamilia(m, x) || esMiPareja(m, x)) ? 'Familia' : 'Amistad', titulo: vista ? 'De visita' : 'No has pasado a verles', frase: nueva.texto, lugar: vista ? 'comedor' : 'movil', gente: [yo(m), ...(vista ? ids.slice(0, 4) : [])], datos: datos.slice(0, 5) };
+};
 const pais: Mira = (a, m) => {
   const antes = protagonista(a), p = protagonista(m);
   return antes.paisId !== p.paisId && { tema: 'Un país nuevo', titulo: paisPorId(p.paisId).nombre, frase: 'Te vas a vivir a otro país.', lugar: 'aeropuerto', destino: destinoCiudad(p.ciudadId, p.paisId, m.anio), gente: [yo(m)], datos: [['Tu ciudad', ciudadPorId(p.ciudadId).nombre], ['Vienes de', `${ciudadPorId(antes.ciudadId).nombre}, ${paisPorId(antes.paisId).nombre}`], ['Llegas con', enAnios(edadDe(m, p))]] };
@@ -489,7 +497,8 @@ const pintor: Mira = (a, m) => {
   if (d.escalon > x.escalon) return { tema: 'Arte', titulo: `Ya eres artista ${nombreEscalon(m, d.escalon).toLowerCase()}`, frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'taller', gente: [yo(m)], gesto: 'bien', estampa: (['puesto', 'caballete', 'celebrar', 'museo'] as const)[d.escalon]!, datos: [['Un cuadro tuyo vale ahora', enMoneda(m, redondo(valorMedio(m)))], ['Te ven en', ESCALONES[d.escalon]!.donde]] };
   if (a.anio !== m.anio) return null;
   const pared = paredDe(m), pide = d.pedido && (d.pedido.anio !== x.pedido?.anio || d.pedido.quien !== x.pedido.quien) ? d.pedido : null;
-  if ((pared && !paredDe(a)) || pide) return { tema: 'Arte', titulo: pared ? 'Tienes un mural por pintar' : 'Te han dicho que no', frase, lugar: 'taller', gente: [yo(m)], ...(pared && { gesto: 'bien' as const }), estampa: 'paleta', datos: [[pide ? 'Se lo has pedido a' : 'Te lo encarga', clienteMural((pared ?? pide)!.quien).nombre], ...(pared ? [['Te pagarán', entreMoneda(m, pagaPared(pared))], ['Puedes pintarlo hasta', `${pared.hasta}`]] as [string, string][] : [['Podrás volver a pedírselo', 'El año que viene']] as [string, string][])] };
+  if ((pared && !paredDe(a)) || pide) return { tema: 'Arte', titulo: pared ? 'Tienes un mural por pintar' : 'Te han dicho que no', frase, lugar: 'taller', gente: [yo(m)], ...(pared && { gesto: 'bien' as const }), estampa: 'paleta', datos: [[pide ? 'Se lo has pedido a' : 'Te lo encarga', clienteMural((pared ?? pide)!.quien).nombre], ...(pared ? [['Puedes pintarlo hasta', `${pared.hasta}`]] as [string, string][] : [['Podrás volver a pedírselo', 'El año que viene']] as [string, string][])] };
+  if (pared?.opciones?.length === 1 && (paredDe(a)?.opciones?.length ?? 0) > 1) return { tema: 'Arte', titulo: 'Ya tienes la idea', frase, lugar: 'taller', gente: [yo(m)], gesto: 'bien', estampa: 'paleta', datos: [['Vas a pintar', pared.opciones[0]!.que], ['Estilo', pared.opciones[0]!.genero], ['Puedes pintarlo hasta', `${pared.hasta}`]] };
   const nuevo = d.cuadros.find((c) => !x.cuadros.some((y) => y.id === c.id));
   if (nuevo) return { tema: 'Arte', titulo: `«${nuevo.titulo}»`, frase, lugar: 'taller', gente: [yo(m)], pintura: nuevo, datos: [['Tema', nuevo.tema], ['Crítica', `${nuevo.critica} de 100`], ['Te ofrecen', enMoneda(m, ofertaDe(m, nuevo))]] };
   if (d.exposiciones !== x.exposiciones) return null;
@@ -497,7 +506,7 @@ const pintor: Mira = (a, m) => {
   return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => recuerdo(a, m), (a, m) => perdida(a, m), (a, m) => depresion(a, m), (a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => recuerdo(a, m), visita, (a, m) => perdida(a, m), (a, m) => depresion(a, m), (a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {
@@ -555,6 +564,7 @@ const paseo: Mira = (a, m) => {
   return { tema: !con ? 'La vida' : esMiPareja(m, con) ? 'Amor' : esFamilia(m, con) ? 'Familia' : 'Amistad', titulo: { tierra: 'Una vuelta', agua: 'Un día en el mar', aire: 'Un rato en el aire' }[medioDe(v.modelo)], frase: nueva.texto, lugar: 'coche', vehiculo: v.modelo, gente: [yo(m), ...(con ? [con] : [])], datos: con ? [['Con', mayuscula(tuPersona(m, con))], ['Vuestra relación', `${ahora} de 100`]] : [] };
 };
 
+const popularidadExacta = (x: Mundo) => x.datos.popularidad.de[x.protagonistaId] ?? 0;
 /** Cada cosa que publicas en tus redes, y cada episodio de tu pódcast. */
 const publicacion: Mira = (a, m) => {
   if (a.anio !== m.anio) return null;
@@ -569,7 +579,7 @@ const publicacion: Mira = (a, m) => {
   const pide = Object.keys(m.datos.energia.veces).find((k) => /^redes:(verificar|monetizar):/.test(k) && m.datos.energia.veces[k]! > (a.datos.energia.veces[k] ?? 0));
   if (pide) {
     const [, que, id] = pide.split(':'), red = id as keyof typeof FICHAS_RED, cuenta = m.datos.redes.cuentas.find((x) => x.red === red)!, si = que === 'verificar' ? !!cuenta.verificada : cuenta.monetiza === true, texto = nuevas.at(-1)?.texto ?? '';
-    return { tema: 'Redes y fama', titulo: que === 'verificar' ? (si ? 'Cuenta verificada' : 'Ups, no se puede verificar tu cuenta') : si ? 'Monetización aprobada' : 'Monetización rechazada', frase: que === 'verificar' && !si ? 'Han revisado tu perfil y de momento no te dan la insignia. No dicen por qué.' : texto, lugar: 'movil', gente: [yo(m)], datos: [['Red', FICHAS_RED[red].nombre], ['Cuenta', `@${cuenta.usuario}`], [mayuscula(FICHAS_RED[red].publico), cuenta.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)], ...(si ? [] : [['Puedes volver a pedirla', 'El año que viene'] as [string, string]])] };
+    return { tema: 'Redes y fama', titulo: que === 'verificar' ? (si ? 'Cuenta verificada' : 'Ups, no se puede verificar tu cuenta') : si ? 'Monetización aprobada' : 'Monetización rechazada', frase: que === 'verificar' && !si ? 'Han revisado tu perfil y de momento no te dan la insignia. No dicen por qué.' : texto, lugar: 'movil', gente: [yo(m)], datos: [['Red', FICHAS_RED[red].nombre], ['Cuenta', `@${cuenta.usuario}`], [mayuscula(FICHAS_RED[red].publico), cuenta.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)], ...(si ? que === 'verificar' && popularidadExacta(m) > popularidadExacta(a) && !famaDe(m) ? [['Tu fama', 'Te conoce más gente'] as [string, string]] : [] : [['Puedes volver a pedirla', 'El año que viene'] as [string, string]])] };
   }
   const pod = m.datos.podcast?.actual, antes = a.datos.podcast?.actual, e = pod?.ultimos.at(-1);
   if (!pod || !antes || !e || pod.episodios <= antes.episodios) return null;

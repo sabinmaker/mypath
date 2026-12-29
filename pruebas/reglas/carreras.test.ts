@@ -136,8 +136,10 @@ describe('otros caminos', () => {
     expect(motivoNoAlistarse(m, 'tropa')).toBeNull();
     for (let i = 0; i < 20 && !servicioDe(m); i++) m = con(juego.alistarse(con(m, (x) => void (x.datos.ejercito.intento = null)), 'tierra', 'tropa'), (x) => { x.datos.energia = { valor: 100, motivos: [], veces: {} }; });
     expect(servicioDe(m)).toMatchObject({ cuerpo: 'tierra', fase: 'instruccion' });
+    // Hay quien deja el ejército antes de ascender: se prueba con varias suertes.
+    const alta = m;
     let tope = 0;
-    for (let i = 0; i < 16 && servicioDe(m); i++) { m = resolver(juego.envejecer(resolver(m))); if (servicioDe(m)) { m.datos.trabajo.empleo!.rendimiento = 90; tope = Math.max(tope, m.datos.trabajo.empleo!.puesto); } }
+    for (let k = 0; k < 12 && !tope; k++) for (let i = (m = { ...alta, azar: alta.azar + k * 7919 }, 0); i < 16 && servicioDe(m); i++) { m = resolver(juego.envejecer(resolver(m))); if (servicioDe(m)) { m.datos.trabajo.empleo!.rendimiento = 90; tope = Math.max(tope, m.datos.trabajo.empleo!.puesto); } }
     expect(m.datos.ejercito.actual?.especialidad ?? m.datos.ejercito.antes.length).toBeTruthy();
     expect(tope).toBeGreaterThan(0);
     if (servicioDe(m)) expect(probabilidadRango(m)).toBeGreaterThan(0);

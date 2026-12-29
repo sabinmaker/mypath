@@ -30,7 +30,7 @@ const NOMBRE: Record<Clave, string> = { afinidad: 'Vuestra relación', salud: 'T
 function filasDeCambios(mundo: Mundo, x: Momento, cambios: Cambios | null) {
   if (!cambios) return [];
   const dicho = x.datos.map(([a]) => a).join('|');
-  return cambios.lista.filter((c) => !(c.clave === 'dinero' && /precio|gana|sueldo|cuesta|coste|premio|cantidad|cobra|importe|dinero/i.test(dicho)) && !(c.clave === 'felicidad' && /felicidad/i.test(dicho)))
+  return cambios.lista.filter((c) => !(c.clave === 'dinero' && /precio|gana|sueldo|cuesta|coste|premio|cantidad|cobra|importe|dinero/i.test(dicho)) && !(c.clave === 'felicidad' && /felicidad/i.test(dicho)) && !(c.clave === 'afinidad' && /visita$|a verles$/.test(x.titulo)))
     .map((c) => ({ ...c, nombre: NOMBRE[c.clave], valor: `${c.suma > 0 ? '+' : '−'}${c.clave === 'dinero' ? enMoneda(mundo, Math.abs(c.suma)) : Math.abs(c.suma)}` }));
 }
 
