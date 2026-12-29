@@ -30,6 +30,7 @@ function de(anios: number, semilla = 5): Mundo {
   m = resolver(m);
   m.datos.dinero.efectivo = 30_000;
   m.datos.energia.valor = 100;
+  m.datos.sucesos.futuro = []; // Ni consecuencias de antes por llegar.
   return m;
 }
 /** Plantea a mano una decisión concreta. */

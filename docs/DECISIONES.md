@@ -1162,7 +1162,7 @@ Pedido por el usuario. Algunos acontecimientos dejan un objeto que no está en n
 Todo lo que tienes enseña los años que lleva en la familia (`aniosEnFamilia`), y al heredarlo sigue la cuenta. Las casas enseñan además los años que llevan construidas, y los vehículos, los que tienen desde que se fabricaron.
 
 ### D-302. Rey o reina del baile
-Tras el baile de fin de curso hay votación. Cuentan la apariencia, el carisma o el humor según lo que se elija, y el trato con la clase. Quien gana se lleva la corona.
+Tras el baile de fin de curso hay votación. Cuentan la apariencia, el carisma o el humor según lo que se elija, y el trato con la clase. Quien gana se lleva la corona. El baile no sale siempre: en cuatro de cada diez vidas que llegan al último curso (pedido por el usuario).
 
 ### D-303. Tener un rollo, solo entre mayores de 18
 Con una amistad la opción se llama «Tener un rollo»; si te rechaza, baja la relación. El usuario pidió abrirlo desde los 15 y permitir hacer el amor entre menores: no se hace, ni con la misma edad. Tampoco hay acontecimientos nuevos de padres jóvenes, que descartó.

@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.64.1: el baile de fin de curso ya no sale en todas las vidas.
 - 0.64.0: diez acontecimientos nuevos con opciones, rey o reina del baile con su corona (D-302), recuerdos que no se venden (D-300), años en familia en todo lo que tienes (D-301) y «Tener un rollo» entre adultos (D-303).
 - 0.63.0: murales sin energía y con tres ideas a elegir, más fáciles de conseguir cuanto más nivel (D-297); lo que se cobra por la fama es un intervalo (D-298); lugar de nacimiento en vez de origen (D-299). Corregido: los peinados de niño salían todos iguales antes de elegir, y los concesionarios salían sin imagen.
 - 0.62.0: perder a alguien duele según quién era y cómo os llevabais, con su cuadro y su duelo; los entierros ya no suben la felicidad; la depresión depende de lo feliz que seas (D-294 y D-295). Los murales solo se pintan por encargo o si alguien acepta dejarte la pared (D-296). La ficha de alguien de la realeza dice de qué país y de qué Casa es. En «Tú», «Lugar» se lee si tu país tiene familia real. Corregido: entrar en muchas bandas a lo largo de una vida acababa dando un error; un cuadro ya vendido, o un examen de nacionalidad suspendido, se volvía a anunciar con cada cosa que hacías; quien volvía contigo a su país seguía figurando como emigrado.

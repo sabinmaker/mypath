@@ -71,3 +71,14 @@ test('proponer un rollo a una amistad adulta: puede salir bien o mal, y si no, b
   for (let i = 0; i < 60; i++) { const x = juego.actuar({ ...structuredClone(base), azar: base.azar + i * 7919 }, id!, 'intimidad'); bajan.push(vinculoCon(x, id!)!.cercania < 80); }
   expect(bajan).toContain(true);
 });
+
+test('el baile de fin de curso sale en unas vidas sí y en otras no', () => {
+  let m = resolver(juego.nuevaVida(1, 2026, { paisId: 'es' }));
+  const ultimo = (x: typeof m) => { const c = x.datos.estudios.curso; return c?.etapa === 'bach' && c.anio === c.de; };
+  let antes = m;
+  for (let s = 1; s < 15 && !ultimo(m); s++) { m = resolver(juego.nuevaVida(s, 2026, { paisId: 'es' })); for (let i = 0; i < 20 && !ultimo(m); i++) { antes = m; m = resolver(envejecer(m)); } }
+  expect(ultimo(m)).toBe(true);
+  let bailes = 0;
+  for (let i = 0; i < 100; i++) if (envejecer({ ...structuredClone(antes), azar: antes.azar + i * 7919 }).datos.colegio.baile) bailes++;
+  expect(bailes).toBeGreaterThan(20); expect(bailes).toBeLessThan(60);
+});

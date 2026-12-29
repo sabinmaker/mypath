@@ -223,7 +223,7 @@ export const colegio: Sistema = {
     }
     // El último curso del instituto acaba con una fiesta, donde se permite.
     const c = mundo.datos.estudios.curso!;
-    if (c.etapa === 'bach' && c.anio === c.de && edad >= 16 && (d.baile?.anio ?? 0) < mundo.anio - 3 && !hayNorma(mundo, yo.paisId, 'musica') && !hayNorma(mundo, yo.paisId, 'aulas')) plantearBaile(ctx);
+    if (c.etapa === 'bach' && c.anio === c.de && edad >= 16 && (d.baile?.anio ?? 0) < mundo.anio - 3 && !hayNorma(mundo, yo.paisId, 'musica') && !hayNorma(mundo, yo.paisId, 'aulas') && azar.ocurre(BAILE.probable)) plantearBaile(ctx);
   },
 
   escucha: {
