@@ -5,8 +5,8 @@ import { edadDe, persona, protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { CUIDADOS_OBJETO, tratoDe, type CuidadoObjeto } from '../../../datos/cuidados';
 import type { Medio } from '../../../datos/vehiculos';
-import { comprarObjeto, cuidarObjeto, guardarObjeto, pedirMatrimonio, practicar, regalarObjeto, venderObjeto } from '../../../sistemas';
-import { alVenderObjeto, aQuienRegalar, costeCuidadoObjeto, motivoNoCuidarObjeto, motivoNoObjeto, objetoEn, valorObjeto, type Objeto } from '../../../sistemas/bienes';
+import { comprarObjeto, cuidarObjeto, guardarObjeto, pedirMatrimonio, practicar, regalarObjeto, tirarObjeto, venderObjeto } from '../../../sistemas';
+import { alVenderObjeto, aniosEnFamilia, aQuienRegalar, costeCuidadoObjeto, motivoNoCuidarObjeto, motivoNoObjeto, objetoEn, valorObjeto, type Objeto } from '../../../sistemas/bienes';
 import { costeEnergia } from '../../../sistemas/energia';
 import { motivoNoAficion, nivelDe, reqAficion } from '../../../sistemas/ocio';
 import { enMoneda } from '../../../sistemas/textos';
@@ -16,7 +16,7 @@ import { Dialogo } from '../../Dialogo';
 import { Dibujo } from '../../escenas/Escenario';
 import { dibujoObjeto, LUCES_OBJETO, VISTA_OBJETO } from '../../escenas/objetos';
 import { Medidor } from '../../Medidor';
-import { palabraEstado } from '../patrimonio/piezas';
+import { Datos, palabraEstado } from '../patrimonio/piezas';
 import { Cuidado, TiendaVehiculos } from '../patrimonio/Vehiculos';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
@@ -39,11 +39,11 @@ function Regalar({ mundo, alCambiar, objeto, alCerrar }: Props & { objeto: Objet
 }
 
 /** De dónde salió y para qué vale. */
-export const deDonde = (mundo: Mundo, o: Objeto) => { const f = objetoPorId(o.ficha); return [o.regalo === 'antes' ? 'Ya lo tenías' : o.regalo ? `Te lo compraron en casa en ${o.desde}` : o.de ? `Era de ${o.de}. Lo tienes desde ${o.desde}` : `Costó ${enMoneda(mundo, o.compra)} en ${o.desde}`, paraPracticar(f) ? 'Practicar lo gasta un poco' : f.aficion && 'Ayuda a practicar', f.dura && 'Se estropea si no lo regalas este año'].filter(Boolean).join('. '); };
+export const deDonde = (mundo: Mundo, o: Objeto) => { const f = objetoPorId(o.ficha); return [f.grupo === 'Recuerdos' ? `${f.detalle}. ${o.de ? `Era de ${o.de}. ` : ''}No se vende en ninguna tienda` : o.regalo === 'antes' ? 'Ya lo tenías' : o.regalo ? `Te lo compraron en casa en ${o.desde}` : o.de ? `Era de ${o.de}. Lo tienes desde ${o.desde}` : `Costó ${enMoneda(mundo, o.compra)} en ${o.desde}`, paraPracticar(f) ? 'Practicar lo gasta un poco' : f.aficion && 'Ayuda a practicar', f.dura && 'Se estropea si no lo regalas este año'].filter(Boolean).join('. '); };
 
 /** Lo que se puede hacer con algo tuyo: cuidarlo, lucirlo, guardarlo, pedir matrimonio, regalarlo o venderlo. */
 export function AccionesObjeto({ mundo, alCambiar, o }: Props & { o: Objeto }) {
-  const [regalando, setRegalando] = useState(false), f = objetoPorId(o.ficha), quieto = !!mundo.datos.sucesos.pendiente, p = paraPracticar(f), modo = p && { ...(p.estilo && { estilo: p.estilo }), como: 'cuenta' as const, objeto: o.id }, sinPracticar = p && motivoNoAficion(mundo, p.aficion, modo!), nino = edadDe(mundo, protagonista(mundo)) < 14;
+  const [regalando, setRegalando] = useState(false), [tirando, setTirando] = useState(false), f = objetoPorId(o.ficha), quieto = !!mundo.datos.sucesos.pendiente, p = paraPracticar(f), modo = p && { ...(p.estilo && { estilo: p.estilo }), como: 'cuenta' as const, objeto: o.id }, sinPracticar = p && motivoNoAficion(mundo, p.aficion, modo!), nino = edadDe(mundo, protagonista(mundo)) < 14;
   const pareja = Object.keys(mundo.datos.vinculos.con).find((id) => esMiPareja(mundo, id) && accionesCon(mundo, id).some((a) => a.id === 'casarse' && !a.falta));
   const cuidados = CUIDADOS_OBJETO[tratoDe(f)];
   return (
@@ -60,6 +60,7 @@ export function AccionesObjeto({ mundo, alCambiar, o }: Props & { o: Objeto }) {
       {f.clase === 'anillo' && pareja && <button className="boton principal" onClick={() => alCambiar(pedirMatrimonio(mundo, pareja, o.id))} aria-label={`Pedir matrimonio a ${persona(mundo, pareja).nombre} con ${f.nombre}`}>Pedir matrimonio</button>}
       {!nino && aQuienRegalar(mundo).length > 0 && <button className="boton" disabled={quieto} onClick={() => setRegalando(true)} aria-label={`Regalar ${f.nombre}`}>Regalar</button>}
       <button className="boton suave" disabled={quieto || nino} onClick={() => alCambiar(venderObjeto(mundo, o.id))} aria-label={`Vender ${f.nombre}`}>{nino ? 'Podrás venderlo a los 14 años' : `Vender por ${enMoneda(mundo, alVenderObjeto(o))}`}</button>
+      <button className={tirando ? 'boton peligro' : 'boton suave'} disabled={quieto} onClick={() => (tirando ? alCambiar(tirarObjeto(mundo, o.id)) : setTirando(true))} aria-label={`${tirando ? 'Confirmar que quieres tirar' : 'Tirar'} ${f.nombre}`}>{tirando ? 'Sí, tirarlo' : 'Tirar'}</button>
       </div>
       {regalando && <Regalar mundo={mundo} alCambiar={alCambiar} objeto={o} alCerrar={() => setRegalando(false)} />}
     </>
@@ -90,6 +91,7 @@ export function TusCosas({ mundo, alCambiar }: Props) {
         <Dialogo titulo={conMarca(objetoPorId(elegido.ficha))} alCerrar={() => setAbierto(null)}>
           <div className="de-cerca"><Articulo ficha={objetoPorId(elegido.ficha)} /></div>
           <p>{deDonde(mundo, elegido)}.</p>
+          <Datos datos={[['Años en familia', aniosEnFamilia(mundo, elegido)]]} />
           <p className="total"><span>Vale ahora</span><b>{enMoneda(mundo, valorObjeto(elegido))}</b></p>
           <div className="de-cerca-acciones"><AccionesObjeto mundo={mundo} alCambiar={alCambiar} o={elegido} /></div>
           <div className="acciones"><button className="boton suave" onClick={() => setAbierto(null)}>Cerrar</button></div>

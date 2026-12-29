@@ -24,6 +24,8 @@ export interface Hipoteca { pendiente: number; cuota: number; interes: number }
 export type Uso = 'hogar' | 'alquilada' | 'vacia';
 export interface Vivienda extends Edificio {
   id: number;
+  /** Desde cuándo es de la familia, si la heredaste. */
+  familia?: number;
   /** Lo que costó entera, y lo gastado después en reformas. */
   compra: number;
   reformas: number;

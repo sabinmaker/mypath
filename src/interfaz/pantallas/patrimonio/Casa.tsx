@@ -11,6 +11,7 @@ import { conQuienConsultar } from '../../../sistemas/consulta';
 import { enMoneda } from '../../../sistemas/textos';
 import { aQuienCasa, motivoNoRegalarCasa } from '../../../sistemas/viviendas';
 import { etiqueta } from '../../../sistemas/vinculos';
+import { aniosEnFamilia } from '../../../sistemas/bienes';
 import {
   alquilerCasa, alVenderCasa, antiguedad, cobroPrevisto, costeCasa, facilidadAlquiler, motivoNoRenta, rangoAlquiler, rentaDe, costeEntrarDeAlquiler, costeMejora, costeReforma, describirCasa, estadoTras, mejorasDe, motivoNoMejorar, subeConMejora, ESTADO_ALQUILABLE, motivoNoAlquilar, motivoNoAMedias, motivoNoComprar, motivoNoReformar, motivoNoUsar, motivoNoVenderCasa, pisoAlquilado, presupuesto, tuParte, valorCasa, type OfertaCasa, type Vivienda,
 } from '../../../sistemas/viviendas';
@@ -155,7 +156,7 @@ function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alRegalar, alPoner }: 
         <CasaEntera de={v} />
         <p className="total"><span>Vale</span><b>{enMoneda(mundo, valorCasa(mundo, v))}</b></p>
         <Estado n={v.estado} />
-        <p>En {ciudadPorId(v.ciudadId).nombre}. {antiguedad(mundo, v)}.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}{v.uso === 'alquilada' ? ` ${v.inquilino === null ? 'Buscas inquilino por' : 'Cobras'} ${enMoneda(mundo, rentaDe(mundo, v) / 12)} al mes.` : ''}</p>
+        <p>En {ciudadPorId(v.ciudadId).nombre}. {antiguedad(mundo, v)} y lleva {aniosEnFamilia(mundo, v) === 1 ? '1 año' : `${aniosEnFamilia(mundo, v)} años`} en la familia.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}{v.uso === 'alquilada' ? ` ${v.inquilino === null ? 'Buscas inquilino por' : 'Cobras'} ${enMoneda(mundo, rentaDe(mundo, v) / 12)} al mes.` : ''}</p>
         {v.hipoteca && <p>Quedan {enMoneda(mundo, falta)} de hipoteca. {v.con ? 'Tu parte son ' : 'Pagas '}{enMoneda(mundo, (v.hipoteca.cuota * tuParte(v)) / 12)} al mes.</p>}
         {v.uso === 'alquilada' && rentaDe(mundo, v) < alquilerCasa(mundo, v) * 0.85 && <p className="nota">Cobras menos de lo habitual: por una casa así se piden {enMoneda(mundo, alquilerCasa(mundo, v) / 12)} al mes.</p>}
         {viva && (

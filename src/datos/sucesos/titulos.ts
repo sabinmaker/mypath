@@ -374,5 +374,15 @@ n-ruido: Llaman al timbre
 n-trago: Un vaso que no has pedido
 n-amanecer: Se encienden las luces
 n-conductor: Unas llaves en la mano
+r-dentista: La primera visita al dentista
+r-diente: Un diente que se mueve
+r-disfraces: El concurso de disfraces
+r-fosil: Una piedra con dibujo
+r-mensaje: Una botella en la orilla
+r-ciencias: La feria de ciencias
+r-gol: El balón a tus pies
+r-foto-clase: La foto de clase
+r-bolsillo: El reloj del cajón
+r-musica: La caja de música
 `;
 export const TITULO_SUCESO: Record<string, string> = { ...TITULOS_CANCHA, ...Object.fromEntries(LISTA.trim().split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; })) };

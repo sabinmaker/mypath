@@ -56,6 +56,12 @@ export const ACOSO = { base: 0.03, edades: [7, 16] as const, testigo: 0.07, porA
 /** El baile o la fiesta con la que se despide el instituto. */
 export const BAILE = {
   llegar: ['Has bajado las escaleras con cuidado de no pisarte nada. En casa os han hecho cuarenta fotos y han salido bien dos.', 'Habéis llegado cuando ya estaba todo el mundo. Era justo la idea.'],
+  /** Para ganar cuentan tu apariencia, el atributo de lo que eliges y cómo te llevas con la clase. */
+  corona: [
+    { id: 'saludar', texto: 'Saludar a todo el mundo, mesa por mesa', de: 'carisma' as Atributo },
+    { id: 'reir', texto: 'Pedir los votos haciendo reír', de: 'humor' as Atributo },
+    { id: 'ceder', texto: 'Pedir que voten a otra persona', de: null },
+  ],
   momentos: [
     { id: 'bailar', texto: 'Salir a bailar el primero de todos', bien: 'Al principio ha bailado una sola persona: tú. A la segunda canción no cabía nadie más.', mal: 'Has bailado a solas una canción entera. Larguísima. Mañana habrá vídeo.', de: 'carisma' as Atributo, animo: [10, -3] },
     { id: 'hablar', texto: 'Quedarte hablando fuera', bien: 'Habéis hablado de todo lo que no os habíais dicho en años. Han apagado las luces y seguíais ahí.', mal: 'Hacía frío, habéis hablado de los exámenes y habéis vuelto a entrar.', de: 'carisma' as Atributo, animo: [9, 1] },

@@ -133,7 +133,7 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
     const antes = (a: string, b: string) => Number(mio(b)) - Number(mio(a));
     for (const { v, valor } of [...t.viviendas].sort((a, b) => antes(`casa:${a.v.id}`, `casa:${b.v.id}`) || b.valor - a.valor)) {
       if (cabe(valor) && !ajeno(`casa:${v.id}`)) {
-        d.viviendas.tuyas.push({ ...v, id: d.viviendas.siguiente++, desde: mundo.anio, compra: valorCasa(mundo, v), reformas: 0, vivida: 0, uso: v.uso === 'hogar' ? 'vacia' : v.uso, heredada: true });
+        d.viviendas.tuyas.push({ ...v, id: d.viviendas.siguiente++, familia: v.familia ?? v.desde, desde: mundo.anio, compra: valorCasa(mundo, v), reformas: 0, vivida: 0, uso: v.uso === 'hogar' ? 'vacia' : v.uso, heredada: true });
         paga(valor);
         continue;
       }
@@ -143,9 +143,9 @@ function dineroYCasas(ctx: Contexto, yo: Persona, t: Traspaso) {
       if (quien) { d.riqueza[quien.id!]!.casa = { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, debe: v.hipoteca?.pendiente ?? 0 }; descontar(quien.id, valor); }
       ctx.emitir('diario.anotar', { texto: quien ? `{persona} se queda con una de las casas (${donde.toLowerCase()}).` : `Una de las casas (${donde.toLowerCase()}) se ha vendido para poder repartir.`, tipo: 'familia', ...(quien && { personas: [quien.id!] }) });
     }
-    for (const { v, valor } of t.vehiculos) if (cabe(valor) && !ajeno(`vehiculo:${v.id}`)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, desde: mundo.anio }); paga(valor); }
+    for (const { v, valor } of t.vehiculos) if (cabe(valor) && !ajeno(`vehiculo:${v.id}`)) { d.bienes.vehiculos.push({ ...v, id: d.bienes.siguiente++, familia: v.familia ?? v.desde, desde: mundo.anio }); paga(valor); }
     for (const o of t.objetos) if (cabe(valorObjeto(o))) { d.bienes.objetos.push({ ...o, id: d.bienes.siguiente++ }); paga(valorObjeto(o)); }
-    if (!ajeno('coleccion')) for (const p of t.piezas ?? []) if (cabe(valorPieza(p))) { d.coleccion.piezas.push({ ...p, id: d.coleccion.siguiente++, desde: mundo.anio - 1 }); paga(valorPieza(p)); }
+    if (!ajeno('coleccion')) for (const p of t.piezas ?? []) if (cabe(valorPieza(p))) { d.coleccion.piezas.push({ ...p, id: d.coleccion.siguiente++, familia: p.familia ?? p.desde, desde: mundo.anio - 1 }); paga(valorPieza(p)); }
   }
   // Se heredan también las deudas: lo que no se cubre queda pendiente.
   if (efectivo < 0) deber(mundo, { pendiente: Math.round(-efectivo), interes: 0.04, cuota: Math.ceil(-efectivo / 8) });

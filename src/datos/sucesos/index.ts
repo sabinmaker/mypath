@@ -15,6 +15,7 @@ import { MAS_VIDA } from './masvida';
 import { MEDICOS } from './medicos';
 import { DELITO_RETIRADOS, SUCESOS_DELITO } from './delitos';
 import { SUCESOS_NOCHE } from './noches';
+import { RECUERDOS_VIDA } from './recuerdos';
 import { OCUPACION } from './ocupacion';
 import { PARTIDOS } from './partidos';
 import { PRIMEROS } from './primeros';
@@ -26,4 +27,4 @@ import { VIDA } from './vida';
 
 export * from './fichas';
 export * from './ritmo';
-export const SUCESOS = [...VIDA, ...PRIMEROS, ...INFANCIA, ...JUVENTUD, ...ADULTEZ, ...PARTIDOS, ...RELACIONES, ...OCUPACION, ...PROFESION, ...DEPORTE, ...CANCHAS, ...FORMACION, ...SALUD, ...ACTIVIDADES, ...SUCESOS_REDES, ...EXTRAORDINARIOS, ...CONSECUENCIAS, ...CARACTER, ...ACTUALIDAD, ...JUSTICIA, ...GEMELOS, ...MAS_VIDA, ...MEDICOS, ...SUCESOS_NOCHE, ...SUCESOS_DELITO, ...DELITO_RETIRADOS];
+export const SUCESOS = [...VIDA, ...PRIMEROS, ...INFANCIA, ...JUVENTUD, ...ADULTEZ, ...PARTIDOS, ...RELACIONES, ...OCUPACION, ...PROFESION, ...DEPORTE, ...CANCHAS, ...FORMACION, ...SALUD, ...ACTIVIDADES, ...SUCESOS_REDES, ...EXTRAORDINARIOS, ...CONSECUENCIAS, ...CARACTER, ...ACTUALIDAD, ...JUSTICIA, ...GEMELOS, ...MAS_VIDA, ...MEDICOS, ...RECUERDOS_VIDA, ...SUCESOS_NOCHE, ...SUCESOS_DELITO, ...DELITO_RETIRADOS];

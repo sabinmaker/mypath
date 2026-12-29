@@ -98,6 +98,9 @@ export interface Efecto {
   supera?: Adiccion;
   habito?: [Habito, Grado];
   mascota?: Especie;
+  /** Te quedas con un recuerdo que no se vende. Si hay alguien en el suceso y `suyo`, era de esa persona. */
+  recuerdo?: string;
+  suyo?: true;
   /** Presenta a alguien nuevo, con esa cercanía, que pasa a ser `{persona}`. */
   conoce?: number;
   /** Con `conoce`: alguien sin pareja que te gusta y a quien le gustas. */

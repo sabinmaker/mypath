@@ -3,7 +3,7 @@ import type { FichaObjeto, GrupoObjeto } from './objetos';
 import type { TipoVehiculo } from './vehiculos';
 
 /** Puntos de estado que pierde al año. */
-export const GASTO_OBJETO: Record<GrupoObjeto, [min: number, max: number]> = { Accesorios: [2, 6], Lujo: [1, 4], Instrumentos: [2, 5], Material: [2, 6], Coleccionables: [2, 5], Antiguos: [2, 6], Regalos: [2, 5] };
+export const GASTO_OBJETO: Record<GrupoObjeto, [min: number, max: number]> = { Accesorios: [2, 6], Lujo: [1, 4], Instrumentos: [2, 5], Material: [2, 6], Coleccionables: [2, 5], Antiguos: [2, 6], Recuerdos: [1, 4], Regalos: [2, 5] };
 export const GUARDADO_GASTA = 0.35;
 
 export type Trato = 'joya' | 'reloj' | 'instrumento' | 'material' | 'coleccion' | 'arte';

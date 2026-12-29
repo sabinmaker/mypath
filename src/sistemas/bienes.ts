@@ -22,9 +22,11 @@ import { limitar } from './salud';
 import { enMoneda } from './textos';
 import { esFamilia, esMiPareja, vinculoCon } from './vinculos';
 
-export interface Vehiculo { id: number; modelo: string; edad: number; estado: number; seguro: Seguro; desde: number; /** Revisado y usado desde el último cumpleaños: falla menos y se conserva mejor. */ revisado?: true; movido?: true }
+/** Desde cuándo está en la familia, si llegó antes de ser tuyo. */
+interface EnFamilia { familia?: number }
+export interface Vehiculo extends EnFamilia { id: number; modelo: string; edad: number; estado: number; seguro: Seguro; desde: number; /** Revisado y usado desde el último cumpleaños: falla menos y se conserva mejor. */ revisado?: true; movido?: true }
 export interface Usado { id: number; modelo: string; edad: number; estado: number; precio: number }
-export interface Objeto { id: number; ficha: string; /** Lo que valdría impecable. Lo que vale de verdad lo da `valorObjeto`. */ valor: number; compra: number; desde: number; /** De 0 a 100. */ estado: number; /** Guardado en su caja: se gasta menos, pero no se luce. */ guardado?: true; /** De quién era, si lo has heredado. */ de?: string; /** Te lo compraron en casa, o ya lo usabas de antes. */ regalo?: 'casa' | 'antes' }
+export interface Objeto extends EnFamilia { id: number; ficha: string; /** Lo que valdría impecable. Lo que vale de verdad lo da `valorObjeto`. */ valor: number; compra: number; desde: number; /** De 0 a 100. */ estado: number; /** Guardado en su caja: se gasta menos, pero no se luce. */ guardado?: true; /** De quién era, si lo has heredado. */ de?: string; /** Te lo compraron en casa, o ya lo usabas de antes. */ regalo?: 'casa' | 'antes' }
 
 declare module '../motor/tipos' {
   interface DatosSistemas {
@@ -42,6 +44,9 @@ declare module '../motor/tipos' {
     'carnet.examen': { carnet: Carnet; respuestas?: number[]; /** Faltas al volante. Sin ellas, el práctico se decide solo. */ faltas?: number };
     'objeto.comprar': { ficha: string };
     'objeto.vender': { id: number };
+    'objeto.tirar': { id: number };
+    /** Te llega un recuerdo; `de`, la persona de quien era. */
+    'objeto.recibir': { ficha: string; de?: string };
     'objeto.cuidar': { id: number; que: CuidadoObjeto };
     /** Meterlo en su caja o volver a sacarlo. */
     'objeto.guardar': { id: number };
@@ -76,6 +81,8 @@ const VENTA_VEHICULO = 0.9;
 export const alVenderVehiculo = (mundo: Mundo, v: Vehiculo) => Math.round(valorVehiculo(mundo, v) * VENTA_VEHICULO);
 /** Lo cuidado vale más: en muy mal estado pierde hasta cuatro de cada diez. */
 export const valorObjeto = (o: Pick<Objeto, 'valor' | 'estado'>) => Math.max(1, Math.round(o.valor * (0.6 + o.estado * 0.004)));
+/** Los años que lleva algo en tu familia, contando los de quien te lo dejó. */
+export const aniosEnFamilia = (mundo: Mundo, x: { desde: number; familia?: number }) => Math.max(0, mundo.anio - (x.familia ?? x.desde));
 export const alVenderObjeto = (o: Objeto) => Math.round(valorObjeto(o) * VENTA_OBJETO);
 export const valorBienes = (mundo: Mundo) => mundo.datos.bienes.vehiculos.reduce((n, v) => n + valorVehiculo(mundo, v), 0) + mundo.datos.bienes.objetos.reduce((n, o) => n + valorObjeto(o), 0);
 
@@ -170,7 +177,7 @@ const loPagan = (mundo: Mundo, o: Objeto) => seUsa(o) && edadDe(mundo, protagoni
 export const costeCuidadoObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' || loPagan(mundo, o) ? 0 : que === 'restaurar' && seUsa(o) ? reparar(mundo, o) : que === 'limpiar' ? redondo(aqui(mundo, 3)) : redondo(aqui(mundo, 20) + (valorObjeto({ ...o, estado: Math.min(RESTAURADO, o.estado + 40) }) - valorObjeto(o)) * 1.2));
 const reqCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto): Requisitos => ({ clave: `objeto:${que}:${o.id}`, energia: que === 'restaurar' ? 0 : 2, coste: costeCuidadoObjeto(mundo, o, que) });
 export const motivoNoCuidarObjeto = (mundo: Mundo, o: Objeto, que: CuidadoObjeto) => (que === 'disfrutar' && seUsa(o) ? 'Se usa practicando' : que === 'restaurar' && o.estado < 80 && loPagan(mundo, o) && reparar(mundo, o) > aqui(mundo, PRESUPUESTO[mundo.datos.cuna.holgura]) ? 'En casa ahora no se lo pueden permitir' : que === 'disfrutar' && o.guardado ? 'Está a buen recaudo' : que === 'disfrutar' && o.estado < 15 ? 'Está demasiado estropeado' : que === 'limpiar' && o.estado >= LIMPIO ? 'Está impecable' : que === 'restaurar' && o.estado >= 80 ? 'No le hace falta' : motivoNoHacer(mundo, reqCuidarObjeto(mundo, o, que)));
-export const motivoNoObjeto = (mundo: Mundo, ficha: string) => general(mundo, 14) ?? (!aparecido('objeto', ficha, mundo.anio) ? 'Todavía no existe' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? `Te faltan ${enMoneda(mundo, objetoEn(mundo, ficha).precio - mundo.datos.dinero.efectivo)}` : null);
+export const motivoNoObjeto = (mundo: Mundo, ficha: string) => general(mundo, 14) ?? (objetoPorId(ficha).grupo === 'Recuerdos' ? 'No se vende en ninguna tienda' : !aparecido('objeto', ficha, mundo.anio) ? 'Todavía no existe' : mundo.datos.dinero.efectivo < objetoEn(mundo, ficha).precio ? `Te faltan ${enMoneda(mundo, objetoEn(mundo, ficha).precio - mundo.datos.dinero.efectivo)}` : null);
 /** A quién le puedes regalar algo, de más a menos cercano. */
 export const aQuienRegalar = (mundo: Mundo) => {
   if (enPrision(mundo)) return [];
@@ -211,7 +218,7 @@ export function heredarObjeto(ctx: Contexto, de: string): FichaObjeto {
   const { mundo, azar } = ctx, d = mundo.datos.bienes;
   const f = azar.elegir(OBJETOS.filter((o) => ['Accesorios', 'Lujo', 'Coleccionables'].includes(o.grupo) && o.precio >= 60 && o.precio < 6000));
   const { precio } = objetoEn(mundo, f.id);
-  d.objetos.push({ id: d.siguiente++, ficha: f.id, valor: precio, compra: precio, desde: mundo.anio, estado: azar.entero(45, 85), de });
+  d.objetos.push({ id: d.siguiente++, ficha: f.id, valor: precio, compra: precio, desde: mundo.anio, estado: azar.entero(45, 85), de, familia: mundo.anio - azar.entero(8, 45) });
   return f;
 }
 
@@ -411,6 +418,20 @@ export const bienes: Sistema = {
       ctx.emitir('dinero.mueve', { concepto: 'Objetos de valor', importe: cobra });
       if (o.de) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -4 });
       ctx.emitir('diario.anotar', { texto: `Has vendido ${o.de ? `algo que era de ${o.de}` : 'un objeto'} por ${enMoneda(mundo, cobra)}: ${uno(objetoPorId(o.ficha).nombre)}.`, menor: true, tipo: 'dinero' });
+    },
+
+    'objeto.tirar'(ctx, { id }) {
+      const { mundo } = ctx, d = mundo.datos.bienes, o = suyo(d.objetos, id), f = objetoPorId(o.ficha), n = aniosEnFamilia(mundo, o);
+      if (general(mundo, 6)) throw new Error('Ahora no puedes tirarlo');
+      d.objetos = d.objetos.filter((x) => x !== o);
+      const pena = o.de || f.grupo === 'Recuerdos';
+      if (pena) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -3 });
+      ctx.emitir('diario.anotar', { texto: `Has tirado algo tuyo: ${uno(f.nombre)}.${o.de ? ` Era de ${o.de}.` : ''}${n > 9 ? ` Llevaba ${n} años en la familia.` : ''}${pena ? ' Has vuelto a mirar el cubo dos veces.' : ''}`, menor: !pena });
+    },
+
+    'objeto.recibir'({ mundo, azar }, { ficha, de }) {
+      const d = mundo.datos.bienes, { precio } = objetoEn(mundo, ficha), antes = de ? azar.entero(25, 55) : 0;
+      d.objetos.push({ id: d.siguiente++, ficha, valor: precio, compra: 0, desde: mundo.anio, estado: de ? azar.entero(50, 80) : 100, ...(de && { de: persona(mundo, de).nombre, familia: mundo.anio - antes }) });
     },
 
     'objeto.cuidar'(ctx, { id, que }) {
