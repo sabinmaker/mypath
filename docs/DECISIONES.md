@@ -1144,7 +1144,7 @@ Pedido por el usuario (29-12-2026). La pena depende de quién era y de la afinid
 Cifras del usuario: por encima de 35 es imposible, entre 10 y 20 es 1 de cada 4 al año y por debajo de 10, 1 de cada 2. Entre 20 y 35 pidió que fuera poco probable: 1 de cada 10. Desde los 12 años, solo para el protagonista; la de los demás sigue por edad. Se sabe desde el primer momento y sale en su cuadro con la causa.
 
 ### D-296. Los murales no se pintan porque sí
-El usuario vio que un mural para la ciudad daba demasiado dinero sin más. Ahora hace falta una pared: te la encargan (de 3 a 24 de cada 100 años, según el escalón) o la pides una vez al año. Decir que sí es difícil: como mucho 1 de cada 2, y el ayuntamiento, solo desde artista reconocido y desde 8 de cada 100. La paga se pacta antes y ya no depende de la fama. La pared dura hasta el final del año siguiente y se pierde si te mudas.
+El usuario vio que un mural para la ciudad daba demasiado dinero sin más. Ahora hace falta una pared: te la encargan (de 3 a 24 de cada 100 años, según el escalón) o la pides, una vez al año a cada uno. Aceptan más o menos 6 de cada 10 comercios, 4 de cada 10 colegios (desde emergente) y 2 de cada 10 ayuntamientos (desde reconocido), y ayudan el dibujo, la creatividad y el nombre. Para que se pueda vivir de pintar subiendo de nivel, los cuadros pasan de 4 a 6 al año; los murales siguen en 2. La paga se pacta antes y ya no depende de la fama. La pared dura hasta el final del año siguiente y se pierde si te mudas. El usuario descartó restar el material y que el ayuntamiento saque un concurso.
 
 ## Pendientes
 

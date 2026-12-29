@@ -83,13 +83,19 @@ it('un mural necesita que alguien deje la pared', () => {
   m.datos.escena.dedicado.artista = m.anio; caracterDe(m, m.protagonistaId).habilidades.dibujo = 60; m.datos.energia.valor = 100;
   expect(motivoNoObra(m, 'artista', 'mural')).toBe('Nadie te ha dejado una pared');
   expect(motivoNoProponer(m, 'ayuntamiento')).toContain('Solo si ya eres artista');
-  expect(probabilidadMural(m, 'comercio')).toBeLessThan(0.3);
-  // Con la misma situación, unas veces dicen que sí y casi todas que no.
+  // La creatividad ayuda, y el ayuntamiento siempre es el más difícil.
+  const crea = structuredClone(m); caracterDe(crea, m.protagonistaId).atributos.creatividad = 95; caracterDe(m, m.protagonistaId).atributos.creatividad = 50;
+  expect(probabilidadMural(crea, 'comercio')).toBeGreaterThan(probabilidadMural(m, 'comercio'));
+  expect(probabilidadMural(m, 'colegio')).toBeGreaterThan(probabilidadMural(m, 'ayuntamiento'));
   let si = 0, bien: Mundo | null = null, mal: Mundo | null = null;
   for (let i = 0; i < 300; i++) { const x = juego.proponerMural({ ...m, azar: m.azar + i * 7919 }, 'comercio'); if (x.datos.escena.pintor.mural) { si++; bien = x; } else mal = x; }
-  expect(si).toBeGreaterThan(20); expect(si).toBeLessThan(120);
+  expect(si).toBeGreaterThan(130); expect(si).toBeLessThan(230);
   expect(momentosDe(m, mal!)[0]?.titulo).toBe('Te han dicho que no');
-  expect(motivoNoProponer(mal!, 'comercio')).toBe('Este año ya lo has pedido');
+  expect(motivoNoProponer(mal!, 'comercio')).toBe('Este año ya se lo has pedido');
+  // A cada uno se le pregunta por su lado.
+  mal!.datos.escena.pintor.escalon = 1; mal!.datos.energia.valor = 100;
+  expect(motivoNoProponer(mal!, 'colegio')).toBeNull();
+  expect(momentosDe(mal!, juego.proponerMural(mal!, 'colegio'))[0]?.titulo).toMatch(/dicho que no|mural por pintar/);
   expect(momentosDe(m, bien!)[0]?.titulo).toBe('Tienes un mural por pintar');
   const { paga } = bien!.datos.escena.pintor.mural!, listo = structuredClone(bien!); listo.datos.energia.valor = 100; listo.datos.popularidad.de[m.protagonistaId] = 90;
   const hecho = juego.crearObra(listo, 'artista', 'mural', 'Fruta', ARTES.artista.generos[0]!);
@@ -101,4 +107,11 @@ it('un mural necesita que alguien deje la pared', () => {
   expect(motivoNoObra(m, 'artista', 'mural')).toBe('Nadie te ha dejado una pared');
   const acepta = juego.motor.enviar(m, 'decision.respondida', { origen: 'pintor', sucesoId: 'mural', opcionId: 'si' });
   expect(motivoNoObra(acepta, 'artista', 'mural')).toBeNull();
+});
+
+it('quien dibuja regular no llega a consagrado aunque tenga todo lo demás', () => {
+  const de = (nivel: number) => { const m = structuredClone(crecer(3, 20)), p = m.datos.escena.pintor; m.datos.escena.dedicado.artista = m.anio; Object.assign(p, { nombre: 100, vendidos: 50, exposiciones: 20, museos: 3, ultimo: m.anio }); m.datos.energia.valor = 100;
+    let x = m; for (let i = 0; i < 6; i++) { caracterDe(x, x.protagonistaId).habilidades.dibujo = nivel; x.datos.escena.pintor.nombre = 100; x.datos.escena.pintor.cuadros = [90, 90, 90, 90].map((critica, j) => ({ id: 900 + i * 4 + j, titulo: 'P', tema: 'Paisaje', anio: x.anio, critica })); x = structuredClone(juego.motor.enviar(x, 'pintor.vender', { id: 900 + i * 4 })); }
+    return x.datos.escena.pintor.escalon; };
+  expect([25, 40, 50, 65, 80].map(de)).toEqual([0, 1, 1, 2, 3]);
 });

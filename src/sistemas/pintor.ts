@@ -4,7 +4,7 @@ import { ARTES, tipoObra } from '../datos/obras';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { caracterDe } from './caracter';
-import { hacer, motivoNoHacer, type Requisitos } from './energia';
+import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { aqui, redondo, renta } from './lugar';
 import { motivoProfesion } from './normas';
 import { estrenar, fijo, limpiarTitulo, obrasDe } from './obras';
@@ -69,7 +69,7 @@ export function requisitosDe(mundo: Mundo, escalon = datos(mundo).escalon + 1): 
   ];
 }
 
-export const REQ_PINTAR: Requisitos = { clave: 'pintor:pintar', energia: 8, porAnio: 4, edad: [6, 100] };
+export const REQ_PINTAR: Requisitos = { clave: 'pintor:pintar', energia: 8, porAnio: 6, edad: [6, 100] };
 export const REQ_EXPONER: Requisitos = { clave: 'pintor:exponer', energia: 13, porAnio: 1, edad: [16, 100] };
 const vetado = (mundo: Mundo) => motivoProfesion(mundo, 'artista');
 export const motivoNoPintar = (mundo: Mundo) => (nivelArte(mundo, 'artista') < 10 ? 'Practica un poco más el dibujo en Aficiones' : tuyos(mundo).length >= 24 ? 'No te caben más cuadros. Vende alguno' : null) ?? motivoNoHacer(mundo, REQ_PINTAR);
@@ -84,7 +84,8 @@ export function motivoNoExponer(mundo: Mundo): string | null {
 
 // ---------- Murales: te los encargan o los pides ----------
 
-export const REQ_PROPONER: Requisitos = { clave: 'pintor:proponer', energia: 5, porAnio: 1, edad: [16, 100] };
+/** Una vez al año a cada uno. */
+export const reqProponer = (id: string): Requisitos => ({ clave: `pintor:proponer:${id}`, energia: 5, porAnio: 1, edad: [16, 100] });
 export const clienteMural = (id: string) => { const c = CLIENTES_MURAL.find((x) => x.id === id); if (!c) throw new Error('No sabemos quién es'); return c; };
 /** La pared que ya es tuya para pintar. */
 export const paredDe = (mundo: Mundo) => { const p = datos(mundo).mural; return p && !p.ofrecen ? p : null; };
@@ -95,12 +96,13 @@ export function pagaMural(mundo: Mundo, id: string): number {
 }
 export function motivoNoProponer(mundo: Mundo, id: string): string | null {
   const c = clienteMural(id), d = datos(mundo);
-  return (!seDedica(mundo, 'artista') ? 'Todavía no te dedicas a esto' : d.mural ? 'Ya tienes una pared por pintar' : d.escalon < c.escalon ? `Solo si ya eres artista ${nombreEscalon(mundo, c.escalon).toLowerCase()}` : d.pedido?.anio === mundo.anio ? 'Este año ya lo has pedido' : null) ?? vetado(mundo) ?? motivoNoHacer(mundo, REQ_PROPONER);
+  return (!seDedica(mundo, 'artista') ? 'Todavía no te dedicas a esto' : d.mural ? 'Ya tienes una pared por pintar' : d.escalon < c.escalon ? `Solo si ya eres artista ${nombreEscalon(mundo, c.escalon).toLowerCase()}` : vecesHecho(mundo, `pintor:proponer:${id}`) ? 'Este año ya se lo has pedido' : null) ?? vetado(mundo) ?? motivoNoHacer(mundo, reqProponer(id));
 }
-/** Que digan que sí es difícil: pesa el nombre y lo que haya dicho la crítica. */
+/** Pesan lo bien que dibujas, lo creativo que eres, el nombre y lo que haya dicho la crítica. */
 export function probabilidadMural(mundo: Mundo, id: string): number {
   const c = clienteMural(id), d = datos(mundo), base = ESCALONES[c.escalon]!.pide.nombre;
-  return limitar(c.facil + limitar((d.nombre - base) / 100, 0, 1) * 0.35 + (criticasPintor(mundo) - 50) / 400, 0.04, 0.5);
+  const mano = nivelArte(mundo, 'artista') * 0.6 + caracterDe(mundo, mundo.protagonistaId).atributos.creatividad * 0.4, critica = criticasPintor(mundo);
+  return limitar(c.facil + (mano - 50 - c.escalon * 8) / 250 + limitar((d.nombre - base) / 100, 0, 1) * 0.15 + (critica ? (critica - 50) / 500 : 0), 0.05, 0.85);
 }
 /** De vez en cuando son ellos quienes te lo piden: casi nunca si empiezas, más a menudo si te conocen. */
 const LO_PIDEN = [0.03, 0.09, 0.16, 0.24];
@@ -209,7 +211,7 @@ export const pintor: Sistema = {
       const { mundo, azar } = ctx, motivo = motivoNoProponer(mundo, quien), d = datos(mundo);
       if (motivo) throw new Error(motivo);
       const c = clienteMural(quien), si = azar.ocurre(conSuerte(mundo, probabilidadMural(mundo, quien)));
-      hacer(ctx, REQ_PROPONER);
+      hacer(ctx, reqProponer(quien));
       d.pedido = { anio: mundo.anio, quien, si };
       if (si) d.mural = { quien, paga: pagaMural(mundo, quien), hasta: mundo.anio + 1 };
       ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 4 : -2 });

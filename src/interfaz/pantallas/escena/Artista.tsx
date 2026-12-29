@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CLIENTES_MURAL, ESCALONES, TEMAS_CUADRO } from '../../../datos/escena';
 import { protagonista } from '../../../motor/consultas';
 import { exponerCuadros, guardarCuadro, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
-import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, REQ_PROPONER, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
+import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, reqProponer, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
 import { redondo, renta } from '../../../sistemas/lugar';
 import { limpiarTitulo, tituloPropuesto } from '../../../sistemas/obras';
 import { enMoneda } from '../../../sistemas/textos';
@@ -99,11 +99,11 @@ function Murales({ mundo, alCambiar }: PropsEscena) {
   return (
     <section>
       <h2>Pintar un mural</h2>
-      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedirlo una vez al año, y lo normal es que digan que no.</p>
+      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedírselo una vez al año a cada uno. Cuentan tu dibujo, tu creatividad y tu nombre.</p>
       <ul className="listado">
         {CLIENTES_MURAL.map((c, i) => { const no = motivoNoProponer(mundo, c.id), cerrado = mundo.datos.escena.pintor.escalon < c.escalon; return (
           <li key={c.id} className={`con-dibujo${cerrado ? ' cerrado' : ''}`}><Estampa de={PARED[i]!} /><span><strong>{c.nombre}</strong><small>{c.detalle}. Paga {enMoneda(mundo, pagaMural(mundo, c.id))}</small>{propio(no) ? <small className="falta">{propio(no)}</small> : <small>{probable(probabilidadMural(mundo, c.id))} que acepten</small>}</span>
-            {cerrado ? <Lock aria-hidden size={20} /> : <><span className="cifra"><Gasto mundo={mundo} energia={REQ_PROPONER.energia!} /></span><button className="boton" disabled={!!no} onClick={() => alCambiar(proponerMural(mundo, c.id))} aria-label={`Pedir un mural: ${c.nombre}`}>Pedírselo</button></>}</li>
+            {cerrado ? <Lock aria-hidden size={20} /> : <><span className="cifra"><Gasto mundo={mundo} energia={reqProponer(c.id).energia!} /></span><button className="boton" disabled={!!no} onClick={() => alCambiar(proponerMural(mundo, c.id))} aria-label={`Pedir un mural: ${c.nombre}`}>Pedírselo</button></>}</li>
         ); })}
       </ul>
     </section>
