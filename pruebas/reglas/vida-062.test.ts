@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import * as juego from '../../src/sistemas';
+import type { Mundo } from '../../src/motor/tipos';
+import { edadDe, protagonista } from '../../src/motor/consultas';
+import { felicidadDe } from '../../src/sistemas/animo';
+import { dueloDe, enDuelo, penaPor, riesgoDepresion } from '../../src/sistemas/duelo';
+import { expediente } from '../../src/sistemas/enfermedades';
+import { momentosDe } from '../../src/interfaz/momentos';
+import { parentesco } from '../../src/sistemas/parentesco';
+import { resolver } from '../ayudas';
+
+const crecer = (semilla: number, hasta: number) => { let m = juego.nuevaVida(semilla, 2026, { paisId: 'es' }); while (edadDe(m, protagonista(m)) < hasta && !protagonista(m).fallecimiento) m = resolver(juego.envejecer(m)); return m; };
+const pariente = (m: Mundo, que: RegExp) => Object.keys(m.datos.vinculos.con).find((id) => !m.personas[id]!.fallecimiento && que.test(parentesco(m, m.protagonistaId, id) ?? ''))!;
+const con = (m: Mundo, id: string, cercania: number, felicidad = 80) => { const n = structuredClone(m); n.datos.vinculos.con[id]!.cercania = cercania; n.datos.animo[n.protagonistaId]!.valor = felicidad; return n; };
+const matar = (m: Mundo, id: string) => juego.motor.enviar(m, 'persona.fallece', { personaId: id, causa: 'un infarto' });
+
+describe('perder a alguien', () => {
+  const m = crecer(3, 14), abuelo = pariente(m, /^abuel/), madre = pariente(m, /^(madre|padre)$/);
+
+  it('duele según quién era y cómo os llevabais', () => {
+    expect([90, 50, 20].map((c) => penaPor(con(m, abuelo, c), abuelo))).toEqual([35, 15, 3]);
+    expect([90, 50, 20].map((c) => penaPor(con(m, madre, c), madre))).toEqual([45, 20, 5]);
+  });
+
+  it('se ve en su cuadro y en la felicidad', () => {
+    const a = con(m, abuelo, 90), d = matar(a, abuelo), cuadro = momentosDe(a, d)[0]!;
+    expect(felicidadDe(d, d.protagonistaId)).toBe(45);
+    expect(cuadro.titulo).toMatch(/^Ha muerto/);
+    expect(cuadro.datos).toContainEqual(['Tu felicidad', '−35, porque estabais muy unidos']);
+    expect(enDuelo(d)?.meses).toBe(24);
+  });
+
+  it('despedirse nunca alegra, y hablar une a los que quedan', () => {
+    const a = con(m, abuelo, 90); let d = matar(a, abuelo); const antes = felicidadDe(d, d.protagonistaId);
+    const pend = () => d.datos.sucesos.pendiente;
+    expect(pend()?.sucesoId).toBe(`entierro:${abuelo}`);
+    d = juego.decidir(d, 'hablar');
+    d = juego.decidir(d, pend()!.opciones[0]!.id);
+    expect(felicidadDe(d, d.protagonistaId)).toBeLessThanOrEqual(antes);
+  });
+
+  it('el duelo frena la mejora y se acaba', () => {
+    let d = resolver(matar(con(m, madre, 95), madre)); const pena = felicidadDe(d, d.protagonistaId);
+    d = resolver(juego.envejecer(d));
+    expect(felicidadDe(d, d.protagonistaId)).toBeLessThan(pena + 22);
+    for (let i = 0; i < 3; i++) d = resolver(juego.envejecer(d));
+    expect(dueloDe(d)?.de === madre).toBe(false);
+  });
+});
+
+describe('la depresión', () => {
+  it('sale según la felicidad, y por encima de 35 es imposible', () => {
+    expect([80, 36, 35, 20, 19, 10, 9, 0].map(riesgoDepresion)).toEqual([0, 0, 0.1, 0.1, 0.25, 0.25, 0.5, 0.5]);
+    const base = crecer(3, 20), yo = base.protagonistaId, tras = (felicidad: number) => { let n = 0; for (let i = 0; i < 60; i++) { const x = structuredClone(base); x.datos.enfermedades.de[yo] = { activas: [], pasadas: [], secuelas: [] }; x.datos.animo[yo]!.valor = felicidad; (x as { azar?: number }).azar = 1000 + i * 7919; const y = juego.envejecer(x); if (expediente(y, yo).activas.some((d) => d.id === 'depresion')) { n++; if (n === 1) expect(momentosDe(x, y).some((q) => q.titulo === 'Tienes depresión')).toBe(true); } } return n; };
+    expect(tras(80)).toBe(0);
+    const honda = tras(4);
+    expect(honda).toBeGreaterThan(15); expect(honda).toBeLessThan(45);
+  });
+});

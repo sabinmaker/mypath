@@ -6,6 +6,8 @@ import { efectoMundo } from './noticias';
 import { PRUEBAS } from '../datos/atencion';
 import { GEN_DE } from '../datos/genes';
 import { lesionEn, partePrivada, parteTuya } from './atencion';
+import { felicidadDe } from './animo';
+import { causaDepresion, riesgoDepresion } from './duelo';
 import { exposicion } from './habitos';
 import { aqui, eficaciaMedica, paisDe } from './lugar';
 import { genDe, limitar } from './salud';
@@ -92,6 +94,8 @@ function riesgo(mundo: Mundo, p: Persona, e: FichaEnfermedad, edad: number, exp:
   if (e.sexo && e.sexo !== p.sexo) return 0;
   let n = tasaDe(e, edad);
   if (!n) return 0;
+  // La tuya depende solo de lo feliz que seas.
+  if (e.id === 'depresion' && p.id === mundo.protagonistaId) return riesgoDepresion(felicidadDe(mundo, p.id));
   if (e.id === 'agotamiento' && !(p.id === mundo.protagonistaId ? mundo.datos.trabajo.empleo : mundo.datos.ocupaciones.de[p.id]?.empleo?.estado === 'trabaja')) return 0;
   // La exposición media de los demás está calibrada para dar los casos de la ficha.
   for (const [f, veces] of Object.entries(e.factores) as [Factor, number][]) n *= (1 + (veces - 1) * exp[f]) / (f === 'animo' ? 1 : 1 + (veces - 1) * 0.22);
@@ -153,7 +157,7 @@ function enfermar(ctx: Contexto, p: Persona, e: FichaEnfermedad): boolean {
     return true;
   }
   const revisado = mio && mundo.datos.enfermedades.ultimaRevision !== null && mundo.anio - mundo.datos.enfermedades.ultimaRevision <= 2;
-  const detectada = !!e.agudo || (mio ? edad < 12 || azar.ocurre(reciente(mundo, e.id) ? 0.92 : revisado ? 0.7 : 0.2) : azar.ocurre(0.65));
+  const detectada = !!e.agudo || (mio ? edad < 12 || e.id === 'depresion' || azar.ocurre(reciente(mundo, e.id) ? 0.92 : revisado ? 0.7 : 0.2) : azar.ocurre(0.65));
   const d: Dolencia = { id: e.id, desde: mundo.anio, detectada: false, avance: e.agudo ? 45 : detectada ? azar.entero(8, 24) : azar.entero(18, 38), via: null };
   abrir(mundo, p.id).activas.push(d);
   if (mio && e.agudo) ctx.emitir('salud.ingreso', { id: e.id });
@@ -180,9 +184,9 @@ export function detectar(ctx: Contexto, id: string, d: Dolencia, nueva = false) 
     }
     return;
   }
-  const seria = e.tipo === 'grave';
+  const seria = e.tipo === 'grave', causa = nueva && e.id === 'depresion' ? ` ${causaDepresion(mundo)}` : '';
   ctx.emitir('persona.efecto', { personaId: id, felicidad: seria ? -9 : -2 });
-  ctx.emitir('diario.anotar', { texto: e.agudo ? `${e.texto} Has sobrevivido.` : nueva ? `${e.texto} Los médicos le han puesto nombre: ${e.nombre}.` : `Por fin se sabe qué te pasaba: tienes ${e.nombre}.`, importante: seria || e.id === 'depresion' || e.id === 'diabetes1', tipo: 'salud' });
+  ctx.emitir('diario.anotar', { texto: e.agudo ? `${e.texto} Has sobrevivido.` : nueva ? `${e.texto}${causa} Los médicos le han puesto nombre: ${e.nombre}.` : `Por fin se sabe qué te pasaba: tienes ${e.nombre}.`, importante: seria || e.id === 'depresion' || e.id === 'diabetes1', tipo: 'salud' });
   // Lo crónico y lo que le pasa a un menor se trata sin preguntar.
   if (edadDe(mundo, protagonista(mundo)) < EDAD_MEDICO || e.tipo === 'cronica' || e.agudo) {
     d.via = 'publica';
@@ -191,7 +195,7 @@ export function detectar(ctx: Contexto, id: string, d: Dolencia, nueva = false) 
   }
   const { efectivo } = mundo.datos.dinero, normal = costeTratamiento(mundo, e.id, 'publica'), clinica = costeTratamiento(mundo, e.id, 'privada');
   ctx.emitir('decision.plantear', {
-    origen: 'salud', sucesoId: e.id, texto: `Te han diagnosticado ${e.nombre}. ¿Cómo quieres tratarte?`,
+    origen: 'salud', sucesoId: e.id, texto: `Te han diagnosticado ${e.nombre}.${causa} ¿Cómo quieres tratarte?`,
     opciones: [
       { id: 'publica', texto: `${viaNormal(mundo)[0]}: ${normal ? `${enMoneda(mundo, normal)} al año` : 'gratis'}, con ${seria ? 'algo de' : 'lista de'} espera` },
       ...(efectivo >= clinica ? [{ id: 'privada', texto: `Clínica privada: empezar ya, por ${enMoneda(mundo, clinica)} al año` }] : []),
