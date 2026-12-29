@@ -3,7 +3,7 @@ import { describirRivalidad, rivalDe } from '../../sistemas/rivales';
 import { orientacionDe, trasContarlo } from '../../sistemas/armario';
 import { dondeVive } from '../../sistemas/hijos';
 import { objetoPorId } from '../../datos/objetos';
-import { DeDondeEs, SusEstudios } from './Origen';
+import { DondeNacio, SusEstudios } from './Origen';
 import { pedirMatrimonio } from '../../sistemas';
 import { tusAnillos } from '../../sistemas/bienes';
 import { ArrowLeft, HeartCrack, PartyPopper, Search, UserPlus, UserX } from 'lucide-react';
@@ -263,7 +263,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
           <ol className="historia">{anteriores.map((e, i) => <li key={i}><small>{e.anio}</small><p>{e.texto}</p></li>)}</ol>
         </Plegable>
       )}
-      <DeDondeEs mundo={mundo} id={id} />
+      <DondeNacio mundo={mundo} id={id} />
       <SusEstudios mundo={mundo} id={id} />
       {hitos.length > 0 && <Plegable titulo="Su vida" nivel="h3"><Hitos hitos={hitos} /></Plegable>}
       {(suyos.length > 0 || lazos.length > 0) && (

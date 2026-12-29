@@ -12,6 +12,7 @@ import { Medidor, palabra } from '../Medidor';
 import { Opciones } from '../Opciones';
 import { CIRUGIA, TATUAJE } from '../../datos/identidad';
 import { Foto } from '../Retrato';
+import { peinadoVisto } from '../retratos/pose';
 import { Cirugias, Tatuajes } from './Identidad';
 
 type Sala = 'pelo' | 'ropa' | 'tatuajes' | 'cirugia';
@@ -20,9 +21,9 @@ const DESDE = { tatuajes: TATUAJE.edad, cirugia: CIRUGIA.edad };
 
 /** El edificio Imagen: arriba el espejo, y debajo cada sala. Lo que se prueba se ve antes de pagarlo. */
 export function Imagen({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (m: Mundo) => void }) {
-  const yo = protagonista(mundo), edad = edadDe(mundo, yo), a = mundo.datos.aspecto[yo.id]!, ahora = imagenA(a, edad);
+  const yo = protagonista(mundo), edad = edadDe(mundo, yo), a = mundo.datos.aspecto[yo.id]!, ahora = { ...imagenA(a, edad), peinado: peinadoVisto(a, yo.sexo, edad) };
   const [cambio, setCambio] = useState<Cambio>({}), [sala, setSala] = useState<Sala>('pelo'), probando = sala === 'pelo' || sala === 'ropa';
-  const previsto = conCambio(a, edad, cambio), i = imagenA(previsto, edad), estilo = ESTILOS[i.estilo];
+  const previsto = conCambio(a, edad, cambio), i = { ...imagenA(previsto, edad), peinado: peinadoVisto(previsto, yo.sexo, edad) }, estilo = ESTILOS[i.estilo];
   // Volver a lo que ya se lleva no es un cambio.
   const poner = (c: Cambio) => {
     const n: Cambio = { ...cambio, ...c };

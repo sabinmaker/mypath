@@ -40,9 +40,9 @@ function piel(melanina: number): Rgb {
   return mezcla(rgb(a.color), rgb(b.color), (melanina - a.melanina) / (b.melanina - a.melanina));
 }
 /** El peinado acompaña a la edad: los bebés apenas tienen pelo y los mayores lo llevan más corto. */
-function corteDe(a: Aspecto, sexo: Sexo, edad: number): { corte: Corte; largo: number; densidad: number } {
-  if (edad < 1) return { corte: PEINADOS.rapado, largo: 0.8, densidad: 0.38 };
-  if (edad < 3) return { corte: a.rizo === 3 ? PEINADOS.afroCorto : PEINADOS.garcon, largo: 0.55, densidad: 0.6 };
+function peinadoPorEdad(a: Aspecto, sexo: Sexo, edad: number): Peinado {
+  if (edad < 1) return 'rapado';
+  if (edad < 3) return a.rizo === 3 ? 'afroCorto' : 'garcon';
   let p: Peinado = a.peinado;
   if (edad > 30 && (p === 'dosColas' || p === 'dosMonos')) p = 'cola';
   if (edad < 13) {
@@ -51,8 +51,14 @@ function corteDe(a: Aspecto, sexo: Sexo, edad: number): { corte: Corte; largo: n
   }
   if (edad > 66 && sexo === 'mujer' && a.semilla % 5 < 3 && a.rizo < 3) p = (['garcon', 'bob', 'pixie', 'mono'] as const)[a.semilla % 4]!;
   if (edad > 70 && sexo === 'hombre' && a.rizo < 3) p = (['corto', 'engominado', 'militar'] as const)[a.semilla % 3]!;
-  return { corte: PEINADOS[p], largo: 1, densidad: 1 - tramo(edad, 55, 95) * 0.35 };
+  return p;
 }
+/** El peinado que se le ve a tu personaje: el que ha elegido o, de niño, el que le hacen en casa. */
+export function peinadoVisto(a: Aspecto, sexo: Sexo, edad: number): Peinado {
+  const i = imagenA(a, edad);
+  return edad >= 13 || (i.elegido && edad >= 3) ? i.peinado : peinadoPorEdad({ ...a, peinado: i.peinado }, sexo, edad);
+}
+const comoCae = (edad: number) => (edad < 1 ? { largo: 0.8, densidad: 0.38 } : edad < 3 ? { largo: 0.55, densidad: 0.6 } : { largo: 1, densidad: 1 - tramo(edad, 55, 95) * 0.35 });
 
 export function poseDe(suyo: Aspecto, sexo: Sexo, edad: number, fijo = false): Pose {
   const imagen = imagenA(suyo, edad), a: Aspecto = { ...suyo, peinado: imagen.peinado, pelo: imagen.pelo, barba: imagen.barba, gafas: imagen.gafas };
@@ -61,8 +67,7 @@ export function poseDe(suyo: Aspecto, sexo: Sexo, edad: number, fijo = false): P
   if (retoques) Object.assign(a, { rasgos: a.rasgos.map((x, i) => Math.max(-100, Math.min(100, x + (retoques.rasgos[i] ?? 0)))), peso: Math.max(-80, a.peso + retoques.peso), ...(retoques.pelo && { calvicie: 0 }) });
   // Los rasgos personales se van marcando al crecer.
   const adulto = edad >= 13, marca = 0.45 + 0.55 * tramo(edad, 3, 18), r = Object.fromEntries(RASGOS_CARA.map((x, i) => [x.id, ((a.rasgos[i] ?? 0) / 100) * marca]));
-  const c = corteDe(fijo ? { ...a, semilla: 1 } : a, sexo, edad);
-  if ((fijo && edad >= 13) || (imagen.elegido && edad >= 3)) Object.assign(c, { corte: PEINADOS[a.peinado], largo: 1 });
+  const corte: Corte = PEINADOS[fijo || (imagen.elegido && edad >= 3) ? peinadoVisto(suyo, sexo, edad) : peinadoPorEdad(a, sexo, edad)], c = { corte, ...comoCae(edad) };
   const caida = sexo === 'hombre' ? tramo(edad, 24, 66) * tramo(a.calvicie, 0.3, 1) : 0;
   const canas = imagen.tenido || 'tinte' in PELOS[a.pelo] ? 0 : tramo(edad, 34 + (a.semilla % 14), 80) ** 1.2 * 0.97;
   // De niño no se elige traje, salvo que se pida.

@@ -87,7 +87,7 @@ export const ARTES: Record<Arte, FichaArte> = {
     generos: ['Retrato', 'Paisaje', 'Abstracto', 'Surrealista', 'Urbano', 'Naturaleza', 'Digital', 'Político', 'Mínimo'],
     tipos: [
       t('cuadro', 'Serie de cuadros', 'una serie de cuadros', 'En un bar, una sala pequeña o el portal de casa', 9, 350, 3000, 2),
-      t('mural', 'Mural', 'un mural', 'La pared que te han dejado pintar', 13, 0, 7000, 2, { pideNivel: 22 }),
+      t('mural', 'Mural', 'un mural', 'La pared que te han dejado pintar', 0, 0, 7000, 2, { pideNivel: 22 }),
       t('exposicion', 'Exposición', 'una exposición', 'En una galería, con copas y silencios', 15, 2000, 24_000, 7, { despues: ['cuadro', 'mural'], pideNivel: 28 }),
       t('museo', 'Exposición en un gran museo', 'una exposición en un gran museo', 'Con tu nombre en la fachada', 18, 0, 130_000, 13, { despues: ['exposicion'], pideFama: 26, pideNivel: 42 }),
     ],

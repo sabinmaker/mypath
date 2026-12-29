@@ -1,11 +1,9 @@
-/** De dónde viene alguien y qué ha estudiado, para contarlo en su ficha. No guarda nada: sale de lo que ya se sabe de cada persona. */
+/** Dónde nació alguien y qué ha estudiado, para contarlo en su ficha. No guarda nada: sale de lo que ya se sabe de cada persona. */
 import { ciudadPorId, paisPorId } from '../datos/paises';
 import { aniosDe, edadesDe, escuelaDelPais, nombreNivel } from '../datos/lugares/escuelas';
-import { raizPorId } from '../datos/lugares/raices';
 import { RANGO, tituloPorId } from '../datos/titulos';
 import { edadDe, persona } from '../motor/consultas';
 import type { Mundo, Persona } from '../motor/tipos';
-import { raicesDe } from './aspecto';
 import { nombreLugar } from './emigracion';
 import { tieneUniversidad } from './lugar';
 import { sinEstudios } from './normas';
@@ -13,13 +11,10 @@ import { inicioPlan } from './ocupaciones';
 import { ciudadNatal } from './personas';
 import { segunGenero } from './textos';
 
-export interface Origen { nacio: string; paisId: string; raices: { nombre: string; parte: number }[]; /** Sus antepasados vienen de otra parte del mundo. */ lejos: string | null }
-export function origenDePersona(mundo: Mundo, id: string): Origen {
-  const p = persona(mundo, id), natal = ciudadNatal(p), paisId = natal ? ciudadPorId(natal).paisId : p.origen ?? p.paisId, a = mundo.datos.aspecto[id]!, raices = raicesDe(a), aqui = paisPorId(paisId).continente;
-  const zonas = new Map<string, number>();
-  for (const [r, n] of Object.entries(a.raices)) { const { zona } = raizPorId(r); zonas.set(zona, (zonas.get(zona) ?? 0) + (n ?? 0)); }
-  const [zona, parte] = [...zonas].sort((x, y) => y[1] - x[1])[0]!;
-  return { nacio: natal ? nombreLugar(natal) : paisPorId(paisId).nombre, paisId, raices, lejos: zona !== aqui && parte >= 60 ? `Nació en ${paisPorId(paisId).nombre} y sus antepasados llegaron de ${zona === 'América Central y Caribe' ? 'América Central y el Caribe' : zona}` : null };
+/** Dónde nació, y en qué país. */
+export function nacimientoDe(mundo: Mundo, id: string): { nacio: string; paisId: string } {
+  const p = persona(mundo, id), natal = ciudadNatal(p), paisId = natal ? ciudadPorId(natal).paisId : p.origen ?? p.paisId;
+  return { nacio: natal ? nombreLugar(natal) : paisPorId(paisId).nombre, paisId };
 }
 
 export interface Estudio { que: string; donde: string | null; desde: number; hasta: number | null; /** No lo terminó. */ dejado?: true }

@@ -34,7 +34,7 @@ export interface Papel { cual: number; tipo: TipoObra; titulo: string; genero: s
 declare module '../motor/tipos' {
   interface DatosSistemas { obras: { hechas: Obra[]; siguiente: number; /** La obra que opta a premio, mientras decides cómo vas a la gala. */ opta: number | null } }
   interface Eventos {
-    'obra.crear': { arte: Arte; tipo: string; titulo: string; genero: string; tema?: string };
+    'obra.crear': { arte: Arte; tipo: string; titulo: string; genero: string; tema?: string; /** En un mural, cuál de las ideas que te han dado. */ idea?: number };
     'obra.audicion': { cual: number; ensayo: boolean };
   }
 }
@@ -198,18 +198,19 @@ export const obras: Sistema = {
   iniciar: ({ mundo }) => void (mundo.datos.obras = obrasInicial()),
   anual: nominar,
   escucha: {
-    'obra.crear'(ctx, { arte, tipo, titulo, genero, tema }) {
+    'obra.crear'(ctx, { arte, tipo, titulo, genero: pedido, tema, idea = 0 }) {
       const { mundo } = ctx, motivo = motivoNoObra(mundo, arte, tipo), t = tipoObra(arte, tipo), nombre = limpiarTitulo(titulo);
       if (motivo) throw new Error(motivo);
       if (!nombre) throw new Error('Ponle un título');
+      const pared = arte === 'artista' ? mundo.datos.escena.pintor.mural : undefined, elegida = pared?.opciones?.[idea], genero = elegida?.genero ?? pedido;
+      if (pared?.opciones && !elegida) throw new Error('Elige qué vas a pintar');
       if (!t.gira && !ARTES[arte].generos.includes(genero)) throw new Error('Elige un género');
       const r = requisito(mundo, arte, t);
       hacer(ctx, r);
       if (r.coste) ctx.emitir('dinero.mueve', { concepto: 'Sacar adelante tu obra', importe: -r.coste });
       // Un mural se cobra lo pactado con quien pone la pared.
-      const pared = arte === 'artista' ? mundo.datos.escena.pintor.mural : undefined;
       if (pared) delete mundo.datos.escena.pintor.mural;
-      estrenar(ctx, arte, t, nombre, t.gira ? null : genero, { ...(pared && { paga: pared.paga, fama: CLIENTES_MURAL.find((c) => c.id === pared.quien)!.fama }), ...(tema && tipo === 'sencillo' && { tema }) });
+      estrenar(ctx, arte, t, nombre, t.gira ? null : genero, { ...(pared && { paga: elegida?.paga ?? pared.paga, fama: CLIENTES_MURAL.find((c) => c.id === pared.quien)!.fama }), ...(tema && tipo === 'sencillo' && { tema }) });
     },
     'obra.audicion': (ctx, { cual, ensayo }) => audicion(ctx, cual, ensayo),
     'decision.respondida'(ctx, { origen, opcionId }) { if (origen === 'obras') gala(ctx, opcionId); },

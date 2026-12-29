@@ -54,7 +54,7 @@ export function Crear({ mundo, arte, alCambiar }: Props & { arte: Arte }) {
         <div className="elecciones dobles">
           {tipos.map((x) => {
             const falta = motivoNoObra(mundo, arte, x.id);
-            return <button key={x.id} aria-pressed={tipo === x.id} onClick={() => setTipo(x.id)}><strong>{x.nombre}</strong><small>{falta ?? [x.detalle, `Energía: ${costeEnergia(mundo, { energia: x.energia })}`, ...(x.coste ? [`Cuesta ${enMoneda(mundo, aqui(mundo, x.coste))}`] : [])].join('. ')}</small></button>;
+            return <button key={x.id} aria-pressed={tipo === x.id} onClick={() => setTipo(x.id)}><strong>{x.nombre}</strong><small>{falta ?? [x.detalle, ...(x.energia ? [`Energía: ${costeEnergia(mundo, { energia: x.energia })}`] : []), ...(x.coste ? [`Cuesta ${enMoneda(mundo, aqui(mundo, x.coste))}`] : [])].join('. ')}</small></button>;
           })}
         </div>
         {!t.gira && (

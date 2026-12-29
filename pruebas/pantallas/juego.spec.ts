@@ -1573,9 +1573,9 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
 
   await ir(page, 'Gente');
   await page.locator('.lista .tarjeta').first().click();
-  await desplegar(page, 'Su origen');
+  await desplegar(page, 'Lugar de nacimiento');
   await desplegar(page, 'Sus estudios');
-  await page.getByRole('heading', { name: 'Su origen' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'Lugar de nacimiento' }).scrollIntoViewIfNeeded();
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-7-origen.png` });
 });

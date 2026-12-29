@@ -54,7 +54,8 @@ export function realzar(s: string, { ancho, lienzo = ancho, relieve = 1, brillo 
       z = z.replace(relleno[0], ` fill="url(#${id})"`);
     }
     const seVe = relleno ? Math.min(w, h) >= min || Math.max(w, h) >= min * 3 : trazo >= 1.7 * u, esFondo = etiqueta === 'rect' && w >= (lienzo > ancho ? lienzo : ancho * 1.6) * 0.93;
-    if (!seVe || esFondo) return z;
+    // Lo que ya trae su propia luz se queda con ella: con dos, el navegador no sabe leer el dibujo.
+    if (!seVe || esFondo || t.includes(' filter=')) return z;
     // Las líneas rectas no tienen ancho propio: su relieve se calcula sobre lo que se ve, y nada más, porque es lo que más cuesta.
     const filtro = (relleno ? 'P' : 'L') + ((relleno ? Math.min(w, h) < 9 * u : trazo < 3 * u) ? 'f' : 'g');
     usados.add(filtro);

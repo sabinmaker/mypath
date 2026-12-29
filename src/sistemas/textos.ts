@@ -9,6 +9,8 @@ export const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Una cantidad con el símbolo de donde vives ahora. La cantidad no se convierte nunca. */
 export const enMoneda = (mundo: Mundo, n: number) => conSimbolo(n, paisDe(mundo).simbolo);
+/** «300 – 900 €». */
+export const entreMoneda = (mundo: Mundo, [a, b]: readonly [number, number]) => (a === b ? enMoneda(mundo, a) : `${conSimbolo(a, '').trim()} – ${enMoneda(mundo, b)}`);
 export const conSimbolo = (n: number, simbolo: string) => `${Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)}\u00a0${simbolo}`;
 export const decimal = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 

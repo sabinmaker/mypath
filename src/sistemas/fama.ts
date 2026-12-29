@@ -7,7 +7,7 @@ import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { aparienciaDe } from './apariencia';
 import { caracterDe } from './caracter';
 import { hacer, motivoNoHacer, type Requisitos } from './energia';
-import { aqui, renta } from './lugar';
+import { aqui, redondo, renta } from './lugar';
 import { sortearCultura, sortearNombre } from './nombres';
 import { famaDe, tieneFama } from './popularidad';
 import { porReputacion } from './reputacion';
@@ -50,6 +50,14 @@ const conAgente = (mundo: Mundo) => (mundo.datos.fama.representante ? REPRESENTA
 /** Lo que se paga por contar contigo: crece mucho con la fama. */
 const cache = (mundo: Mundo, base: number) => Math.round((renta(mundo, base) * (0.5 + (famaDe(mundo) / 100) ** 1.4 * 7) * conAgente(mundo) * (1 - (mundo.datos.fama.representante ? REPRESENTANTE.parte : 0))) / 100) * 100;
 export const pagaActo = (mundo: Mundo, id: IdActo) => (ACTOS_FAMA[id].paga ? cache(mundo, ACTOS_FAMA[id].paga!) : 0);
+/** Lo que se cobra no se sabe hasta el final: entre un poco menos y un poco más de lo normal. */
+const VARIA = [0.7, 1.35] as const;
+/** Un libro que no se vende deja poco; lo demás se cobra igual salga como salga. */
+const LIBRO = [0.25, 1.8] as const;
+const entre = (n: number, [a, b]: readonly [number, number] = [1, 1]): [number, number] => [redondo(n * a * VARIA[0]), redondo(n * b * VARIA[1])];
+export const cobroActo = (mundo: Mundo, id: IdActo) => entre(pagaActo(mundo, id), id === 'libro' ? LIBRO : undefined);
+export const cobroCampana = (mundo: Mundo, m: Marca) => entre(pagaCampana(mundo, m));
+const sacar = (azar: Contexto['azar'], [a, b]: [number, number]) => redondo(a + (b - a) * azar.decimal());
 export function probabilidadActo(mundo: Mundo, id: IdActo): number {
   const f = ACTOS_FAMA[id], { atributos } = caracterDe(mundo, mundo.protagonistaId), vista = id === 'alfombra' || id === 'revista' ? (aparienciaDe(mundo, mundo.protagonistaId) - 50) / 160 : 0;
   const suyo = f.de.reduce((n, a) => n + atributos[a], 0) / f.de.length;
@@ -120,20 +128,19 @@ export const fama: Sistema = {
       const paga = pagaActo(mundo, id), rinde = hacer(ctx, reqActo(id)), bien = azar.ocurre(conSuerte(mundo, probabilidadActo(mundo, id)));
       if (f.cada) mundo.datos.fama.hechos[id] = mundo.anio;
       mover(ctx, bien ? f.sube * rinde : -f.baja, f.fama?.[bien ? 0 : 1]);
-      // Un libro que no se vende deja poco; lo demás se cobra igual.
-      const cobra = Math.round(paga * (id === 'libro' ? (bien ? 1.8 : 0.25) : 1) / 100) * 100;
+      const cobra = paga ? sacar(azar, entre(paga * (id === 'libro' ? LIBRO[bien ? 1 : 0] : 1))) : 0;
       if (cobra) ctx.emitir('dinero.mueve', { concepto: f.nombre, importe: cobra });
       ctx.emitir('persona.aprende', { personaId: mundo.protagonistaId, atributos: { [f.de[0]!]: 0.6 } });
-      cuenta(ctx, azar.elegir(bien ? f.bien : f.mal), !!f.cada);
+      cuenta(ctx, `${azar.elegir(bien ? f.bien : f.mal)}${cobra ? ` Te han pagado ${enMoneda(mundo, cobra)}.` : ''}`, !!f.cada);
     },
     'fama.campana'(ctx, { marca }) {
       const { mundo, azar } = ctx, motivo = motivoNoCampana(mundo), m = marcaPorId(marca);
       if (motivo) throw new Error(motivo);
       if (!m || !marcasDelAnio(mundo).includes(m)) throw new Error('Esa marca no te ha llamado');
-      const paga = pagaCampana(mundo, m), rinde = hacer(ctx, REQ_CAMPANA), mal = azar.ocurre(limitar(m.riesgo - porReputacion(mundo) - (mundo.datos.fama.representante ? 0.06 : 0), 0.05, 0.85));
+      const paga = sacar(azar, cobroCampana(mundo, m)), rinde = hacer(ctx, REQ_CAMPANA), mal = azar.ocurre(limitar(m.riesgo - porReputacion(mundo) - (mundo.datos.fama.representante ? 0.06 : 0), 0.05, 0.85));
       ctx.emitir('dinero.mueve', { concepto: `Campaña de ${m.nombre}`, importe: paga });
       mover(ctx, mal ? -CAMPANA.baja : CAMPANA.sube * rinde, mal ? -3 : 0.5);
-      cuenta(ctx, mal ? `Tu campaña para ${m.nombre} ha sentado fatal. Te lo recuerdan cada vez que publicas algo.` : azar.elegir([`Tu cara está en las marquesinas de toda la ciudad, anunciando ${m.nombre}. En una te han pintado un diente.`, `El anuncio de ${m.nombre} se ha visto muchísimo. Te cantan la melodía por la calle.`]));
+      cuenta(ctx, `${mal ? `Tu campaña para ${m.nombre} ha sentado fatal. Te lo recuerdan cada vez que publicas algo.` : azar.elegir([`Tu cara está en las marquesinas de toda la ciudad, anunciando ${m.nombre}. En una te han pintado un diente.`, `El anuncio de ${m.nombre} se ha visto muchísimo. Te cantan la melodía por la calle.`])} Te han pagado ${enMoneda(mundo, paga)}.`);
     },
     'fama.producto'(ctx, { que }) {
       const { mundo, azar } = ctx, motivo = motivoNoProducto(mundo, que);
