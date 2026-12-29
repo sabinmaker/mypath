@@ -25,6 +25,7 @@ import { probable } from '../Empleo';
 import { enPalabras } from '../escena/DeporteYEspectaculo';
 import { clavePermiso, faltaPermiso } from '../../../sistemas/permisos';
 import { materialPara } from '../../../sistemas/material';
+import { hayClases } from '../../../datos/material';
 import { LoQueUsas, PermisoDeCasa } from './Permisos';
 import { Gasto, propio } from './piezas';
 
@@ -141,7 +142,7 @@ function Ficha({ mundo, alCambiar, de, alVolver, alEscena, alDeporte, alTienda, 
             </div>
           )}
           <div className="elecciones dobles" role="group" aria-label="Cómo practicar">
-            {MANERAS.map((x) => { const [t, d, e] = texto[x]; return <button key={x} className="con-dibujo" aria-pressed={como === x} disabled={x === 'amigo' && !amistad} onClick={() => setComo(x)}><Estampa de={e} /><span><strong>{t}</strong><small>{d}</small></span></button>; })}
+            {MANERAS.filter((x) => x !== 'clases' || hayClases(id)).map((x) => { const [t, d, e] = texto[x]; return <button key={x} className="con-dibujo" aria-pressed={como === x} disabled={x === 'amigo' && !amistad} onClick={() => setComo(x)}><Estampa de={e} /><span><strong>{t}</strong><small>{d}</small></span></button>; })}
           </div>
           <PermisoDeCasa mundo={mundo} alCambiar={alCambiar} clave={permiso} />
           <LoQueUsas mundo={mundo} alCambiar={alCambiar} aficion={id} estilo={estilo} como={como} alTienda={() => alTienda(id === 'musica' ? 'Instrumentos' : 'Material')} alPatrimonio={alPatrimonio} />

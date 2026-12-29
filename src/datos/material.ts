@@ -49,7 +49,10 @@ export const PRESTADO = 0.65;
 // ---------- Permiso de casa ----------
 
 /** Las que se hacen en casa, en el parque o en el colegio: no hay que pedir nada. El resto pide apuntarse. */
-const LIBRES = new Set(['musica', 'dibujo', 'cocina', 'escritura', 'manualidades', 'costura', 'correr', 'futbol', 'baloncesto', 'voleibol', 'baile', 'coro', 'fotografia', 'lectura', 'ajedrez', 'idiomas', 'videojuegos', 'magia', 'inventos', 'debate', 'mercadillo', 'huerto', 'aves', 'ciclismo', 'astronomia', 'dj']);
+const LIBRES = new Set(['musica', 'dibujo', 'cocina', 'escritura', 'manualidades', 'costura', 'correr', 'futbol', 'baloncesto', 'voleibol', 'baile', 'coro', 'fotografia', 'lectura', 'ajedrez', 'idiomas', 'videojuegos', 'magia', 'inventos', 'debate', 'mercadillo', 'huerto', 'aves', 'ciclismo', 'astronomia', 'dj', 'deporte', 'yoga', 'senderismo', 'pesca']);
+/** Se aprenden haciéndolas: no hay clases de esto. */
+const SIN_CLASES = new Set(['lectura', 'videojuegos', 'aves', 'mercadillo']);
+export const hayClases = (aficion: string) => !SIN_CLASES.has(aficion);
 export const pidePermiso = (aficion: string) => !LIBRES.has(aficion);
 export const APUNTARSE = AFICIONES.filter((a) => pidePermiso(a.id)).map((a) => a.id);
 /** Cuánto asusta en casa, de 0 a 1. */

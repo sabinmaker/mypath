@@ -66,10 +66,29 @@ describe('permiso de casa', () => {
     expect(regalo.datos.permisos.regalo).toBeNull();
     const hecho = juego.envejecer(llega(8, { de: { tenis: { anio, dado: false, siAprueba: true } } })(1)).datos;
     expect(hecho.permisos.de.tenis?.dado).toBe((hecho.estudios.curso?.notas.at(-1) ?? hecho.estudios.logros.at(-1)!.nota) >= 5 ? true : undefined);
-    const quitados = (atributo: number) => veces(40, (i) => { const x = resolver(juego.envejecer(llega(atributo / 10, { de: { futbol: { anio: anio - 3, dado: true } } })(i))); Object.assign(x.datos.caracter[x.protagonistaId]!.atributos, { inteligencia: atributo, disciplina: atributo }); return !juego.envejecer(x).datos.permisos.de.futbol?.dado; });
-    expect(quitados(90)).toBe(0);
+    const quitados = (atributo: number) => veces(40, (i) => { const x = resolver(juego.envejecer(llega(atributo / 10, { de: { natacion: { anio: anio - 3, dado: true } } })(i))); Object.assign(x.datos.caracter[x.protagonistaId]!.atributos, { inteligencia: atributo, disciplina: atributo }); return !juego.envejecer(x).datos.permisos.de.natacion?.dado; });
+    // Alguna familia se queda sin dinero, aunque las notas sean buenas.
+    expect(quitados(90)).toBeLessThan(0.1);
     expect(quitados(3)).toBeGreaterThan(0.1);
   });
+});
+
+it('leer no tiene clases, y salir a entrenar por tu cuenta no pide permiso', () => {
+  const m = de(12);
+  for (const id of ['lectura', 'videojuegos', 'aves', 'mercadillo']) expect(motivoNoAficion(m, id, { como: 'clases' }), id).toContain('no hay clases');
+  for (const id of ['deporte', 'yoga', 'senderismo', 'pesca']) {
+    expect(motivoNoAficion(m, id, { como: 'cuenta' }) ?? '', id).not.toContain('permiso');
+    expect(motivoNoAficion(m, id, { como: 'clases' }), id).toContain('permiso');
+  }
+  expect(motivoNoAficion(m, 'beisbol', { como: 'cuenta' })).toContain('permiso');
+  expect(motivoNoElegir(m, 'atletismo')).toContain('permiso');
+  // Un permiso dado antes del cambio sigue valiendo, y al pasar el año queda solo para las clases.
+  m.datos.permisos.de = { deporte: { anio: m.anio, dado: true }, 'clases:lectura': { anio: m.anio, dado: true } };
+  expect(motivoNoElegir(m, 'atletismo')).toBeNull();
+  const claves = Object.keys(juego.envejecer(m).datos.permisos.de);
+  expect(claves).not.toContain('deporte');
+  expect(claves).not.toContain('clases:lectura');
+  expect(claves).toContain('clases:deporte');
 });
 
 describe('instrumentos y material', () => {

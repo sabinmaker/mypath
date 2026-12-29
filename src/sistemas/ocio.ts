@@ -26,6 +26,7 @@ import { enMoneda } from './textos';
 import { reputacionDe } from './reputacion';
 import { aparecido } from '../datos/epocas';
 import { motivoFamilia } from './cuna';
+import { hayClases } from '../datos/material';
 import { cundeMaterial, gastarMaterial, materialPara } from './material';
 import { clavePermiso, faltaPermiso } from './permisos';
 import { lejosDeTi } from './residencia';
@@ -106,6 +107,7 @@ const esFisica = (a: FichaAficion) => a.grupo === 'Cuerpo' || a.id === 'senderis
 const chico = (mundo: Mundo, coste: number) => (edadDe(mundo, protagonista(mundo)) < EDAD_OCIO ? `Podrás elegir a partir de los ${EDAD_OCIO} años` : motivoFamilia(mundo, coste));
 const faltaPorEdad = (mundo: Mundo, r: Requisitos) => (r.edad && edadDe(mundo, protagonista(mundo)) < r.edad[0] ? `A partir de los ${r.edad[0]} años` : null);
 export function motivoNoAficion(mundo: Mundo, id: string, p: Practica = {}): string | null {
+  if (p.como === 'clases' && !hayClases(id)) return 'De esto no hay clases: se aprende haciéndolo';
   const r = reqAficion(mundo, id, p), nivel = p.como === 'concurso' ? (CINTURONES[id] ? 25 : nivelDe(mundo, id, p.estilo)) : 0;
   return (aparecido('aficion', id, mundo.anio) ? aficionVetada(mundo, id) ?? chico(mundo, 0) ?? faltaPorEdad(mundo, r) ?? faltaPermiso(mundo, clavePermiso(id, p.como, p.estilo)) ?? materialPara(mundo, id, p).falta : 'Todavía no existe')
     ?? (p.como === 'concurso' ? (nivel < 20 ? 'Todavía te falta nivel' : vecesHecho(mundo, `certamen:${claveAficion(id, p.estilo)}`) ? 'Este año ya has ido a uno' : null) : p.como === 'amigo' && !companeroDe(mundo, p.con) ? 'No tienes con quién' : null)
