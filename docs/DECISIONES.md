@@ -1131,6 +1131,9 @@ Pedido por el usuario. Para tocar, montar en bici, mirar las estrellas o pinchar
 - Descartado por el usuario: prestarlos y comprarlos de segunda mano. La cámara y los videojuegos no hacen falta para practicar.
 - **Partidas empezadas:** se conserva lo que ya se practicaba, con su permiso y con el modelo más sencillo de lo que hiciera falta.
 
+### D-293. Aficiones sin clases y aficiones sin permiso
+Pedido por el usuario (29-12-2026). Lectura, videojuegos, observar aves y vender cosas no tienen clases: se aprenden haciéndolas. Atletismo, yoga, senderismo y pesca no piden permiso por tu cuenta; sí para las clases y para competir. El béisbol lo pide siempre. Los permisos ya dados siguen valiendo.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

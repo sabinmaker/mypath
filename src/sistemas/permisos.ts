@@ -3,7 +3,7 @@ import { AFICIONES, aficionPorId } from '../datos/aficiones';
 import { HOLGURAS } from '../datos/cuna';
 import type { DeporteId } from '../datos/deportes/deportes';
 import { deportePorId } from '../datos/deportes/deportes';
-import { haceFalta, paraPracticar, PELIGRO, pidePermiso, PRESUPUESTO, unMaterial } from '../datos/material';
+import { haceFalta, hayClases, paraPracticar, PELIGRO, pidePermiso, PRESUPUESTO, unMaterial } from '../datos/material';
 import { enLaTiendaDe, TIENDA, type FichaObjeto } from '../datos/objetos';
 import { VARIANTES } from '../datos/variantes';
 import { edadDe, persona, protagonista } from '../motor/consultas';
@@ -40,11 +40,11 @@ const aficionDe = (clave: string) => clave.replace(/^clases:/, '').split(':')[0]
 
 /** Con qué nombre se guarda el permiso que pide algo, o nada si no hace falta ninguno. */
 export function clavePermiso(aficion: string, como?: string, estilo?: string): string | null {
-  return pidePermiso(aficion) ? aficion : como === 'clases' ? `clases:${aficion}${aficion === 'musica' && estilo ? `:${estilo}` : ''}` : null;
+  return pidePermiso(aficion) ? aficion : como === 'clases' && hayClases(aficion) ? `clases:${aficion}${aficion === 'musica' && estilo ? `:${estilo}` : ''}` : null;
 }
 /** Apuntarse a un club pide lo mismo que su afición, o que sus clases. */
 export const claveDeporte = (id: DeporteId) => clavePermiso(deportePorId(id).aficiones[0]!, 'clases')!;
-export const permisoDe = (mundo: Mundo, clave: string): Permiso | undefined => mundo.datos.permisos.de[clave];
+export const permisoDe = (mundo: Mundo, clave: string): Permiso | undefined => mundo.datos.permisos.de[clave] ?? mundo.datos.permisos.de[aficionDe(clave)];
 export const tienePermiso = (mundo: Mundo, clave: string) => !!permisoDe(mundo, clave)?.dado;
 
 /** Por qué todavía no puedes, si depende de tu familia. */
@@ -135,6 +135,13 @@ export const permisos: Sistema = {
       d.regalo = null;
     }
     if (edad >= 18) return;
+    // Lo que antes pedía permiso y ya no, o solo para las clases.
+    for (const [k, p] of Object.entries(d.de)) {
+      const a = aficionDe(k);
+      if (k === a ? pidePermiso(a) : hayClases(a)) continue;
+      delete d.de[k];
+      if (k === a && hayClases(a)) d.de[`clases:${a}`] ??= p;
+    }
     for (const [clave, p] of Object.entries(d.de)) if (p.siAprueba && p.anio < mundo.anio && !enElAire) {
       if (nota === null || nota >= 5) { d.de[clave] = { anio: mundo.anio, dado: true }; ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: 4 }); contar(`Has aprobado, y en casa cumplen lo que dijeron: ya puedes ir a ${enTexto(clave).replace(/^clases/, 'las clases')}.`); }
       else { delete d.de[clave]; contar(`No has aprobado, así que en casa no te dejan ir a ${enTexto(clave).replace(/^clases/, 'las clases')}. Podrás volver a pedirlo.`); }
