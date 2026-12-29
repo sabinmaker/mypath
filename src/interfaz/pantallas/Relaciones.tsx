@@ -14,6 +14,7 @@ import { caracterDe } from '../../sistemas/caracter';
 import { nombreLugar } from '../../sistemas/emigracion';
 import { lejosDeTi } from '../../sistemas/residencia';
 import { enfermedadDe } from '../../sistemas/enfermedades';
+import { descripcionReal, fueReal, tituloReal } from '../../sistemas/corona';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
 import { familiaDe, type Familiar } from '../../sistemas/allegados';
 import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, procedencia, parejaActual } from '../../sistemas/parentesco';
@@ -105,8 +106,10 @@ const TITULOS = {
 
 function situacion(mundo: Mundo, id: string): string[] {
   const p = persona(mundo, id);
-  if (p.fallecimiento) return [ocupacionDe(mundo, id), ...frasesFamilia(mundo, p)].filter((x) => x !== null);
-  const e = mundo.datos.ocupaciones.de[id]?.empleo, trabajo = ocupacionDe(mundo, id);
+  // De la realeza se dice aquí de dónde es; en las listas basta con el título.
+  const real = descripcionReal(mundo, id), oficio = ocupacionDe(mundo, id), titulo = tituloReal(mundo, id) ?? fueReal(mundo, id);
+  if (p.fallecimiento) return [real ?? oficio, ...frasesFamilia(mundo, p)].filter((x) => x !== null);
+  const e = mundo.datos.ocupaciones.de[id]?.empleo, trabajo = real && oficio === titulo ? null : oficio;
   const parto = gemeloDe(mundo, id);
   const frases: string[] = [parto && parto.id !== mundo.protagonistaId ? `${mayuscula(palabraGemelo(p))} de ${parto.nombre}` : null, enfermedadDe(mundo, id), trabajo && e?.estado === 'trabaja' && e.empresa && !e.propio ? `${trabajo} en ${e.empresa}` : trabajo].filter((x) => x !== null);
   const canal = mundo.datos.redes.creadores[id], fama = popularidadDe(mundo, id);
@@ -123,6 +126,7 @@ function situacion(mundo: Mundo, id: string): string[] {
     const fuera = mundo.datos.emigracion.fuera[id];
     frases.unshift(`Vive en ${nombreLugar(p.ciudadId)}${fuera ? `, desde ${fuera.desde}` : ''}`);
   }
+  if (real) frases.unshift(real);
   const fisico = mundo.datos.aspecto[id]!, cuerpo = complexionDe(fisico).toLowerCase();
   frases.push(`Mide ${enMetros(estatura(fisico, p.sexo, edadDe(mundo, p)))}${edadDe(mundo, p) >= 3 ? `, de complexión ${cuerpo}` : ''}`);
   return frases;

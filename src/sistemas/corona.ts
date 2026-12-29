@@ -1,5 +1,6 @@
 /** Quién es de la familia real, qué título lleva y en qué orden se hereda. Solo lee, para que cualquier sistema pueda preguntar. */
 import { ASIGNACION, tituloMonarca } from '../datos/realeza';
+import { paisPorId } from '../datos/paises';
 import { edadDe } from '../motor/consultas';
 import { enPrision } from './ausencia';
 import { redondo, renta } from './lugar';
@@ -94,6 +95,13 @@ export function tituloReal(mundo: Mundo, id = mundo.protagonistaId): string | nu
   const h = mundo.personas[id]!.sexo === 'hombre';
   if (r === 'monarca') return id === mundo.protagonistaId && !reinas(mundo) ? (h ? 'Príncipe heredero' : 'Princesa heredera') : tituloMonarca(c.paisId, h);
   return r === 'heredero' ? (h ? 'Príncipe heredero' : 'Princesa heredera') : r === 'consorte' ? `${tituloMonarca(c.paisId, h)} consorte` : r === 'enlace' ? `${h ? 'Príncipe' : 'Princesa'} consorte` : h ? 'Príncipe' : 'Princesa';
+}
+/** De dónde es la corona, con su artículo si lo lleva: «del Reino Unido», «de España». */
+const DE_PAIS: Record<string, string> = { gb: 'del Reino Unido', nl: 'de los Países Bajos' };
+/** «Es la princesa del Reino Unido, de la Casa de Arlén». */
+export function descripcionReal(mundo: Mundo, id: string): string | null {
+  const c = casa(mundo), p = mundo.personas[id], murio = fueReal(mundo, id), t = murio ?? tituloReal(mundo, id);
+  return !c || !p || !t ? null : `${murio ? 'Fue' : 'Es'} ${p.sexo === 'hombre' ? 'el' : 'la'} ${t.toLowerCase()} ${DE_PAIS[c.paisId] ?? `de ${paisPorId(c.paisId).nombre}`}, de la Casa de ${c.nombre}`;
 }
 /** La fama que da ser de la familia. */
 export const famaReal = (mundo: Mundo, id: string): number => { const r = rangoReal(mundo, id); return r ? { monarca: 84, heredero: 64, consorte: 66, principe: 44, enlace: 40 }[r] : 0; };

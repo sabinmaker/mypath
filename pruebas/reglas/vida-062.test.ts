@@ -12,6 +12,7 @@ import { ARTES } from '../../src/datos/obras';
 import { caracterDe } from '../../src/sistemas/caracter';
 import { motivoNoObra } from '../../src/sistemas/obras';
 import { motivoNoProponer, probabilidadMural } from '../../src/sistemas/pintor';
+import { descripcionReal } from '../../src/sistemas/corona';
 import { resolver } from '../ayudas';
 
 const crecer = (semilla: number, hasta: number) => { let m = juego.nuevaVida(semilla, 2026, { paisId: 'es' }); while (edadDe(m, protagonista(m)) < hasta && !protagonista(m).fallecimiento) m = resolver(juego.envejecer(m)); return m; };
@@ -114,4 +115,13 @@ it('quien dibuja regular no llega a consagrado aunque tenga todo lo demás', () 
     let x = m; for (let i = 0; i < 6; i++) { caracterDe(x, x.protagonistaId).habilidades.dibujo = nivel; x.datos.escena.pintor.nombre = 100; x.datos.escena.pintor.cuadros = [90, 90, 90, 90].map((critica, j) => ({ id: 900 + i * 4 + j, titulo: 'P', tema: 'Paisaje', anio: x.anio, critica })); x = structuredClone(juego.motor.enviar(x, 'pintor.vender', { id: 900 + i * 4 })); }
     return x.datos.escena.pintor.escalon; };
   expect([25, 40, 50, 65, 80].map(de)).toEqual([0, 1, 1, 2, 3]);
+});
+
+it('de la realeza se dice de qué país es', () => {
+  const m = structuredClone(crecer(3, 20)), id = pariente(m, /^madre$/), en = (paisId: string, delante: number, abuelos = false) => { m.datos.realeza.casa = { paisId, nombre: 'Arlén', raiz: id, delante: Array.from({ length: delante }, (_, i) => ({ nombre: 'Teodoro', sexo: 'hombre' as const, nacio: 1950 + i })), abuelos }; return descripcionReal(m, id); };
+  expect(descripcionReal(m, id)).toBeNull();
+  expect(en('gb', 2)).toBe('Es la princesa del Reino Unido, de la Casa de Arlén');
+  expect(en('nl', 1)).toBe('Es la princesa heredera de los Países Bajos, de la Casa de Arlén');
+  expect(en('es', 0)).toBe('Es la reina de España, de la Casa de Arlén');
+  expect(en('jp', 0)).toBe('Es la emperatriz de Japón, de la Casa de Arlén');
 });
