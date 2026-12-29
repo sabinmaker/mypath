@@ -7,6 +7,7 @@ import { dueloDe, enDuelo, penaPor, riesgoDepresion } from '../../src/sistemas/d
 import { expediente } from '../../src/sistemas/enfermedades';
 import { momentosDe } from '../../src/interfaz/momentos';
 import { parentesco } from '../../src/sistemas/parentesco';
+import { trasladar } from '../../src/sistemas/residencia';
 import { resolver } from '../ayudas';
 
 const crecer = (semilla: number, hasta: number) => { let m = juego.nuevaVida(semilla, 2026, { paisId: 'es' }); while (edadDe(m, protagonista(m)) < hasta && !protagonista(m).fallecimiento) m = resolver(juego.envejecer(m)); return m; };
@@ -64,4 +65,11 @@ it('un cuadro ya vendido no vuelve a anunciarse', () => {
   const vendido = juego.motor.enviar(m, 'pintor.vender', { id: d.siguiente - 1 }), tras = juego.motor.enviar(vendido, 'diario.anotar', { texto: 'Has publicado algo.' });
   expect(momentosDe(m, vendido)[0]?.titulo).toBe('Has vendido un cuadro');
   expect(momentosDe(vendido, tras).some((x) => x.titulo === 'Has vendido un cuadro')).toBe(false);
+});
+
+it('quien vuelve contigo a su país deja de vivir fuera', () => {
+  const m = structuredClone(crecer(3, 20)), id = pariente(m, /^(madre|padre)$/), casa = m.personas[id]!.ciudadId;
+  trasladar(m, [id], 'de-berlin'); m.datos.emigracion.fuera[id] = { casa, desde: m.anio };
+  trasladar(m, [id], 'de-berlin'); expect(m.datos.emigracion.fuera[id]).toBeDefined();
+  trasladar(m, [id], casa); expect(m.datos.emigracion.fuera[id]).toBeUndefined();
 });

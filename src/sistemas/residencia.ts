@@ -231,6 +231,9 @@ export function trasladar(mundo: Mundo, ids: string[], ciudadId: string) {
     p.paisId = paisId;
     p.ciudadId = ciudadId;
     if (origen === paisId) delete p.origen; else p.origen = origen;
+    // Quien vuelve a su país contigo ya no vive fuera.
+    const { fuera } = mundo.datos.emigracion, suya = fuera[id];
+    if (suya && ciudadPorId(suya.casa).paisId === paisId) delete fuera[id];
   }
 }
 
