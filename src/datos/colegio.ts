@@ -55,6 +55,8 @@ export const ACOSO = { base: 0.03, edades: [7, 16] as const, testigo: 0.07, porA
 
 /** El baile o la fiesta con la que se despide el instituto. */
 export const BAILE = {
+  /** No todos los institutos lo organizan: sale en unas cuatro de cada diez vidas. */
+  probable: 0.4,
   llegar: ['Has bajado las escaleras con cuidado de no pisarte nada. En casa os han hecho cuarenta fotos y han salido bien dos.', 'Habéis llegado cuando ya estaba todo el mundo. Era justo la idea.'],
   /** Para ganar cuentan tu apariencia, el atributo de lo que eliges y cómo te llevas con la clase. */
   corona: [
