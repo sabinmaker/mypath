@@ -441,6 +441,7 @@ export const pasearVehiculo = (mundo: Mundo, id: number, con: string | null): Mu
 export const cuidarObjeto = (mundo: Mundo, id: number, que: CuidadoObjeto): Mundo => motor.enviar(mundo, 'objeto.cuidar', { id, que });
 export const guardarObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.guardar', { id });
 export const comprarObjeto = (mundo: Mundo, ficha: string): Mundo => motor.enviar(mundo, 'objeto.comprar', { ficha });
+export const tirarObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.tirar', { id });
 export const venderObjeto = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'objeto.vender', { id });
 export const aprovecharAficion = (mundo: Mundo, aficion: string, id: string): Mundo => motor.enviar(mundo, 'ocio.fruto', { aficion, id });
 export const comprarRegalo = (mundo: Mundo, ficha: string, personaId: string): Mundo => motor.enviar(mundo, 'objeto.comprarregalo', { ficha, personaId });

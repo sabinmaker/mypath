@@ -23,7 +23,7 @@ export function malvender(mundo: Mundo, falta: number): { ingresos: number; vend
   }
   for (const o of [...bienes.objetos].sort((a, b) => valorObjeto(b) - valorObjeto(a))) {
     if (!queda()) break;
-    if (valorObjeto(o) < renta(mundo, 400) || objetoPorId(o.ficha).grupo === 'Antiguos') continue;
+    if (valorObjeto(o) < renta(mundo, 400) || ['Antiguos', 'Recuerdos'].includes(objetoPorId(o.ficha).grupo)) continue;
     bienes.objetos = bienes.objetos.filter((x) => x !== o);
     ingresos += alVenderObjeto(o); vendido.add('objetos de valor');
   }

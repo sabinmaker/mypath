@@ -22,8 +22,10 @@ export interface Pieza {
   sabido: boolean;
   compra: number;
   desde: number;
+  /** Desde cuándo es de la familia, si la heredaste. */
+  familia?: number;
 }
-export interface Lote extends Omit<Pieza, 'compra' | 'desde' | 'sabido'> {
+export interface Lote extends Omit<Pieza, 'compra' | 'desde' | 'sabido' | 'familia'> {
   salida: number;
   /** Lo que calcula la casa: no siempre acierta. */
   entre: [number, number];

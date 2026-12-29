@@ -1,7 +1,9 @@
 import { ACOSO, BAILE, CASTIGO_TEXTO, CASTIGOS, EDAD_GRUPO, GRUPOS_CLASE, RESPUESTAS, TRAVESURAS, TRAVESURAS_POR_CURSO, type Grupo, type Respuesta, type Travesura } from '../datos/colegio';
 import { BUSCAN, MOTIVOS_PELEA } from '../datos/pelea';
+import type { Atributo } from '../datos/caracter';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
+import { aparienciaDe } from './apariencia';
 import { enPrision } from './ausencia';
 import { caracterDe, compatibilidad, porRasgos, tieneRasgo } from './caracter';
 import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
@@ -150,6 +152,12 @@ function plantearBaile(ctx: Contexto) {
     opciones: [...candidatos.map((id) => ({ id: `con:${id}`, texto: esMiPareja(mundo, id) ? `Con ${persona(mundo, id).nombre}, claro` : `Pedírselo a ${persona(mundo, id).nombre}` })), { id: 'grupo', texto: 'Con la gente de clase' }, { id: 'no', texto: 'No ir' }],
   });
 }
+/** Lo fácil que es que te elijan, de 0 a 1. */
+export function opcionesCorona(mundo: Mundo, de: Atributo): number {
+  const yo = mundo.protagonistaId, clase = conPapel(mundo, 'clase').map((id) => vinculoCon(mundo, id)!.cercania), trato = clase.length ? clase.reduce((n, x) => n + x, 0) / clase.length : 25;
+  return limitar(0.2 + (aparienciaDe(mundo, yo) - 55) / 90 + (caracterDe(mundo, yo).atributos[de] - 50) / 150 + (trato - 30) / 180, 0.02, 0.88);
+}
+const plantearCorona = (ctx: Contexto) => ctx.emitir('decision.plantear', { origen: 'colegio', sucesoId: 'corona', espera: true, texto: `La clase va a elegir al rey y a la reina del baile, y tu nombre está en la lista para ser ${protagonista(ctx.mundo).sexo === 'hombre' ? 'rey' : 'reina'}. Quedan diez minutos de votación.`, opciones: BAILE.corona.map((x) => ({ id: x.id, texto: x.texto })) });
 const momentoBaile = (ctx: Contexto) => ctx.emitir('decision.plantear', { origen: 'colegio', sucesoId: 'momento', espera: true, texto: 'Ya estás en el baile. Suena la música y nadie se decide.', opciones: BAILE.momentos.map((m) => ({ id: m.id, texto: m.texto })) });
 
 export const colegio: Sistema = {
@@ -311,7 +319,24 @@ export const colegio: Sistema = {
         ctx.emitir('persona.efecto', { personaId: yo, felicidad: m.animo[bien ? 0 : 1]! });
         if (con) { const v = vinculoCon(mundo, con)!; v.quimica = limitar(v.quimica + (bien ? 22 : 6)); ctx.emitir('vinculo.cambia', { personaId: con, cercania: bien ? 12 : 4, suceso: true }); }
         else for (const x of conPapel(mundo, 'clase').slice(0, 8)) ctx.emitir('vinculo.cambia', { personaId: x, cercania: bien ? 5 : 2, suceso: true });
-        return ctx.emitir('diario.anotar', { texto: `${bien ? m.bien : m.mal}${con && bien ? ' {persona} te ha dado la mano al salir.' : ''}`, importante: true, tipo: con ? 'amor' : 'amistad', ...(con && { personas: [con] }) });
+        ctx.emitir('diario.anotar', { texto: `${bien ? m.bien : m.mal}${con && bien ? ' {persona} te ha dado la mano al salir.' : ''}`, importante: true, tipo: con ? 'amor' : 'amistad', ...(con && { personas: [con] }) });
+        return plantearCorona(ctx);
+      }
+      if (que === 'corona') {
+        const x = BAILE.corona.find((y) => y.id === opcionId)!, titulo = protagonista(mundo).sexo === 'hombre' ? 'rey' : 'reina';
+        if (!x.de) {
+          for (const y of conPapel(mundo, 'clase').slice(0, 8)) ctx.emitir('vinculo.cambia', { personaId: y, cercania: 4, suceso: true });
+          ctx.emitir('persona.efecto', { personaId: yo, felicidad: 4 });
+          return ctx.emitir('diario.anotar', { texto: 'Has pedido que voten a alguien que nunca sale en estas listas, y ha ganado. No se le va a olvidar quién fue.', importante: true, tipo: 'amistad' });
+        }
+        if (azar.ocurre(conSuerte(mundo, opcionesCorona(mundo, x.de)))) {
+          ctx.emitir('objeto.recibir', { ficha: 'r-corona' });
+          ctx.emitir('popularidad.cambia', { personaId: yo, puntos: 4 });
+          ctx.emitir('persona.efecto', { personaId: yo, felicidad: 12 });
+          return ctx.emitir('diario.anotar', { texto: `Han dicho tu nombre: ${titulo} del baile. Te han puesto la corona, que te quedaba grande, y te la has llevado a casa.`, importante: true });
+        }
+        ctx.emitir('persona.efecto', { personaId: yo, felicidad: -3 });
+        return ctx.emitir('diario.anotar', { texto: x.de === 'humor' ? 'Se han reído con todos tus chistes y han votado a otra persona. Has aplaudido la primera vez y la segunda te ha costado.' : 'Has saludado a todas las mesas, y la corona se la ha llevado otra persona. Le quedaba bien, que es lo peor.', importante: true });
       }
       if (que !== 'baile' || !d.baile) return;
       if (opcionId === 'no') { ctx.emitir('persona.efecto', { personaId: yo, felicidad: -1 }); return ctx.emitir('diario.anotar', { texto: 'La noche del baile te has quedado en casa viendo una película. Era bastante buena.', importante: true }); }

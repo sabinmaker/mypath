@@ -287,6 +287,7 @@ function aplicar(ctx: Contexto, efecto: Efecto, personaId?: string, sucesoId?: s
   if (efecto.supera) ctx.emitir('adiccion.supera', { adiccion: efecto.supera });
   if (efecto.habito) ctx.emitir('habito.cambiar', { habito: efecto.habito[0], grado: efecto.habito[1] });
   if (efecto.mascota) ctx.emitir('mascota.llega', { especie: efecto.mascota, origen: 'encontrada', adulta: edadDe(mundo, protagonista(mundo)) > 20 });
+  if (efecto.recuerdo) ctx.emitir('objeto.recibir', { ficha: efecto.recuerdo, ...(efecto.suyo && personaId && { de: personaId }) });
   if (!personaId) return;
   const pareja = parejaActual(mundo, yo);
   if (efecto.romance === 'empezar' && !pareja) emparejar(ctx, yo, personaId);

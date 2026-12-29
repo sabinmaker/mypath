@@ -177,7 +177,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const v = vinculoCon(mundo, id)!;
   const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), todasAcciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), sinProteger = todasAcciones.find((a) => a.id === 'intimidadSin'), acciones = todasAcciones.filter((a) => a.id !== 'intimidadSin'), mejores = recomendadas(mundo, id, acciones);
   const boton = (a: AccionPosible) => (
-    <BotonIcono key={a.id} id={a.id} nombre={a.id === 'intimidad' ? 'Hacer el amor' : a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
+    <BotonIcono key={a.id} id={a.id} nombre={a.id === 'intimidad' ? (esMiPareja(mundo, id) || mundo.datos.romance.tuya?.con === id ? 'Hacer el amor' : 'Tener un rollo') : a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
       onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : a.id === 'intimidad' && sinProteger ? setExtra('amor') : alActuar(a.id))} />
   );
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));

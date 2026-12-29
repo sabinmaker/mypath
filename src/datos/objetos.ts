@@ -3,7 +3,7 @@ import { aparecido } from './epocas';
 import { escaparate, fabricar, type Gema, type Metal } from './joyas';
 import { deTemporada, PINTAS, surtir } from './tienda';
 
-export type GrupoObjeto = 'Accesorios' | 'Lujo' | 'Instrumentos' | 'Material' | 'Coleccionables' | 'Regalos' | 'Antiguos';
+export type GrupoObjeto = 'Accesorios' | 'Lujo' | 'Instrumentos' | 'Material' | 'Coleccionables' | 'Regalos' | 'Antiguos' | /** No están en ninguna tienda: solo llegan viviendo. */ 'Recuerdos';
 export const GRUPOS_OBJETO: [GrupoObjeto, nombre: string][] = [['Accesorios', 'Joyas y accesorios'], ['Lujo', 'Artículos de lujo'], ['Instrumentos', 'Instrumentos'], ['Material', 'Material de aficiones'], ['Coleccionables', 'Coleccionables'], ['Regalos', 'Regalos']];
 export type ClaseObjeto = 'anillo' | 'cadena' | 'collar' | 'pulsera' | 'pendientes' | 'reloj' | 'broche';
 export const CLASES_ACCESORIO: [ClaseObjeto, nombre: string][] = [['anillo', 'Anillos'], ['cadena', 'Cadenas'], ['collar', 'Collares'], ['pulsera', 'Pulseras'], ['pendientes', 'Pendientes'], ['reloj', 'Relojes'], ['broche', 'Broches']];
@@ -152,10 +152,22 @@ export const OBJETOS: FichaObjeto[] = [
 const vieja = (id: string, nombre: string, precio: number, tendencia: number, aficion?: string): FichaObjeto => cosa('Antiguos', id, nombre, undefined, '', 2, precio, tendencia, 0.05, { ...(aficion && { aficion }) });
 const RETIRADOS = [vieja('movil', 'Móvil de gama alta', 1150, -0.35), vieja('portatil', 'Ordenador portátil', 1300, -0.3), vieja('consola', 'Consola de videojuegos', 520, -0.25, 'videojuegos'), vieja('camara', 'Cámara de fotos profesional', 2100, -0.18, 'fotografia'), vieja('televisor', 'Televisor enorme', 1600, -0.32), cosa('Material', 'telescopio', 'Telescopio motorizado', undefined, '', 2, 1450, -0.12, 0.05, { aficion: 'astronomia' })];
 
+/** Lo que solo se consigue si te pasa. Valen poco dinero y mucho cariño. */
+const recuerdo = (id: string, nombre: string, detalle: string, precio: number, forma: string, color: string, calidad = 2): FichaObjeto => ({ ...cosa('Recuerdos', id, nombre, undefined, detalle, calidad, precio, 0.012, 0.03), animo: 5, pinta: [forma, color] });
+export const RECUERDOS: FichaObjeto[] = [
+  recuerdo('r-corona', 'Corona del baile', 'Latón dorado y piedras de cristal', 45, 'corona', '#d9a942'),
+  recuerdo('r-medalla', 'Medalla de ciencias', 'Metal dorado, con una cinta de dos colores', 18, 'medallon', '#d9a942', 1),
+  recuerdo('r-trofeo', 'Copa del concurso de disfraces', 'Metal plateado y peana de madera', 25, 'trofeo', '#c3ccd4', 1),
+  recuerdo('r-fosil', 'Fósil de caracola', 'Piedra. Tiene millones de años y no se le notan', 90, 'fosil', '#c79a62', 3),
+  recuerdo('r-bolsillo', 'Reloj de bolsillo', 'Plata dorada, con su cadena. Se le da cuerda cada noche', 380, 'bolsillo', '#cfa04a', 3),
+  recuerdo('r-mensaje', 'Mensaje en una botella', 'Vidrio verde y un papel que cruzó el mar', 30, 'mensaje', '#5fa98c'),
+  recuerdo('r-balon', 'Balón del gol', 'Con la firma de todo el equipo', 28, 'balon', '#23272e', 1),
+  recuerdo('r-musica', 'Caja de música antigua', 'Madera y latón. Le falta una nota', 160, PINTAS['caja-musica']![0], PINTAS['caja-musica']![1], 3),
+];
 for (const x of [...OBJETOS, ...RETIRADOS]) if (PINTAS[x.id]) x.pinta = PINTAS[x.id]!;
 /** Todo lo que se vende y no es una joya. */
 export const TIENDA = [...OBJETOS.filter((o) => o.grupo !== 'Accesorios'), ...surtir(cosa)];
-const porId = new Map([...OBJETOS, ...RETIRADOS, ...TIENDA].map((x) => [x.id, x]));
+const porId = new Map([...OBJETOS, ...RETIRADOS, ...RECUERDOS, ...TIENDA].map((x) => [x.id, x]));
 /** Joyas y accesorios: los de siempre y los que salen del taller. */
 const JOYAS = [...OBJETOS.filter((o) => o.grupo === 'Accesorios'), ...fabricar(joya)];
 for (const x of JOYAS) porId.set(x.id, x);

@@ -353,8 +353,8 @@ export const descendencia: Sistema = {
       // Siempre es cosa de los dos: la otra persona puede decir que no.
       const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : atrae(mundo, id, yo) ? limitar(0.02 + v.quimica / 220 + (v.cercania - 40) / 200, 0.03, 0.7) : 0;
       if (!azar.ocurre(quiere)) {
-        if (!pareja) ctx.emitir('vinculo.cambia', { personaId: id, cercania: -3 });
-        return nota(pareja ? '{persona} no tenía ganas. Habéis visto una película y se ha dormido en tu hombro.' : 'Le has propuesto a {persona} pasar la noche juntos. Ha preferido que no, y ahí ha quedado.', pareja ? 0 : -2);
+        if (!pareja) ctx.emitir('vinculo.cambia', { personaId: id, cercania: aventura ? -3 : -7 });
+        return nota(pareja ? '{persona} no tenía ganas. Habéis visto una película y se ha dormido en tu hombro.' : aventura ? 'Le has propuesto a {persona} pasar la noche juntos. Hoy ha preferido que no.' : azar.elegir(['Le has propuesto un rollo a {persona} y te ha dicho que no. Ahora os cuesta un poco miraros.', '{persona} te ha dicho que no quiere un rollo contigo. Habéis cambiado de tema los dos a la vez.']), pareja ? 0 : -3);
       }
       ctx.emitir('vinculo.cambia', { personaId: id, cercania: pareja ? 4 : 6 });
       ctx.emitir('persona.efecto', { personaId: id, felicidad: 3 });

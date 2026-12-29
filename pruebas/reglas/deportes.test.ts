@@ -101,7 +101,7 @@ describe('tu carrera', () => {
       if (m.datos.atleta.historia.length) pro++;
       if (ciudad.size > 1) mudanzas++;
       titulos += m.datos.atleta.palmares.length;
-      expect(m.datos.atleta.equipo?.tipo).not.toBe('pro');
+      if (!protagonista(m).fallecimiento) expect(m.datos.atleta.equipo?.tipo).not.toBe('pro'); // Quien muere joven no llega a retirarse.
     }
     expect(pro).toBeGreaterThanOrEqual(2); expect(mudanzas).toBeGreaterThan(0); expect(encuentros).toBeGreaterThan(8); expect(titulos).toBeGreaterThan(0);
   });

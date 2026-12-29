@@ -1155,6 +1155,18 @@ Marcas y apariciones enseñan entre qué cifras se cobra (de 0,7 a 1,35 veces lo
 ### D-299. Lugar de nacimiento en vez de origen
 En las fichas ya no salen los antepasados: solo la ciudad y el país donde nació. Las raíces siguen existiendo por dentro para los rasgos de la cara.
 
+### D-300. Recuerdos que no se venden
+Pedido por el usuario. Algunos acontecimientos dejan un objeto que no está en ninguna tienda (grupo `Recuerdos` de `datos/objetos.ts`). Se cuidan, regalan y venden como los demás, y cualquier objeto se puede tirar. No se embargan.
+
+### D-301. Años en familia
+Todo lo que tienes enseña los años que lleva en la familia (`aniosEnFamilia`), y al heredarlo sigue la cuenta. Las casas enseñan además los años que llevan construidas, y los vehículos, los que tienen desde que se fabricaron.
+
+### D-302. Rey o reina del baile
+Tras el baile de fin de curso hay votación. Cuentan la apariencia, el carisma o el humor según lo que se elija, y el trato con la clase. Quien gana se lleva la corona.
+
+### D-303. Tener un rollo, solo entre mayores de 18
+Con una amistad la opción se llama «Tener un rollo»; si te rechaza, baja la relación. El usuario pidió abrirlo desde los 15 y permitir hacer el amor entre menores: no se hace, ni con la misma edad. Tampoco hay acontecimientos nuevos de padres jóvenes, que descartó.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

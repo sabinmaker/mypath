@@ -20,6 +20,7 @@ import { CIRUGIAS } from '../datos/identidad';
 import { nombreNivel } from '../datos/lugares/escuelas';
 import { negocioPorId } from '../datos/negocios';
 import { objetoPorId } from '../datos/objetos';
+import { aniosEnFamilia } from '../sistemas/bienes';
 import { oficioPorId } from '../datos/oficios';
 import { ciudadPorId, paisPorId } from '../datos/paises';
 import { NOTAS } from '../datos/viajes';
@@ -496,7 +497,7 @@ const pintor: Mira = (a, m) => {
   return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => perdida(a, m), (a, m) => depresion(a, m), (a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => recuerdo(a, m), (a, m) => perdida(a, m), (a, m) => depresion(a, m), (a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {
@@ -533,6 +534,7 @@ const trato: Mira = (a, m) => {
   const base = { tema, frase, gente: [yo(m), p.id] };
   // La pelea aún no ha pasado: falta elegir cómo.
   if (que === 'con' && y === 'pelearse') return null;
+  if (que === 'con' && y === 'intimidad' && !esMiPareja(a, p.id) && a.datos.romance.tuya?.con !== p.id) return { ...base, tema: 'Amor', titulo: ahora < era ? 'Te dice que no' : 'Un rollo', lugar: ahora < era ? 'bar' : 'dormitorio', datos: [['Con', quien], ...relacion] };
   if (que === 'con') return { ...base, titulo: ACCIONES.find((f) => f.id === y)?.nombre ?? PASOS[y] ?? quien, lugar: preso ? 'rejas' : DONDE[y] ?? 'salon', datos: [['Con', quien], ...relacion] };
   if (que === 'regalo') { const { cosa, coste } = loRegalado(a, m); return { ...base, tema: esMiPareja(m, p.id) ? 'Amor' : esFamilia(m, p.id) ? 'Familia' : 'Amistad', titulo: 'Un regalo', lugar: 'salon', datos: [['Para', quien], ...(cosa ? [['Le das', cosa] as [string, string]] : []), ...(coste ? [['Te ha costado', enMoneda(m, coste)] as [string, string]] : []), ...relacion] }; }
   if (que === 'vecino') return { ...base, titulo: ACCIONES_VECINO[x as keyof typeof ACCIONES_VECINO].nombre, lugar: 'portal', datos: [['Con', quien], ...relacion] };
@@ -593,6 +595,17 @@ const depresion: Mira = (a, m) => {
   const tiene = (x: Mundo) => expediente(x, yo(x)).activas.some((d) => d.id === 'depresion' && d.detectada);
   if (!tiene(m) || tiene(a)) return null;
   return { tema: 'Salud', titulo: 'Tienes depresión', frase: 'Llevas meses sin ganas de nada, ni de lo que antes te gustaba. Se sale, y no hace falta hacerlo a solas.', lugar: 'hospital', gente: [yo(m)], gesto: 'triste', datos: [['Por qué', causaDepresion(m)], ['Tu felicidad', `${felicidadDe(a, yo(m))} de 100`], ['Se trata con', enfermedadPorId('depresion').tratamiento]] };
+};
+
+/** Te llevas un recuerdo de los que no se venden. */
+const recuerdo: Mira = (a, m) => {
+  const o = m.datos.bienes.objetos.find((x) => objetoPorId(x.ficha).grupo === 'Recuerdos' && !a.datos.bienes.objetos.some((y) => y.id === x.id));
+  if (!o) return null;
+  const f = objetoPorId(o.ficha), corona = f.id === 'r-corona', nueva = escritoDesde(a, m).filter((e) => !corona || /del baile/.test(e.texto)).at(-1);
+  return {
+    tema: corona ? 'Educación' : 'La vida', titulo: corona ? (protagonista(m).sexo === 'hombre' ? 'Rey del baile' : 'Reina del baile') : f.nombre, frase: nueva?.texto ?? 'Desde hoy tiene sitio en tu casa.', lugar: 'salon', gente: [yo(m)], objeto: f.id,
+    datos: [['Es', f.detalle!], ...(o.de ? [['Era de', o.de] as [string, string]] : []), ['Años en familia', String(aniosEnFamilia(m, o))], ['Se guarda en', 'Patrimonio']],
+  };
 };
 
 /** Se va una mascota, y se dice cuánto lo notas. */
