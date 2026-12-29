@@ -98,7 +98,7 @@ it('un mural necesita que alguien deje la pared', () => {
   expect(motivoNoProponer(mal!, 'colegio')).toBeNull();
   expect(momentosDe(mal!, juego.proponerMural(mal!, 'colegio'))[0]?.titulo).toMatch(/dicho que no|mural por pintar/);
   expect(momentosDe(m, bien!)[0]?.titulo).toBe('Tienes un mural por pintar');
-  const { paga } = bien!.datos.escena.pintor.mural!, listo = structuredClone(bien!); listo.datos.energia.valor = 100; listo.datos.popularidad.de[m.protagonistaId] = 90;
+  const { paga } = bien!.datos.escena.pintor.mural!.opciones![0]!, listo = structuredClone(bien!); listo.datos.energia.valor = 100; listo.datos.popularidad.de[m.protagonistaId] = 90;
   const hecho = juego.crearObra(listo, 'artista', 'mural', 'Fruta', ARTES.artista.generos[0]!);
   expect(hecho.datos.obras.hechas.at(-1)!.dinero).toBe(paga);
   expect(hecho.datos.escena.pintor.mural).toBeUndefined();

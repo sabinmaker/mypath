@@ -2,11 +2,12 @@ import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { CLIENTES_MURAL, ESCALONES, TEMAS_CUADRO } from '../../../datos/escena';
 import { protagonista } from '../../../motor/consultas';
-import { exponerCuadros, guardarCuadro, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
-import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, reqProponer, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
+import { crearObra, exponerCuadros, guardarCuadro, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
+import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
+import type { IdeaMural } from '../../../sistemas/pintor';
 import { redondo, renta } from '../../../sistemas/lugar';
-import { limpiarTitulo, tituloPropuesto } from '../../../sistemas/obras';
-import { enMoneda } from '../../../sistemas/textos';
+import { limpiarTitulo, motivoNoObra, tituloPropuesto } from '../../../sistemas/obras';
+import { enMoneda, entreMoneda } from '../../../sistemas/textos';
 import { Estampa } from '../../Estampa';
 import type { NombreEstampa } from '../../estampas/tablas';
 import { figura as figuraDe } from '../../escenas/Escenario';
@@ -90,6 +91,8 @@ const PARED: NombreEstampa[] = ['puesto', 'pizarra', 'ayuntamiento'];
 /** Un mural no se pinta porque sí: te lo encargan o lo pides y te dicen que sí. */
 function Murales({ mundo, alCambiar }: PropsEscena) {
   const pared = paredDe(mundo);
+  if (pared?.opciones) return <PintarMural mundo={mundo} alCambiar={alCambiar} pared={{ ...pared, opciones: pared.opciones }} />;
+  // Una pared de antes de poder elegir: se pinta lo que se quiera por lo pactado.
   if (pared) return (
     <>
       <p className="situacion">{clienteMural(pared.quien).nombre} te deja {clienteMural(pared.quien).detalle.toLowerCase()} y te paga {enMoneda(mundo, pared.paga)}. Tienes hasta el final de {pared.hasta}.</p>
@@ -99,13 +102,36 @@ function Murales({ mundo, alCambiar }: PropsEscena) {
   return (
     <section>
       <h2>Pintar un mural</h2>
-      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedírselo una vez al año a cada uno. Cuentan tu dibujo, tu creatividad y tu nombre.</p>
+      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedírselo una vez al año a cada uno. Cuentan tu dibujo, tu creatividad, tu nombre y a qué nivel has llegado. Si te dicen que sí, te darán tres ideas y cobrarás según la que elijas.</p>
       <ul className="listado">
         {CLIENTES_MURAL.map((c, i) => { const no = motivoNoProponer(mundo, c.id), cerrado = mundo.datos.escena.pintor.escalon < c.escalon; return (
-          <li key={c.id} className={`con-dibujo${cerrado ? ' cerrado' : ''}`}><Estampa de={PARED[i]!} /><span><strong>{c.nombre}</strong><small>{c.detalle}. Paga {enMoneda(mundo, pagaMural(mundo, c.id))}</small>{propio(no) ? <small className="falta">{propio(no)}</small> : <small>{probable(probabilidadMural(mundo, c.id))} que acepten</small>}</span>
-            {cerrado ? <Lock aria-hidden size={20} /> : <><span className="cifra"><Gasto mundo={mundo} energia={reqProponer(c.id).energia!} /></span><button className="boton" disabled={!!no} onClick={() => alCambiar(proponerMural(mundo, c.id))} aria-label={`Pedir un mural: ${c.nombre}`}>Pedírselo</button></>}</li>
+          <li key={c.id} className={`con-dibujo${cerrado ? ' cerrado' : ''}`}><Estampa de={PARED[i]!} /><span><strong>{c.nombre}</strong><small>{c.detalle}. Paga {entreMoneda(mundo, pagaMural(mundo, c.id))}</small>{propio(no) ? <small className="falta">{propio(no)}</small> : <small>{probable(probabilidadMural(mundo, c.id))} que acepten</small>}</span>
+            {cerrado ? <Lock aria-hidden size={20} /> : <button className="boton" disabled={!!no} onClick={() => alCambiar(proponerMural(mundo, c.id))} aria-label={`Pedir un mural: ${c.nombre}`}>Pedírselo</button>}</li>
         ); })}
       </ul>
+    </section>
+  );
+}
+
+/** Ya tienes pared: eliges una de las tres ideas, le pones título y la pintas. */
+function PintarMural({ mundo, alCambiar, pared }: PropsEscena & { pared: { quien: string; hasta: number; opciones: IdeaMural[] } }) {
+  const [idea, setIdea] = useState<number | null>(null), [vuelta, setVuelta] = useState(0), [escrito, setEscrito] = useState<string | null>(null), c = clienteMural(pared.quien);
+  const titulo = escrito ?? tituloPropuesto(mundo, 'artista', vuelta), no = motivoNoObra(mundo, 'artista', 'mural') ?? (idea === null ? 'Elige una de las tres ideas' : limpiarTitulo(titulo) ? null : 'Ponle un título');
+  return (
+    <section>
+      <h2>Tu mural</h2>
+      <p className="nota">{c.nombre} te deja {c.detalle[0]!.toLowerCase()}{c.detalle.slice(1)}. Te han dado tres ideas y cada una se paga a su precio. Tienes hasta el final de {pared.hasta}.</p>
+      <div className="ajuste">
+        <div className="elecciones" role="group" aria-label="Qué vas a pintar">
+          {pared.opciones.map((x, i) => <button key={x.que} aria-pressed={idea === i} onClick={() => setIdea(i)}><strong>{x.que}</strong><small>{x.genero}. Pagan {enMoneda(mundo, x.paga)}</small></button>)}
+        </div>
+        <label className="campo"><span>Título</span><input value={titulo} maxLength={48} onChange={(e) => setEscrito(e.target.value)} /></label>
+        <div className="opciones">
+          <button className="boton principal" disabled={!!no} onClick={() => alCambiar(crearObra(mundo, 'artista', 'mural', titulo, '', undefined, idea!))}>Pintar el mural</button>
+          <button className="boton suave" onClick={() => { setEscrito(null); setVuelta(vuelta + 1); }}>Otro título</button>
+        </div>
+        {no && <p className="tranquilo">{no}</p>}
+      </div>
     </section>
   );
 }

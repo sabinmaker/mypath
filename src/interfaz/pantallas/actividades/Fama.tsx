@@ -4,9 +4,9 @@ import { ACTOS_FAMA, ORDEN_ACTOS, PRODUCTOS, REPRESENTANTE, RESPUESTAS, RUMORES,
 import { protagonista } from '../../../motor/consultas';
 import type { Mundo } from '../../../motor/tipos';
 import { actoDeFama, ajustarRepresentante, hacerCampana, lanzarProducto, responderRumor } from '../../../sistemas';
-import { costeDemanda, costeProducto, marcasDelAnio, motivoNoActo, motivoNoCampana, motivoNoFama, motivoNoProducto, motivoNoRepresentante, motivoNoResponder, pagaActo, pagaCampana, REQ_CAMPANA, reqActo, reqProducto } from '../../../sistemas/fama';
+import { cobroActo, cobroCampana, costeDemanda, costeProducto, marcasDelAnio, motivoNoActo, motivoNoCampana, motivoNoFama, motivoNoProducto, motivoNoRepresentante, motivoNoResponder, REQ_CAMPANA, reqActo, reqProducto } from '../../../sistemas/fama';
 import { describirFama, famaDe, motivosFama } from '../../../sistemas/popularidad';
-import { enMoneda } from '../../../sistemas/textos';
+import { enMoneda, entreMoneda } from '../../../sistemas/textos';
 import { Dialogo } from '../../Dialogo';
 import { Estampa } from '../../Estampa';
 import type { NombreEstampa } from '../../estampas/tablas';
@@ -48,14 +48,14 @@ export function Fama({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (m: Mundo)
       <section>
         <h2>Marcas que te buscan</h2>
         <ul className="listado">
-          {marcasDelAnio(mundo).map((m) => <Fila key={m.id} dibujo={<Estampa de="apreton" />} titulo={m.nombre} detalle={`${m.que}${m.aviso ? `. ${m.aviso}` : ''}`} precio={enMoneda(mundo, pagaCampana(mundo, m))} gasto={<Gasto mundo={mundo} energia={REQ_CAMPANA.energia!} />} motivo={campana} boton="Aceptar" etiqueta={`Hacer la campaña de ${m.nombre}`} alPulsar={() => (m.riesgo > 0.5 ? setMarca(m) : alCambiar(hacerCampana(mundo, m.id)))} />)}
+          {marcasDelAnio(mundo).map((m) => <Fila key={m.id} dibujo={<Estampa de="apreton" />} titulo={m.nombre} detalle={`${m.que}${m.aviso ? `. ${m.aviso}` : ''}`} precio={entreMoneda(mundo, cobroCampana(mundo, m))} gasto={<Gasto mundo={mundo} energia={REQ_CAMPANA.energia!} />} motivo={campana} boton="Aceptar" etiqueta={`Hacer la campaña de ${m.nombre}`} alPulsar={() => (m.riesgo > 0.5 ? setMarca(m) : alCambiar(hacerCampana(mundo, m.id)))} />)}
         </ul>
         <p className="tranquilo">Cada año llaman otras. Cuanta más fama, mejores marcas.</p>
       </section>
       <section>
         <h2>Dejarte ver</h2>
         <ul className="listado">
-          {ORDEN_ACTOS.map((id) => { const f = ACTOS_FAMA[id], paga = pagaActo(mundo, id); return <Fila key={id} dibujo={<Estampa de={DIBUJO[id]} />} titulo={f.nombre} detalle={f.detalle} {...(paga && { precio: enMoneda(mundo, paga) })} gasto={<Gasto mundo={mundo} energia={reqActo(id).energia!} />} motivo={motivoNoActo(mundo, id)} boton="Hacerlo" etiqueta={`${f.nombre}: hacerlo`} alPulsar={() => alCambiar(actoDeFama(mundo, id))} />; })}
+          {ORDEN_ACTOS.map((id) => { const f = ACTOS_FAMA[id], paga = cobroActo(mundo, id); return <Fila key={id} dibujo={<Estampa de={DIBUJO[id]} />} titulo={f.nombre} detalle={f.detalle} {...(paga[1] && { precio: entreMoneda(mundo, paga) })} gasto={<Gasto mundo={mundo} energia={reqActo(id).energia!} />} motivo={motivoNoActo(mundo, id)} boton="Hacerlo" etiqueta={`${f.nombre}: hacerlo`} alPulsar={() => alCambiar(actoDeFama(mundo, id))} />; })}
         </ul>
       </section>
       <section>
@@ -72,7 +72,7 @@ export function Fama({ mundo, alCambiar }: { mundo: Mundo; alCambiar: (m: Mundo)
       </section>
       {marca && (
         <Dialogo titulo={`¿Anunciar ${marca.nombre}?`} alCerrar={() => setMarca(null)}>
-          <p>{marca.aviso}. Puede costarte fama y que hablen mal de ti. Te pagan {enMoneda(mundo, pagaCampana(mundo, marca))}.</p>
+          <p>{marca.aviso}. Puede costarte fama y que hablen mal de ti. Te pagan {entreMoneda(mundo, cobroCampana(mundo, marca))}.</p>
           <div className="acciones"><button className="boton principal" onClick={() => { const { id } = marca; setMarca(null); alCambiar(hacerCampana(mundo, id)); }}>Aceptar</button><button className="boton suave" onClick={() => setMarca(null)}>Mejor no</button></div>
         </Dialogo>
       )}

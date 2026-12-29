@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ciudadPorId } from '../../datos/paises';
 import { edadDe, nombreCompleto, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { complexionDe, enMetros, estatura, raicesDe } from '../../sistemas/aspecto';
+import { complexionDe, enMetros, estatura } from '../../sistemas/aspecto';
 import { motivoNoGustar } from '../../sistemas/identidad';
 import { nombreLugar } from '../../sistemas/emigracion';
 import type { EntradaDiario } from '../../sistemas/diario';
@@ -92,7 +92,7 @@ export type PartePerfil = 'antes' | 'diario' | 'caracter' | 'lugar';
 export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mundo: Mundo; inicio?: PartePerfil; alCambiar: (mundo: Mundo) => void; alSeguir: (id: string) => void }) {
   const yo = protagonista(mundo);
   const lugar = ciudadPorId(mundo.datos.residencia.historial[0]!.ciudadId);
-  const { dia, mes, anio } = yo.nacimiento, fisico = mundo.datos.aspecto[yo.id]!, raices = raicesDe(fisico);
+  const { dia, mes, anio } = yo.nacimiento, fisico = mundo.datos.aspecto[yo.id]!;
   const padres = yo.progenitores.map((id) => nombreCompleto(persona(mundo, id)));
 
   return (
@@ -104,12 +104,11 @@ export function Perfil({ mundo, inicio = 'diario', alCambiar, alSeguir }: { mund
           <Album mundo={mundo} id={yo.id} />
           <dl className="datos">
             <div><dt>Nacimiento</dt><dd>{fecha.format(new Date(anio, mes - 1, dia))}</dd></div>
-            <div><dt>Lugar</dt><dd><Bandera pais={lugar.paisId} /> {nombreLugar(lugar.id)}</dd></div>
+            <div><dt>Lugar de nacimiento</dt><dd><Bandera pais={lugar.paisId} /> {nombreLugar(lugar.id)}</dd></div>
             <div><dt>Sexo</dt><dd>{yo.sexo === 'hombre' ? 'Hombre' : 'Mujer'}</dd></div>
             <div><dt>Padres</dt><dd>{padres.join(' y ')}</dd></div>
             <div><dt>Estatura</dt><dd>{enMetros(estatura(fisico, yo.sexo, edadDe(mundo, yo)))}</dd></div>
             {edadDe(mundo, yo) >= 3 && <div><dt>Complexión</dt><dd>{complexionDe(fisico)}</dd></div>}
-            <div><dt>Tus antepasados</dt><dd>{raices.length === 1 ? raices[0]!.nombre : raices.map((r) => `${r.nombre}, ${r.parte}\u00a0%`).join('; ')}</dd></div>
           </dl>
         </Plegable>
         <Plegable titulo="Carácter" abierto={inicio === 'caracter'}><Caracter mundo={mundo} /></Plegable>

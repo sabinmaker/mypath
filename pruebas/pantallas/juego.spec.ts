@@ -609,7 +609,7 @@ for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
   });
 }
 
-test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegida se cumple', async ({ page }) => {
+test('el ejemplo, la bandera y el lugar de nacimiento siguen al país, y la altura elegida se cumple', async ({ page }) => {
   await page.goto('/');
   await nueva(page);
   await page.getByRole('button', { name: 'Un poco de cada' }).click();
@@ -626,7 +626,7 @@ test('el ejemplo, la bandera y la ascendencia siguen al país, y la altura elegi
   await page.getByRole('button', { name: 'Nacer' }).click();
   await ir(page, 'Perfil');
   await desplegar(page, 'Cómo has cambiado');
-  await expect(page.getByText(/^(Japón|África occidental), 50\s%; (Japón|África occidental), 50\s%$/)).toBeVisible();
+  await expect(page.locator('.datos div', { hasText: 'Lugar de nacimiento' })).toContainText('Japón');
   await expect(page.getByText('0,55 m')).toBeVisible();
   // En un país de una sola ciudad, la única alternativa es irse fuera o escribir otra.
   await page.goto('/');
@@ -1573,9 +1573,9 @@ test('lo propio del oficio, el arte, la identidad y el origen de cada persona', 
 
   await ir(page, 'Gente');
   await page.locator('.lista .tarjeta').first().click();
-  await desplegar(page, 'Su origen');
+  await desplegar(page, 'Lugar de nacimiento');
   await desplegar(page, 'Sus estudios');
-  await page.getByRole('heading', { name: 'Su origen' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'Lugar de nacimiento' }).scrollIntoViewIfNeeded();
   await sinDesbordes(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-arte-7-origen.png` });
 });

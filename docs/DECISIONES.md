@@ -1146,6 +1146,15 @@ Cifras del usuario: por encima de 35 es imposible, entre 10 y 20 es 1 de cada 4 
 ### D-296. Los murales no se pintan porque sí
 El usuario vio que un mural para la ciudad daba demasiado dinero sin más. Ahora hace falta una pared: te la encargan (de 3 a 24 de cada 100 años, según el escalón) o la pides, una vez al año a cada uno. Aceptan más o menos 6 de cada 10 comercios, 4 de cada 10 colegios (desde emergente) y 2 de cada 10 ayuntamientos (desde reconocido), y ayudan el dibujo, la creatividad y el nombre. Para que se pueda vivir de pintar subiendo de nivel, los cuadros pasan de 4 a 6 al año; los murales siguen en 2. La paga se pacta antes y ya no depende de la fama. La pared dura hasta el final del año siguiente y se pierde si te mudas. El usuario descartó restar el material y que el ayuntamiento saque un concurso.
 
+### D-297. En un mural se elige qué pintar
+Pedido por el usuario. Ni pedir la pared ni pintarla gasta energía. Al aceptarte (o encargártelo) llegan tres ideas al azar, una sencilla, una normal y una grande, de doce por cliente, y cada una se paga a su precio. Cada escalón de más suma 17 puntos a la probabilidad: un artista reconocido lo tiene más fácil en un colegio que uno emergente. Las paredes de partidas anteriores, sin ideas, se siguen pintando por lo pactado.
+
+### D-298. Lo que paga la fama es un intervalo
+Marcas y apariciones enseñan entre qué cifras se cobra (de 0,7 a 1,35 veces lo normal) y lo exacto se sabe al hacerlo. El libro tiene el intervalo más ancho, porque depende de si se vende.
+
+### D-299. Lugar de nacimiento en vez de origen
+En las fichas ya no salen los antepasados: solo la ciudad y el país donde nació. Las raíces siguen existiendo por dentro para los rasgos de la cara.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

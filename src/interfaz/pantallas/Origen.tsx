@@ -1,19 +1,15 @@
 import { Plegable } from '../Plegable';
 import type { Mundo } from '../../motor/tipos';
 import { edadDe, persona } from '../../motor/consultas';
-import { estudiosDe, origenDePersona } from '../../sistemas/procedencias';
+import { estudiosDe, nacimientoDe } from '../../sistemas/procedencias';
 import { Bandera } from '../Bandera';
 
-/** De dónde viene alguien. */
-export function DeDondeEs({ mundo, id }: { mundo: Mundo; id: string }) {
-  const o = origenDePersona(mundo, id);
+/** Dónde nació alguien. */
+export function DondeNacio({ mundo, id }: { mundo: Mundo; id: string }) {
+  const o = nacimientoDe(mundo, id);
   return (
-    <Plegable titulo="Su origen" nivel="h3">
-      {o.lejos && <p>{o.lejos}.</p>}
-      <dl className="datos">
-        <div><dt>Nació en</dt><dd><Bandera pais={o.paisId} /> {o.nacio}</dd></div>
-        <div><dt>Sus antepasados</dt><dd>{o.raices.length === 1 ? o.raices[0]!.nombre : o.raices.map((r) => `${r.nombre}, ${r.parte}\u00a0%`).join('; ')}</dd></div>
-      </dl>
+    <Plegable titulo="Lugar de nacimiento" nivel="h3">
+      <p><Bandera pais={o.paisId} /> {o.nacio}</p>
     </Plegable>
   );
 }

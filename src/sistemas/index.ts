@@ -313,7 +313,7 @@ export const pedirTraslado = (mundo: Mundo): Mundo => motor.enviar(mundo, 'desti
 export const refundarNegocio = (mundo: Mundo, nombre: string): Mundo => motor.enviar(mundo, 'empresa.refundar', { nombre });
 export const declararseEnQuiebra = (mundo: Mundo): Mundo => motor.enviar(mundo, 'dinero.quiebra', {});
 export const hacerFaena = (mundo: Mundo, oficio: string, cual: number): Mundo => motor.enviar(mundo, 'faena.hacer', { oficio, cual });
-export const crearObra = (mundo: Mundo, arte: Arte, tipo: string, titulo: string, genero: string, tema?: string): Mundo => motor.enviar(mundo, 'obra.crear', { arte, tipo, titulo, genero, ...(tema && { tema }) });
+export const crearObra = (mundo: Mundo, arte: Arte, tipo: string, titulo: string, genero: string, tema?: string, idea?: number): Mundo => motor.enviar(mundo, 'obra.crear', { arte, tipo, titulo, genero, ...(tema && { tema }), ...(idea !== undefined && { idea }) });
 export const irAudicion = (mundo: Mundo, cual: number, ensayo: boolean): Mundo => motor.enviar(mundo, 'obra.audicion', { cual, ensayo });
 export const meGustan = (mundo: Mundo, orientacion: Orientacion): Mundo => motor.enviar(mundo, 'identidad.gusta', { orientacion });
 export const contarEnCasa = (mundo: Mundo): Mundo => motor.enviar(mundo, 'identidad.contar', {});

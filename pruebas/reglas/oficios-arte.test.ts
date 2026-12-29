@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { CLASES_FAENA, FAENAS } from '../../src/datos/faenas';
 import { CIRUGIAS } from '../../src/datos/identidad';
 import { ARTES, ARTES_ORDEN } from '../../src/datos/obras';
+import { paisPorId } from '../../src/datos/paises';
 import { RASGOS_CARA } from '../../src/datos/aspecto';
 import { OFICIOS, oficioPorId } from '../../src/datos/oficios';
 import { aTexto, deTexto } from '../../src/guardado/formato';
@@ -15,7 +16,7 @@ import { faenasDe, motivoNoFaena, oficiosDeFaena, probabilidadFaena } from '../.
 import { motivoNoContar, motivoNoNombre, motivoNoOperar } from '../../src/sistemas/identidad';
 import { sucesores } from '../../src/sistemas/linaje';
 import { famaObras, motivoNoAudicion, motivoNoObra, papelesDe, probabilidadAudicion, tusArtes } from '../../src/sistemas/obras';
-import { estudiosDe, origenDePersona } from '../../src/sistemas/procedencias';
+import { estudiosDe, nacimientoDe } from '../../src/sistemas/procedencias';
 import { balanceDe, tituloDeVida, TITULOS_VIDA } from '../../src/sistemas/titulosVida';
 import { resolver, vivir } from '../ayudas';
 
@@ -140,14 +141,12 @@ it('identidad: nombre, tatuajes, orientación y cirugía', () => {
   expect(() => juego.meGustan(nina, 'ambos')).toThrow();
 });
 
-it('el origen y los estudios de cualquiera tienen sentido', () => {
-  let lejos = 0;
+it('el lugar de nacimiento y los estudios de cualquiera tienen sentido', () => {
   for (const paisId of ['es', 'ng', 'af', 'us', 'jp', 'br', 'za']) {
     const m = hasta(juego.nuevaVida(23, 2026, { paisId }), 20);
     for (const p of Object.values(m.personas)) {
-      const o = origenDePersona(m, p.id), e = estudiosDe(m, p.id), edad = p.fallecimiento?.edad ?? edadDe(m, p);
-      expect(o.nacio && o.raices.length).toBeTruthy();
-      if (o.lejos) lejos++;
+      const o = nacimientoDe(m, p.id), e = estudiosDe(m, p.id), edad = p.fallecimiento?.edad ?? edadDe(m, p);
+      expect(o.nacio).toContain(paisPorId(o.paisId).nombre);
       for (const [i, x] of e.entries()) {
         expect(x.que).not.toMatch(/undefined|\[|\|/);
         expect(x.hasta ?? m.anio).toBeGreaterThanOrEqual(x.desde);
@@ -158,7 +157,6 @@ it('el origen y los estudios de cualquiera tienen sentido', () => {
       if (edad < 4) expect(e).toEqual([]);
     }
   }
-  expect(lejos).toBeGreaterThan(0);
 });
 
 it('cada vida termina con un título, y se recuerda al seguir', () => {

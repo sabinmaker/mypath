@@ -18,10 +18,7 @@ async function respiro() {
   for (let falta = pedido + 120 - performance.now(); falta > 0; falta = pedido + 120 - performance.now()) await espera(falta);
 }
 
-async function revelar(svg: string): Promise<string> {
-  const img = new Image();
-  img.src = svg;
-  await img.decode();
+async function revelar(img: HTMLImageElement): Promise<string> {
   const lienzo = document.createElement('canvas');
   lienzo.width = img.naturalWidth;
   lienzo.height = img.naturalHeight;
@@ -40,9 +37,12 @@ async function trabajar() {
     if (!t) break;
     // Si ya está hecho, o quien lo pidió ya no lo mira, no se hace.
     if (fotos.has(t.clave) || (urge && !esperan.get(t.clave)?.size)) { esperan.delete(t.clave); continue; }
-    const svg = t.hacer();
-    // Si el navegador no sabe hacer la foto, se usa el dibujo tal cual.
-    const foto = await revelar(svg).catch(() => svg);
+    const svg = t.hacer(), img = new Image();
+    img.src = svg;
+    // Si la imagen no se puede leer, se queda el dibujo sin volumen, que siempre se ve.
+    if (!(await img.decode().then(() => true, () => false))) { esperan.delete(t.clave); continue; }
+    // Si el navegador no sabe hacer la foto, se usa la imagen tal cual.
+    const foto = await revelar(img).catch(() => svg);
     if (fotos.size >= TOPE) { const [vieja, url] = fotos.entries().next().value!; fotos.delete(vieja); if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 60_000); }
     fotos.set(t.clave, foto);
     for (const avisar of esperan.get(t.clave) ?? []) avisar(foto);

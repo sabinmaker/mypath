@@ -48,7 +48,7 @@ export function Peinados({ aspecto, sexo, edad = 26, valor, alElegir }: { aspect
       <div className="peinados">
         {(Object.keys(todos ? PEINADOS : PEINADOS_DE[sexo]) as Peinado[]).map((id) => (
           <button type="button" key={id} aria-pressed={valor === id} aria-label={PEINADOS[id].nombre} onClick={() => alElegir(id)}>
-            <Foto aspecto={{ ...reposada, peinado: id, barba: 'afeitado', gafas: 0, looks: [] }} sexo={sexo} edad={edad} tamano="pequena" elegido /><span>{PEINADOS[id].nombre}</span>
+            <Foto aspecto={{ ...reposada, barba: 'afeitado', gafas: 0, looks: [{ desde: 0, peinado: id }] }} sexo={sexo} edad={edad} tamano="pequena" elegido /><span>{PEINADOS[id].nombre}</span>
           </button>
         ))}
       </div>
