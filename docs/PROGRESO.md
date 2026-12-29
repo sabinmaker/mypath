@@ -12,7 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
-- 0.62.0: perder a alguien duele según quién era y cómo os llevabais, con su cuadro y su duelo; los entierros ya no suben la felicidad; la depresión depende de lo feliz que seas (D-294 y D-295).
+- 0.62.0: perder a alguien duele según quién era y cómo os llevabais, con su cuadro y su duelo; los entierros ya no suben la felicidad; la depresión depende de lo feliz que seas (D-294 y D-295). En «Tú», «Lugar» se lee si tu país tiene familia real.
 - 0.61.1: cuatro aficiones sin clases y cuatro que por tu cuenta ya no piden permiso (D-293).
 - 0.61.0: permiso de los padres hasta los 18, instrumentos y material de aficiones que hay que tener, se gastan y se reparan, y talentos que se descubren practicando, sin la lista de capacidades (D-290 a D-292). Corregido: un curso suspendido no quedaba apuntado como última nota. Guardado 35.
 - 0.60.0: ligas reales de Arabia Saudí, Argentina y Brasil, y sueldos parecidos a los de verdad en cada liga (D-289). Corregido un máximo anotador de la NBA con cifras imposibles. Al acabar la carrera en la recuperación (o al dejarla) ya no se quedan solo ofertas de media jornada. Al morir ya no falla una decisión médica que quedara en el aire. Guardado 34.
