@@ -57,3 +57,11 @@ describe('la depresión', () => {
     expect(honda).toBeGreaterThan(15); expect(honda).toBeLessThan(45);
   });
 });
+
+it('un cuadro ya vendido no vuelve a anunciarse', () => {
+  const m = structuredClone(crecer(3, 20)), d = m.datos.escena.pintor;
+  d.cuadros.push({ id: d.siguiente++, titulo: 'Marea baja', tema: 'Naturaleza', anio: m.anio, critica: 50 });
+  const vendido = juego.motor.enviar(m, 'pintor.vender', { id: d.siguiente - 1 }), tras = juego.motor.enviar(vendido, 'diario.anotar', { texto: 'Has publicado algo.' });
+  expect(momentosDe(m, vendido)[0]?.titulo).toBe('Has vendido un cuadro');
+  expect(momentosDe(vendido, tras).some((x) => x.titulo === 'Has vendido un cuadro')).toBe(false);
+});

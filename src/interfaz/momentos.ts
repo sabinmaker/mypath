@@ -315,7 +315,7 @@ const nacional: Mira = (a, m) => {
   const base = { tema: 'Un país nuevo' as Tema, frase, lugar: 'despacho' as NombreLugar, gente: [yo(m)] }, nueva = d.nacionalidades.find((x) => !antes.nacionalidades.includes(x));
   if (nueva) return { ...base, titulo: `Eres de ${paisPorId(nueva).nombre}`, lugar: 'atril', datos: [['Tus nacionalidades', enLista(d.nacionalidades.map((x) => paisPorId(x).nombre))]] };
   if (d.tramite && !antes.tramite) return { ...base, titulo: 'Papeles presentados', datos: [['País', paisPorId(d.tramite.paisId).nombre], ['Contestan en', String(d.tramite.responden)]] };
-  if (d.suspenso && d.suspenso !== antes.suspenso && d.suspenso.anio === m.anio) return { ...base, titulo: 'No has aprobado el examen', lugar: 'aula', datos: [['País', paisPorId(d.suspenso.paisId).nombre], ['Puedes volver', 'El año que viene']] };
+  if (d.suspenso && (d.suspenso.anio !== antes.suspenso?.anio || d.suspenso.paisId !== antes.suspenso.paisId) && d.suspenso.anio === m.anio) return { ...base, titulo: 'No has aprobado el examen', lugar: 'aula', datos: [['País', paisPorId(d.suspenso.paisId).nombre], ['Puedes volver', 'El año que viene']] };
   return antes.tramite && !d.tramite ? { ...base, titulo: 'Te quedas como estabas', datos: [['País', paisPorId(antes.tramite.paisId).nombre]] } : null;
 };
 /** Un examen de conducir, de barco o de avión. */
@@ -490,7 +490,7 @@ const pintor: Mira = (a, m) => {
   const nuevo = d.cuadros.find((c) => !x.cuadros.some((y) => y.id === c.id));
   if (nuevo) return { tema: 'Arte', titulo: `«${nuevo.titulo}»`, frase, lugar: 'taller', gente: [yo(m)], pintura: nuevo, datos: [['Tema', nuevo.tema], ['Crítica', `${nuevo.critica} de 100`], ['Te ofrecen', enMoneda(m, ofertaDe(m, nuevo))]] };
   if (d.exposiciones !== x.exposiciones) return null;
-  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (y.vendido !== c.vendido || y.guardado !== c.guardado); });
+  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (!!y.vendido !== !!c.vendido || !!y.guardado !== !!c.guardado); });
   return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
 };
 
