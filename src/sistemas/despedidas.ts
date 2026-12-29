@@ -62,7 +62,7 @@ export function motivoNoVisitar(mundo: Mundo, id: string): string | null {
 }
 
 /** Quienes estaban allí: tu gente que también era la suya. */
-function presentes(mundo: Mundo, id: string): string[] {
+export function presentes(mundo: Mundo, id: string): string[] {
   const suyos = new Set([...persona(mundo, id).progenitores, ...hijosDe(mundo, id).map((h) => h.id), ...hermanosDe(mundo, id).map((h) => h.id)]);
   return Object.keys(mundo.datos.vinculos.con).filter((x) => x !== id && !persona(mundo, x).fallecimiento && (suyos.has(x) || esMiPareja(mundo, x)));
 }
@@ -78,9 +78,10 @@ function pedirPalabras(ctx: Contexto, id: string) {
 function hablar(ctx: Contexto, id: string, que: Palabras) {
   const { mundo, azar } = ctx, f = PALABRAS[que], yo = mundo.protagonistaId;
   const bien = !f.atributo || azar.ocurre(conSuerte(mundo, limitar(0.62 + (caracterDe(mundo, yo).atributos[f.atributo] - f.dificultad) / 90, 0.2, 0.95)));
-  ctx.emitir('persona.efecto', { personaId: yo, felicidad: que === 'callar' ? 0 : bien ? (que === 'breve' ? 2 : 5) : -1 });
+  // Despedir a alguien nunca alegra.
+  ctx.emitir('persona.efecto', { personaId: yo, felicidad: bien ? 0 : -1 });
   // Decirlo delante de todos une a los que quedan, salga como salga.
-  if (que !== 'callar') for (const x of presentes(mundo, id)) { ctx.emitir('vinculo.cambia', { personaId: x, cercania: bien ? (que === 'breve' ? 1.5 : 4) : 2, suceso: true }); ctx.emitir('persona.efecto', { personaId: x, felicidad: bien ? 2 : 0 }); }
+  if (que !== 'callar') for (const x of presentes(mundo, id)) { ctx.emitir('vinculo.cambia', { personaId: x, cercania: bien ? (que === 'breve' ? 2 : 6) : 2, suceso: true }); }
   ctx.emitir('diario.anotar', { texto: azar.elegir(bien ? f.bien : f.mal), tipo: 'familia', personas: [id], menor: que === 'callar' });
 }
 
@@ -160,17 +161,16 @@ export const despedidas: Sistema = {
         const como = opcionId as Ceremonia, f = CEREMONIAS[como], coste = aqui(mundo, f.coste), paga = Math.min(coste, Math.max(0, mundo.datos.dinero.efectivo)), nino = persona(mundo, id).fallecimiento!.edad < 12, sitio = como === 'cenizas' ? azar.elegir(SITIOS_CENIZAS) : null;
         if (paga) ctx.emitir('dinero.mueve', { concepto: 'Funeral', importe: -paga });
         mundo.datos.despedidas.tumbas[id] = { como, anio: mundo.anio, ciudadId: protagonista(mundo).ciudadId, ...(sitio && { sitio: sitio[1] }) };
-        ctx.emitir('persona.efecto', { personaId: yo, felicidad: f.animo });
-        for (const x of presentes(mundo, id)) ctx.emitir('vinculo.cambia', { personaId: x, cercania: f.animo, suceso: true });
+        for (const x of presentes(mundo, id)) ctx.emitir('vinculo.cambia', { personaId: x, cercania: f.une, suceso: true });
         ctx.emitir('diario.anotar', { texto: nino ? CEREMONIAS.intima.textos[0]! : azar.elegir(f.textos).replace('{sitio}', sitio?.[0] ?? ''), importante: true, tipo: 'familia', personas: [id] });
         return nino ? undefined : pedirPalabras(ctx, id);
       }
       const familia = parentesco(mundo, yo, id) !== null, tipo = familia ? 'familia' as const : 'amistad' as const, nota = (texto: string, felicidad: number) => { ctx.emitir('diario.anotar', { texto, tipo, personas: [id], menor: true }); ctx.emitir('persona.efecto', { personaId: yo, felicidad }); };
-      if (opcionId === 'no') return nota(azar.elegir(['No has ido a la despedida de {persona}. Has dicho que tenías trabajo, y luego te has pasado la tarde mirando por la ventana.', 'Has preferido recordar a {persona} como era y no has ido.']), -2);
-      if (opcionId === 'carta') return nota('Has mandado una nota para {persona}. Te han escrito después: la han leído en voz alta.', 1);
+      if (opcionId === 'no') return nota(azar.elegir(['No has ido a la despedida de {persona}. Has dicho que tenías trabajo, y luego te has pasado la tarde mirando por la ventana.', 'Has preferido recordar a {persona} como era y no has ido.']), (vinculoCon(mundo, id)?.cercania ?? 0) >= 50 ? -5 : 0);
+      if (opcionId === 'carta') return nota('Has mandado una nota para {persona}. Te han escrito después: la han leído en voz alta.', 0);
       for (const x of presentes(mundo, id)) ctx.emitir('vinculo.cambia', { personaId: x, cercania: 2, suceso: true });
       if (opcionId === 'hablar') return pedirPalabras(ctx, id);
-      nota(azar.elegir(['Has ido a despedir a {persona}. Has visto a gente a la que no veías desde hacía años y habéis prometido, otra vez, no esperar al próximo entierro.', 'Has estado en la despedida de {persona}. Te has llevado un recordatorio con su foto y lo has metido en la cartera.']), 2);
+      nota(azar.elegir(['Has ido a despedir a {persona}. Has visto a gente a la que no veías desde hacía años y habéis prometido, otra vez, no esperar al próximo entierro.', 'Has estado en la despedida de {persona}. Te has llevado un recordatorio con su foto y lo has metido en la cartera.']), 0);
     },
 
     'tumba.visitar'(ctx, { personaId: id, que }) {

@@ -47,16 +47,21 @@ import { FRACCION } from '../sistemas/trabajo';
 import { ACCIONES, PASOS } from '../datos/acciones';
 import { ACCIONES_VECINO } from '../datos/vecinos';
 import { nombreLugar } from '../sistemas/emigracion';
-import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
+import { AMIGO, mejoresAmigos, cuadrilla, esFamilia, etiqueta, grupoDe, esMiPareja, tuPersona, vinculoCon, type Cuadrilla } from '../sistemas/vinculos';
 import { ocupacionDe } from '../sistemas/ocupaciones';
 import { cifrasDe, tituloDe } from './cifrasRed';
 import { corriente } from './corriente';
 import type { NombreLugar } from '../dibujos/lugares.mjs';
 import { dibujoCinturon, type NombreEstampa } from './estampas/tablas';
+import { felicidadDe } from '../sistemas/animo';
+import { causaDepresion, dueloDe } from '../sistemas/duelo';
+import { presentes } from '../sistemas/despedidas';
+import { expediente } from '../sistemas/enfermedades';
+import { enfermedadPorId } from '../datos/enfermedades';
 import { ESCALONES } from '../datos/escena';
 import { CINTURONES } from '../datos/variantes';
 import { cinturonDe } from '../sistemas/ocio';
-import { nombreEscalon, ofertaDe, valorMedio } from '../sistemas/pintor';
+import { clienteMural, nombreEscalon, ofertaDe, paredDe, valorMedio } from '../sistemas/pintor';
 import { redondo } from '../sistemas/lugar';
 import type { Pintado } from './escenas/pinturas';
 import type { Gesto } from './retratos/gestos';
@@ -310,7 +315,7 @@ const nacional: Mira = (a, m) => {
   const base = { tema: 'Un país nuevo' as Tema, frase, lugar: 'despacho' as NombreLugar, gente: [yo(m)] }, nueva = d.nacionalidades.find((x) => !antes.nacionalidades.includes(x));
   if (nueva) return { ...base, titulo: `Eres de ${paisPorId(nueva).nombre}`, lugar: 'atril', datos: [['Tus nacionalidades', enLista(d.nacionalidades.map((x) => paisPorId(x).nombre))]] };
   if (d.tramite && !antes.tramite) return { ...base, titulo: 'Papeles presentados', datos: [['País', paisPorId(d.tramite.paisId).nombre], ['Contestan en', String(d.tramite.responden)]] };
-  if (d.suspenso && d.suspenso !== antes.suspenso && d.suspenso.anio === m.anio) return { ...base, titulo: 'No has aprobado el examen', lugar: 'aula', datos: [['País', paisPorId(d.suspenso.paisId).nombre], ['Puedes volver', 'El año que viene']] };
+  if (d.suspenso && (d.suspenso.anio !== antes.suspenso?.anio || d.suspenso.paisId !== antes.suspenso.paisId) && d.suspenso.anio === m.anio) return { ...base, titulo: 'No has aprobado el examen', lugar: 'aula', datos: [['País', paisPorId(d.suspenso.paisId).nombre], ['Puedes volver', 'El año que viene']] };
   return antes.tramite && !d.tramite ? { ...base, titulo: 'Te quedas como estabas', datos: [['País', paisPorId(antes.tramite.paisId).nombre]] } : null;
 };
 /** Un examen de conducir, de barco o de avión. */
@@ -482,14 +487,16 @@ const pintor: Mira = (a, m) => {
   const d = m.datos.escena.pintor, x = a.datos.escena.pintor, frase = escritoDesde(a, m).map((e) => e.texto).join(' ');
   if (d.escalon > x.escalon) return { tema: 'Arte', titulo: `Ya eres artista ${nombreEscalon(m, d.escalon).toLowerCase()}`, frase: escritoDesde(a, m).at(-1)?.texto ?? '', lugar: 'taller', gente: [yo(m)], gesto: 'bien', estampa: (['puesto', 'caballete', 'celebrar', 'museo'] as const)[d.escalon]!, datos: [['Un cuadro tuyo vale ahora', enMoneda(m, redondo(valorMedio(m)))], ['Te ven en', ESCALONES[d.escalon]!.donde]] };
   if (a.anio !== m.anio) return null;
+  const pared = paredDe(m), pide = d.pedido && (d.pedido.anio !== x.pedido?.anio || d.pedido.quien !== x.pedido.quien) ? d.pedido : null;
+  if ((pared && !paredDe(a)) || pide) return { tema: 'Arte', titulo: pared ? 'Tienes un mural por pintar' : 'Te han dicho que no', frase, lugar: 'taller', gente: [yo(m)], ...(pared && { gesto: 'bien' as const }), estampa: 'paleta', datos: [[pide ? 'Se lo has pedido a' : 'Te lo encarga', clienteMural((pared ?? pide)!.quien).nombre], ...(pared ? [['Te pagarán', enMoneda(m, pared.paga)], ['Puedes pintarlo hasta', `${pared.hasta}`]] as [string, string][] : [['Podrás volver a pedírselo', 'El año que viene']] as [string, string][])] };
   const nuevo = d.cuadros.find((c) => !x.cuadros.some((y) => y.id === c.id));
   if (nuevo) return { tema: 'Arte', titulo: `«${nuevo.titulo}»`, frase, lugar: 'taller', gente: [yo(m)], pintura: nuevo, datos: [['Tema', nuevo.tema], ['Crítica', `${nuevo.critica} de 100`], ['Te ofrecen', enMoneda(m, ofertaDe(m, nuevo))]] };
   if (d.exposiciones !== x.exposiciones) return null;
-  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (y.vendido !== c.vendido || y.guardado !== c.guardado); });
+  const otro = d.cuadros.find((c) => { const y = x.cuadros.find((z) => z.id === c.id); return y && (!!y.vendido !== !!c.vendido || !!y.guardado !== !!c.guardado); });
   return otro ? { tema: 'Arte', titulo: otro.vendido ? 'Has vendido un cuadro' : otro.guardado ? 'Este se queda en casa' : 'Vuelve a estar a la venta', frase, lugar: 'taller', gente: [yo(m)], pintura: otro, datos: [['Título', otro.titulo], ...(otro.vendido ? [['Te han pagado', enMoneda(m, ofertaDe(a, otro))] as [string, string], ['Tu nombre en el arte', `${Math.round(x.nombre)} → ${Math.round(d.nombre)}`] as [string, string]] : [])] } : null;
 };
 
-const MIRADAS: Mira[] = [(a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
+const MIRADAS: Mira[] = [(a, m) => perdida(a, m), (a, m) => depresion(a, m), (a, m) => adios(a, m), cinturon, pintor, vuelta, regreso, trono, bodaReal, noche, alquiler, quirofano, escaparate, casaRegalada, fruto, patio, loteria, condena, cuentaCerrada, academica, hijos, boda, dopaje, partido, acceso, equipo, seleccion, titulos, temporada, fama, urnas, cargo, estudios, trabajo, candidatura, nacional, examen, jubilacion, veraneo, pais, casa, negocio, coche, carrera, mejores, amistad];
 
 /** Dónde se ve cada cosa que haces con alguien. */
 const DONDE: Record<string, NombreLugar> = {
@@ -566,6 +573,26 @@ const publicacion: Mira = (a, m) => {
   if (!pod || !antes || !e || pod.episodios <= antes.episodios) return null;
   const nueva = nuevas.find((x) => x.texto.startsWith('Nuevo episodio')), n = (x: number) => x.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions), va = pod.oyentes - antes.oyentes;
   return { tema: 'Redes y fama', titulo: 'Nuevo episodio', frase: nueva?.texto ?? `Ya se puede escuchar en «${pod.nombre}».`, lugar: 'movil', gente: [yo(m), ...(nueva?.personas ?? []).filter((id) => m.personas[id])], datos: [['Lo han escuchado', n(e.oyentes)], ['Oyentes fijos', `${n(pod.oyentes)} (${va < 0 ? '−' : '+'}${n(Math.abs(va))})`], ...(e.ingresos ? [['Has ganado', enMoneda(m, e.ingresos)] as [string, string]] : [])] };
+};
+
+/** Muere alguien tuyo: cuánto te quita y por qué. */
+const perdida: Mira = (a, m) => {
+  const d = dueloDe(m), muertes = (d?.penas ?? []).filter((x) => m.personas[x.id] && !a.personas[x.id]?.fallecimiento && a.personas[x.id]).sort((x, y) => y.pena - x.pena), peor = muertes[0];
+  if (!d || !peor || (peor.pena < 3 && !esFamilia(m, peor.id))) return null;
+  const p = m.personas[peor.id]!, c = Math.round(vinculoCon(m, p.id)?.cercania ?? 0), que = etiqueta(m, p.id), otros = muertes.slice(1);
+  const porque = c >= 80 ? 'estabais muy unidos' : c >= 50 ? 'os queríais' : c >= 25 ? 'no teníais mucha relación' : 'apenas teníais trato';
+  return {
+    tema: esFamilia(m, p.id) ? 'Familia' : esMiPareja(a, p.id) ? 'Amor' : 'Amistad', titulo: /^(madre|padre)$/.test(que) ? `Ha muerto tu ${que}` : `Ha muerto ${p.nombre}`, lugar: 'despedida', gesto: 'triste',
+    frase: escritoDesde(a, m).find((e) => e.personas?.includes(p.id) && e.texto.includes('ha fallecido'))?.texto ?? 'Hoy toca despedirse.', gente: [yo(m), ...presentes(m, p.id).slice(0, 2)],
+    datos: [['Era', `Tu ${que}`], ['Vuestra relación', `${c} de 100`], ['Tu felicidad', `−${peor.pena}, porque ${porque}`], ...otros.map((x) => [`También ha muerto ${m.personas[x.id]!.nombre}`, `−${x.pena} de felicidad`] as [string, string]), ...(d.meses > 0 ? [['El duelo', `Durará ${d.meses > 24 ? 'unos tres años' : d.meses > 12 ? 'unos dos años' : 'más o menos un año'}; tu gente y la terapia lo acortan`] as [string, string]] : [])],
+  };
+};
+
+/** Has caído en una depresión: con su causa. */
+const depresion: Mira = (a, m) => {
+  const tiene = (x: Mundo) => expediente(x, yo(x)).activas.some((d) => d.id === 'depresion' && d.detectada);
+  if (!tiene(m) || tiene(a)) return null;
+  return { tema: 'Salud', titulo: 'Tienes depresión', frase: 'Llevas meses sin ganas de nada, ni de lo que antes te gustaba. Se sale, y no hace falta hacerlo a solas.', lugar: 'hospital', gente: [yo(m)], gesto: 'triste', datos: [['Por qué', causaDepresion(m)], ['Tu felicidad', `${felicidadDe(a, yo(m))} de 100`], ['Se trata con', enfermedadPorId('depresion').tratamiento]] };
 };
 
 /** Se va una mascota, y se dice cuánto lo notas. */

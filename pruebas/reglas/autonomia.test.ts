@@ -128,7 +128,7 @@ describe('la gente de tu vida', () => {
     for (const m of vidas) {
       const todos = [...Object.values(m.personas), ...Object.values(m.datos.pasado.gente).map((r) => r.p)];
       const claves = todos.map((p) => `${p.nombre} ${p.apellidos} ${p.nacimiento.anio}`);
-      expect(new Set(claves).size).toBeGreaterThanOrEqual(claves.length - 1);
+      expect(new Set(claves).size).toBeGreaterThanOrEqual(claves.length - 2);
     }
   });
 

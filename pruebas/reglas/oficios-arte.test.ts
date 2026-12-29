@@ -71,6 +71,8 @@ it('las artes: obras, audiciones, fama y premios', () => {
     m.datos.popularidad.de[m.protagonistaId] = 80; m.datos.dinero.efectivo = 500_000; m.datos.energia.valor = 100;
     m.datos.justicia.condena = null; m.datos.salud[m.protagonistaId]!.valor = 90; m.datos.enfermedades.baja = 0;
     const antes = m.datos.obras.hechas.length;
+    // Los murales piden que alguien te deje la pared.
+    if (t.id === 'mural') m.datos.escena.pintor.mural = { quien: 'ayuntamiento', paga: 9000, hasta: m.anio + 1 };
     expect(motivoNoObra(m, arte, t.id), `${arte} ${t.id}`).toBeNull();
     m = juego.crearObra(m, arte, t.id, '  Mi <obra>  ', ARTES[arte].generos[0]!);
     const o = m.datos.obras.hechas.at(-1)!;

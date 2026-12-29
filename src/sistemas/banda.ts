@@ -78,7 +78,7 @@ export const motivoNoMandar = (mundo: Mundo): string | null => { const a = datos
 export const probabilidadMandar = (mundo: Mundo): number => { const a = datos(mundo).actual!; return limitar(0.2 + a.lealtad / 300 + (a.puntos - RANGOS[2]!.sube) / 130, 0.1, 0.7); };
 
 function entrar(ctx: Contexto, conocido?: string | null) {
-  const { mundo, azar } = ctx, d = datos(mundo), usados = d.antes.map((x) => x.nombre), nombre = azar.elegir(NOMBRES_BANDA.filter((n) => !usados.includes(n)));
+  const { mundo, azar } = ctx, d = datos(mundo), usados = d.antes.map((x) => x.nombre), libres = NOMBRES_BANDA.filter((n) => !usados.includes(n)), nombre = azar.elegir(libres.length ? libres : NOMBRES_BANDA);
   const jefe = llegar(ctx, { papel: 'banda', edad: azar.entero(44, 66) }, nombre);
   for (let i = 0; i < 2; i++) llegar(ctx, { papel: 'banda', edad: azar.entero(20, 48) }, nombre);
   d.actual = { nombre, jefe: jefe.id, rango: 0, puntos: 0, lealtad: conocido ? 48 : 40, amenaza: 5, desde: mundo.anio, ganado: 0 };

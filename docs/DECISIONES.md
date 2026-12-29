@@ -1134,6 +1134,18 @@ Pedido por el usuario. Para tocar, montar en bici, mirar las estrellas o pinchar
 ### D-293. Aficiones sin clases y aficiones sin permiso
 Pedido por el usuario (29-12-2026). Lectura, videojuegos, observar aves y vender cosas no tienen clases: se aprenden haciéndolas. Atletismo, yoga, senderismo y pesca no piden permiso por tu cuenta; sí para las clases y para competir. El béisbol lo pide siempre. Los permisos ya dados siguen valiendo.
 
+### D-294. Perder a alguien
+Pedido por el usuario (29-12-2026). La pena depende de quién era y de la afinidad. Con 90, 50 y 20 de afinidad quita 35, 15 y 3 si es un abuelo, tío, primo o amigo; 45, 20 y 5 si es madre, padre, hermano o mejor amigo; 60, 30 y 10 si es la pareja o un hijo. Sale en su cuadro con el motivo.
+- Ese año no se recupera nada. Después hay duelo de uno a tres años, en los que la felicidad sube tres veces más despacio. Los buenos ratos con tu gente lo acortan (hasta medio año cada año) y la terapia también.
+- En el entierro nada sube la felicidad. Hablar une más a la familia que queda. No ir, si estabais unidos, quita 5 más.
+- Las mascotas siguen como estaban.
+
+### D-295. La depresión según la felicidad
+Cifras del usuario: por encima de 35 es imposible, entre 10 y 20 es 1 de cada 4 al año y por debajo de 10, 1 de cada 2. Entre 20 y 35 pidió que fuera poco probable: 1 de cada 10. Desde los 12 años, solo para el protagonista; la de los demás sigue por edad. Se sabe desde el primer momento y sale en su cuadro con la causa.
+
+### D-296. Los murales no se pintan porque sí
+El usuario vio que un mural para la ciudad daba demasiado dinero sin más. Ahora hace falta una pared: te la encargan (de 3 a 24 de cada 100 años, según el escalón) o la pides, una vez al año a cada uno. Aceptan más o menos 6 de cada 10 comercios, 4 de cada 10 colegios (desde emergente) y 2 de cada 10 ayuntamientos (desde reconocido), y ayudan el dibujo, la creatividad y el nombre. Para que se pueda vivir de pintar subiendo de nivel, los cuadros pasan de 4 a 6 al año; los murales siguen en 2. La paga se pacta antes y ya no depende de la fama. La pared dura hasta el final del año siguiente y se pierde si te mudas. El usuario descartó restar el material y que el ayuntamiento saque un concurso.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

@@ -233,6 +233,7 @@ export const dejarDeDedicarse = (mundo: Mundo, a: Vocacion): Mundo => motor.envi
 export const pintarCuadro = (mundo: Mundo, titulo: string, tema: string): Mundo => motor.enviar(mundo, 'pintor.pintar', { titulo, tema });
 export const venderCuadro = (mundo: Mundo, id: number): Mundo => motor.enviar(mundo, 'pintor.vender', { id });
 export const guardarCuadro = (mundo: Mundo, id: number, si: boolean): Mundo => motor.enviar(mundo, 'pintor.guardar', { id, si });
+export const proponerMural = (mundo: Mundo, quien: string): Mundo => motor.enviar(mundo, 'pintor.proponer', { quien });
 export const exponerCuadros = (mundo: Mundo): Mundo => motor.enviar(mundo, 'pintor.exponer', {});
 export const probarBanda = (mundo: Mundo, cual: number): Mundo => motor.enviar(mundo, 'musico.probar', { cual });
 export const formarBanda = (mundo: Mundo, nombre: string, rol: RolBanda): Mundo => motor.enviar(mundo, 'musico.formar', { nombre, rol });

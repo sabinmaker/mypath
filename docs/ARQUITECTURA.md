@@ -540,3 +540,7 @@ Para cambiar una postura o añadir un deporte: `docs/disenos-aprobados/deportist
 - `sistemas/permisos.ts` guarda cada permiso por afición, o por `clases:…` si solo hacía falta para las clases. `faltaPermiso` y `materialPara` los consultan `ocio` y `atleta`.
 - `estudios.curso.ultima` es la nota del último curso hecho, aunque se suspendiera.
 - El guardado pasa a la versión 35 (`guardado/de34a35.ts`).
+
+### Duelo y depresión (0.62.0)
+- `sistemas/duelo.ts`: lo que duele cada muerte (`penaPor`), el duelo y la probabilidad de depresión (`riesgoDepresion`). El duelo se guarda en `animo[protagonista].duelo`, que es opcional: no cambia la versión del guardado.
+- `animo` aplica la pena y frena la mejora; `enfermedades` usa `riesgoDepresion` en lugar de la tasa por edad.

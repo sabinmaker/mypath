@@ -1,17 +1,17 @@
 /** La carrera de artista: se pinta, se vende o se guarda, se expone y el nombre crece o se olvida. */
-import { ESCALONES, PARA_EXPONER, SE_CAE, TEMAS_CUADRO } from '../datos/escena';
+import { CLIENTES_MURAL, ESCALONES, PARA_EXPONER, SE_CAE, TEMAS_CUADRO } from '../datos/escena';
 import { ARTES, tipoObra } from '../datos/obras';
 import { edadDe, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { caracterDe } from './caracter';
-import { hacer, motivoNoHacer, type Requisitos } from './energia';
+import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { aqui, redondo, renta } from './lugar';
 import { motivoProfesion } from './normas';
 import { estrenar, fijo, limpiarTitulo, obrasDe } from './obras';
 import { limitar } from './salud';
-import { suerteDe } from './suerte';
+import { conSuerte, suerteDe } from './suerte';
 import { enMoneda, segunGenero } from './textos';
-import { nivelArte } from './vocacion';
+import { nivelArte, seDedica } from './vocacion';
 
 export interface Cuadro { id: number; titulo: string; tema: string; anio: number; /** De 0 a 100. */ critica: number; /** Guardado no se ofrece a nadie. */ guardado?: true; vendido?: { anio: number; por: number } }
 export interface Pintor {
@@ -23,6 +23,10 @@ export interface Pintor {
   exposiciones: number; museos: number; vendidos: number;
   /** El último año en que enseñó o vendió algo. */
   ultimo: number | null;
+  /** La pared que te dejan pintar, lo que pagan y hasta qué año. Si te la ofrecen, falta que digas que sí. */
+  mural?: { quien: string; paga: number; hasta: number; ofrecen?: true };
+  /** La última vez que pediste una pared. */
+  pedido?: { anio: number; quien: string; si: boolean };
 }
 declare module '../motor/tipos' {
   interface Eventos {
@@ -30,6 +34,7 @@ declare module '../motor/tipos' {
     'pintor.vender': { id: number };
     'pintor.guardar': { id: number; si: boolean };
     'pintor.exponer': Record<string, never>;
+    'pintor.proponer': { quien: string };
   }
 }
 const datos = (mundo: Mundo) => mundo.datos.escena.pintor;
@@ -64,7 +69,7 @@ export function requisitosDe(mundo: Mundo, escalon = datos(mundo).escalon + 1): 
   ];
 }
 
-export const REQ_PINTAR: Requisitos = { clave: 'pintor:pintar', energia: 8, porAnio: 4, edad: [6, 100] };
+export const REQ_PINTAR: Requisitos = { clave: 'pintor:pintar', energia: 8, porAnio: 6, edad: [6, 100] };
 export const REQ_EXPONER: Requisitos = { clave: 'pintor:exponer', energia: 13, porAnio: 1, edad: [16, 100] };
 const vetado = (mundo: Mundo) => motivoProfesion(mundo, 'artista');
 export const motivoNoPintar = (mundo: Mundo) => (nivelArte(mundo, 'artista') < 10 ? 'Practica un poco más el dibujo en Aficiones' : tuyos(mundo).length >= 24 ? 'No te caben más cuadros. Vende alguno' : null) ?? motivoNoHacer(mundo, REQ_PINTAR);
@@ -76,6 +81,31 @@ export function motivoNoExponer(mundo: Mundo): string | null {
   const n = aLaVenta(mundo).length;
   return (datos(mundo).escalon < 1 ? 'Primero tiene que fijarse en ti una galería' : n < PARA_EXPONER ? `Necesitas ${PARA_EXPONER} cuadros a la venta y tienes ${n || 'ninguno'}` : null) ?? vetado(mundo) ?? motivoNoHacer(mundo, REQ_EXPONER);
 }
+
+// ---------- Murales: te los encargan o los pides ----------
+
+/** Una vez al año a cada uno. */
+export const reqProponer = (id: string): Requisitos => ({ clave: `pintor:proponer:${id}`, energia: 5, porAnio: 1, edad: [16, 100] });
+export const clienteMural = (id: string) => { const c = CLIENTES_MURAL.find((x) => x.id === id); if (!c) throw new Error('No sabemos quién es'); return c; };
+/** La pared que ya es tuya para pintar. */
+export const paredDe = (mundo: Mundo) => { const p = datos(mundo).mural; return p && !p.ofrecen ? p : null; };
+/** Lo que pagaría este año. No cambia por mucho que se mire. */
+export function pagaMural(mundo: Mundo, id: string): number {
+  const { paga: [desde, hasta] } = clienteMural(id), d = datos(mundo);
+  return redondo(renta(mundo, (desde + (hasta - desde) * limitar(d.nombre / 100 * 0.6 + fijo(mundo, `mural:${id}:${mundo.anio}`).decimal() * 0.4, 0, 1)) * (id === 'ayuntamiento' && d.escalon === 3 ? 2 : 1)));
+}
+export function motivoNoProponer(mundo: Mundo, id: string): string | null {
+  const c = clienteMural(id), d = datos(mundo);
+  return (!seDedica(mundo, 'artista') ? 'Todavía no te dedicas a esto' : d.mural ? 'Ya tienes una pared por pintar' : d.escalon < c.escalon ? `Solo si ya eres artista ${nombreEscalon(mundo, c.escalon).toLowerCase()}` : vecesHecho(mundo, `pintor:proponer:${id}`) ? 'Este año ya se lo has pedido' : null) ?? vetado(mundo) ?? motivoNoHacer(mundo, reqProponer(id));
+}
+/** Pesan lo bien que dibujas, lo creativo que eres, el nombre y lo que haya dicho la crítica. */
+export function probabilidadMural(mundo: Mundo, id: string): number {
+  const c = clienteMural(id), d = datos(mundo), base = ESCALONES[c.escalon]!.pide.nombre;
+  const mano = nivelArte(mundo, 'artista') * 0.6 + caracterDe(mundo, mundo.protagonistaId).atributos.creatividad * 0.4, critica = criticasPintor(mundo);
+  return limitar(c.facil + (mano - 50 - c.escalon * 8) / 250 + limitar((d.nombre - base) / 100, 0, 1) * 0.15 + (critica ? (critica - 50) / 500 : 0), 0.05, 0.85);
+}
+/** De vez en cuando son ellos quienes te lo piden: casi nunca si empiezas, más a menudo si te conocen. */
+const LO_PIDEN = [0.03, 0.09, 0.16, 0.24];
 
 const nota = (ctx: Contexto, texto: string, importante = false) => ctx.emitir('diario.anotar', { texto, importante });
 function suena(ctx: Contexto, puntos: number) {
@@ -111,6 +141,10 @@ export const pintor: Sistema = {
       d.escalon--;
       nota(ctx, `Llevas tiempo sin enseñar nada y tu nombre se va olvidando. Vuelves a ser artista ${nombreEscalon(mundo, d.escalon).toLowerCase()}.`, true);
     }
+    if (d.mural && (d.mural.ofrecen || mundo.anio > d.mural.hasta)) {
+      if (!d.mural.ofrecen) nota(ctx, 'Se te ha pasado el plazo del mural. La pared sigue blanca y ya no es para ti.');
+      delete d.mural;
+    }
     subir(ctx);
     // De los vendidos basta con los más recientes.
     const vendidos = d.cuadros.filter((c) => c.vendido);
@@ -119,6 +153,11 @@ export const pintor: Sistema = {
       origen: 'pintor', sucesoId: 'museo', texto: 'Un gran museo quiere dedicarte una exposición. Han llamado ellos, y han pronunciado bien tu apellido.',
       opciones: [{ id: 'si', texto: 'Aceptar la invitación' }, { id: 'no', texto: 'Este año no' }],
     });
+    else if (!d.mural && seDedica(mundo, 'artista') && !vetado(mundo) && !mundo.datos.justicia.condena && !mundo.datos.sucesos.pendiente && azar.ocurre(LO_PIDEN[d.escalon]!)) {
+      const c = azar.elegir(CLIENTES_MURAL.filter((x) => x.escalon <= d.escalon && x.escalon >= d.escalon - 1)), paga = pagaMural(mundo, c.id);
+      d.mural = { quien: c.id, paga, hasta: mundo.anio + 1, ofrecen: true };
+      ctx.emitir('decision.plantear', { origen: 'pintor', sucesoId: 'mural', texto: `${c.pide} Pagan ${enMoneda(mundo, paga)}.`, opciones: [{ id: 'si', texto: 'Aceptar el encargo' }, { id: 'no', texto: 'Decir que no' }] });
+    }
   },
   escucha: {
     'pintor.pintar'(ctx, { titulo, tema }) {
@@ -168,9 +207,27 @@ export const pintor: Sistema = {
       nota(ctx, vendidos.length ? `La galería ha vendido ${vendidos.length === 1 ? 'un cuadro tuyo' : `${vendidos.length} cuadros tuyos`} y, quitando su mitad, te quedan ${enMoneda(mundo, total)}.` : 'La galería no ha vendido ninguno, pero los han visto muchos ojos.');
       subir(ctx);
     },
-    'decision.respondida'(ctx, { origen, opcionId }) {
+    'pintor.proponer'(ctx, { quien }) {
+      const { mundo, azar } = ctx, motivo = motivoNoProponer(mundo, quien), d = datos(mundo);
+      if (motivo) throw new Error(motivo);
+      const c = clienteMural(quien), si = azar.ocurre(conSuerte(mundo, probabilidadMural(mundo, quien)));
+      hacer(ctx, reqProponer(quien));
+      d.pedido = { anio: mundo.anio, quien, si };
+      if (si) d.mural = { quien, paga: pagaMural(mundo, quien), hasta: mundo.anio + 1 };
+      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: si ? 4 : -2 });
+      nota(ctx, si ? c.si : c.no);
+    },
+    // Una pared no se muda contigo.
+    'residencia.cambia'({ mundo }, { antes }) { if (mundo.datos.escena && protagonista(mundo).ciudadId !== antes.ciudadId) delete datos(mundo).mural; },
+    'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       if (origen !== 'pintor') return;
       const { mundo } = ctx, d = datos(mundo);
+      if (sucesoId === 'mural') {
+        if (!d.mural) return;
+        if (opcionId !== 'si') { delete d.mural; return nota(ctx, 'Has dicho que no al mural. La pared se queda como estaba.'); }
+        delete d.mural.ofrecen;
+        return nota(ctx, 'Has aceptado el encargo del mural. Ya tienes pared, y vértigo.');
+      }
       if (opcionId !== 'si') return nota(ctx, 'Le has pedido al museo que te esperen un año. Han dicho que lo entienden, con una pausa muy larga.');
       const buenos = d.cuadros.slice(-8), o = estrenar(ctx, 'artista', tipoObra('artista', 'museo'), 'Una vida en cuadros', null, { paga: redondo(renta(mundo, 60_000)), calidad: 14 + (buenos.length ? buenos.reduce((n, c) => n + c.critica, 0) / buenos.length : nivelArte(mundo, 'artista')) });
       d.museos++;

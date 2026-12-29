@@ -96,7 +96,7 @@ describe('en el trabajo', () => {
   it('quien rinde asciende y quien no rinde acaba en la calle, con prestación', () => {
     const cuenta = (rinde: number) => {
       let subidas = 0, calle = 0, paro = 0;
-      for (let s = 0; s < 14; s++) {
+      for (let s = 0; s < 40; s++) {
         let m = con(contratado(alguien(30, 'madrid'), 'dependiente'), (x) => { x.semilla = s; x.azar = s * 7919 + 1; x.datos.trabajo.empleo!.desde = x.datos.trabajo.empleo!.puestoDesde = x.anio - 4; x.datos.trabajo.experiencia.dependiente = 8; x.datos.trabajo.cotizadosParo = 4; Object.assign(x.datos.caracter[x.protagonistaId]!.atributos, { carisma: rinde, disciplina: rinde, inteligencia: rinde }); });
         for (let i = 0; i < 5 && m.datos.trabajo.empleo && !protagonista(m).fallecimiento; i++) { m = con(m, (x) => { x.datos.trabajo.empleo!.rendimiento = rinde; }); m = resolver(juego.envejecer(m)); if (!m.datos.trabajo.empleo) { calle++; if (m.datos.trabajo.paro) paro++; } }
         subidas += Math.max(0, m.datos.trabajo.empleo?.puesto ?? 0);

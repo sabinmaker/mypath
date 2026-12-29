@@ -9,6 +9,7 @@ import { ORIGENES, HOLGURAS } from '../../datos/cuna';
 import { nivelIdioma } from '../../datos/idiomas';
 import { ciudadPorId, describirTamano, ENTORNOS, paisEnAnio, paisPorId } from '../../datos/paises';
 import { NOMBRE_VIVIENDA } from '../../datos/precios';
+import { tieneCorona } from '../../datos/realeza';
 import { VIAS, type Via } from '../../datos/residencia';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
@@ -50,6 +51,7 @@ function Ficha({ mundo, ciudadId }: { mundo: Mundo; ciudadId: string }) {
       <div><dt>Idioma</dt><dd>{mayuscula(p.idioma)}<small>{nivelIdioma(dominio(mundo, p.idioma))}</small></dd></div>
       <div><dt>Sanidad</dt><dd>{{ publica: 'Pública', mixta: 'Pública y privada', privada: 'De pago' }[p.sanidad.tipo]}<small>{p.sanidad.seguro ? `Seguro: ${conDestino(p, p.sanidad.seguro)} al año` : 'Sin seguro obligatorio'}</small></dd></div>
       <div><dt>Universidad pública</dt><dd>{p.universidad[0] ? conDestino(p, p.universidad[0]) : 'Gratis'}<small>{p.universidad[0] ? 'al año' : ''}</small></dd></div>
+      {!otra && <div><dt>Familia real</dt><dd>{tieneCorona(p.id) ? 'Sí' : 'No'}</dd></div>}
     </dl>
   );
 }
