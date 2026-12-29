@@ -45,7 +45,7 @@ it('el nivel de un deporte es el mismo como afición, que sube despacio y con to
 });
 
 it('con 16 años y mucho nivel te hacen contrato, sin irte de casa hasta los 18, y tu equipo es de tu sexo', () => {
-  let m = vida(35, 16); m = conVoley(m);
+  let m = vida(35, 16); m = conVoley(m); m.datos.atencion.lesiones = [];
   expect(edadPro(m, 'voleibol')).toBe(16); expect(edadPro(m, 'mma')).toBe(18);
   expect(pruebasPosibles(m)[0]!.tipo).toBe('cantera');
   for (const t of [m.datos.atleta.tecnica.voleibol!, m.datos.atleta.fisico]) for (const h of Object.keys(t)) t[h] = 88;

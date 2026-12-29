@@ -161,7 +161,8 @@ describe('acontecimientos', () => {
     while (!m.datos.sucesos.pendiente && i++ < 80) { m = de(30, 5); m.azar += i * 7919; m = viajar(m, ESCAPADA); }
     expect(m.datos.sucesos.pendiente?.momento).toBe('viaje');
     expect(motivoNoPlan(m, 'cine')).toContain('decisión pendiente');
-    const d = decidir(m, m.datos.sucesos.pendiente!.opciones.find((o) => !o.no)!.id);
+    // La última opción es siempre la prudente: la primera puede traer a la policía.
+    const d = decidir(m, m.datos.sucesos.pendiente!.opciones.findLast((o) => !o.no)!.id);
     expect(d.datos.sucesos.pendiente).toBeNull();
     expect(d.datos.diario.at(-1)!.decision).toBeTruthy();
   });
