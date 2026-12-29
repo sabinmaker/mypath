@@ -8,6 +8,10 @@ import { expediente } from '../../src/sistemas/enfermedades';
 import { momentosDe } from '../../src/interfaz/momentos';
 import { parentesco } from '../../src/sistemas/parentesco';
 import { trasladar } from '../../src/sistemas/residencia';
+import { ARTES } from '../../src/datos/obras';
+import { caracterDe } from '../../src/sistemas/caracter';
+import { motivoNoObra } from '../../src/sistemas/obras';
+import { motivoNoProponer, probabilidadMural } from '../../src/sistemas/pintor';
 import { resolver } from '../ayudas';
 
 const crecer = (semilla: number, hasta: number) => { let m = juego.nuevaVida(semilla, 2026, { paisId: 'es' }); while (edadDe(m, protagonista(m)) < hasta && !protagonista(m).fallecimiento) m = resolver(juego.envejecer(m)); return m; };
@@ -72,4 +76,29 @@ it('quien vuelve contigo a su país deja de vivir fuera', () => {
   trasladar(m, [id], 'de-berlin'); m.datos.emigracion.fuera[id] = { casa, desde: m.anio };
   trasladar(m, [id], 'de-berlin'); expect(m.datos.emigracion.fuera[id]).toBeDefined();
   trasladar(m, [id], casa); expect(m.datos.emigracion.fuera[id]).toBeUndefined();
+});
+
+it('un mural necesita que alguien deje la pared', () => {
+  const m = structuredClone(crecer(3, 20)), p = m.datos.escena.pintor;
+  m.datos.escena.dedicado.artista = m.anio; caracterDe(m, m.protagonistaId).habilidades.dibujo = 60; m.datos.energia.valor = 100;
+  expect(motivoNoObra(m, 'artista', 'mural')).toBe('Nadie te ha dejado una pared');
+  expect(motivoNoProponer(m, 'ayuntamiento')).toContain('Solo si ya eres artista');
+  expect(probabilidadMural(m, 'comercio')).toBeLessThan(0.3);
+  // Con la misma situación, unas veces dicen que sí y casi todas que no.
+  let si = 0, bien: Mundo | null = null, mal: Mundo | null = null;
+  for (let i = 0; i < 300; i++) { const x = juego.proponerMural({ ...m, azar: m.azar + i * 7919 }, 'comercio'); if (x.datos.escena.pintor.mural) { si++; bien = x; } else mal = x; }
+  expect(si).toBeGreaterThan(20); expect(si).toBeLessThan(120);
+  expect(momentosDe(m, mal!)[0]?.titulo).toBe('Te han dicho que no');
+  expect(motivoNoProponer(mal!, 'comercio')).toBe('Este año ya lo has pedido');
+  expect(momentosDe(m, bien!)[0]?.titulo).toBe('Tienes un mural por pintar');
+  const { paga } = bien!.datos.escena.pintor.mural!, listo = structuredClone(bien!); listo.datos.energia.valor = 100; listo.datos.popularidad.de[m.protagonistaId] = 90;
+  const hecho = juego.crearObra(listo, 'artista', 'mural', 'Fruta', ARTES.artista.generos[0]!);
+  expect(hecho.datos.obras.hechas.at(-1)!.dinero).toBe(paga);
+  expect(hecho.datos.escena.pintor.mural).toBeUndefined();
+  expect(motivoNoObra(hecho, 'artista', 'mural')).toBe('Nadie te ha dejado una pared');
+  // Si te lo ofrecen, hasta que digas que sí no es tuyo.
+  p.mural = { quien: 'colegio', paga: 900, hasta: m.anio + 1, ofrecen: true };
+  expect(motivoNoObra(m, 'artista', 'mural')).toBe('Nadie te ha dejado una pared');
+  const acepta = juego.motor.enviar(m, 'decision.respondida', { origen: 'pintor', sucesoId: 'mural', opcionId: 'si' });
+  expect(motivoNoObra(acepta, 'artista', 'mural')).toBeNull();
 });

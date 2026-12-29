@@ -1,5 +1,6 @@
 /** Cine, música, libros y lo demás: audiciones, estrenos, críticas, público y premios. */
 import { ARTES, ARTES_ORDEN, CRITICAS, PAPELES, TITULOS_OBRA, tipoObra, type Arte, type TipoObra } from '../datos/obras';
+import { CLIENTES_MURAL } from '../datos/escena';
 import { protagonista } from '../motor/consultas';
 import { Azar } from '../motor/azar';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -82,6 +83,8 @@ export function motivoNoObra(mundo: Mundo, arte: Arte, tipo: string): string | n
   if (arte === 'actor') return 'Los papeles se consiguen en las audiciones';
   if (!tusArtes(mundo).includes(arte)) return 'Todavía no te dedicas a esto';
   if (arte === 'artista' && tipo !== 'mural') return 'Los cuadros se pintan de uno en uno';
+  const pared = mundo.datos.escena.pintor.mural;
+  if (arte === 'artista' && (!pared || pared.ofrecen)) return 'Nadie te ha dejado una pared';
   if (arte === 'musico' && !tuMusica(mundo)) return 'Antes únete a una banda o empieza en solitario';
   return vetada(mundo, arte) ?? alcance(mundo, arte, t) ?? motivoNoHacer(mundo, requisito(mundo, arte, t));
 }
@@ -126,7 +129,7 @@ function audicion(ctx: Contexto, cual: number, ensayo: boolean) {
 // ---------- Estrenos ----------
 
 const cien = (n: number) => Math.round(limitar(n, 1, 100));
-export function estrenar(ctx: Contexto, arte: Arte, t: TipoObra, titulo: string, genero: string | null, { papel, paga, tema, calidad: ya }: { papel?: string; paga?: number; tema?: string; /** Si lo que se enseña ya estaba hecho. */ calidad?: number } = {}): Obra {
+export function estrenar(ctx: Contexto, arte: Arte, t: TipoObra, titulo: string, genero: string | null, { papel, paga, tema, fama: ruido = t.fama, calidad: ya }: { papel?: string; paga?: number; /** Cuánto da a conocer, si no es lo normal. */ fama?: number; tema?: string; /** Si lo que se enseña ya estaba hecho. */ calidad?: number } = {}): Obra {
   const { mundo, azar } = ctx, d = datos(mundo), yo = mundo.protagonistaId, c = caracterDe(mundo, yo), conocido = fama(mundo), previas = obrasDe(mundo, arte).length;
   const musica = arte === 'musico' ? empujeMusica(mundo) : { publico: 0, dinero: 1, calidad: 0 };
   const calidad = ya ?? 15 + nivelArte(mundo, arte) * 0.55 + ((arte === 'comico' ? c.atributos.humor : c.atributos.creatividad) - 50) * 0.24 + Math.min(10, previas * 0.9) + suerteDe(mundo) * 4 + musica.calidad + azar.normal(12);
@@ -137,7 +140,7 @@ export function estrenar(ctx: Contexto, arte: Arte, t: TipoObra, titulo: string,
   const obra: Obra = { id: d.siguiente++, arte, tipo: t.id, titulo, genero, ...(tema && { tema }), ...(papel && { papel }), anio: mundo.anio, critica, publico, resena, dinero };
   d.hechas.push(obra);
   if (dinero) ctx.emitir('dinero.mueve', { concepto: arte === 'actor' ? 'Rodajes y funciones' : t.gira ? 'Conciertos' : 'Lo que ha dado tu obra', importe: dinero });
-  const sube = t.fama * limitar((publico - 34) / 34, -0.25, 1.5) * (papel === 'Papel pequeño' ? 0.35 : 1);
+  const sube = ruido * limitar((publico - 34) / 34, -0.25, 1.5) * (papel === 'Papel pequeño' ? 0.35 : 1);
   if (sube) ctx.emitir('popularidad.cambia', { personaId: yo, puntos: sube });
   ctx.emitir('carrera.prestigio', { puntos: (critica - 45) / 11 });
   if (mundo.datos.trabajo.empleo?.oficio === arte) ctx.emitir('trabajo.rinde', { puntos: (critica + publico - 90) / 10 });
@@ -203,7 +206,10 @@ export const obras: Sistema = {
       const r = requisito(mundo, arte, t);
       hacer(ctx, r);
       if (r.coste) ctx.emitir('dinero.mueve', { concepto: 'Sacar adelante tu obra', importe: -r.coste });
-      estrenar(ctx, arte, t, nombre, t.gira ? null : genero, { ...(tema && tipo === 'sencillo' && { tema }) });
+      // Un mural se cobra lo pactado con quien pone la pared.
+      const pared = arte === 'artista' ? mundo.datos.escena.pintor.mural : undefined;
+      if (pared) delete mundo.datos.escena.pintor.mural;
+      estrenar(ctx, arte, t, nombre, t.gira ? null : genero, { ...(pared && { paga: pared.paga, fama: CLIENTES_MURAL.find((c) => c.id === pared.quien)!.fama }), ...(tema && tipo === 'sencillo' && { tema }) });
     },
     'obra.audicion': (ctx, { cual, ensayo }) => audicion(ctx, cual, ensayo),
     'decision.respondida'(ctx, { origen, opcionId }) { if (origen === 'obras') gala(ctx, opcionId); },

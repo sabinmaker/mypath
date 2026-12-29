@@ -26,6 +26,13 @@ export const ESCALONES: Escalon[] = [
 ];
 /** Por debajo de este nombre se pierde el escalón. */
 export const SE_CAE = [0, 4, 28, 58];
+/** Quién puede dejarte una pared. La paga, en euros de 2026, la pone quien encarga. */
+export interface ClienteMural { id: string; nombre: string; detalle: string; escalon: number; paga: [number, number]; fama: number; /** Lo que cuesta que digan que sí, de 0 a 1. */ facil: number; pide: string; si: string; no: string }
+export const CLIENTES_MURAL: ClienteMural[] = [
+  { id: 'comercio', nombre: 'Un comercio del barrio', detalle: 'La persiana o la pared de una tienda', escalon: 0, paga: [120, 420], fama: 0.5, facil: 0.24, pide: 'La frutería de la esquina quiere que le pintes la persiana. Han visto algo tuyo.', si: 'La frutería te deja la persiana. Solo han pedido que se note que venden fruta.', no: 'En la tienda te han dicho que la persiana está bien gris.' },
+  { id: 'colegio', nombre: 'Un colegio', detalle: 'La pared del patio', escalon: 1, paga: [500, 1500], fama: 1, facil: 0.16, pide: 'Un colegio busca a alguien que pinte la pared del patio y ha pensado en ti.', si: 'El colegio te deja la pared del patio. El consejo escolar ha votado a mano alzada.', no: 'El colegio ha preferido gastarse el dinero en una canasta.' },
+  { id: 'ayuntamiento', nombre: 'El ayuntamiento', detalle: 'Una fachada a la vista de toda la ciudad', escalon: 2, paga: [5000, 14_000], fama: 5, facil: 0.08, pide: 'El ayuntamiento quiere un mural en una fachada del centro y te lo ofrece a ti.', si: 'El ayuntamiento te da la fachada. Han hecho falta nueve firmas.', no: 'El ayuntamiento ha dado la fachada a otra persona. El tuyo ha quedado «muy arriba».' },
+];
 export const PARA_EXPONER = 4;
 export const TEMAS_CUADRO = ['Paisaje', 'Marina', 'Bodegón', 'Urbano', 'Retrato', 'Abstracto', 'Surrealista', 'Mínimo'];
 

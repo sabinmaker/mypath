@@ -1143,6 +1143,9 @@ Pedido por el usuario (29-12-2026). La pena depende de quién era y de la afinid
 ### D-295. La depresión según la felicidad
 Cifras del usuario: por encima de 35 es imposible, entre 10 y 20 es 1 de cada 4 al año y por debajo de 10, 1 de cada 2. Entre 20 y 35 pidió que fuera poco probable: 1 de cada 10. Desde los 12 años, solo para el protagonista; la de los demás sigue por edad. Se sabe desde el primer momento y sale en su cuadro con la causa.
 
+### D-296. Los murales no se pintan porque sí
+El usuario vio que un mural para la ciudad daba demasiado dinero sin más. Ahora hace falta una pared: te la encargan (de 3 a 24 de cada 100 años, según el escalón) o la pides una vez al año. Decir que sí es difícil: como mucho 1 de cada 2, y el ayuntamiento, solo desde artista reconocido y desde 8 de cada 100. La paga se pacta antes y ya no depende de la fama. La pared dura hasta el final del año siguiente y se pierde si te mudas.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

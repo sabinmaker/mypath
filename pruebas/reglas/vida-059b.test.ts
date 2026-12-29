@@ -94,7 +94,7 @@ it('artista: se pinta, se vende, se sube por escalones y sin enseñar nada se ol
   expect(m.datos.escena.pintor.escalon).toBe(3);
   expect(valorCuadro(m, 80)).toBeGreaterThanOrEqual(20_000);
   const nombre = m.datos.escena.pintor.nombre;
-  for (let i = 0; i < 14; i++) m = pasa(m);
+  for (let i = 0; i < 18; i++) m = pasa(m);
   expect(m.datos.escena.pintor.nombre).toBeLessThan(nombre - 25);
   expect(m.datos.escena.pintor.escalon).toBeLessThan(3);
 }, 60_000);

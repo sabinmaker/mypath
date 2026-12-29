@@ -37,7 +37,7 @@ const POR_ORIGEN: Record<string, Tema> = {
 };
 /** El título de lo que plantea cada sistema. Se mira de arriba abajo. */
 const TITULOS: [RegExp, string][] = [
-  [/^escena/, '¿Quieres dedicarte a esto?'], [/^pintor/, 'Te llama un gran museo'], [/^musico/, 'Roces en la banda'], [/^modelo/, 'Quieren que seas su imagen'],
+  [/^escena/, '¿Quieres dedicarte a esto?'], [/^pintor mural/, 'Te encargan un mural'], [/^pintor/, 'Te llama un gran museo'], [/^musico/, 'Roces en la banda'], [/^modelo/, 'Quieren que seas su imagen'],
   [/^misiones sospecha/, 'Una pregunta incómoda'], [/^misiones descubierto/, 'Preguntan por ti'], [/^misiones acceso/, 'Las pruebas de acceso'], [/^misiones astronauta/, 'En el espacio'], [/^misiones/, 'En plena misión'], [/^destinos/, 'Tu empresa te quiere en otro sitio'], [/^empresas refundar/, 'Volver a empezar'],
   [/^acuerdos manana/, 'A la mañana siguiente'], [/^acuerdos discusion/, 'Una discusión de las gordas'], [/^acuerdos quien/, 'Falta una persona'], [/^acuerdos norma/, 'Vuestra regla'], [/^acuerdos propone/, 'Quiere abrir la relación'], [/^acuerdos (alguien|dudas|cuentas)/, 'Vuestra relación abierta'], [/^acuerdos/, 'Lo de aquella noche'],
   [/^invitar/, 'Se sale de presupuesto'], [/^veraneo/, 'Viaje en familia'], [/^celos/, 'Celos por una amistad'], [/^prestamo/, 'No te ha devuelto el dinero'], [/^espectaculo casa/, 'Lo que dicen en casa'], [/^espectaculo/, 'En la sala'],

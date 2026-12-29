@@ -1,9 +1,9 @@
 import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
-import { ESCALONES, TEMAS_CUADRO } from '../../../datos/escena';
+import { CLIENTES_MURAL, ESCALONES, TEMAS_CUADRO } from '../../../datos/escena';
 import { protagonista } from '../../../motor/consultas';
-import { exponerCuadros, guardarCuadro, pintarCuadro, venderCuadro } from '../../../sistemas';
-import { aLaVenta, motivoNoExponer, motivoNoPintar, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
+import { exponerCuadros, guardarCuadro, pintarCuadro, proponerMural, venderCuadro } from '../../../sistemas';
+import { aLaVenta, clienteMural, motivoNoExponer, motivoNoPintar, motivoNoProponer, pagaMural, paredDe, probabilidadMural, REQ_PROPONER, motivoNoVender, nombreEscalon, ofertaDe, REQ_EXPONER, REQ_PINTAR, requisitosDe, tuyos, valorMedio } from '../../../sistemas/pintor';
 import { redondo, renta } from '../../../sistemas/lugar';
 import { limpiarTitulo, tituloPropuesto } from '../../../sistemas/obras';
 import { enMoneda } from '../../../sistemas/textos';
@@ -14,6 +14,7 @@ import { CuadroPintado, Galeria } from '../../escenas/pinturas';
 import { Medidor } from '../../Medidor';
 import { Foto } from '../../Retrato';
 import { Gasto, propio } from '../actividades/piezas';
+import { probable } from '../Empleo';
 import { Crear, TuObra } from '../Obra';
 import type { PropsEscena } from './DeporteYEspectaculo';
 
@@ -79,9 +80,33 @@ export function Artista({ mundo, alCambiar }: PropsEscena) {
           <li className="con-dibujo cerrado"><Estampa de="museo" /><span><strong>Gran museo</strong><small>{d.museos ? `Has expuesto ${d.museos === 1 ? 'una vez' : `${d.museos} veces`}. ` : ''}No se pide: te invitan ellos cuando ya eres un nombre conocido</small></span><Lock aria-hidden size={20} /></li>
         </ul>
       </section>
-      <Crear mundo={mundo} arte="artista" alCambiar={alCambiar} />
+      <Murales mundo={mundo} alCambiar={alCambiar} />
       <TuObra mundo={mundo} arte="artista" />
     </>
+  );
+}
+
+const PARED: NombreEstampa[] = ['puesto', 'pizarra', 'ayuntamiento'];
+/** Un mural no se pinta porque sí: te lo encargan o lo pides y te dicen que sí. */
+function Murales({ mundo, alCambiar }: PropsEscena) {
+  const pared = paredDe(mundo);
+  if (pared) return (
+    <>
+      <p className="situacion">{clienteMural(pared.quien).nombre} te deja {clienteMural(pared.quien).detalle.toLowerCase()} y te paga {enMoneda(mundo, pared.paga)}. Tienes hasta el final de {pared.hasta}.</p>
+      <Crear mundo={mundo} arte="artista" alCambiar={alCambiar} />
+    </>
+  );
+  return (
+    <section>
+      <h2>Pintar un mural</h2>
+      <p className="nota">Hace falta que alguien te deje una pared. A veces te lo encargan. También puedes pedirlo una vez al año, y lo normal es que digan que no.</p>
+      <ul className="listado">
+        {CLIENTES_MURAL.map((c, i) => { const no = motivoNoProponer(mundo, c.id), cerrado = mundo.datos.escena.pintor.escalon < c.escalon; return (
+          <li key={c.id} className={`con-dibujo${cerrado ? ' cerrado' : ''}`}><Estampa de={PARED[i]!} /><span><strong>{c.nombre}</strong><small>{c.detalle}. Paga {enMoneda(mundo, pagaMural(mundo, c.id))}</small>{propio(no) ? <small className="falta">{propio(no)}</small> : <small>{probable(probabilidadMural(mundo, c.id))} que acepten</small>}</span>
+            {cerrado ? <Lock aria-hidden size={20} /> : <><span className="cifra"><Gasto mundo={mundo} energia={REQ_PROPONER.energia!} /></span><button className="boton" disabled={!!no} onClick={() => alCambiar(proponerMural(mundo, c.id))} aria-label={`Pedir un mural: ${c.nombre}`}>Pedírselo</button></>}</li>
+        ); })}
+      </ul>
+    </section>
   );
 }
 

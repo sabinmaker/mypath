@@ -1,8 +1,8 @@
-import { ACCIONES_MUSICA, AGENCIAS, SELLOS, TEMAS_CUADRO, TRABAJOS_MODELO, type AccionMusica, type TrabajoModelo } from '../src/datos/escena';
+import { ACCIONES_MUSICA, AGENCIAS, CLIENTES_MURAL, SELLOS, TEMAS_CUADRO, TRABAJOS_MODELO, type AccionMusica, type TrabajoModelo } from '../src/datos/escena';
 import { bandasLibres, motivoNoBanda, motivoNoFormar, motivoNoMusica, motivoNoRenegociar, motivoNoSello, motivoNoSolista, rolesTuyos } from '../src/sistemas/musico';
 import { motivoNoAgencia, motivoNoCasting, motivoNoMarca } from '../src/sistemas/modelo';
 import { motivoNoExamen as motivoNoCinturon } from '../src/sistemas/ocio';
-import { motivoNoExponer, motivoNoPintar, motivoNoVender as motivoNoCuadro } from '../src/sistemas/pintor';
+import { motivoNoExponer, motivoNoPintar, motivoNoProponer, motivoNoVender as motivoNoCuadro } from '../src/sistemas/pintor';
 import { motivoNoDedicar } from '../src/sistemas/vocacion';
 import { motivoNoDoparse } from '../src/sistemas/dopaje';
 import { motivoNoSeleccion } from '../src/sistemas/seleccion';
@@ -365,7 +365,7 @@ export function oficioArteIdentidad(m: Mundo, semilla: number, turno: number): M
   if (semilla % 5 === 0 && turno % 3 === 0 && !m.datos.trabajo.empleo && !motivoNoProbarSala(m)) m = resolver(juego.probarEspectaculo(m));
   const artes = tusArtes(m), arte = artes[turno % Math.max(1, artes.length)];
   if (arte === 'actor') { if (!motivoNoAudicion(m, turno % 3, turno % 2 === 0)) m = resolver(juego.irAudicion(m, turno % 3, turno % 2 === 0)); }
-  else if (arte) { const t = ARTES[arte].tipos.findLast((x) => !motivoNoObra(m, arte, x.id) && x.coste * 8 < m.datos.dinero.efectivo + 1); if (t) m = resolver(juego.crearObra(m, arte, t.id, tituloPropuesto(m, arte), ARTES[arte].generos[turno % ARTES[arte].generos.length]!)); }
+  else if (arte) { if (arte === 'artista') { const c = CLIENTES_MURAL.findLast((x) => !motivoNoProponer(m, x.id)); if (c) m = resolver(juego.proponerMural(m, c.id)); } const t = ARTES[arte].tipos.findLast((x) => !motivoNoObra(m, arte, x.id) && x.coste * 8 < m.datos.dinero.efectivo + 1); if (t) m = resolver(juego.crearObra(m, arte, t.id, tituloPropuesto(m, arte), ARTES[arte].generos[turno % ARTES[arte].generos.length]!)); }
   m = enEscena(m, semilla, turno);
   const con = m.datos.dinero.efectivo;
   if (semilla % 5 === 1 && m.anio - protagonista(m).nacimiento.anio === 17) { m = juego.meGustan(m, (['hombres', 'mujeres', 'ambos'] as const)[turno % 3]!); if (motivoNoContar(m) === null) m = resolver(juego.contarEnCasa(m)); }
