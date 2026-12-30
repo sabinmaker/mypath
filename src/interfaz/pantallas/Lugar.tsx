@@ -4,16 +4,16 @@ import { aprenderAparte, hablarDeMarcharse } from '../../sistemas';
 import { cursosQueFaltan, estudiosCerrados, motivoNoAparte, motivoNoHablar } from '../../sistemas/limites';
 import { normasDe } from '../../sistemas/normas';
 import { probabilidadAsilo } from '../../sistemas/residencia';
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ORIGENES, HOLGURAS } from '../../datos/cuna';
 import { nivelIdioma } from '../../datos/idiomas';
 import { ciudadPorId, describirTamano, ENTORNOS, paisEnAnio, paisPorId } from '../../datos/paises';
-import { NOMBRE_VIVIENDA } from '../../datos/precios';
 import { tieneCorona } from '../../datos/realeza';
 import { VIAS, type Via } from '../../datos/residencia';
 import { edadDe, persona, protagonista } from '../../motor/consultas';
 import type { Mundo } from '../../motor/tipos';
-import { buscarFuera, emigrar } from '../../sistemas';
+import { buscarFuera, emigrar, verLlegada } from '../../sistemas';
+import { entradaMorada, moradaDeEntrada, motivoMorada, type Morada } from '../../sistemas/morada';
 import { conocidosEn, nombreLugar, repartidos } from '../../sistemas/emigracion';
 import { etiqueta } from '../../sistemas/vinculos';
 import { alquilerMetro, costeVida, describirOportunidades, sueldoHabitual } from '../../sistemas/lugar';
@@ -30,6 +30,7 @@ import { mayuscula } from '../textos';
 import { Datos } from './patrimonio/piezas';
 import { Estampa } from '../Estampa';
 import { DE_APARTE } from '../estampas/tablas';
+import { DondeViviras, nombreMorada } from './DondeViviras';
 
 interface Props { mundo: Mundo; alCambiar: (mundo: Mundo) => void }
 const probable = (p: number) => (p >= 0.65 ? 'Muy probable' : p >= 0.45 ? 'Probable' : p >= 0.25 ? 'Difícil' : 'Muy difícil');
@@ -93,7 +94,11 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
   const id = lugar.ciudadId, pais = paisPorId(lugar.paisId);
   const vias = id ? viasPara(mundo, id) : [], via = (vias.find((v) => v.via === preferida && !v.motivo) ?? vias.find((v) => !v.motivo) ?? vias[0])?.via;
   const base = id && via ? planMudanza(mundo, id, via, false) : null, pareja = base?.pareja ?? null, nombre = pareja ? persona(mundo, pareja.id).nombre : '';
-  const conPareja = con && !!pareja?.acepta, plan = id && via ? planMudanza(mundo, id, via, conPareja) : null;
+  const conPareja = con && !!pareja?.acepta, plan = id && via ? planMudanza(mundo, id, via, conPareja, true) : null;
+  // Las casas de allí se ven como si ya hubieras llegado, con el viaje pagado.
+  const llega = plan && !plan.motivo, alli = useMemo(() => (llega && id && via ? verLlegada(mundo, id, via, conPareja) : null), [mundo, llega, id, via, conPareja]);
+  const [elegida, setElegida] = useState<{ donde: string; casa: Morada } | null>(null), donde = `${id}|${via}|${conPareja}`;
+  const casa = alli && (elegida?.donde === donde ? elegida.casa : moradaDeEntrada(alli)), entrada = alli && casa ? entradaMorada(alli, casa) : 0, noCasa = alli && casa ? motivoMorada(alli, casa) : null;
   const noBuscar = id ? motivoNoBuscarFuera(mundo, id) : null, tengo = oferta && oferta.ciudadId === id && oferta.hasta >= mundo.anio ? oferta : null;
   const { empleo, jubilacion, paro } = mundo.datos.trabajo, { curso } = mundo.datos.estudios, cambiaPais = lugar.paisId !== yo.paisId;
   const deja = [empleo && 'tu trabajo', curso && 'tus estudios', cambiaPais && paro && 'el paro que te queda', pareja && !conPareja && `tu relación con ${nombre}`].filter(Boolean) as string[];
@@ -142,22 +147,30 @@ function Mudarse({ mundo, alCambiar, alVolver }: Props & { alVolver: () => void 
           </div>
         )}
 
+        {alli && casa && (
+          <div className="ajuste">
+            <h3>Dónde vivirás</h3>
+            <DondeViviras key={donde} alli={alli} valor={casa} alElegir={(x) => setElegida({ donde, casa: x })} />
+          </div>
+        )}
+
         {plan && <>
           <Datos datos={[
-            ['Mudarte cuesta', enMoneda(mundo, plan.coste)], ['Vivirás en', { propia: 'Tu casa de allí', familia: 'Casa de tus padres', alquiler: NOMBRE_VIVIENDA.alquiler, compartido: NOMBRE_VIVIENDA.compartido }[plan.vivienda]],
+            ...(casa && alli ? [['Vivirás en', nombreMorada(alli, casa)]] as [string, string][] : []),
+            ['El viaje', enMoneda(mundo, plan.coste)], ...(casa ? [[casa.como === 'comprar' ? 'Firmar la compra' : 'Entrar en la casa', entrada ? enMoneda(mundo, entrada) : 'Nada'], ['Pagas en total', <b key="t">{enMoneda(mundo, plan.coste + entrada)}</b>]] as [string, ReactNode][] : []),
             ...(plan.acompanan.length ? [['Va contigo', unir(plan.acompanan.map((x) => persona(mundo, x).nombre))]] as [string, string][] : []),
             ...(plan.seQuedan.length ? [['Se queda aquí', unir(plan.seQuedan.map((x) => persona(mundo, x).nombre))]] as [string, string][] : []),
             ...(deja.length ? [['Dejas atrás', mayuscula(unir(deja))]] as [string, string][] : []),
           ]} />
           {cambiaPais && <p className="tranquilo antes">Tu dinero no se cambia: si tienes {enMoneda(mundo, mundo.datos.dinero.efectivo)}, allí tendrás {conDestino(pais, mundo.datos.dinero.efectivo)}.</p>}
-          {plan.motivo && <p className="impide">{plan.motivo}.</p>}
-          <button className="boton principal" disabled={!!plan.motivo} onClick={() => setConfirmar(true)}>{via === 'asilo' ? 'Pedir asilo en' : 'Mudarte a'} {ciudadPorId(id).nombre}</button>
+          {(plan.motivo ?? noCasa) && <p className="impide">{plan.motivo ?? noCasa}.</p>}
+          <button className="boton principal" disabled={!!plan.motivo || !casa || !!noCasa} onClick={() => setConfirmar(true)}>{via === 'asilo' ? 'Pedir asilo en' : 'Mudarte a'} {ciudadPorId(id).nombre}</button>
         </>}
-        {confirmar && plan && via && (
+        {confirmar && plan && via && casa && (
           <Dialogo titulo={`¿Mudarte a ${ciudadPorId(id).nombre}?`} alCerrar={() => setConfirmar(false)}>
             <p>{deja.length ? `Dejarás ${unir(deja)}. ` : ''}{plan.seQuedan.length ? `${unir(plan.seQuedan.map((x) => persona(mundo, x).nombre))} se ${plan.seQuedan.length === 1 ? 'queda' : 'quedan'} aquí. ` : ''}Con quien se quede hablarás menos y os iréis enfriando.</p>
             <div className="acciones">
-              <button className="boton principal" onClick={() => { alCambiar(emigrar(mundo, id, via, conPareja)); alVolver(); }}>Mudarte</button>
+              <button className="boton principal" onClick={() => { alCambiar(emigrar(mundo, id, via, conPareja, casa)); alVolver(); }}>Mudarte</button>
               <button className="boton suave" onClick={() => setConfirmar(false)}>Quedarte</button>
             </div>
           </Dialogo>

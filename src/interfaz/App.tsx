@@ -15,11 +15,14 @@ import { Red } from './Red';
 import { DialogoGuardar } from './DialogoGuardar';
 import { CuadroNacimiento } from './Nacimiento';
 import { CuadroMomento } from './Momento';
+import { CuadroCasa } from './pantallas/DondeViviras';
+import { eligiendoCasa } from '../sistemas/morada';
 import { momentosDe, type Momento } from './momentos';
 import { cambiosEntre, type Cambios } from './cambios';
 import { Escena } from './Escena';
 import { useFondo } from './fondo';
 import { useAutoguardado } from './autoguardado';
+import { suena } from './sonidos';
 import { luz } from './luz';
 import { almacen, pc } from './plataforma';
 import { Actividades, type ParteActividades } from './pantallas/Actividades';
@@ -107,8 +110,12 @@ export function App() {
   const [cambios, setCambios] = useState<Cambios | null>(null);
   const mirando = mundo && apartado === 'relaciones' && elegida && mundo.datos.vinculos.con[elegida] ? elegida : mundo?.protagonistaId ?? '';
   const cambiar = useCallback((nuevo: Mundo) => {
-    setFinal(!!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento);
+    const acaba = !!mundo && mundo.protagonistaId === nuevo.protagonistaId && !protagonista(mundo).fallecimiento && !!protagonista(nuevo).fallecimiento;
+    setFinal(acaba);
     const lista = momentosDe(mundo, nuevo), con = mirando !== nuevo.protagonistaId ? mirando : lista[0]?.gente.find((id) => id !== nuevo.protagonistaId && nuevo.datos.vinculos.con[id]) ?? mirando;
+    // Los cuadros ponen su sonido. Sin cuadro, solo suena el dinero que se mueve.
+    if (acaba) suena('triste');
+    else if (mundo && !lista.length && mundo.anio === nuevo.anio && mundo.protagonistaId === nuevo.protagonistaId && Math.round(mundo.datos.dinero.efectivo) !== Math.round(nuevo.datos.dinero.efectivo)) suena('dinero');
     setCambios((c) => cambiosEntre(mundo, nuevo, mirando, (c?.vez ?? 0) + 1));
     // Lo que ha cambiado se enseña una sola vez, en el primer cuadro.
     setMomentos((cola) => [...cola, ...lista.map((momento, i) => ({ momento, cambios: i ? null : cambiosEntre(mundo, nuevo, con) }))]);
@@ -159,6 +166,7 @@ export function App() {
   const dialogos = (
     <>
       {mundo && momentos[0] && !salida && !guardando && <CuadroMomento key={`${mundo.anio}-${momentos[0].momento.titulo}-${momentos.length}`} mundo={mundo} momento={momentos[0].momento} cambios={momentos[0].cambios} quedan={momentos.length - 1} alSeguir={() => setMomentos((cola) => cola.slice(1))} />}
+      {mundo && eligiendoCasa(mundo) && !mundo.datos.sucesos.pendiente && !sinNombre && !momentos.length && !salida && !guardando && <CuadroCasa mundo={mundo} alCambiar={cambiar} />}
       {mundo && sinNombre && !momentos.length && !salida && !guardando && <CuadroNacimiento key={sinNombre} mundo={mundo} id={sinNombre} alCambiar={cambiar} />}
       {salida && !guardando && (
         <Dialogo titulo="Tienes cambios sin guardar" alCerrar={() => setSalida(null)}>
@@ -279,7 +287,7 @@ export function App() {
       {viva && (
         <div className="envejecer">
           {bloqueo && <p id="motivo">{bloqueo}</p>}
-          <button onClick={avanzar} disabled={!!bloqueo} aria-describedby={bloqueo ? 'motivo' : undefined}>Envejecer un año</button>
+          <button data-suena="anio" onClick={avanzar} disabled={!!bloqueo} aria-describedby={bloqueo ? 'motivo' : undefined}>Envejecer un año</button>
         </div>
       )}
       {dialogos}

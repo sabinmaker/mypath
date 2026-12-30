@@ -1182,10 +1182,19 @@ Pedido por el usuario. Coincidir es menos probable (como mucho, seis de cada die
 ### D-308. De fiesta, conocer a alguien es la excepción
 Pedido por el usuario. Cada noche se decide antes si puede aparecer alguien nuevo (menos de la mitad de las veces) y nunca más de una persona. Su cuadro enseña su apariencia, su humor, su edad, si tiene pareja (o a qué se dedica, si es por negocios) y lo que le gusta. Cuando la decisión va de otra persona no se enseñan los atributos del protagonista.
 
+### D-309. Al mudarte eliges la casa
+Pedido por el usuario. Antes el juego elegía la vivienda y cobraba su entrada. Ahora se elige antes de irse: habitación, piso corriente, una casa anunciada de alquiler o comprada, una tuya o la de tus padres. El viaje y la casa se cobran por separado y solo se paga la elegida. La entrada cuesta lo mismo que al cambiar de piso en tu ciudad. Para la hipoteca cuenta el trabajo que tengas allí. Casados, la compra tiene que gustarle a tu pareja. Con un traslado de un club o de la empresa se elige al llegar, y la entrada del alquiler no la pagas tú.
+
+### D-310. Sonidos de madera, y campanas en lo grande
+Pedido por el usuario, que eligió entre tres estilos. Todo suena a madera, tranquilo, menos los momentos grandes, que llevan campanas. Sin música ni sonidos de fondo. Se crean en el momento, sin archivos, propios y sin internet. Se apagan, o se bajan con una barra de volumen, en «Guardar», junto a cómo se guarda, y el juego lo recuerda en el aparato.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
-Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06) y entrenador personal (P-08).
+Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y viajar sin gastar energía (P-13).
+
+### P-13. Viajar sin gastar energía
+**Estado:** aceptado para la versión de las caras nuevas, sin aplicar. Los viajes y los cruceros dejan de gastar energía (hoy, unos 20 puntos cerca y 35 lejos). Siguen el precio, una vez al año por destino y no poder viajar con mala salud. Propuesto con ello: cada viaje del mismo año alegra menos que el anterior, sin el mínimo de ahora, y business y primera clase bajan un poco el estrés en vez de ahorrar energía.
 
 ### P-12. Nombres y explicación de las capacidades
 **Estado:** cerrada, la lista ya no existe (D-290). Al usuario le parecen iguales «Intelecto» e «Ingenio». Pasarían a llamarse «Conocimientos» e «Inventiva», y cada capacidad diría debajo para qué sirve y cómo se sube. Solo cambian los textos.

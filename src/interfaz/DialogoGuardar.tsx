@@ -5,12 +5,15 @@ import { sacarCopia } from './copia';
 import { Dialogo } from './Dialogo';
 import { Opciones } from './Opciones';
 import { DatosPartida, useEspacios } from './espacios';
+import { Tirador } from './Controles';
+import { abrir, suena, useSonido, useVolumen } from './sonidos';
 
 export function DialogoGuardar({ solo, alSolo, mundo, ranura, alAvisar, alGuardar, alCerrar }: { solo: boolean; alSolo: (si: boolean) => void; mundo: Mundo; ranura: Espacio | null; alAvisar: (texto: string) => void; alGuardar: (e: Espacio) => Promise<void>; alCerrar: () => void }) {
   const espacios = useEspacios();
   const [confirmar, setConfirmar] = useState<Espacio | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(false);
+  const [sonido, setSonido] = useSonido(), [volumen, setVolumen] = useVolumen(), probar = () => { abrir(); suena('toque'); };
 
   const escribir = async (espacio: Espacio) => {
     setOcupado(true);
@@ -64,6 +67,11 @@ export function DialogoGuardar({ solo, alSolo, mundo, ranura, alAvisar, alGuarda
         <h3>Cómo se guarda</h3>
         <Opciones nombre="Cómo se guarda" valor={solo ? 'solo' : 'mano'} opciones={[['solo', 'Automático'], ['mano', 'Manual']]} alElegir={(x) => alSolo(x === 'solo')} />
         <p>{solo ? (ranura ? `Se guarda sola en la ranura ${ranura} cada vez que cumples un año y al salir.` : 'Elige una ranura una vez. A partir de ahí se guarda sola cada año y al salir.') : 'Solo se guarda cuando lo haces tú.'}</p>
+      </div>
+      <div className="copia-archivo">
+        <h3>Sonido</h3>
+        <Opciones nombre="Sonido" valor={sonido ? 'si' : 'no'} opciones={[['si', 'Activado'], ['no', 'Desactivado']]} alElegir={(x) => setSonido(x === 'si')} />
+        {sonido && <div className="volumen" onPointerUp={probar} onKeyUp={(e) => { if (/^(Arrow|Page|Home|End)/.test(e.key)) probar(); }}><Tirador titulo="Volumen" min={5} max={100} paso={5} valor={volumen} texto={`${volumen} %`} alMover={setVolumen} /></div>}
       </div>
       <div className="copia-archivo">
         <p>También puedes sacar una copia en un archivo, para llevarla a otro aparato o por si acaso.</p>

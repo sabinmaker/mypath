@@ -45,6 +45,8 @@ import { invitar } from './invitar';
 import { podcast } from './podcast';
 import type { Comida, FiestaCasa } from '../datos/anfitrion';
 import type { Enfoque, TemaPodcast } from '../datos/podcast';
+import { morada, type Morada } from './morada';
+import { protagonista } from '../motor/consultas';
 import { consulta, conQuienConsultar, opinionCompra } from './consulta';
 import type { EdadAdopcion, GastosPareja, PlanBoda, TareasPareja } from '../datos/familia';
 import type { Grupo, Respuesta } from '../datos/colegio';
@@ -165,7 +167,7 @@ import type { Arte } from '../datos/obras';
 import type { MotivoTatuaje, Orientacion, SitioTatuaje, TamanoTatuaje } from '../datos/identidad';
 
 /** El orden es el del año: ver ARQUITECTURA.md, apartado 5. */
-export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, permisos, herencias, despedidas, ocio, veraneo, visitas, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
+export const SISTEMAS = [epoca, invitar, citas, personas, caracter, aspecto, habitos, salud, enfermedades, atencion, estres, bienestar, descanso, animo, ocupaciones, estudios, colegio, formacion, trabajo, carrera, autonomo, faenas, casos, espectaculo, partidas, obras, escena, pintor, musico, modelo, identidad, ejercito, guerra, politica, campana, mercado, noticias, viviendas, bienes, inversiones, empresas, plantilla, gestion, dinero, familias, pasado, sociedad, partidos, residencia, morada, vinculos, misiones, destinos, romance, acuerdos, celos, descendencia, apellidos, fertilidad, celebraciones, hijos, campus, armario, consulta, rivales, anfitrion, interior, podcast, riqueza, emigracion, cuna, permisos, herencias, despedidas, ocio, veraneo, visitas, dopaje, atleta, deportes, seleccion, noches, madurez, apariencia, vista, mascotas, reputacion, redes, popularidad, fama, suerte, energia, cronica, justicia, prision, banda, vecinos, demandas, realeza, casareal, gala, coleccion, concursos, sucesos, sitios, propuestas, oportunidades, loteria, casino, linaje, limites, apuros, servicio, diario, resumen];
 
 export const motor = crearMotor(SISTEMAS);
 
@@ -378,7 +380,24 @@ export const irAlMedico = (mundo: Mundo, privada: boolean): Mundo => motor.envia
 export const tratarse = (mundo: Mundo, enfermedad: string, via: Via | null): Mundo => motor.enviar(mundo, 'salud.tratar', { enfermedad, via });
 
 export const buscarFuera = (mundo: Mundo, ciudadId: string): Mundo => motor.enviar(mundo, 'residencia.buscar', { ciudadId });
-export const emigrar = (mundo: Mundo, ciudadId: string, via: ViaResidencia, conPareja: boolean): Mundo => motor.enviar(mundo, 'residencia.mudar', { ciudadId, via, conPareja });
+/** Irte a vivir a otra ciudad. Sin decir a qué casa, te busca una según tu dinero. */
+export const emigrar = (mundo: Mundo, ciudadId: string, via: ViaResidencia, conPareja: boolean, casa?: Morada): Mundo => {
+  if (!casa) return motor.enviar(mundo, 'residencia.mudar', { ciudadId, via, conPareja });
+  const alli = motor.enviar(mundo, 'residencia.mudar', { ciudadId, via, conPareja, aparte: true });
+  // Puede que no te concedan el asilo: entonces no hay casa que pagar.
+  return protagonista(alli).ciudadId === ciudadId ? elegirCasa(alli, casa) : alli;
+};
+/** Cómo sería tu vida recién llegado, con el viaje ya pagado: para ver las casas de allí antes de irte. */
+export const verLlegada = (mundo: Mundo, ciudadId: string, via: ViaResidencia, conPareja: boolean): Mundo | null => {
+  try { return sinPendiente(motor.enviar(mundo, 'residencia.mudar', { ciudadId, via, conPareja, aparte: true, prueba: true })); } catch { return null; }
+};
+const sinPendiente = (mundo: Mundo): Mundo => ({ ...mundo, datos: { ...mundo.datos, sucesos: { ...mundo.datos.sucesos, pendiente: null } } });
+/** Elegir casa al llegar. Si la mudanza ha traído otra decisión, espera a después. */
+export const elegirCasa = (mundo: Mundo, casa: Morada | null): Mundo => {
+  const { pendiente } = mundo.datos.sucesos, m = motor.enviar(sinPendiente(mundo), 'morada.elegir', { casa });
+  if (pendiente && !m.datos.sucesos.pendiente) m.datos.sucesos.pendiente = pendiente;
+  return m;
+};
 /** Aprender por tu cuenta donde no te dejan estudiar. Con `null`, lo dejas. */
 export const aprenderAparte = (mundo: Mundo, que: Aparte | null): Mundo => motor.enviar(mundo, 'limites.aparte', { que });
 export const volverAClase = (mundo: Mundo): Mundo => motor.enviar(mundo, 'apuros.volver', {});

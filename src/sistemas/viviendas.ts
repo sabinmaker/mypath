@@ -9,6 +9,7 @@ import { porLey } from './legislacion';
 import { hacer, vecesHecho, type Requisitos } from './energia';
 import { limitar } from './salud';
 import { conviviente, motivoNoPagarAlquiler, puedePedir, type Linea } from './dinero';
+import { aparte } from './aparte';
 import { alquilerMetro, aqui, obra, redondo, ventaMetro } from './lugar';
 import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
@@ -47,6 +48,8 @@ export interface Compra {
   /** Has comprado sin preguntar a tu pareja, o sabiendo que no quería: lo que le parecía y por qué. */
   consulta?: { como: 'sin' | 'aPesar'; gusta: number; pegas: string[] };
   ofertaId: number; entrada: number; plazo: number; uso: 'hogar' | 'inversion'; aMedias: boolean;
+  /** Es parte de una mudanza a otra ciudad. */
+  llegando?: true;
 }
 
 declare module '../motor/tipos' {
@@ -56,7 +59,7 @@ declare module '../motor/tipos' {
   interface Eventos {
     'vivienda.comprar': Compra;
     /** Irte a vivir de alquiler a una de las casas anunciadas. */
-    'vivienda.alquilar': { ofertaId: number };
+    'vivienda.alquilar': { ofertaId: number; llegando?: true; /** La entrada la paga quien te traslada. */ gratis?: true };
     'vivienda.vender': { id: number };
     /** Dársela a alguien: se queda con ella para siempre. */
     'vivienda.regalar': { id: number; personaId: string };
@@ -153,13 +156,13 @@ export function pisoAlquilado(mundo: Mundo): OfertaCasa | null {
 /** Al entrar se paga un mes por adelantado y la mudanza. */
 export const costeEntrarDeAlquiler = (mundo: Mundo, e: Edificio) => Math.round(alquilerCasa(mundo, e) / 12) + aqui(mundo, 300);
 export const ESTADO_ALQUILABLE = 35;
-export function motivoNoAlquilar(mundo: Mundo, ofertaId: number): string | null {
+export function motivoNoAlquilar(mundo: Mundo, ofertaId: number, gratis = false): string | null {
   const comun = general(mundo), oferta = mundo.datos.viviendas.ofertas.find((o) => o.id === ofertaId);
   if (comun) return comun;
   if (!oferta) return 'Esa casa ya no se alquila';
   if (oferta.estado < ESTADO_ALQUILABLE) return 'Está demasiado estropeada: solo se vende';
   const entrar = costeEntrarDeAlquiler(mundo, oferta);
-  return mundo.datos.dinero.efectivo < entrar ? `Para entrar necesitas ${enMoneda(mundo, entrar)}` : motivoNoPagarAlquiler(mundo, alquilerCasa(mundo, oferta));
+  return !gratis && mundo.datos.dinero.efectivo < entrar ? `Para entrar necesitas ${enMoneda(mundo, entrar)}` : motivoNoPagarAlquiler(mundo, alquilerCasa(mundo, oferta));
 }
 
 export function motivoNoAMedias(mundo: Mundo, precio: number, entrada: number): string | null {
@@ -372,13 +375,13 @@ export const viviendas: Sistema = {
   },
 
   escucha: {
-    'residencia.cambia': (ctx) => { if (!pisoAlquilado(ctx.mundo)) delete ctx.mundo.datos.viviendas.alquiler; anunciar(ctx); },
+    'residencia.cambia': (ctx) => { if (!pisoAlquilado(ctx.mundo)) delete ctx.mundo.datos.viviendas.alquiler; anunciar(aparte(ctx, `casas:${protagonista(ctx.mundo).ciudadId}`)); },
 
-    'vivienda.alquilar'(ctx, { ofertaId }) {
-      const { mundo } = ctx, d = mundo.datos.viviendas, motivo = motivoNoAlquilar(mundo, ofertaId);
+    'vivienda.alquilar'(ctx, { ofertaId, gratis }) {
+      const { mundo } = ctx, d = mundo.datos.viviendas, motivo = motivoNoAlquilar(mundo, ofertaId, gratis);
       if (motivo) throw new Error(motivo);
       const oferta = d.ofertas.find((o) => o.id === ofertaId)!, primera = mundo.datos.dinero.vivienda === 'familia';
-      ctx.emitir('dinero.mueve', { concepto: 'Entrada y mudanza', importe: -costeEntrarDeAlquiler(mundo, oferta) });
+      if (!gratis) ctx.emitir('dinero.mueve', { concepto: 'Entrada y mudanza', importe: -costeEntrarDeAlquiler(mundo, oferta) });
       desalojar(mundo);
       mundo.datos.dinero.vivienda = 'alquiler';
       d.alquiler = oferta;

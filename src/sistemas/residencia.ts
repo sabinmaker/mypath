@@ -14,6 +14,7 @@ import { hacer, motivoNoHacer, vecesHecho, type Requisitos } from './energia';
 import { tusTitulos } from './estudios';
 import { avanzarPareja, elOtro, terminarPareja } from './familias';
 import { valorInversiones } from './inversiones';
+import { azarDe } from './aparte';
 import { alquilerMetro, costeVida, mundial, oportunidades, paisDe, redondo } from './lugar';
 import { nombreLocal } from './nombres';
 import { nombrePuesto, encaje, sueldoDe } from './ocupaciones';
@@ -53,6 +54,8 @@ declare module '../motor/tipos' {
       tramite?: Tramite;
       /** El último examen suspendido. */
       suspenso?: { paisId: string; anio: number };
+      /** Te han trasladado este año y todavía puedes elegir casa allí. */
+      elige?: { ciudadId: string; anio: number };
       /** Idioma que has elegido estudiar en la afición de idiomas. Sin elegir, el inglés. */
       estudia?: string;
     };
@@ -60,7 +63,7 @@ declare module '../motor/tipos' {
   interface Eventos {
     'residencia.buscar': { ciudadId: string };
     'residencia.ofrecen': Omit<OfertaFuera, 'hasta'>;
-    'residencia.mudar': { ciudadId: string; via: Via; conPareja: boolean };
+    'residencia.mudar': { ciudadId: string; via: Via; conPareja: boolean; /** La casa se elige aparte: aquí solo se paga el viaje. */ aparte?: true; /** Solo para ver cómo sería: el asilo se da por concedido. */ prueba?: true };
     /** Un club te lleva a su ciudad: el traslado corre de su cuenta y no hay que hacer nada más. */
     'residencia.fichar': { ciudadId: string; pareja: ModoPareja; oferta: Omit<OfertaFuera, 'hasta' | 'ciudadId'> };
     /** Escapar a otro país sin esperar papeles. */
@@ -158,6 +161,7 @@ export const conDestino = (pais: Pais, n: number) => `${Math.round(n).toLocaleSt
 
 export interface PlanMudanza {
   tipo: Distancia;
+  /** Lo que cuesta en total: el viaje y la entrada de la casa. */
   coste: number;
   vivienda: 'propia' | 'familia' | 'alquiler' | 'compartido';
   /** Tu pareja, si la tienes, y si aceptaría irse. */
@@ -169,7 +173,7 @@ export interface PlanMudanza {
 }
 
 /** Todo lo que implicaría mudarse así, antes de decidirlo. */
-export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja: boolean): PlanMudanza {
+export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja: boolean, soloViaje = false): PlanMudanza {
   const yo = protagonista(mundo), destino = ciudadPorId(ciudadId), tipo = distancia(yo.paisId, destino.paisId), { efectivo } = mundo.datos.dinero;
   const p = parejaActual(mundo, yo.id), otro = p && elOtro(p, yo.id);
   const pide = otro ? MUDANZA.pareja[tipo] + (origenDe(mundo, otro) === destino.paisId && destino.paisId !== persona(mundo, otro).paisId ? MUDANZA.vuelve : 0) + (p.tipo === 'matrimonio' ? -6 : p.tipo === 'noviazgo' ? 8 : 0) : 0;
@@ -185,7 +189,7 @@ export function planMudanza(mundo: Mundo, ciudadId: string, via: Via, conPareja:
   const padres = yo.progenitores.some((id) => { const x = persona(mundo, id); return !x.fallecimiento && x.ciudadId === ciudadId; });
   const mes = alquilerMetro(ciudadId, mundo.anio) * 55, solo = !acompanan.length;
   const vivienda = suya ? 'propia' : padres && solo && edadDe(mundo, yo) < 40 ? 'familia' : !solo || efectivo > mes * 9 || ofertaEn(mundo, ciudadId) ? 'alquiler' : 'compartido';
-  const entrada = vivienda === 'alquiler' ? mes * (solo ? 2 : 3) : vivienda === 'compartido' ? mes * 0.8 : 0;
+  const entrada = soloViaje ? 0 : vivienda === 'alquiler' ? mes * (solo ? 2 : 3) : vivienda === 'compartido' ? mes * 0.8 : 0;
   const coste = redondo(mundial(mundo, MUDANZA.coste[tipo]) * (1 + acompanan.length * MUDANZA.porPersona) + entrada);
   const motivo = general(mundo)
     ?? (ciudadId === yo.ciudadId ? 'Ya vives aquí' : null)
@@ -406,12 +410,12 @@ export const residencia: Sistema = {
       ctx.emitir('dinero.mueve', { concepto: 'Mudanza', importe: -plan.coste });
       instalarse(ctx, ciudadId, 'asilo', plan, true, plan.pareja ? !plan.acompanan.includes(plan.pareja.id) : false);
     },
-    'residencia.mudar'(ctx, { ciudadId, via, conPareja }) {
-      const { mundo } = ctx, plan = planMudanza(mundo, ciudadId, via, conPareja);
+    'residencia.mudar'(ctx, { ciudadId, via, conPareja, aparte, prueba }) {
+      const { mundo } = ctx, plan = planMudanza(mundo, ciudadId, via, conPareja, aparte);
       if (plan.motivo) throw new Error(plan.motivo);
       if (via === 'asilo') {
         hacer(ctx, { clave: 'asilo', energia: 0 });
-        if (!ctx.azar.ocurre(probabilidadAsilo(mundo, ciudadId))) {
+        if (!prueba && !azarDe(mundo, `asilo:${ciudadId}`).ocurre(probabilidadAsilo(mundo, ciudadId))) {
           ctx.emitir('dinero.mueve', { concepto: 'Solicitud de asilo', importe: -redondo(plan.coste * ASILO.adelanto) });
           ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: -9 });
           if (teAfecta(mundo, 'cerrado') && ctx.azar.ocurre(ASILO.descubren)) {
@@ -424,7 +428,8 @@ export const residencia: Sistema = {
       hacer(ctx, reqMudar(plan.coste));
       ctx.emitir('dinero.mueve', { concepto: 'Mudanza', importe: -plan.coste });
       for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
-      instalarse(ctx, ciudadId, via, plan);
+      // Si la casa se elige aparte, de momento consta un piso cualquiera, sin pagarlo.
+      instalarse(ctx, ciudadId, via, aparte ? { ...plan, vivienda: 'alquiler' } : plan);
     },
 
     'residencia.fichar'(ctx, { ciudadId, pareja, oferta }) {
@@ -432,6 +437,7 @@ export const residencia: Sistema = {
       for (const v of mundo.datos.viviendas.tuyas) if (v.uso === 'hogar') v.uso = 'vacia';
       datos(mundo).oferta = { ...oferta, ciudadId, hasta: mundo.anio + 1 };
       instalarse(ctx, ciudadId, 'trabajo', { ...plan, vivienda: plan.vivienda === 'compartido' ? 'alquiler' : plan.vivienda }, false, pareja === 'distancia' || (pareja === 'siPuede' && !previo.pareja?.acepta));
+      if (edadDe(mundo, protagonista(mundo)) >= 18) datos(mundo).elige = { ciudadId, anio: mundo.anio };
     },
 
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) { if (origen !== 'residencia') return; if (sucesoId === 'distancia') resolverDistancia(ctx, opcionId); else if (sucesoId === 'renuncia') trasRenuncia(ctx, opcionId); },

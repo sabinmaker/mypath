@@ -12,6 +12,8 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.67.0: sonidos al tocar, al envejecer y en cada cuadro de acontecimiento, con su ajuste para apagarlos y su barra de volumen (D-310).
+- 0.66.0: al mudarte a otra ciudad eliges dónde vivir, con el viaje y la casa por separado; también en los traslados (D-309).
 - 0.65.0: al viajar eliges a quién visitar de tu gente que vive allí (D-304), y verificar una cuenta sube la fama (D-305). Las ideas de mural se eligen en el cuadro del centro y sin saber lo que pagan (D-306). En la aplicación de citas no siempre coincidís, se puede borrar a alguien y al darte de baja desaparece esa gente (D-307). De fiesta ya no conoces a alguien cada noche, y su cuadro enseña su apariencia y datos suyos (D-308).
 - 0.64.1: el baile de fin de curso ya no sale en todas las vidas.
 - 0.64.0: diez acontecimientos nuevos con opciones, rey o reina del baile con su corona (D-302), recuerdos que no se venden (D-300), años en familia en todo lo que tienes (D-301) y «Tener un rollo» entre adultos (D-303).
@@ -42,7 +44,7 @@
 - 0.42.0: cuadro al hacerse amigos, trato con el personal, orientación visible, salidas del armario y universidad de los hijos (D-185 a D-190).
 - 0.41.1: motivar al personal, teórico de tres preguntas y sin insomnio tras un delito; tras un homicidio puede vengarse la familia (D-182 a D-184).
 
-**Siguiente:** para la versión de las caras nuevas, cuando él avise: personajes (P-06) y entrenador personal (P-08). Aplazados también los secretos e inquilinos (P-10).
+**Siguiente:** para la versión de las caras nuevas, cuando él avise: personajes (P-06), entrenador personal (P-08) y viajar sin gastar energía (P-13). Aplazados también los secretos e inquilinos (P-10).
 
 ### Versión 0.40.0
 

@@ -65,7 +65,7 @@ Trabajos, tecnologías, leyes, educación, actividades y acontecimientos deben s
 
 - 199 países con ciudades reales y bandera, y ciudades escritas por el jugador.
 - Personas con aspecto, altura y complexión coherentes con su país, su región y su familia, con minorías y mezclas.
-- Mudanzas, permisos de residencia, nacionalidad e idiomas.
+- Mudanzas eligiendo casa, permisos de residencia, nacionalidad e idiomas.
 - Situación económica de la familia en la que se nace.
 - Economía adaptada a cada país y ciudad, sin cambio de divisas al mudarse (D-25).
 - Educación propia de cada país, a cualquier edad: escuela, formación profesional, universidad, cursos, exámenes y becas.

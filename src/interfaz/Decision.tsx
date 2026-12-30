@@ -13,6 +13,7 @@ import { CuadroPartido, partidoEnMarcha, Pista } from './Partido';
 import { FILAS } from '../datos/vista';
 import { borroso } from '../sistemas/vista';
 import { medidasDecision, temaDecision, tituloDecision } from './temas';
+import { suena } from './sonidos';
 import { nombreRasgo } from './textos';
 
 const DONDE: Record<Momento, string> = {
@@ -46,7 +47,7 @@ export function Decision({ mundo, espera, paso, alDecidir }: { mundo: Mundo; /**
   useEffect(() => { const d = caja.current; if (!abierta || !d) return; if (!d.open) d.showModal(); return () => d.close(); }, [abierta]);
   useEffect(() => { const abre = () => setLuego(null); window.addEventListener(ABRIR, abre); return () => window.removeEventListener(ABRIR, abre); }, []);
   // En cada paso se empieza a leer por el título, y ninguna respuesta queda pulsada sin querer.
-  useEffect(() => { if (abierta) { caja.current?.scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); } }, [clave, abierta]);
+  useEffect(() => { if (abierta) { suena('cuadro'); caja.current?.scrollTo(0, 0); titulo.current?.focus({ preventScroll: true }); } }, [clave, abierta]);
   if (!pendiente) return null;
   if (!abierta) return espera ? null : <section className="por-decidir"><p><strong>{tituloDecision(pendiente)}</strong>Queda por decidir. Hasta entonces no se puede pasar de año.</p><button className="boton principal" onClick={() => setLuego(null)}>Decidir ahora</button></section>;
   const letra = pendiente.origen === 'vista' ? /^letra:(\d):(.)$/.exec(pendiente.sucesoId) : null;

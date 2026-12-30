@@ -3,6 +3,7 @@ import { recienNacido, VISTA_BEBE } from '../dibujos/bebe.mjs';
 import { PELOS, TONOS } from '../datos/aspecto';
 import { persona } from '../motor/consultas';
 import type { Mundo } from '../motor/tipos';
+import { suena } from './sonidos';
 import { nombrarHijo } from '../sistemas';
 import { apellidosPosibles, otroNombre } from '../sistemas/apellidos';
 import { imagenConLuces } from './escenas/realce';
@@ -22,7 +23,7 @@ export function PrimeraFoto({ mundo, id, pie }: { mundo: Mundo; id: string; pie:
 export function CuadroNacimiento({ mundo, id, alCambiar }: { mundo: Mundo; id: string; alCambiar: (m: Mundo) => void }) {
   const ref = useRef<HTMLDialogElement>(null), h = persona(mundo, id), otro = h.progenitores.find((x) => x !== mundo.protagonistaId), suya = otro ? mundo.personas[otro]?.nombre : undefined;
   const opciones = apellidosPosibles(mundo, id), [nombre, setNombre] = useState(h.nombre), [apellidos, setApellidos] = useState(opciones.find((x) => x.valor === h.apellidos)?.valor ?? opciones[0]!.valor), [vez, setVez] = useState(10);
-  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); d.scrollTop = 0; return () => d.close(); }, []);
+  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); d.scrollTop = 0; suena('grande'); return () => d.close(); }, []);
   const poner = () => alCambiar(nombrarHijo(mundo, id, nombre, apellidos));
   return (
     <dialog ref={ref} className="cuadro nacimiento" aria-labelledby="nace" onCancel={(e) => e.preventDefault()}>

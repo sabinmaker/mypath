@@ -19,6 +19,7 @@ import { DibujoVehiculo } from './escenas/Vehiculo';
 import { Jugadas, Pista } from './Partido';
 import { Retrato } from './Retrato';
 import { NocheElectoral } from './Urnas';
+import { sonidoDe, suena } from './sonidos';
 import { TEMAS, type Tema } from './temas';
 import { enMoneda } from '../sistemas/textos';
 
@@ -50,7 +51,7 @@ export const tieneObjeto = (x: Momento) => !!(x.vehiculo || x.casa || x.club || 
 /** Algo que acaba de pasar, con su escena o con el objeto que lo recuerda, y con lo que ha cambiado. */
 export function CuadroMomento({ mundo, momento: x, cambios, quedan, alSeguir }: { mundo: Mundo; momento: Momento; cambios: Cambios | null; quedan: number; alSeguir: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); if (x.partido) d.scrollTo(0, 0); return () => d.close(); }, []);
+  useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); if (x.partido) d.scrollTo(0, 0); suena(sonidoDe(x, cambios)); return () => d.close(); }, []);
   /** Cada uno pone la cara de lo que acaba de pasar; si ha sido con todos a la vez, la misma. */
   const conCara = (id: string) => { const g = figura(mundo, id), f = g && { ...g, corona: x.coronas?.[id] }; return f && x.gesto && !f.ausente ? { ...f, gesto: x.gesto } : f && cambios && !f.ausente ? { ...f, gesto: id === mundo.protagonistaId ? cambios.tuyo : id === cambios.quien || cambios.quien === mundo.protagonistaId ? cambios.gesto : null } : f; };
   const recuerdo = tieneObjeto(x), filas = filasDeCambios(mundo, x, cambios);

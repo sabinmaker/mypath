@@ -4,11 +4,13 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { prepararCiudad } from './escenas/Ciudad';
 import { ponerFondo } from './fondo';
+import { escucharToques } from './sonidos';
 import './estilos.css';
 import './noche/noche.css';
 import { pc } from './plataforma';
 
 ponerFondo();
+escucharToques();
 createRoot(document.getElementById('raiz')!).render(<StrictMode><App /></StrictMode>);
 setTimeout(prepararCiudad, 600);
 

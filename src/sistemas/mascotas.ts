@@ -316,9 +316,9 @@ export const mascotas: Sistema = {
     },
 
     'residencia.cambia': (ctx) => mudarse(ctx),
-    'vivienda.alquilar': (ctx) => mudarse(ctx),
+    'vivienda.alquilar': (ctx, { llegando }) => { if (!llegando) mudarse(ctx); },
     'vivienda.usar': (ctx, { uso }) => { if (uso === 'hogar') mudarse(ctx); },
-    'vivienda.comprar': (ctx, { uso }) => { if (uso === 'hogar') mudarse(ctx); },
+    'vivienda.comprar': (ctx, { uso, llegando }) => { if (uso === 'hogar' && !llegando) mudarse(ctx); },
 
     'decision.respondida'(ctx, { origen, sucesoId, opcionId }) {
       const { mundo, azar } = ctx, madre = mundo.datos.mascotas.tuyas.find((m) => `crias:${m.id}` === sucesoId);

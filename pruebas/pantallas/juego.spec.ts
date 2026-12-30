@@ -2563,3 +2563,42 @@ test('tú y cada persona tenéis una barra de dinero', async ({ page }, info) =>
   await expect(page.locator('.escena').getByRole('meter', { name: 'Dinero' })).toHaveAttribute('aria-valuetext', 'Bastante');
   await expect(page.locator('.escena')).not.toContainText('312.500'); await foto('suyo');
 });
+
+test('los botones suenan, y el sonido se apaga en los ajustes y sigue apagado al volver', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { tonos: number[] };
+    w.tonos = [];
+    const era = AudioParam.prototype.setValueAtTime;
+    AudioParam.prototype.setValueAtTime = function (v: number, t: number) { if (v > 100) w.tonos.push(v); return era.call(this, v, t); };
+  });
+  await page.reload();
+  const tonos = () => page.evaluate(() => { const w = window as unknown as { tonos: number[] }, t = w.tonos; w.tonos = []; return t; });
+  await nacer(page);
+  expect(await tonos()).toContain(520);
+  await cerrarCuadros(page);
+  await tonos();
+  await page.getByRole('button', { name: 'Envejecer un año' }).click();
+  expect(await tonos()).toEqual(expect.arrayContaining([392, 523, 659]));
+  await cerrarCuadros(page);
+  const sonido = page.getByRole('group', { name: 'Sonido' });
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  const volumen = page.getByRole('slider', { name: /^Volumen/ });
+  await expect(volumen).toHaveValue('60');
+  await tonos();
+  await volumen.press('ArrowLeft');
+  await expect(volumen).toHaveValue('55');
+  expect(await tonos()).toContain(520);
+  await sonido.getByRole('button', { name: 'Desactivado' }).click();
+  await expect(volumen).toBeHidden();
+  await tonos();
+  await sonido.getByRole('button', { name: 'Desactivado' }).click();
+  expect(await tonos()).toEqual([]);
+  await page.reload();
+  await nacer(page);
+  expect(await tonos()).toEqual([]);
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(sonido.getByRole('button', { name: 'Desactivado' })).toHaveAttribute('aria-pressed', 'true');
+  await sonido.getByRole('button', { name: 'Activado', exact: true }).click();
+  expect(await tonos()).toContain(784);
+  await expect(volumen).toHaveValue('55');
+});

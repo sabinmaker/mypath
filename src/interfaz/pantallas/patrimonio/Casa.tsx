@@ -203,7 +203,7 @@ function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alRegalar, alPoner }: 
 }
 
 /** Donde se puede vivir sin que haya una casa concreta. */
-const DE_SIEMPRE = {
+export const DE_SIEMPRE = {
   familia: { id: 6, tipo: 'adosado', zona: 'barrio', estado: 70, metros: 110 }, compartido: { id: 9, tipo: 'piso', zona: 'barrio', estado: 55, metros: 90 }, alquiler: { id: 4, tipo: 'estudio', zona: 'centro', estado: 65, metros: 40 },
   pareja: { id: 12, tipo: 'piso', zona: 'centro', estado: 75, metros: 80 }, propia: { id: 1, tipo: 'piso', zona: 'barrio', estado: 70, metros: 80 },
 } as const satisfies Record<TipoVivienda, Omit<PorFuera, 'ciudadId'> & { zona: string; metros: number }>;
