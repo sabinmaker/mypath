@@ -1208,6 +1208,9 @@ Pedido por el usuario. A las fichas de siempre se suman 10.000, 50.000, 200.000 
 ### D-316. Sin padrinos ni madrinas
 Pedido por el usuario: no aportaban nada y cansaban. La bienvenida del bebé ya no pregunta quién le apadrina, y en las fichas no aparece. Las partidas antiguas siguen funcionando.
 
+### D-317. Las casas ganan valor con los años
+Pedido por el usuario. Antes solo se movían con la economía y siempre volvían al mismo precio. Ahora cada casa sube un 2 % al año desde que se compra, hasta el triple; las crisis y el deterioro siguen restando. La subida se conserva al heredarla o regalarla. Las casas en venta no se encarecen con las décadas, porque los sueldos tampoco suben. En la ficha se ve lo que costó y cuánto ha cambiado.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

@@ -17,6 +17,9 @@ export const ZONAS: Record<Zona, { nombre: string; factor: number }> = {
 
 /** Euros por metro que resta cada punto de deterioro, y lo que cuesta recuperarlo: reformar para revender nunca sale gratis. */
 export const VALOR_ESTADO = 9;
+/** Lo que sube una casa cada año solo por el paso del tiempo, y hasta cuántas veces su valor. */
+export const SUBE_AL_ANIO = 0.02;
+export const SUBE_MAXIMO = 3;
 export const COSTE_ESTADO = 10.5;
 /** Arreglos, de una mano de pintura a dejarla como nueva: cuánto sube el estado y hasta dónde llega. */
 export const REFORMAS = {

@@ -10,7 +10,7 @@ import { renta } from './lugar';
 import type { Ocupacion } from './ocupaciones';
 import { lazosDe } from './sociedad';
 import { FRACCION } from './trabajo';
-import { hogar, tuParte, valorCasa } from './viviendas';
+import { creceDesde, hogar, tuParte, valorCasa } from './viviendas';
 import { AMIGO, vinculoCon } from './vinculos';
 import { vocaciones } from './vocacion';
 
@@ -25,7 +25,7 @@ function loSuyo(mundo: Mundo, yo: Persona) {
   const resto = Math.round(patrimonioNeto(mundo) + debeAparte - enCasa - (coche?.valor ?? 0) - (negocio?.valor ?? 0)), deudas = Math.round(debeAparte + Math.max(0, -resto));
   d.riqueza[yo.id] = {
     ahorros: Math.max(0, resto), ...(deudas > 0 && { deudas }),
-    casa: casa ? { tipo: casa.tipo, metros: casa.metros, zona: casa.zona, estado: casa.estado, ciudadId: casa.ciudadId, encanto: casa.encanto, construida: casa.construida, debe: casa.hipoteca?.pendiente ?? 0 } : null,
+    casa: casa ? { tipo: casa.tipo, metros: casa.metros, zona: casa.zona, estado: casa.estado, ciudadId: casa.ciudadId, encanto: casa.encanto, construida: casa.construida, crece: creceDesde(casa), debe: casa.hipoteca?.pendiente ?? 0 } : null,
     coche: coche ? { modelo: coche.v.modelo, edad: coche.v.edad } : null,
   };
   return negocio?.e;

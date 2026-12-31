@@ -1,6 +1,7 @@
 import { motivoPrision } from './ausencia';
 import {
   cabeMejora, CASAS, COSTE_ESTADO, ENTRADAS, fichaMejora, GASTOS_COMPRA, GASTOS_VENTA, MAXIMO_CASAS, ORDEN_MEJORAS, PLAZOS, REFORMAS, VALOR_ESTADO, ZONAS, type Mejora, type Reforma, type TipoCasa, type Zona,
+  SUBE_AL_ANIO, SUBE_MAXIMO,
 } from '../datos/viviendas';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
@@ -20,7 +21,7 @@ import { AMIGO, esFamilia, esMiPareja } from './vinculos';
 /** Sigue siendo tu pareja, aunque ahora viváis en ciudades distintas. */
 const conPareja = (mundo: Mundo, id: string) => { const p = parejaActual(mundo, mundo.protagonistaId); return !!p && p.tipo !== 'noviazgo' && elOtro(p, mundo.protagonistaId) === id; };
 
-export interface Edificio { tipo: TipoCasa; metros: number; zona: Zona; estado: number; ciudadId: string; /** Lo que no se ve en el anuncio: luz, vecinos, ruido. */ encanto: number; /** El año en que se construyó. */ construida: number; /** Lo que se le ha añadido, y en qué año. */ mejoras?: Partial<Record<Mejora, number>> }
+export interface Edificio { tipo: TipoCasa; metros: number; zona: Zona; estado: number; ciudadId: string; /** Lo que no se ve en el anuncio: luz, vecinos, ruido. */ encanto: number; /** El año en que se construyó. */ construida: number; /** Desde qué año va subiendo de valor. */ crece?: number; /** Lo que se le ha añadido, y en qué año. */ mejoras?: Partial<Record<Mejora, number>> }
 export interface Hipoteca { pendiente: number; cuota: number; interes: number }
 export type Uso = 'hogar' | 'alquilada' | 'vacia';
 export interface Vivienda extends Edificio {
@@ -76,8 +77,12 @@ declare module '../motor/tipos' {
 
 export const mejorasDe = (e: Edificio) => ORDEN_MEJORAS.filter((m) => e.mejoras?.[m] !== undefined);
 const obraMejora = (mundo: Mundo, e: Edificio, m: Mejora) => (fichaMejora(m).fijo + fichaMejora(m).metro * e.metros) * obra(e.ciudadId, mundo.anio);
+/** Desde cuándo sube de valor. Las casas de partidas antiguas no lo tienen apuntado: desde que son de la familia. */
+export const creceDesde = (e: Edificio): number | undefined => e.crece ?? (e as Partial<Vivienda>).familia ?? (e as Partial<Vivienda>).desde;
+/** Lo que ha ganado con los años: un 2 % cada año, hasta el triple. Las crisis y el deterioro van aparte. */
+export const subida = (mundo: Mundo, e: Edificio) => Math.min(SUBE_MAXIMO, (1 + SUBE_AL_ANIO) ** Math.max(0, mundo.anio - (creceDesde(e) ?? mundo.anio)));
 export function valorCasa(mundo: Mundo, e: Edificio): number {
-  const bueno = ventaMetro(e.ciudadId, mundo.anio) * ZONAS[e.zona].factor * CASAS[e.tipo].factor * e.encanto * mundo.datos.mercado.vivienda;
+  const bueno = ventaMetro(e.ciudadId, mundo.anio) * ZONAS[e.zona].factor * CASAS[e.tipo].factor * e.encanto * mundo.datos.mercado.vivienda * subida(mundo, e);
   const casa = e.metros * Math.max(bueno * 0.4, bueno - (80 - e.estado) * VALOR_ESTADO * obra(e.ciudadId, mundo.anio));
   // Las mejoras pasan de moda poco a poco, y una casa barata no se convierte en un palacio.
   const extra = mejorasDe(e).reduce((n, m) => n + obraMejora(mundo, e, m) * fichaMejora(m).rinde * Math.max(0.6, 1 - (mundo.anio - e.mejoras![m]!) * 0.015), 0);
@@ -267,7 +272,7 @@ export function habitar(mundo: Mundo, v: Vivienda) {
 export function recibirCasa(mundo: Mundo, e: Edificio, hipoteca: Hipoteca | null, datos: Partial<Vivienda> = {}): Vivienda {
   const d = mundo.datos.viviendas;
   const { tipo, metros, zona, estado, ciudadId, encanto, construida, mejoras } = e;
-  const v: Vivienda = { tipo, metros, zona, estado, ciudadId, encanto, construida, ...(mejoras && { mejoras: { ...mejoras } }), id: d.siguiente++, compra: valorCasa(mundo, e), reformas: 0, desde: mundo.anio, con: null, hipoteca, uso: 'vacia', vivida: 0, ...datos };
+  const v: Vivienda = { tipo, metros, zona, estado, ciudadId, encanto, construida, crece: creceDesde(e) ?? mundo.anio, ...(mejoras && { mejoras: { ...mejoras } }), id: d.siguiente++, compra: valorCasa(mundo, e), reformas: 0, desde: mundo.anio, con: null, hipoteca, uso: 'vacia', vivida: 0, ...datos };
   d.tuyas.push(v);
   return v;
 }
@@ -425,7 +430,7 @@ export const viviendas: Sistema = {
       const { mundo } = ctx, v = suya(mundo, id), motivo = motivoNoRegalarCasa(mundo, v), p = persona(mundo, personaId), r = mundo.datos.riqueza[personaId];
       if (motivo) throw new Error(motivo);
       if (!r || !aQuienCasa(mundo).includes(personaId)) throw new Error('No puedes regalársela');
-      const vale = valorCasa(mundo, v), { tipo, metros, zona, estado, ciudadId, encanto, construida, mejoras } = v, casa = { tipo, metros, zona, estado, ciudadId, encanto, construida, ...(mejoras && { mejoras }), debe: 0 };
+      const vale = valorCasa(mundo, v), { tipo, metros, zona, estado, ciudadId, encanto, construida, mejoras } = v, casa = { tipo, metros, zona, estado, ciudadId, encanto, construida, crece: creceDesde(v), ...(mejoras && { mejoras }), debe: 0 };
       const enCasa = adultoEnCasa(mundo, personaId), mejor = p.ciudadId === ciudadId && (!r.casa || vale > valorCasa(mundo, r.casa) - r.casa.debe), nombre = describirCasa(v).replace(/^./, (c) => c.toLowerCase());
       mundo.datos.viviendas.tuyas = mundo.datos.viviendas.tuyas.filter((x) => x !== v);
       // Se muda si le mejora la vida y está en su ciudad; si no, le queda como un buen pellizco.

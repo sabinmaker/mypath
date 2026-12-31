@@ -147,6 +147,7 @@ function Regalar({ mundo, alCambiar, casa, alCerrar }: PropsPatrimonio & { casa:
 const ICONO: Record<Mejora, LucideIcon> = { cocina: CookingPot, banos: Bath, ventanas: AppWindow, clima: Thermometer, suelos: Layers, vestidor: Shirt, terraza: Armchair, piscina: Waves, jardin: Sprout, garaje: Warehouse, porche: Umbrella, placas: Sun };
 /** Una casa tuya de cerca: qué hacer con ella, arreglarla y mejorarla. */
 function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alRegalar, alPoner }: PropsPatrimonio & { v: Vivienda; alCerrar: () => void; alVender: () => void; alRegalar: () => void; alPoner: () => void }) {
+  const anios = mundo.anio - v.desde, gana = Math.round((valorCasa(mundo, v) / Math.max(1, v.compra) - 1) * 100);
   const viva = !protagonista(mundo).fallecimiento, falta = v.hipoteca?.pendiente ?? 0, vivir = motivoNoUsar(mundo, v, 'hogar'), alquilar = motivoNoUsar(mundo, v, 'alquilada'), usar = (uso: Vivienda['uso']) => alCambiar(usarCasa(mundo, v.id, uso));
   const arreglos = (Object.keys(REFORMAS) as Reforma[]).filter((r, i, l) => estadoTras(v, r) - v.estado >= 1 && !l.slice(0, i).some((x) => estadoTras(v, x) >= estadoTras(v, r)));
   const caben = ORDEN_MEJORAS.filter((m) => cabeMejora(m, v.tipo)), tiene = mejorasDe(v), pegas = [...new Set([v.uso !== 'hogar' && vivir, v.uso === 'vacia' && alquilar].map((x) => (x ? propio(x) : null)).filter(Boolean))];
@@ -155,6 +156,7 @@ function Ficha({ mundo, alCambiar, v, alCerrar, alVender, alRegalar, alPoner }: 
       <div className="ficha-casa">
         <CasaEntera de={v} />
         <p className="total"><span>Vale</span><b>{enMoneda(mundo, valorCasa(mundo, v))}</b></p>
+        {anios > 0 && <p>Hace {anios} {anios === 1 ? 'año' : 'años'} {v.heredada ? 'la heredaste y valía' : 'costó'} {enMoneda(mundo, v.compra)}. {gana > 0 ? `Vale un ${gana} % más.` : gana < 0 ? `Vale un ${-gana} % menos.` : 'Vale lo mismo.'}</p>}
         <Estado n={v.estado} />
         <p>En {ciudadPorId(v.ciudadId).nombre}. {antiguedad(mundo, v)} y lleva {aniosEnFamilia(mundo, v) === 1 ? '1 año' : `${aniosEnFamilia(mundo, v)} años`} en la familia.{v.con ? ` La mitad es de ${persona(mundo, v.con).nombre}.` : ''}{v.uso === 'alquilada' ? ` ${v.inquilino === null ? 'Buscas inquilino por' : 'Cobras'} ${enMoneda(mundo, rentaDe(mundo, v) / 12)} al mes.` : ''}</p>
         {v.hipoteca && <p>Quedan {enMoneda(mundo, falta)} de hipoteca. {v.con ? 'Tu parte son ' : 'Pagas '}{enMoneda(mundo, (v.hipoteca.cuota * tuParte(v)) / 12)} al mes.</p>}

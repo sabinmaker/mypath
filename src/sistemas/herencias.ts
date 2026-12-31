@@ -16,7 +16,7 @@ import { REGIMENES, type Regimen } from '../datos/familia';
 import { TESTAMENTO } from '../datos/testamentos';
 import { contarTestamento, favorito, leerTestamento, motivoNoRepartir, quitarDelTestamento, type Lectura, type Testamento } from './testamentos';
 import { vinculoCon, tuPersonaAntes } from './vinculos';
-import { entregarCasa, habitar, hogar, recibirCasa, tuParte, valorCasa, type Edificio, type Vivienda } from './viviendas';
+import { creceDesde, entregarCasa, habitar, hogar, recibirCasa, tuParte, valorCasa, type Edificio, type Vivienda } from './viviendas';
 
 export interface Heredero { id: string; parte: number }
 export interface Dejado { id: string | null; nombre: string; importe: number }
@@ -324,7 +324,7 @@ export const herencias: Sistema = {
         if (opcionId === 'vender') return venderComun(ctx, v);
         const era = v.uso === 'hogar';
         mundo.datos.viviendas.tuyas = mundo.datos.viviendas.tuyas.filter((x) => x !== v);
-        if (suyo) { suyo.ahorros -= mitad; suyo.casa ??= { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, debe: v.hipoteca?.pendiente ?? 0 }; }
+        if (suyo) { suyo.ahorros -= mitad; suyo.casa ??= { tipo: v.tipo, metros: v.metros, zona: v.zona, estado: v.estado, ciudadId: v.ciudadId, encanto: v.encanto, construida: v.construida, crece: creceDesde(v), debe: v.hipoteca?.pendiente ?? 0 }; }
         ctx.emitir('dinero.mueve', { concepto: 'Reparto de la separación', importe: mitad });
         if (era) recolocar(mundo);
         return ctx.emitir('diario.anotar', { texto: `Le has dejado la casa a cambio de ${enMoneda(mundo, mitad)}. Has devuelto las llaves por el buzón.`, importante: true, tipo: 'dinero' });

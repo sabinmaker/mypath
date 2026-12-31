@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.68.1: las casas ganan valor con los años y su ficha dice cuánto (D-317).
 - 0.68.0: tener un rollo con una amistad aunque los dos tengáis pareja, con sus consecuencias (D-314), y apuestas del casino de hasta un millón (D-315). Lo habitual en los apellidos de un hijo va según el país (D-313) y se quitan los padrinos (D-316).
 - 0.67.3: los hijos de quienes juntaron los apellidos ya no llevan el mismo repetido (D-313).
 - 0.67.2: dar dinero varias veces al año a la misma persona (D-312).
