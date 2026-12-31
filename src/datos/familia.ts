@@ -29,7 +29,7 @@ export const TIPOS_BODA = {
   civil: { nombre: 'Ceremonia civil', como: 'una ceremonia civil', precio: 60 }, religiosa: { nombre: 'Ceremonia religiosa', como: 'una ceremonia religiosa', precio: 200 },
   simbolica: { nombre: 'Ceremonia simbólica', como: 'una ceremonia a vuestra manera', precio: 350 }, finde: { nombre: 'Fin de semana entero', como: 'una fiesta de tres días', precio: 2600 },
 } as const;
-export const INVITADOS = [2, 12, 40, 90, 180] as const;
+export const INVITADOS = [2, 12, 40, 90, 180, 300, 500] as const;
 export type EstiloBoda = keyof typeof ESTILOS_BODA;
 export type LugarBoda = keyof typeof LUGARES_BODA;
 export type TipoBoda = keyof typeof TIPOS_BODA;

@@ -93,7 +93,8 @@ export interface Presupuesto { total: number; pareja: number; familia: number; r
 export function presupuestoBoda(mundo: Mundo, plan: PlanBoda): Presupuesto {
   const e = ESTILOS_BODA[plan.estilo], con = mundo.datos.romance.prometidos?.con ?? null;
   const total = aqui(mundo, LUGARES_BODA[plan.lugar].precio * e.lugar + TIPOS_BODA[plan.tipo].precio + plan.invitados * e.cubierto + e.extra);
-  const regalos = aqui(mundo, plan.invitados * 48), suyo = con ? mundo.datos.riqueza[con]?.ahorros ?? 0 : 0;
+  // En las bodas enormes vienen muchos compromisos, que regalan menos.
+  const regalos = aqui(mundo, Math.min(plan.invitados, 180) * 48 + Math.max(0, plan.invitados - 180) * 25), suyo = con ? mundo.datos.riqueza[con]?.ahorros ?? 0 : 0;
   const familia = Math.round(Math.min(total * 0.2, rentaFamiliar(mundo) * 0.06)), resto = Math.max(0, total - familia);
   const pareja = Math.round(Math.min(resto / 2, suyo * 0.6));
   return { total, pareja, familia, regalos, tuyo: Math.max(0, resto - pareja) };

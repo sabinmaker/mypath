@@ -1188,6 +1188,9 @@ Pedido por el usuario. Antes el juego elegía la vivienda y cobraba su entrada. 
 ### D-310. Sonidos de madera, y campanas en lo grande
 Pedido por el usuario, que eligió entre tres estilos. Todo suena a madera, tranquilo, menos los momentos grandes, que llevan campanas. Sin música ni sonidos de fondo. Se crean en el momento, sin archivos, propios y sin internet. Se apagan, o se bajan con una barra de volumen, en «Guardar», junto a cómo se guarda, y el juego lo recuerda en el aparato.
 
+### D-311. Bodas de hasta 500 invitados
+Pedido por el usuario. Antes el máximo era 180. Se añaden 300 y 500. A partir de 180 cada invitado regala menos, para que llenar la boda no sea una forma de ganar dinero.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
@@ -1206,7 +1209,7 @@ Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está
 **Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.
 
 ### P-06. Personajes menos infantiles
-**Estado:** diseño elegido, sin aplicar. El usuario se queda con la segunda versión y la añadirá en una versión futura, cuando lo pida. La lámina es `docs/propuesta-personajes/version-2.png` y el código completo está en `docs/propuesta-personajes/version-2/`. La primera (`ejemplo.png`) queda descartada. Mientras tanto siguen los personajes de D-98.
+**Estado:** diseño elegido, sin aplicar. El usuario se queda con la tercera versión y la añadirá en una versión futura, cuando lo pida: rasgos más reales, sin dejar de ser un dibujo de juego, y con el fondo liso de siempre, sin luces ni sombras. La lámina es `docs/propuesta-personajes/version-3.png` y el código completo está en `docs/propuesta-personajes/version-3/`. La primera (`ejemplo.png`) y la segunda (`version-2.png`) quedan descartadas. Mientras tanto siguen los personajes de D-98.
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.

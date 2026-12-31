@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.67.1: bodas de hasta 500 invitados (D-311).
 - 0.67.0: sonidos al tocar, al envejecer y en cada cuadro de acontecimiento, con su ajuste para apagarlos y su barra de volumen (D-310).
 - 0.66.0: al mudarte a otra ciudad eliges dónde vivir, con el viaje y la casa por separado; también en los traslados (D-309).
 - 0.65.0: al viajar eliges a quién visitar de tu gente que vive allí (D-304), y verificar una cuenta sube la fama (D-305). Las ideas de mural se eligen en el cuadro del centro y sin saber lo que pagan (D-306). En la aplicación de citas no siempre coincidís, se puede borrar a alguien y al darte de baja desaparece esa gente (D-307). De fiesta ya no conoces a alguien cada noche, y su cuadro enseña su apariencia y datos suyos (D-308).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PlanBoda, TipoFamilia } from '../../src/datos/familia';
+import { INVITADOS, type PlanBoda, type TipoFamilia } from '../../src/datos/familia';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import { edadDe, persona, protagonista } from '../../src/motor/consultas';
 import { Azar } from '../../src/motor/azar';
@@ -83,6 +83,10 @@ describe('pareja', () => {
     const plan = { estilo: 'tradicional', lugar: 'finca', tipo: 'civil', invitados: 40, regimen: 'mixto' } satisfies PlanBoda, cuenta = presupuestoBoda(m, plan);
     expect(cuenta.tuyo + cuenta.pareja + cuenta.familia).toBe(cuenta.total);
     expect(presupuestoBoda(m, { ...plan, estilo: 'lujosa', lugar: 'castillo' }).total).toBeGreaterThan(cuenta.total * 1.5);
+    // Llenar la boda de gente cuesta dinero: nunca sale a cuenta.
+    const aPagar = (invitados: number) => { const c = presupuestoBoda(m, { ...plan, invitados }); return c.tuyo - c.regalos / 2; };
+    expect(INVITADOS.at(-1)).toBe(500);
+    expect(aPagar(500)).toBeGreaterThan(aPagar(180));
     m.datos.dinero.efectivo = 0;
     expect(motivoNoBoda(m, plan)).toContain('Te faltan');
     expect(() => celebrarBoda(m, plan)).toThrow();
