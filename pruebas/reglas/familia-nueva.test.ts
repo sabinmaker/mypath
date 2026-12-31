@@ -4,7 +4,6 @@ import { aTexto, deTexto } from '../../src/guardado/formato';
 import { edadDe } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
-import { padrinosDe } from '../../src/sistemas/celebraciones';
 import { conQuienConsultar, opinionCompra } from '../../src/sistemas/consulta';
 import { adultoEnCasa } from '../../src/sistemas/hijos';
 import { hijosDe, parejaActual } from '../../src/sistemas/parentesco';
@@ -61,20 +60,16 @@ it('la despedida deja secretos que se pueden contar o acaban saliendo', () => {
 /** Una vida con hijos pequeños y pareja. */
 const familia = () => { const m = conDinero(abrir('con-hijos')); return m; };
 
-it('la bienvenida del bebé deja padrinos para toda la vida', () => {
+it('la bienvenida del bebé no pregunta por padrinos', () => {
   let m = familia();
   const h = hijosDe(m, m.protagonistaId)[0]!;
   m.datos.sucesos.pendiente = { origen: 'celebraciones', sucesoId: `bienvenida:${h.id}`, personaId: h.id, texto: 'x', opciones: [{ id: 'fiesta', texto: 'x' }] };
   m = juego.decidir(m, 'fiesta');
-  const p = m.datos.sucesos.pendiente!;
-  expect(p.sucesoId).toBe(`padrino:${h.id}`);
-  const elegido = p.opciones[0]!.id, antes = vinculoCon(m, elegido)!.cercania;
-  m = decidirTodo(juego.decidir(m, elegido), { 'celebraciones:padrino': 'nadie' });
-  expect(padrinosDe(m, h.id)).toEqual([elegido]);
-  expect(vinculoCon(m, elegido)!.cercania).toBeGreaterThanOrEqual(Math.min(antes, 95));
-  let gestos = 0;
-  for (let i = 0; i < 40; i++) { const d = juego.envejecer(otraVez(m, i)); if (d.datos.diario.some((e) => e.anio === d.anio && e.personas?.includes(elegido) && e.personas.includes(h.id))) gestos++; }
-  expect(gestos, JSON.stringify([edadDe(m, m.personas[h.id]!), m.datos.celebraciones, m.personas[elegido]!.nombre, m.datos.descendencia.custodia])).toBeGreaterThan(0);
+  expect(m.datos.sucesos.pendiente?.origen).not.toBe('celebraciones');
+  // Una partida antigua que se quedó en esa pregunta sigue adelante.
+  m.datos.sucesos.pendiente = { origen: 'celebraciones', sucesoId: `padrino:${h.id}`, personaId: h.id, texto: 'x', opciones: [{ id: 'nadie', texto: 'x' }] };
+  m.datos.celebraciones!.padrinos = { [h.id]: [h.id] };
+  expect(() => juego.envejecer(decidirTodo(juego.decidir(m, 'nadie')))).not.toThrow();
 });
 
 it('dar en adopción necesita a tu pareja y puede romper la casa', () => {

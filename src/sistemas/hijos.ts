@@ -91,7 +91,6 @@ function entregar(ctx: Contexto, id: string) {
   h.adoptado = true;
   delete custodia[id];
   delete crianza[id];
-  if (mundo.datos.celebraciones) delete mundo.datos.celebraciones.padrinos[id];
   datos(mundo).dados[id] = { anio: mundo.anio };
   if (v) { v.distante = true; v.cercania = Math.min(v.cercania, 14); delete v.papel; tocar(v.trato, { confianza: -40, roce: edad >= 5 ? 40 : 10 }); }
   ctx.emitir('persona.efecto', { personaId: id, felicidad: edad >= 3 ? -18 : -4 });

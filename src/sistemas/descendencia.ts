@@ -19,13 +19,14 @@ import { elOtro, gemeloDe, hijosDe, parejaActual } from './parentesco';
 import { quiereMasHijos } from './preferencias';
 import { encajaConHijos } from './condiciones';
 import { lejosDeTi } from './residencia';
+import { diceQueNo, diraQueSi } from './aventuras';
 import { descubrirAventura } from './romance';
 import { limitar } from './salud';
 import { conSuerte } from './suerte';
 import { enMoneda } from './textos';
 import { ingresoPrevisto } from './trabajo';
 import { tocar } from './trato';
-import { esMiPareja, probabilidad, vinculoCon } from './vinculos';
+import { conPareja, esMiPareja, probabilidad, vinculoCon } from './vinculos';
 import { viveDelArte } from './vocacion';
 
 /** Qué haréis cuando nazca. */
@@ -215,7 +216,13 @@ function nacer(ctx: Contexto) {
   for (const x of [h, gemeloDe(mundo, h.id)]) if (x) d.custodia[x.id] = e.plan === 'lejos' ? 'otro' : lejosDeTi(mundo, otro.id) || otro.fallecimiento ? (mia ? 'tu' : 'otro') : mia ? 'tu' : 'compartida';
   if (e.plan === 'lejos') for (const x of [h, gemeloDe(mundo, h.id)]) if (x) sinNombrar(mundo, x.id);
   if (e.plan === 'lejos') for (const x of [h, gemeloDe(mundo, h.id)]) if (x) ctx.emitir('vinculo.cambia', { personaId: x.id, cercania: -28, suceso: true });
+  // Si se ocupa ella y sigue con su pareja, puede que nadie haga preguntas. De momento.
+  if (!mia && e.plan === 'lejos' && conPareja(mundo, otro.id) && azar.ocurre(0.5)) {
+    mundo.datos.romance.noche = { con: otro.id, desde: mundo.anio, hijo: true };
+    return ctx.emitir('diario.anotar', { texto: '{persona} ha dicho en casa que el bebé es de su pareja. Solo vosotros dos sabéis la verdad.', importante: true, tipo: 'familia', personas: [otro.id] });
+  }
   // Un hijo fuera de la pareja no se puede esconder.
+  ctx.emitir('aventura.sabe', { con: otro.id, hijo: true });
   descubrirAventura(ctx, otro.id, `{persona} se ha enterado de que has tenido un hijo con ${otro.nombre}.`);
 }
 
@@ -351,16 +358,17 @@ export const descendencia: Sistema = {
         return nota(`{persona} y tú habéis buscado un hijo. De momento, no ha llegado.${quedan > 0 ? ' Podéis volver a intentarlo este año.' : ' Habrá que esperar al año que viene.'}`, -1.5, false);
       }
       // Siempre es cosa de los dos: la otra persona puede decir que no.
-      const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : atrae(mundo, id, yo) ? limitar(0.02 + v.quimica / 220 + (v.cercania - 40) / 200, 0.03, 0.7) : 0;
-      if (!azar.ocurre(quiere)) {
-        if (!pareja) ctx.emitir('vinculo.cambia', { personaId: id, cercania: aventura ? -3 : -7 });
-        return nota(pareja ? '{persona} no tenía ganas. Habéis visto una película y se ha dormido en tu hombro.' : aventura ? 'Le has propuesto a {persona} pasar la noche juntos. Hoy ha preferido que no.' : azar.elegir(['Le has propuesto un rollo a {persona} y te ha dicho que no. Ahora os cuesta un poco miraros.', '{persona} te ha dicho que no quiere un rollo contigo. Habéis cambiado de tema los dos a la vez.']), pareja ? 0 : -3);
+      const quiere = pareja || aventura ? probabilidad(mundo, id, 0.8, {}) : atrae(mundo, id, yo) ? diraQueSi(mundo, id) : 0, no = pareja || aventura || azar.ocurre(quiere) ? null : diceQueNo(ctx, id);
+      if (no) { ctx.emitir('vinculo.cambia', { personaId: id, cercania: no.cercania }); return nota(no.texto, -3); }
+      if ((pareja || aventura) && !azar.ocurre(quiere)) {
+        if (!pareja) ctx.emitir('vinculo.cambia', { personaId: id, cercania: -3 });
+        return nota(pareja ? '{persona} no tenía ganas. Habéis visto una película y se ha dormido en tu hombro.' : 'Le has propuesto a {persona} pasar la noche juntos. Hoy ha preferido que no.', pareja ? 0 : -3);
       }
       ctx.emitir('vinculo.cambia', { personaId: id, cercania: pareja ? 4 : 6 });
       ctx.emitir('persona.efecto', { personaId: id, felicidad: 3 });
-      nota(pareja ? azar.elegir(['{persona} y tú os habéis buscado como al principio.', 'Una noche para {persona} y para ti, con los móviles en otra habitación.']) : aventura ? 'Has pasado la noche con {persona}. Has vuelto a casa con una excusa preparada.' : 'Has pasado la noche con {persona}. Ninguno de los dos tiene prisa por ponerle nombre.', 4);
+      nota(pareja ? azar.elegir(['{persona} y tú os habéis buscado como al principio.', 'Una noche para {persona} y para ti, con los móviles en otra habitación.']) : aventura ? 'Has pasado la noche con {persona}. Has vuelto a casa con una excusa preparada.' : 'Has pasado la noche con {persona}. Ninguno de los dos lo tenía planeado.', 4);
       ctx.emitir('intimidad.riesgo', { con: id, sin: paso === 'intimidadSin' });
-      if (!pareja && !aventura) ctx.emitir('lio.pasa', { con: id });
+      if (!pareja && !aventura) { ctx.emitir('lio.pasa', { con: id }); ctx.emitir('rollo.luego', { con: id }); }
     },
 
     /** Lo que puede traer una noche. */

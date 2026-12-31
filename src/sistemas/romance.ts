@@ -2,12 +2,12 @@ import { motivoCasarse } from './normas';
 import { ESTILOS_BODA, LUGARES_BODA, TIPOS_BODA, type GastosPareja, type PlanBoda, type Regimen, type TareasPareja } from '../datos/familia';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
-import { caracterDe, tieneRasgo } from './caracter';
-import { atrae, avanzarPareja, crearSuegros, madreBiologica, puedenCasarse, terminarPareja } from './familias';
+import { tieneRasgo } from './caracter';
+import { avanzarPareja, crearSuegros, madreBiologica, puedenCasarse, terminarPareja } from './familias';
 import { paisPorId } from '../datos/paises';
 import { aqui } from './lugar';
 import { netoDe, rentaFamiliar } from './ocupaciones';
-import { elOtro, esEx, fuePadrastro, parejaActual } from './parentesco';
+import { elOtro, esEx, fuePadrastro, hijosDe, parejaActual } from './parentesco';
 import { encaje } from './preferencias';
 import { lejosDeTi } from './residencia';
 import { limitar } from './salud';
@@ -28,7 +28,9 @@ declare module '../motor/tipos' {
       /** Seguís siendo pareja, pero cada uno en su casa. */
       separados: { con: string; desde: number } | null;
       /** Una aventura tuya. */
-      tuya: { con: string; desde: number } | null;
+      tuya: { con: string; desde: number; /** Cuándo le pediste tiempo. */ pidio?: number } | null;
+      /** Una noche con alguien que tiene pareja, y esa pareja no lo sabe. */
+      noche?: { con: string; desde: number; hijo?: true };
       /** Un lío de una noche, o una regla que te has saltado, que tu pareja no sabe. */
       lio?: { con: string; desde: number };
       /** Una aventura de tu pareja. No se te cuenta: solo se nota. */
@@ -75,11 +77,10 @@ export function pasosPareja(mundo: Mundo, id: string): string[] {
 /** Pasos con quien no es tu pareja ni tu familia. */
 export function pasosRomance(mundo: Mundo, id: string): string[] {
   const v = vinculoCon(mundo, id)!, r = mundo.datos.romance, mia = miPareja(mundo), ex = esEx(mundo, id), pasos: string[] = [];
-  const respeta = !esAutoridad(v) && !v.enemistad && !fuePadrastro(mundo, id, mundo.protagonistaId), libres = abierta(mundo);
+  const respeta = !esAutoridad(v) && !v.enemistad && !fuePadrastro(mundo, id, mundo.protagonistaId);
   if (r.tuya?.con === id) pasos.push('intimidad', ...(mundo.datos.descendencia.embarazo || !madreBiologica(protagonista(mundo), persona(mundo, id)) ? [] : ['intimidadSin']), 'dejaraventura');
   else if (adultos(mundo, id) && respeta && v.cercania >= (ex ? 30 : 45)) {
-    if (mia && !libres && !r.separados && !r.tuya) pasos.push('aventura');
-    if ((!mia || libres) && !conPareja(mundo, id)) pasos.push('intimidad');
+    pasos.push('intimidad');
   }
   if (ex && !mia && !conPareja(mundo, id) && v.cercania >= 25 && !v.enemistad) pasos.push('volver');
   if (ex || v.enemistad) pasos.push('bloquear');
@@ -134,11 +135,20 @@ function teDescubre(ctx: Contexto, id: string, extra: number, texto: string) {
   ctx.emitir('persona.efecto', { personaId: id, felicidad: -16 });
   ctx.emitir('diario.anotar', { texto, importante: true, tipo: 'amor', personas: [id] });
   const sigue = azar.ocurre(perdona(mundo, id, extra));
+  seEnfadanTusHijos(ctx, id, sigue);
   tocar(v.trato, { confianza: -38, respeto: -18, roce: sigue ? 38 : 60 });
   ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: sigue ? -9 : -15 });
   if (sigue) return ctx.emitir('diario.anotar', { texto: '{persona} ha decidido seguir contigo. Dice que perdonar no es olvidar, y que lo segundo va a tardar.', tipo: 'amor', personas: [id] });
   if (mia.p.tipo === 'noviazgo' || azar.ocurre(0.6)) return terminarPareja(ctx, mia.p, 'ruptura');
   separarse(ctx, id, '{persona} ha hecho una maleta. Necesita tiempo para saber si puede volver a mirarte igual.');
+}
+/** Los hijos que ya se enteran de las cosas se ponen de parte de quien ha sufrido. */
+export function seEnfadanTusHijos(ctx: Contexto, conId: string, perdonado: boolean) {
+  const { mundo } = ctx, hijos = hijosDe(mundo, mundo.protagonistaId).filter((h) => !h.fallecimiento && h.progenitores.includes(conId) && edadDe(mundo, h) >= 12 && vinculoCon(mundo, h.id));
+  if (!hijos.length) return;
+  for (const h of hijos) { ctx.emitir('vinculo.cambia', { personaId: h.id, cercania: perdonado ? -7 : -14, suceso: true }); tocar(vinculoCon(mundo, h.id)!.trato, { roce: perdonado ? 10 : 20, confianza: -10 }); }
+  const varios = hijos.length > 1, nombres = hijos.map((h) => h.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  ctx.emitir('diario.anotar', { texto: `${nombres} ${varios ? 'saben' : 'sabe'} lo que le has hecho a ${persona(mundo, conId).nombre}. ${varios ? 'Llevan' : 'Lleva'} días sin dirigirte la palabra.`, tipo: 'familia', personas: hijos.map((h) => h.id), importante: true });
 }
 /** Tu pareja se entera de lo tuyo con esa persona. Si no la tienes, o es la misma, no pasa nada. */
 export function descubrirAventura(ctx: Contexto, con: string, texto: string, extra = -0.05) {
@@ -209,12 +219,16 @@ export const romance: Sistema = {
     // Lo tuyo puede saberse; lo suyo, a veces, solo se intuye.
     if (r.tuya) {
       if (!mundo.personas[r.tuya.con] || persona(mundo, r.tuya.con).fallecimiento) r.tuya = null;
-      else if (azar.ocurre(conSuerte(mundo, limitar(0.2 * celos(mundo, id) + (mundo.anio - r.tuya.desde) * 0.05, 0.05, 0.6), -0.15))) return teDescubre(ctx, id, 0, `{persona} lo ha descubierto: sabe lo tuyo con ${persona(mundo, r.tuya.con).nombre}.`);
+      else if (azar.ocurre(conSuerte(mundo, limitar(0.2 * celos(mundo, id) + (mundo.anio - r.tuya.desde) * 0.05, 0.05, 0.6) * (lejosDeTi(mundo, r.tuya.con) ? 0.5 : 1), -0.15))) {
+        const { con } = r.tuya;
+        ctx.emitir('aventura.sabe', { con });
+        return teDescubre(ctx, id, 0, `{persona} lo ha descubierto: sabe lo tuyo con ${persona(mundo, con).nombre}.`);
+      }
     }
     // Lo de una noche se olvida con los años, si antes no lo cuenta nadie.
     if (r.lio && mundo.anio > r.lio.desde) {
       const otra = mundo.personas[r.lio.con]?.nombre ?? 'otra persona';
-      if (azar.ocurre(conSuerte(mundo, limitar(0.14 * celos(mundo, id), 0.04, 0.4), -0.15))) return teDescubre(ctx, id, 0.06, `{persona} se ha enterado de lo tuyo de una noche con ${otra}. Se lo ha contado alguien que os vio.`);
+      if (azar.ocurre(conSuerte(mundo, limitar(0.14 * celos(mundo, id), 0.04, 0.4), -0.15))) { ctx.emitir('aventura.sabe', { con: r.lio.con }); return teDescubre(ctx, id, 0.06, `{persona} se ha enterado de lo tuyo de una noche con ${otra}. Se lo ha contado alguien que os vio.`); }
       if (mundo.anio - r.lio.desde >= 5) delete r.lio;
     }
     if (r.suya) {
@@ -266,7 +280,8 @@ export const romance: Sistema = {
     'pareja.termina'({ mundo }, { a, b }) {
       const yo = mundo.protagonistaId, d = mundo.datos;
       if (a !== yo && b !== yo) return;
-      d.romance = { ...libre(mundo) };
+      const { noche } = d.romance;
+      d.romance = { ...libre(mundo), ...(noche && { noche }) };
     },
     'persona.fallece'({ mundo: { datos: { romance: r } } }, { personaId }) { if (r.tuya?.con === personaId) r.tuya = null; },
 
@@ -288,16 +303,6 @@ export const romance: Sistema = {
           ctx.emitir('persona.efecto', { personaId: yo.id, felicidad: -7 });
           return separarse(ctx, id, '{persona} y tú habéis decidido vivir separados un tiempo, para pensar.');
         case 'volverjuntos': return reunirse(ctx, id);
-        case 'aventura': {
-          // Hace falta que la otra persona quiera.
-          if (!atrae(mundo, id, yo) || !azar.ocurre(limitar(0.1 + v.quimica / 180 + v.cercania / 400 + (caracterDe(mundo, yo.id).atributos.carisma - 50) / 250 - (conPareja(mundo, id) ? 0.15 : 0), 0.04, 0.8))) {
-            ctx.emitir('vinculo.cambia', { personaId: id, cercania: -7 });
-            return nota('Te has insinuado a {persona}. Te ha recordado, con educación, que tienes pareja.', -4);
-          }
-          r.tuya = { con: id, desde: mundo.anio };
-          ctx.emitir('vinculo.cambia', { personaId: id, cercania: 12 });
-          return nota('Has empezado algo con {persona}. En casa no lo sabe nadie, y cada mensaje te acelera el pulso.', 4, true);
-        }
         case 'dejaraventura':
           r.tuya = null;
           ctx.emitir('vinculo.cambia', { personaId: id, cercania: -14 });

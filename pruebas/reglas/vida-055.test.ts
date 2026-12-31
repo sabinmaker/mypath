@@ -116,7 +116,7 @@ it('si al casaros juntasteis los apellidos, los hijos llevan los dos y no el mis
     return apellidosPosibles(m, id).map((x) => x.valor);
   };
   const juntos = { tuyo: 'Karimov', suyo: 'Smith' };
-  expect(con(['Karimov Smith', 'centroasiatica'], ['Karimova Smith', 'inglesa'], 'hombre', juntos)).toEqual(['Karimov Smith', 'Smith', 'Karimov', 'Smith Karimov']);
+  expect(con(['Karimov Smith', 'centroasiatica'], ['Karimova Smith', 'inglesa'], 'hombre', juntos)).toEqual(['Karimov Smith', 'Smith Karimov', 'Karimov', 'Smith']);
   expect(con(['Karimov Smith', 'centroasiatica'], ['Karimova Smith', 'inglesa'], 'mujer', juntos)[0]).toBe('Karimova Smith');
   expect(con(['Taylor Smith', 'inglesa'], ['Taylor Smith', 'inglesa'], 'mujer')[0]).toBe('Taylor Smith');
   // Uno tomó el del otro: solo hay un apellido en casa.
@@ -134,6 +134,18 @@ it('si al casaros juntasteis los apellidos, los hijos llevan los dos y no el mis
     m = motor.enviar(m, 'apellidos.boda', { con: otro, que: (['dos', 'toma', 'tomas'] as const)[i % 3]! });
     for (const { valor } of apellidosPosibles(m, id)) { const [x, y] = valor.split(' '); expect(y?.replace(/a$/, '')).not.toBe(x!.replace(/a$/, '')); }
   }
+});
+
+it('lo habitual para un hijo depende del país donde vives', () => {
+  const base = nace(), id = base.datos.apellidos!.porNombrar[0]!, otro = persona(base, id).progenitores.find((x) => x !== base.protagonistaId)!;
+  const habitual = (paisId: string, juntos: boolean) => {
+    const m = structuredClone(base), p = protagonista(m), q = persona(m, otro);
+    Object.assign(p, { paisId, ciudadId: 'sin-ciudad', sexo: 'hombre', apellidos: juntos ? 'Taylor Smith' : 'Taylor', cultura: 'inglesa' }); Object.assign(q, { sexo: 'mujer', apellidos: juntos ? 'Taylor Smith' : 'Smith', cultura: 'inglesa' });
+    m.datos.apellidos!.boda = juntos ? { con: otro, tuyo: 'Taylor', suyo: 'Smith' } : null;
+    const x = apellidosPosibles(m, id); expect(x.map((y) => y.valor).sort()).toEqual(['Smith', 'Smith Taylor', 'Taylor', 'Taylor Smith']); expect(x.filter((y) => y.habitual)).toHaveLength(1);
+    return x[0]!.valor;
+  };
+  for (const juntos of [true, false]) { expect(habitual('gb', juntos)).toBe('Taylor'); expect(habitual('es', juntos)).toBe('Taylor Smith'); }
 });
 
 it('si no eliges, se queda con el que le habían puesto', () => {

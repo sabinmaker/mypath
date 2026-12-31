@@ -744,7 +744,7 @@ Pedido y aprobado por el usuario (antes P-09). Desde los 18 años y compitiendo.
 Pedido por el usuario. Pasar el control, negarse, confesar o falsificar la prueba. Falsificarla puede colar, acabar en chantaje, obligar a repetirla o traer una sanción mayor.
 
 ### D-169. Celebraciones de la familia
-Pedido por el usuario. Despedida antes de la boda, luna de miel después y bienvenida de cada bebé con padrinos. Todas tienen una opción gratis, para que la falta de dinero no bloquee la partida.
+Pedido por el usuario. Despedida antes de la boda, luna de miel después y bienvenida de cada bebé (con padrinos hasta D-316). Todas tienen una opción gratis, para que la falta de dinero no bloquee la partida.
 
 ### D-170. Dar en adopción a un hijo
 Pedido por el usuario. Si hay pareja, se puede hablar con ella o hacerlo a escondidas, y puede acabar en discusión, en ruptura o en que se lleve al niño. El hijo puede buscarte de mayor.
@@ -1196,6 +1196,17 @@ Pedido por el usuario. Antes era una vez al año por persona. Ahora no hay lími
 
 ### D-313. Los hijos de quien juntó los apellidos
 Fallo encontrado por el usuario. Tras una boda en la que los dos pasan a llamarse «A B», al hijo se le proponía el primero de cada uno, es decir, «A A». Ahora, si los padres llevan los mismos apellidos, el hijo lleva esos mismos («A B»), y también puede llevarlos al revés o solo uno. Si uno tomó el del otro, el hijo lleva el de la familia. Donde cada persona tiene dos apellidos, coincidir solo en el primero sigue dando «García García», como en la realidad.
+
+Lo que se marca como «lo habitual aquí» es la costumbre del país donde vives (uno en Inglaterra, dos en España), aunque vosotros llevéis otra cosa. Pedido por el usuario.
+
+### D-314. Un rollo con una amistad y lo que viene después
+Pedido por el usuario. Hay una sola opción, «Tener un rollo»; sustituye a «Tener una aventura». Sale aunque uno o los dos tengáis pareja, entre mayores de 18. Que acepte depende de la atracción, su carácter y cómo le va en casa. Después se decide: una noche, seguir viéndoos (una aventura), contárselo a tu pareja o, si estáis libres, algo más. Con quien vive en otra ciudad, solo el año en que has ido a verle; una aventura sigue a distancia, con una vez al año y menos riesgo de que se sepa. Su pareja también puede enterarse: le deja o le perdona, puede contárselo a la tuya, y si era amigo tuyo pasa a enemigo. Una aventura que dura puede acabarse, pedir que dejes a tu pareja o amenazar con contarlo. Los hijos de 12 o más se enfadan cuando se sabe. Un hijo sale a la luz casi siempre; si se ocupa ella y sigue con su pareja, puede quedar en secreto unos años. Está en `sistemas/aventuras.ts`.
+
+### D-315. Apuestas más altas en el casino
+Pedido por el usuario. A las fichas de siempre se suman 10.000, 50.000, 200.000 y 1.000.000, en blackjack, póker y ruleta y con el cambio de cada país. Las probabilidades y los premios no cambian.
+
+### D-316. Sin padrinos ni madrinas
+Pedido por el usuario: no aportaban nada y cansaban. La bienvenida del bebé ya no pregunta quién le apadrina, y en las fichas no aparece. Las partidas antiguas siguen funcionando.
 
 ## Pendientes
 

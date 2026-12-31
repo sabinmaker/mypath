@@ -89,7 +89,6 @@ it('la relación abierta tiene una regla, la puede proponer tu pareja y se puede
   const libre = juego.decidir(norma, 'contar');
   expect(abierta(libre)).toBe(true);
   expect(pasosAcuerdos(libre, id)).toContain('cerrar');
-  for (const x of Object.keys(libre.datos.vinculos.con)) expect(accionesCon(libre, x).map((a) => a.id)).not.toContain('aventura');
   // Con la regla de contarlo, callárselo es lo que cuenta como infidelidad.
   const otra = Object.keys(libre.datos.vinculos.con).find((x) => accionesCon(libre, x).some((a) => a.id === 'intimidad') && x !== id);
   if (otra) {

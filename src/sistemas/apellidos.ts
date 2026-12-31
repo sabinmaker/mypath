@@ -4,7 +4,7 @@ import { Azar } from '../motor/azar';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Persona, Sistema, Sexo } from '../motor/tipos';
 import { aparte, azarDe } from './aparte';
-import { apellidosComunes, apellidosDe, culturaDe, culturaPrincipal, sortearNombre } from './nombres';
+import { apellidosComunes, culturaDe, culturaPrincipal, sortearNombre } from './nombres';
 import { limpiarNombre } from './identidad';
 import { limitar } from './salud';
 import { gemeloDe, hijosDe } from './parentesco';
@@ -46,18 +46,19 @@ const suelto = (p: Persona): string => {
 const conSexo = (p: Persona, sexo: Sexo) => apellidoSegunSexo(suelto(p), culturaDe(p), sexo);
 
 export interface OpcionApellidos { valor: string; de: 'tu' | 'otro' | 'dos'; habitual: boolean }
-/** Los que puede llevar un hijo tuyo. Lo habitual en su familia va marcado. */
+/** Los que puede llevar un hijo tuyo. Va marcado lo que es costumbre en el país donde vives: uno o dos. */
 export function apellidosPosibles(mundo: Mundo, id: string): OpcionApellidos[] {
   const h = persona(mundo, id), yo = protagonista(mundo), suyo = h.progenitores.find((x) => x !== yo.id), otro = suyo ? mundo.personas[suyo] : undefined;
   if (!otro) return [{ valor: h.apellidos, de: 'tu', habitual: true }];
   // Si al casaros os quedasteis con los mismos, el primero es el tuyo y el segundo el suyo.
   const comunes = apellidosComunes(yo, otro, h.sexo), boda = mundo.datos.apellidos?.boda, tomado = comunes?.length === 1 || (boda?.con === otro.id && (!boda.tuyo || !boda.suyo));
   if (comunes && tomado) return [{ valor: comunes.join(' '), de: 'dos', habitual: true }];
-  const [a, b] = comunes?.length === 2 ? comunes as [string, string] : [conSexo(yo, h.sexo), conSexo(otro, h.sexo)], habitual = apellidosDe(yo, otro, h.sexo).apellidos;
+  const [a, b] = comunes?.length === 2 ? comunes as [string, string] : [conSexo(yo, h.sexo), conSexo(otro, h.sexo)];
+  // Primero el del padre; si no hay uno solo, el tuyo.
+  const dos = DOS_APELLIDOS.has(culturaPrincipal(yo.paisId, yo.ciudadId)), [uno, segundo] = yo.sexo === 'mujer' && otro.sexo === 'hombre' ? [b, a] : [a, b], habitual = dos ? `${uno} ${segundo}` : uno;
   const lista: [string, OpcionApellidos['de']][] = [[`${a} ${b}`, 'dos'], [`${b} ${a}`, 'dos'], [a, 'tu'], [b, 'otro']];
-  if (!DOS_APELLIDOS.has(culturaDe(h))) lista.reverse();
+  if (!dos) lista.reverse();
   const vistos = new Set<string>(), sale = lista.filter(([v]) => !vistos.has(v) && vistos.add(v)).map(([valor, de]) => ({ valor, de, habitual: valor === habitual }));
-  if (!sale.some((x) => x.habitual)) sale.unshift({ valor: habitual, de: 'dos', habitual: true });
   return sale.sort((x, y) => Number(y.habitual) - Number(x.habitual));
 }
 /** Otro nombre de los que se ponen en su familia, distinto de los que ya se han visto. */

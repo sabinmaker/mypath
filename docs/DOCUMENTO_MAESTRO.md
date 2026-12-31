@@ -148,7 +148,7 @@ Los sistemas deben influirse entre sí. Por ejemplo, la educación afecta a las 
 - Los acontecimientos cambian de una vida a otra, y lo que se decide en ellos tiene consecuencias.
 
 ### Familia, empresas y trabajos por dentro
-- Las bodas tienen despedida y luna de miel, y los bebés, bienvenida con padrinos.
+- Las bodas tienen despedida y luna de miel, y los bebés, bienvenida.
 - Un hijo se puede dar en adopción, con lo que diga tu pareja. Los hijos adultos se van de casa cada uno a su edad.
 - Casados, comprar casa se puede consultar o no con la pareja, con sus consecuencias.
 - Las enemistades fuertes duran y pueden seguirte al trabajo. En casa se dan fiestas con lista de invitados.

@@ -5,13 +5,14 @@
 ## Estado actual
 
 **Versión 0.41.0 (guardado 32): familia, empresas y trabajos por dentro.** Terminada, a falta de que el usuario la revise. Decisiones: D-169 a D-181.
-- Familia: despedida, luna de miel, bienvenida con padrinos, dar en adopción, casa consultada con la pareja e hijos que se independizan.
+- Familia: despedida, luna de miel, bienvenida, dar en adopción, casa consultada con la pareja e hijos que se independizan.
 - Vida social: rivales de por vida, fiestas en casa y pódcast.
 - Empresas: funciones propias de los 30 negocios, carta del restaurante, personal con rendimiento y empezar de cero tras una quiebra.
 - Trabajo: un caso al año en cada oficio, juicios, teletrabajo, traslados, astronauta y espía.
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.68.0: tener un rollo con una amistad aunque los dos tengáis pareja, con sus consecuencias (D-314), y apuestas del casino de hasta un millón (D-315). Lo habitual en los apellidos de un hijo va según el país (D-313) y se quitan los padrinos (D-316).
 - 0.67.3: los hijos de quienes juntaron los apellidos ya no llevan el mismo repetido (D-313).
 - 0.67.2: dar dinero varias veces al año a la misma persona (D-312).
 - 0.67.1: bodas de hasta 500 invitados (D-311).

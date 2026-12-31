@@ -30,8 +30,8 @@ function useJugada(mundo: Mundo, alCambiar: Props['alCambiar']) {
 }
 
 /** Una ficha de casino, con el color de lo que vale. */
-const FICHAS = ['#d9dfe5', '#c8303c', '#2f62a8', '#2f8a55', '#23282f'];
-const ficha = (i: number) => { const c = FICHAS[i % 5]!, claro = i % 5 === 0 ? '#8b98a8' : '#fff'; return o(0, 2, 20, 20, '#0004') + o(0, 0, 20, 20, c) + serie(6, (k) => `<g transform="rotate(${k * 60})">${r(-3.500, -20, 7, 6, claro, 1)}</g>`) + `<circle r="12.500" fill="none" stroke="${claro}" stroke-width="1.400" stroke-dasharray="3 2.500"/>` + o(0, 0, 9, 9, '#ffffff2e'); };
+const FICHAS = ['#d9dfe5', '#c8303c', '#2f62a8', '#2f8a55', '#23282f', '#6b3fa0', '#b8620f', '#0f7a80', '#a8801c'];
+const ficha = (i: number) => { const c = FICHAS[i % FICHAS.length]!, claro = i % FICHAS.length === 0 ? '#8b98a8' : '#fff'; return o(0, 2, 20, 20, '#0004') + o(0, 0, 20, 20, c) + serie(6, (k) => `<g transform="rotate(${k * 60})">${r(-3.500, -20, 7, 6, claro, 1)}</g>`) + `<circle r="12.500" fill="none" stroke="${claro}" stroke-width="1.400" stroke-dasharray="3 2.500"/>` + o(0, 0, 9, 9, '#ffffff2e'); };
 const Ficha = ({ cual }: { cual: number }) => <Dibujo clase="fichita" vista="-22 -22 44 46" s={ficha(cual)} />;
 
 function Carta({ carta, turno, vuelta }: { carta: number; turno: number; vuelta?: boolean }) {

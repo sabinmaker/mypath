@@ -236,7 +236,7 @@ function manana(ctx: Contexto, con: string) {
     : [{ id: 'borrar', texto: 'Irte y borrar su número', detalle: 'Quizá nadie se entere' }, { id: 'seguir', texto: 'Quedar otro día', detalle: 'Sería una aventura' }, { id: 'confesar', texto: 'Contárselo hoy mismo a tu pareja' }];
   plantear(ctx, `manana:${con}`, con, mia && !libre ? `${texto} En casa te espera ${persona(mundo, mia.id).nombre}.` : texto, opciones);
 }
-function trasNoche(ctx: Contexto, con: string, opcion: string) {
+export function trasNoche(ctx: Contexto, con: string, opcion: string) {
   const { mundo, azar } = ctx, v = vinculoCon(mundo, con), mia = miPareja(mundo), r = mundo.datos.romance;
   if (!mundo.personas[con] || !v) return;
   if (opcion === 'quedar') {

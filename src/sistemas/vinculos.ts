@@ -57,6 +57,8 @@ export interface Vinculo {
   trato: Trato;
   /** Último año en que hiciste algo con esta persona. */
   accion?: number;
+  /** Último año en que fuiste a verle a otra ciudad. */
+  visita?: number;
   enemistad?: true;
   distante?: true;
   /** El año en que dejasteis de ser amigos. */
@@ -490,9 +492,10 @@ export function accionesCon(mundo: Mundo, id: string): AccionPosible[] {
   if (hijo) pasos.push(...pasosHijo(mundo, id), ...pasosCasa(mundo, id));
   if (puedenPegarse(mundo, id)) pasos.push('pelearse');
   if (secretoCon(mundo, id)) pasos.push('contarsecreto');
-  const hechas = hechasCon(mundo, id);
-  return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p))).map((p) => ({ id: p, nombre: p === 'romper' && pareja?.tipo === 'matrimonio' ? 'Pedir el divorcio' : p === 'finamistad' ? `Dejar de ser ${juntos(mundo, id)}` : p === 'mejoramigo' ? `Pedirle ser ${losMejores(mundo, id)}` : p === 'pelearse' ? `Pegarte con ${esHermano(mundo, id) ? (otro.sexo === 'mujer' ? 'tu hermana' : 'tu hermano') : otro.nombre}` : PASOS[p]!, clase: p === 'pelearse' ? 'roce' as const : 'paso' as const, coste: 0 }))]
-    .filter((a) => (!hechas.includes(a.id) || vecesHecho(mundo, `con:${id}:${a.id}`) < (REPITE[a.id] ?? 1)) && (!lleno || hechas.includes(a.id) || a.id === 'amistad' || a.id === 'mejoramigo' || PASOS_FINALES.has(a.id)) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
+  // Con quien vive lejos, solo si este año has ido a verle o si ya os veis a escondidas.
+  const hechas = hechasCon(mundo, id), escapada = lejos && (v.visita === mundo.anio || mundo.datos.romance.tuya?.con === id);
+  return [...ACCIONES.filter(sirve).map((f) => ({ id: f.id, nombre: f.nombre, clase: f.clase, coste: f.coste && edad >= 18 ? aqui(mundo, f.coste) : 0 })), ...pasos.filter((p) => !(lejos && PASOS_PRESENCIALES.has(p) && !(escapada && p.startsWith('intimidad')))).map((p) => ({ id: p, nombre: p === 'romper' && pareja?.tipo === 'matrimonio' ? 'Pedir el divorcio' : p === 'finamistad' ? `Dejar de ser ${juntos(mundo, id)}` : p === 'mejoramigo' ? `Pedirle ser ${losMejores(mundo, id)}` : p === 'pelearse' ? `Pegarte con ${esHermano(mundo, id) ? (otro.sexo === 'mujer' ? 'tu hermana' : 'tu hermano') : otro.nombre}` : PASOS[p]!, clase: p === 'pelearse' ? 'roce' as const : 'paso' as const, coste: 0 }))]
+    .filter((a) => (!hechas.includes(a.id) || vecesHecho(mundo, `con:${id}:${a.id}`) < (lejos ? 1 : REPITE[a.id] ?? 1)) && (!lleno || hechas.includes(a.id) || a.id === 'amistad' || a.id === 'mejoramigo' || PASOS_FINALES.has(a.id)) && !(estaPreso(mundo, id) && enPersona(a.id)) && !motivoDondeEstas(mundo, `con:${id}:${a.id}`))
     .map((a) => ({ ...a, falta: a.coste > 0 && mundo.datos.dinero.efectivo < a.coste }));
 }
 /** Lo que ya has hecho este año con esa persona. */

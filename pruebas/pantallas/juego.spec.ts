@@ -4,8 +4,8 @@ import { TEORICO } from '../../src/datos/examenes';
 import { MANDOS, SITUACIONES } from '../../src/datos/practico';
 import { aTexto, deTexto } from '../../src/guardado/formato';
 import type { Mundo } from '../../src/motor/tipos';
-import { accionesCon, amistades } from '../../src/sistemas/vinculos';
-import { abrirNegocio, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
+import { accionesCon, amistades, sinAmistad } from '../../src/sistemas/vinculos';
+import { abrirNegocio, actuar, ajustarNegocio, envejecer as envejecerMundo } from '../../src/sistemas';
 import { equipoDe } from '../../src/sistemas/plantilla';
 import { responder, decision, envejecer, hastaDecision, hastaElFinal, libre, continuar, nacer, nueva, sinDesbordes, unAnio, reveladas, ir, ayuntamiento, imagen, desplegar, gente, verTodas, cerrarCuadros } from './ayudas';
 
@@ -2030,6 +2030,15 @@ test('póker, dardos, ajedrez y el práctico del carné', async ({ page }, info)
   await expect(page.locator('.tapete .fin')).toContainText(/Te llevas|Recuperas|Pierdes/);
   await page.waitForTimeout(1200);
   await foto('2-poker-fin');
+  // Las fichas grandes están, pero solo se cogen con ese dinero.
+  await expect(page.locator('.monton button')).toHaveCount(9);
+  await expect(page.locator('.monton button').last()).toBeDisabled();
+  await page.locator('.monton button').nth(5).click();
+  await page.getByRole('button', { name: 'Ruleta', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Girar la ruleta: 10.000/ })).toBeEnabled();
+  await page.locator('.monton').scrollIntoViewIfNeeded();
+  await foto('2-fichas');
+  await sinDesbordes(page);
 
   await page.getByRole('button', { name: 'Planes', exact: true }).first().click();
   await page.getByRole('button', { name: 'Jugar: dardos' }).click();
@@ -2601,4 +2610,30 @@ test('los botones suenan, y el sonido se apaga en los ajustes y sigue apagado al
   await sonido.getByRole('button', { name: 'Activado', exact: true }).click();
   expect(await tonos()).toContain(784);
   await expect(volumen).toHaveValue('55');
+});
+
+test('un rollo con una amistad casada: avisa, y después decides', async ({ page }, info) => {
+  let nombre = '';
+  await abrirCon(page, 'con-cosas', (m) => {
+    const id = amistades(m).find((x) => !sinAmistad(m, x) && m.personas[x]!.ciudadId === m.personas[m.protagonistaId]!.ciudadId && m.anio - m.personas[x]!.nacimiento.anio >= 22 && !m.datos.vinculos.con[x]!.papel)!, v = m.datos.vinculos.con[id]!;
+    nombre = m.personas[id]!.nombre;
+    Object.assign(v, { cercania: 90, quimica: 95, amigos: m.anio - 4, vida: { pareja: true, hijos: 0, con: { nombre: 'Marcos', apellidos: 'Prueba', sexo: 'hombre', anio: m.anio - 40, oficio: 'camarero', desde: m.anio - 5, casados: true } } });
+    m.datos.caracter[id]!.atraccion = 'ambos'; m.datos.caracter[id]!.rasgos = ['impulsivo'];
+    for (let i = 0; i < 400; i++) { m.azar = i * 7919; if (actuar(m, id, 'intimidad').datos.sucesos.pendiente?.origen === 'aventuras') break; }
+  });
+  await ir(page, 'Gente');
+  await gente(page, 'Amigos');
+  await page.locator('main').getByRole('button', { name: new RegExp(nombre) }).first().click();
+  await page.getByRole('button', { name: /^Ver todas/ }).click();
+  await page.getByRole('button', { name: 'Tener un rollo' }).click();
+  const dialogo = page.getByRole('dialog');
+  await expect(dialogo.getByText('tu pareja o la suya pueden enterarse')).toBeVisible();
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-rollo-1.png` });
+  await dialogo.getByRole('button', { name: 'Tener un rollo' }).click();
+  await expect(page.getByRole('button', { name: /Dejarlo en una noche/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Seguir viéndoos/ })).toBeVisible();
+  await sinDesbordes(page);
+  await page.screenshot({ path: `pruebas/resultados/${info.project.name}-rollo-2.png` });
+  await page.getByRole('button', { name: /Dejarlo en una noche/ }).click();
+  await libre(page);
 });

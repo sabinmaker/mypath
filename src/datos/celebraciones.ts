@@ -91,14 +91,3 @@ export const BIENVENIDAS: Record<Bienvenida, { nombre: string; detalle: string; 
   intima: { nombre: 'Algo pequeño, con los más cercanos', detalle: 'Cuatro personas y una foto bonita', coste: 60, animo: 4, familia: 2 },
   nada: { nombre: 'No celebrar nada', detalle: 'Dormir también es celebrar', coste: 0, animo: 0, familia: -1 },
 };
-/** Lo que hace quien apadrina, según la edad del ahijado. Los textos los protagoniza `{persona}`; `{hijo}` es el ahijado. */
-export const GESTOS_PADRINO: { edad: [number, number]; texto: string; dinero?: number; hijo: number; persona: number }[] = [
-  { edad: [1, 6], texto: '{persona} se ha quedado un fin de semana con {hijo} para que durmierais. Habéis dormido.', hijo: 4, persona: 4 },
-  { edad: [3, 10], texto: '{persona} le ha regalado a {hijo} una batería de verdad. Todavía no le habláis.', hijo: 6, persona: -1 },
-  { edad: [5, 12], texto: '{persona} ha enseñado a {hijo} a montar en bici. Ha vuelto con dos rodillas menos.', hijo: 5, persona: 3 },
-  { edad: [8, 15], texto: '{persona} ha llevado a {hijo} a su primer concierto. No ha parado de hablar en una semana.', hijo: 5, persona: 3 },
-  { edad: [12, 18], texto: '{hijo} no quería contaros qué le pasaba. A {persona}, sí.', hijo: 7, persona: 4 },
-  { edad: [16, 24], texto: '{persona} ha estado ayudando a {hijo} a decidir qué hacer con su vida.', hijo: 5, persona: 3 },
-  { edad: [18, 30], texto: '{persona} le ha dado a {hijo} un sobre «para empezar». Dentro había más de lo que esperabais.', hijo: 5, persona: 5 },
-  { edad: [20, 45], texto: '{persona} sigue llamando a {hijo} por su cumpleaños antes que nadie. Antes, incluso, que tú.', hijo: 3, persona: 2 },
-];

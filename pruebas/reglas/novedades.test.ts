@@ -1,5 +1,8 @@
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { deTexto } from '../../src/guardado/formato';
+import { decidirTodo } from '../decidir';
 import { natural, sumar } from '../../src/datos/casino';
 
 import { edadDe, persona, protagonista } from '../../src/motor/consultas';
@@ -7,7 +10,7 @@ import { edadDe, persona, protagonista } from '../../src/motor/consultas';
 import { conPapel } from '../../src/sistemas/vinculos';
 import { complicesPosibles } from '../../src/sistemas/justicia';
 import { motivoNoCiegas } from '../../src/sistemas/citas';
-import { citaACiegas, cometerDelito, decidir, responderAcoso, envejecer, examinarse, girarRuleta, jugarMano, motor, nuevaVida, repartirCartas } from '../../src/sistemas';
+import { citaACiegas, cometerDelito, decidir, responderAcoso, envejecer, examinarse, girarRuleta, jugarMano, motor, nuevaVida, repartirCartas, repartirPoker } from '../../src/sistemas';
 import { examenTeorico } from '../../src/sistemas/bienes';
 import { fichas, motivoNoRepartir } from '../../src/sistemas/casino';
 
@@ -26,6 +29,15 @@ describe('lo nuevo de la 0.21', () => {
       if (iguales) { expect(otro.sexo).toBe(yo.sexo); expect(m.datos.aspecto[otro.id]!.ojos).toBe(m.datos.aspecto[yo.id]!.ojos); }
     }
     expect(gemeloDe(nuevaVida(7, 2026, { paisId: 'es', parto: 'solo' }), protagonista(nuevaVida(7, 2026, { paisId: 'es', parto: 'solo' })).id)).toBeFalsy();
+  });
+
+  it('en el casino se puede apostar hasta un millón, en los tres juegos y solo si lo tienes', () => {
+    const m = structuredClone(decidirTodo(deTexto(readFileSync('pruebas/partidas/con-cosas.json', 'utf8')).mundo)), alta = fichas(m).at(-1)!;
+    m.datos.dinero.efectivo = alta * 2; m.datos.energia.valor = 100;
+    expect(fichas(m)).toHaveLength(9);
+    for (const x of [repartirCartas(m, alta), repartirPoker(m, alta), girarRuleta(m, alta, 'rojo', 0)]) expect(x.datos.dinero.efectivo).toBe(alta * 2 + x.datos.casino.saldo);
+    m.datos.dinero.efectivo = alta - 1;
+    expect(() => girarRuleta(m, alta, 'rojo', 0)).toThrow('No tienes tanto dinero');
   });
 
   it('las cuentas del casino cuadran con el dinero', () => {

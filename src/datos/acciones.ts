@@ -314,7 +314,6 @@ export const PASOS: Record<string, string> = {
   intimidad: 'Hacer el amor, con protección',
   intimidadSin: 'Hacer el amor, sin protección',
   hijo: 'Buscar un hijo',
-  aventura: 'Tener una aventura',
   dejaraventura: 'Terminar la aventura',
   confesar: 'Confesarle tu infidelidad',
   trio: 'Proponerle hacer un trío',
@@ -335,4 +334,4 @@ export const PASOS: Record<string, string> = {
   pelearse: 'Una pelea',
 };
 /** Exigen verse en persona. */
-export const PASOS_PRESENCIALES = new Set(['pelearse', 'salir', 'intimidad', 'intimidadSin', 'hijo', 'aventura', 'suegros', 'volverjuntos', 'convivir', 'trio']);
+export const PASOS_PRESENCIALES = new Set(['pelearse', 'salir', 'intimidad', 'intimidadSin', 'hijo', 'suegros', 'volverjuntos', 'convivir', 'trio']);

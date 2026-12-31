@@ -123,7 +123,7 @@ describe('pareja', () => {
   });
 
   it('nada íntimo entre menores ni con la familia', () => {
-    const INTIMO = ['intimidad', 'intimidadSin', 'aventura', 'hijo'];
+    const INTIMO = ['intimidad', 'intimidadSin', 'hijo'];
     for (let s = 1; s <= 6; s++) {
       let m = nuevaVida(s, 2026);
       while (edad(m) < 18 && !yo(m).fallecimiento) {

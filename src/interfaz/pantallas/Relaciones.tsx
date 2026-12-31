@@ -1,4 +1,3 @@
-import { ahijadosDe, padrinosDe } from '../../sistemas/celebraciones';
 import { describirRivalidad, rivalDe } from '../../sistemas/rivales';
 import { orientacionDe, trasContarlo } from '../../sistemas/armario';
 import { dondeVive } from '../../sistemas/hijos';
@@ -18,11 +17,12 @@ import { descripcionReal, fueReal, tituloReal } from '../../sistemas/corona';
 import { ocupacionDe } from '../../sistemas/ocupaciones';
 import { familiaDe, type Familiar } from '../../sistemas/allegados';
 import { afinidad, esEx, gemeloDe, hermanosDe, palabraGemelo, parentesco, procedencia, parejaActual } from '../../sistemas/parentesco';
-import { bloqueado as loTienesBloqueado } from '../../sistemas/romance';
+import { abierta, bloqueado as loTienesBloqueado } from '../../sistemas/romance';
 import { enMoneda } from '../../sistemas/textos';
 import {
   accionesCon, agotadas, amigosDesde, casiMejor, MEJORES, mejoresAmigos, esFamilia, esMiPareja, cuadrilla, motivoNoBuscar, motivoNoQuedar, sinAmistad, vinculoCon, AMIGO, PEDIR_AMISTAD, conPapel, PASOS_FINALES, type AccionPosible, type Cuadrilla,
   esAutoridad,
+  conPareja,
 } from '../../sistemas/vinculos';
 import { deQueOsConoceis, hitosDe } from '../../sistemas/pasado';
 import { paraDinero, puedeDejarte } from '../../sistemas/propuestas';
@@ -56,7 +56,7 @@ const DELICADAS: Record<string, [titulo: string, detalle: string]> = {
   finamistad: ['¿Acabar tu amistad con {n}?', 'Se lo dirás claramente. Puede entenderlo, dolerle o enfadarse contigo. Más adelante podréis volver a serlo.'],
   alejarse: ['¿Cortar el contacto con {n}?', 'Dejaréis de veros. Podrás intentar recuperar el contacto más adelante.'],
   separarse: ['¿Daros un tiempo?', 'Seguiréis siendo pareja, pero cada uno en su casa. Puede arreglar las cosas o terminarlas.'],
-  aventura: ['¿Tener una aventura con {n}?', 'Tu pareja puede descubrirlo, y no todas las parejas lo superan.'],
+  rollo: ['¿Tener un rollo con {n}?', 'Puede decirte que no, y eso enfría la amistad. Si pasa algo, tu pareja o la suya pueden enterarse.'],
   confesar: ['¿Contárselo a {n}?', 'Le dolerá. Quizá lo perdone y quizá no, pero no lo sabrá por otra persona.'],
   trio: ['¿Proponerle un trío a {n}?', 'Si acepta, puede uniros más, quedar en una anécdota o traer problemas. Si no le gusta la idea, habrá discusión y podéis dejarlo.'],
   abrir: ['¿Proponerle a {n} abrir la relación?', 'Si acepta, pondréis una regla y saltársela contará como infidelidad. Si no quiere, habrá discusión y podéis dejarlo.'],
@@ -115,12 +115,10 @@ function situacion(mundo: Mundo, id: string): string[] {
   const canal = mundo.datos.redes.creadores[id], fama = popularidadDe(mundo, id);
   if (canal) frases.push(`Publica en ${FICHAS_RED[canal.red].nombre} sobre ${TEMAS[canal.tema].nombre.toLowerCase()}: ${canal.seguidores.toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} ${FICHAS_RED[canal.red].publico}${canal.verificada ? ', con cuenta verificada' : ''}`);
   if (fama >= 18 && !tieneFama(mundo, id)) frases.push('Hay gente a la que le suena su cara');
-  const casa = dondeVive(mundo, id), ahijados = ahijadosDe(mundo, id), suyos = padrinosDe(mundo, id).filter((x) => mundo.personas[x] && !mundo.personas[x]!.fallecimiento), nombres = (l: string[]) => l.map((x) => (x === mundo.protagonistaId ? 'ti' : persona(mundo, x).nombre)).join(' y ');
+  const casa = dondeVive(mundo, id);
   if (casa) frases.push(casa);
   const rival = rivalDe(mundo, id);
   if (rival) frases.unshift(`Tu rival desde ${rival.desde}. ${describirRivalidad(rival.odio)}${rival.trabajo ? ', y encima trabajáis juntos' : ''}`);
-  if (ahijados.length) frases.push(`${p.sexo === 'mujer' ? 'Madrina' : 'Padrino'} de ${nombres(ahijados)}`.replace('de ti', 'tuyo').replace('Madrina tuyo', 'Tu madrina').replace('Padrino tuyo', 'Tu padrino'));
-  if (suyos.length) frases.push(`Le apadrina${suyos.length > 1 ? 'n' : ''} ${nombres(suyos)}`);
   frases.push(...frasesFamilia(mundo, p));
   if (lejosDeTi(mundo, id)) {
     const fuera = mundo.datos.emigracion.fuera[id];
@@ -176,9 +174,11 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
   const p = persona(mundo, id);
   const v = vinculoCon(mundo, id)!;
   const posibles = accionesCon(mundo, id), finales = posibles.filter((a) => PASOS_FINALES.has(a.id)), todasAcciones = posibles.filter((a) => !PASOS_FINALES.has(a.id)), sinProteger = todasAcciones.find((a) => a.id === 'intimidadSin'), acciones = todasAcciones.filter((a) => a.id !== 'intimidadSin'), mejores = recomendadas(mundo, id, acciones);
+  /** Un rollo que engaña a alguien se piensa dos veces. */
+  const engano = !esMiPareja(mundo, id) && mundo.datos.romance.tuya?.con !== id && (conPareja(mundo, id) || (!!parejaActual(mundo, mundo.protagonistaId) && !abierta(mundo) && !mundo.datos.romance.separados));
   const boton = (a: AccionPosible) => (
-    <BotonIcono key={a.id} id={a.id} nombre={a.id === 'intimidad' ? (esMiPareja(mundo, id) || mundo.datos.romance.tuya?.con === id ? 'Hacer el amor' : 'Tener un rollo') : a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id]} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
-      onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'casarse' ? setPedida(true) : a.id === 'intimidad' && sinProteger ? setExtra('amor') : alActuar(a.id))} />
+    <BotonIcono key={a.id} id={a.id} nombre={a.id === 'intimidad' ? (esMiPareja(mundo, id) || mundo.datos.romance.tuya?.con === id ? 'Hacer el amor' : 'Tener un rollo') : a.nombre} clase={a.clase} disabled={a.falta} delicado={!!DELICADAS[a.id] || (a.id === 'intimidad' && engano)} {...(a.coste > 0 && { precio: enMoneda(mundo, a.coste) })}
+      onClick={() => (DELICADAS[a.id] ? setConfirmar(a) : a.id === 'intimidad' && engano ? setConfirmar({ id: 'rollo', nombre: 'Tener un rollo' }) : a.id === 'casarse' ? setPedida(true) : a.id === 'intimidad' && sinProteger ? setExtra('amor') : alActuar(a.id))} />
   );
   const historia = mundo.datos.diario.filter((e) => e.personas?.includes(id));
   const anteriores = historia.slice(-8).reverse(), cumplidos = acciones.filter((a) => a.clase === 'cumplido'), dinero = !protagonista(mundo).fallecimiento && !mundo.datos.sucesos.pendiente && puedeDejarte(mundo, id);
@@ -296,7 +296,7 @@ function Ficha({ mundo, id, alCambiar, alActuar, alVolver, alElegir, alSeguir }:
         <Dialogo titulo={DELICADAS[confirmar.id]![0].replace('{n}', p.nombre)} alCerrar={() => setConfirmar(null)}>
           <p>{DELICADAS[confirmar.id]![1]}</p>
           <div className="acciones">
-            <button className="boton principal" onClick={() => { setConfirmar(null); alActuar(confirmar.id); }}>{confirmar.nombre}</button>
+            <button className="boton principal" onClick={() => { setConfirmar(null); alActuar(confirmar.id === 'rollo' ? 'intimidad' : confirmar.id); }}>{confirmar.nombre}</button>
             <button className="boton suave" onClick={() => setConfirmar(null)}>Cancelar</button>
           </div>
         </Dialogo>

@@ -47,7 +47,7 @@ export function llegar(ctx: Contexto, paisId: string, grupo: string[], conPadres
 function visitar(ctx: Contexto, ids: string[]) {
   const { mundo, azar } = ctx, puntos = ids.length === 1 ? VISITA.una : ids.length < 4 ? VISITA.pocas : VISITA.muchas;
   for (const id of ids) {
-    vinculoCon(mundo, id)!.accion = mundo.anio;
+    Object.assign(vinculoCon(mundo, id)!, { accion: mundo.anio, visita: mundo.anio });
     ctx.emitir('vinculo.cambia', { personaId: id, cercania: puntos });
     ctx.emitir('persona.efecto', { personaId: id, felicidad: 4 });
   }

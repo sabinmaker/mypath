@@ -1,12 +1,11 @@
-/** Las celebraciones que marcan una familia: la despedida, la luna de miel y la bienvenida de cada hijo, con sus padrinos. */
-import { BIENVENIDAS, COMO_SALE, DESPEDIDAS, DESTINOS, GESTOS_PADRINO, LANCES_DESPEDIDA, LANCES_LUNA, NIVELES_LUNA, type Bienvenida, type Despedida, type Destino, type NivelLuna, type Sale } from '../datos/celebraciones';
+/** Las celebraciones que marcan una familia: la despedida, la luna de miel y la bienvenida de cada hijo. */
+import { BIENVENIDAS, COMO_SALE, DESPEDIDAS, DESTINOS, LANCES_DESPEDIDA, LANCES_LUNA, NIVELES_LUNA, type Bienvenida, type Despedida, type Destino, type NivelLuna, type Sale } from '../datos/celebraciones';
 import { edadDe, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Sistema } from '../motor/tipos';
 import { aparte } from './aparte';
 import { tieneRasgo } from './caracter';
 import { plantearLance, resolverLance } from './lances';
 import { redondo, renta } from './lugar';
-import { apuntarHito } from './pasado';
 import { miPareja } from './romance';
 import { limitar } from './salud';
 import type { DecisionPendiente } from './sucesos';
@@ -15,8 +14,8 @@ import { tocar } from './trato';
 import { amistades, esFamilia, vinculoCon } from './vinculos';
 
 export interface Celebraciones {
-  /** Quién apadrina a cada hijo. */
-  padrinos: Record<string, string[]>;
+  /** Solo en partidas antiguas: ya no hay padrinos (D-316). */
+  padrinos?: Record<string, string[]>;
   /** Algo de la despedida que tu pareja no sabe. `peso` va de 1 a 5. */
   secreto?: { con: string; peso: number; desde: number };
   luna?: { con: string; anio: number; destino: Destino; sale: Sale };
@@ -25,10 +24,7 @@ export interface Celebraciones {
 }
 declare module '../motor/tipos' { interface DatosSistemas { /** Falta en las partidas empezadas antes de existir. */ celebraciones?: Celebraciones } }
 
-const datos = (mundo: Mundo): Celebraciones => (mundo.datos.celebraciones ??= { padrinos: {} });
-export const padrinosDe = (mundo: Mundo, id: string): string[] => mundo.datos.celebraciones?.padrinos[id] ?? [];
-/** De quién es padrino o madrina alguien, entre tus hijos y tú. */
-export const ahijadosDe = (mundo: Mundo, id: string): string[] => Object.entries(mundo.datos.celebraciones?.padrinos ?? {}).filter(([h, p]) => p.includes(id) && mundo.personas[h]).map(([h]) => h);
+const datos = (mundo: Mundo): Celebraciones => (mundo.datos.celebraciones ??= {});
 
 const coste = (mundo: Mundo, n: number) => redondo(renta(mundo, n));
 type Opciones = DecisionPendiente['opciones'];
@@ -64,7 +60,6 @@ function saleALaLuz(ctx: Contexto, id: string, como: 'descubre' | 'cuentas', tex
 
 // ---------- Luna de miel ----------
 
-const MAX_PADRINOS = 2;
 function preguntarLuna(ctx: Contexto, id: string) {
   const { mundo } = ctx;
   plantear(ctx, 'luna', 'Se acabó la boda y quedan los papeles, las flores y una pregunta. ¿Os vais de luna de miel con {persona}?'.replace('{persona}', persona(mundo, id).nombre), [
@@ -85,33 +80,14 @@ function acabarLuna(ctx: Contexto, id: string) {
   nota(ctx, `Luna de miel con {persona} ${f.en}. ${azar.elegir(r.textos)}`, r.felicidad + (sale === 'genial' || sale === 'bien' ? Math.round(f.animo / 3) : 0), [id]);
 }
 
-// ---------- Bienvenida y padrinos ----------
-
-const PADRINO_DESDE = 16;
-export function candidatosPadrino(mundo: Mundo, hijo: string): string[] {
-  const { con } = mundo.datos.vinculos, padres = new Set([...(mundo.personas[hijo]?.progenitores ?? []), mundo.protagonistaId]), amigos = new Set(amistades(mundo));
-  return Object.keys(con).filter((id) => { const p = mundo.personas[id]; return p && !p.fallecimiento && !padres.has(id) && !p.progenitores.some((x) => padres.has(x)) && edadDe(mundo, p) >= PADRINO_DESDE && edadDe(mundo, p) < 75 && con[id]!.cercania >= 40 && !con[id]!.enemistad && (esFamilia(mundo, id) || amigos.has(id)); })
-    .sort((a, b) => con[b]!.cercania - con[a]!.cercania);
-}
-function preguntarPadrino(ctx: Contexto, hijo: string) {
-  const { mundo } = ctx, ya = padrinosDe(mundo, hijo), posibles = candidatosPadrino(mundo, hijo).filter((id) => !ya.includes(id)).slice(0, 5), h = persona(mundo, hijo);
-  if (!posibles.length || ya.length >= MAX_PADRINOS) return;
-  plantear(ctx, `padrino:${hijo}`, ya.length ? `Ya tenéis a ${persona(mundo, ya[0]!).nombre}. ¿Quién más acompañará a ${h.nombre} toda la vida?` : `¿A quién le pides que apadrine a ${h.nombre}? Le acompañará toda la vida.`, [
-    ...posibles.map((id) => ({ id, texto: `${persona(mundo, id).nombre} ${persona(mundo, id).apellidos.split(' ')[0]}`, detalle: `Vuestra relación: ${Math.round(vinculoCon(mundo, id)!.cercania)} de 100` })),
-    { id: 'nadie', texto: ya.length ? 'Nadie más' : 'A nadie' },
-  ], hijo);
-}
-
 export const celebraciones: Sistema = {
   id: 'celebraciones',
-  iniciar: ({ mundo }) => void (mundo.datos.celebraciones = { padrinos: {} }),
-  // La vida sigue con otra persona: sus padrinos son los mismos, pero la boda y sus secretos eran de quien ya no juega.
+  iniciar: ({ mundo }) => void (mundo.datos.celebraciones = {}),
+  // La vida sigue con otra persona: la boda y sus secretos eran de quien ya no juega.
   continua: ({ mundo }) => { const d = datos(mundo); delete d.secreto; delete d.luna; delete d.viaje; },
   olvida({ mundo }, id) {
     const d = mundo.datos.celebraciones;
     if (!d) return;
-    delete d.padrinos[id];
-    for (const [h, p] of Object.entries(d.padrinos)) if (p.includes(id)) d.padrinos[h] = p.filter((x) => x !== id);
     if (d.secreto?.con === id) delete d.secreto;
   },
 
@@ -124,27 +100,6 @@ export const celebraciones: Sistema = {
       else if (azar.ocurre(0.05 + d.secreto.peso * 0.03)) plantear(real, 'secreto', `${persona(mundo, mia.id).nombre} te espera en la cocina con el móvil en la mano. Alguien le ha contado algo de tu despedida que tú nunca le dijiste.`, [
         { id: 'verdad', texto: 'Contarle toda la verdad' }, { id: 'negar', texto: 'Negarlo todo', detalle: 'Si te cree, se acabó el problema' }, { id: 'quitar', texto: 'Decirle que fue hace mucho y que no tiene importancia' },
       ], mia.id);
-    }
-    for (const [hijo, quienes] of Object.entries(d.padrinos)) {
-      const h = mundo.personas[hijo];
-      if (!h || h.fallecimiento) continue;
-      const mio = hijo === mundo.protagonistaId, edad = edadDe(mundo, h), ctx = aparte(real, `padrino:${hijo}`), vivos = quienes.filter((id) => mundo.personas[id] && !mundo.personas[id]!.fallecimiento);
-      if (!vivos.length || !ctx.azar.ocurre(edad < 25 ? 0.16 : 0.07)) continue;
-      const id = ctx.azar.elegir(vivos);
-      if (mio) {
-        if (!vinculoCon(mundo, id)) continue;
-        const regalo = edad >= 16 ? coste(mundo, ctx.azar.entero(80, 500)) : 0;
-        if (regalo) ctx.emitir('dinero.mueve', { concepto: 'Regalo', importe: regalo });
-        ctx.emitir('vinculo.cambia', { personaId: id, cercania: 5 });
-        nota(ctx, regalo ? `Quien te apadrinó no se olvida de ti: {persona} te ha dado ${enMoneda(mundo, regalo)} «para lo que haga falta».` : 'Has pasado el día con {persona}, que te apadrinó. Siempre te deja repetir postre.', 4, [id], 'familia', false);
-        continue;
-      }
-      const gestos = GESTOS_PADRINO.filter((g) => edad >= g.edad[0] && edad <= g.edad[1]);
-      if (!gestos.length || !vinculoCon(mundo, hijo)) continue;
-      const g = ctx.azar.elegir(gestos);
-      ctx.emitir('persona.efecto', { personaId: hijo, felicidad: g.hijo });
-      if (vinculoCon(mundo, id)) ctx.emitir('vinculo.cambia', { personaId: id, cercania: g.persona });
-      nota(ctx, g.texto.replaceAll('{hijo}', h.nombre), 2, [id, hijo], 'familia', false);
     }
   },
 
@@ -185,22 +140,10 @@ export const celebraciones: Sistema = {
         for (const [x, v] of Object.entries(mundo.datos.vinculos.con)) if (f.familia && !v.distante && v.cercania >= 45 && esFamilia(mundo, x) && x !== resto && !mundo.personas[x]?.fallecimiento) ctx.emitir('vinculo.cambia', { personaId: x, cercania: f.familia, suceso: true });
         if (opcionId === 'nada') return;
         nota(ctx, opcionId === 'ceremonia' ? 'Habéis celebrado el bautizo de {persona} con toda la familia. Ha dormido durante todo menos durante las fotos.' : opcionId === 'fiesta' ? 'Habéis dado una fiesta para presentar a {persona}. Ha pasado por veintidós brazos.' : 'Habéis dado la bienvenida a {persona} con los más cercanos y una tarta pequeña.', f.animo, [resto], 'familia', false);
-        return preguntarPadrino(ctx, resto);
+        return;
       }
-      if (que === 'padrino') {
-        const h = mundo.personas[resto], v = opcionId !== 'nadie' && mundo.personas[opcionId] ? vinculoCon(mundo, opcionId) : null;
-        if (!h || !v) return;
-        d.padrinos[resto] = [...padrinosDe(mundo, resto), opcionId];
-        ctx.emitir('vinculo.cambia', { personaId: opcionId, cercania: 9 });
-        ctx.emitir('persona.efecto', { personaId: opcionId, felicidad: 6 });
-        apuntarHito(mundo, opcionId, `Apadrinó a ${h.nombre}`);
-        nota(ctx, `Le has pedido a {persona} que apadrine a ${h.nombre}. Ha dicho que sí y se ha puesto a llorar, en ese orden.`, 3, [opcionId, resto], 'familia');
-        // Quien lo daba por hecho se lo toma a su manera.
-        const esperaba = d.padrinos[resto].length === 1 ? candidatosPadrino(mundo, resto).find((x) => x !== opcionId && vinculoCon(mundo, x)!.cercania > v.cercania + 4 && (tieneRasgo(mundo, x, 'desconfiado') || tieneRasgo(mundo, x, 'rencoroso'))) : undefined;
-        if (esperaba) { ctx.emitir('vinculo.cambia', { personaId: esperaba, cercania: -7 }); nota(ctx, `{persona} daba por hecho que se lo pedirías. Ha dicho «qué bien» tres veces seguidas.`, -1, [esperaba], 'familia', false); }
-        return preguntarPadrino(ctx, resto);
-      }
-      if (!id) return;
+      // Una pregunta por los padrinos que quedó abierta en una partida antigua.
+      if (que === 'padrino' || !id) return;
       if (que === 'despedida') return opcionId === 'no' ? undefined : despedida(ctx, id, opcionId as Despedida);
       if (que === 'luna') {
         if (opcionId === 'no') { ctx.emitir('vinculo.cambia', { personaId: id, cercania: tieneRasgo(mundo, id, 'curioso') || tieneRasgo(mundo, id, 'extrovertido') ? -5 : -1 }); return nota(ctx, 'No habrá luna de miel. {persona} y tú habéis dicho que ya la haréis más adelante, con ese tono de no hacerla nunca.', -1, [id], 'amor', false); }

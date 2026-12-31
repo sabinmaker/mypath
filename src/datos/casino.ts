@@ -25,7 +25,7 @@ export const RULETA: Record<ApuestaRuleta, { nombre: string; paga: number; gana:
   docena3: { nombre: 'Del 25 al 36', paga: 2, gana: (n) => n >= 25 },
   pleno: { nombre: 'Un número', paga: 35, gana: (n, elegido) => n === elegido },
 };
-export const FICHAS_CASINO = [5, 20, 100, 500, 2000];
+export const FICHAS_CASINO = [5, 20, 100, 500, 2000, 10_000, 50_000, 200_000, 1_000_000];
 /** A partir de este cambio, en una sola jugada, se cuenta en el diario. */
 export const SONADO = 1500;
 export const ENERGIA_JUGADA = 1;
