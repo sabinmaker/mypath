@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.67.2: dar dinero varias veces al año a la misma persona (D-312).
 - 0.67.1: bodas de hasta 500 invitados (D-311).
 - 0.67.0: sonidos al tocar, al envejecer y en cada cuadro de acontecimiento, con su ajuste para apagarlos y su barra de volumen (D-310).
 - 0.66.0: al mudarte a otra ciudad eliges dónde vivir, con el viaje y la casa por separado; también en los traslados (D-309).

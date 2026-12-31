@@ -33,6 +33,8 @@ declare module '../motor/tipos' {
       registro: { tipo: TipoPropuesta; personaId: string; anio: number; acepta: boolean }[];
       /** Lo que alguien no te ha devuelto, mientras decides qué hacer. */
       deuda?: { personaId: string; importe: number; otra?: true };
+      /** Lo que has regalado este año a cada persona. */
+      dado?: { anio: number; a: Record<string, number> };
       /** El último año en que pediste dinero a cada persona. */
       pedidos: Record<string, number>;
     };
@@ -53,6 +55,8 @@ declare module '../motor/tipos' {
 export const paraDinero = (mundo: Mundo): string[] => Object.entries(mundo.datos.vinculos.con).filter(([id, v]) => mundo.datos.riqueza[id] && !persona(mundo, id).fallecimiento && !v.distante && !v.enemistad && !bloqueado(mundo, id) && edadDe(mundo, persona(mundo, id)) >= 18).sort(([, a], [, b]) => b.cercania - a.cercania).map(([id]) => id);
 const PEDIR = (id: string) => ({ ...paso('pedir', id), edad: [PEDIR_EN_CASA, 120] as [number, number] });
 const paso = (que: string, id: string, coste = 0) => ({ clave: `${que}:${id}`, coste, porAnio: 1, edad: [18, 120] as [number, number] });
+/** Regalar dinero se puede las veces que quieras. */
+const DAR = (id: string, importe: number) => ({ ...paso('dar', id, importe), porAnio: Infinity });
 /** A quién se le puede pedir. De menor, solo a los mayores de tu familia. */
 export const puedeDejarte = (mundo: Mundo, id: string): boolean => {
   const edad = edadDe(mundo, protagonista(mundo));
@@ -74,7 +78,7 @@ export function motivoNoDinero(mundo: Mundo, que: 'dar' | 'prestar' | 'pedir', i
     if (mundo.anio - (mundo.datos.propuestas.pedidos[id] ?? -9) < (persona(mundo, mundo.protagonistaId).progenitores.includes(id) ? 1 : 2)) return 'Ya se lo pediste hace poco';
     if (mundo.datos.dinero.prestamos.some((p) => p.a === persona(mundo, id).nombre)) return 'Antes tienes que devolverle lo que le debes';
   }
-  return motivoNoHacer(mundo, que === 'pedir' ? PEDIR(id) : paso(que, id, importe));
+  return motivoNoHacer(mundo, que === 'pedir' ? PEDIR(id) : que === 'dar' ? DAR(id, importe) : paso(que, id, importe));
 }
 /** Da dinero a alguien: primero tapa sus deudas. */
 function entregar(mundo: Mundo, id: string, importe: number) {
@@ -86,6 +90,7 @@ function entregar(mundo: Mundo, id: string, importe: number) {
 }
 /** Una cantidad se agradece según lo que ayuda a quien la recibe. */
 const seNota = (mundo: Mundo, id: string, importe: number) => Math.min(12, 1 + 9 * Math.sqrt(importe / Math.max(1, renta(mundo, 6000, id) + (mundo.datos.riqueza[id]?.ahorros ?? 0) * 0.4)));
+const dadoEsteAnio = (mundo: Mundo, id: string) => { const d = mundo.datos.propuestas.dado; return d?.anio === mundo.anio ? d.a[id] ?? 0 : 0; };
 
 const RITMO = 0.32;
 const quien = (mundo: Mundo, id: string) => mayuscula(tuPersona(mundo, id));
@@ -392,15 +397,18 @@ export const propuestas: Sistema = {
 
   escucha: {
     'dinero.dar'(ctx, { personaId, importe }) {
-      const { mundo } = ctx, motivo = motivoNoDinero(mundo, 'dar', personaId, importe), da = Math.round(importe), nota = seNota(mundo, personaId, da);
+      const { mundo } = ctx, motivo = motivoNoDinero(mundo, 'dar', personaId, importe), da = Math.round(importe), antes = dadoEsteAnio(mundo, personaId), d = mundo.datos.propuestas;
       if (motivo) throw new Error(motivo);
-      hacer(ctx, paso('dar', personaId, da));
+      // Cuenta lo que le has dado en todo el año: repartirlo en muchas veces no se agradece más que darlo de una.
+      const nota = seNota(mundo, personaId, antes + da) - (antes ? seNota(mundo, personaId, antes) : 0);
+      d.dado = { anio: mundo.anio, a: { ...(d.dado?.anio === mundo.anio ? d.dado.a : {}), [personaId]: antes + da } };
+      hacer(ctx, DAR(personaId, da));
       ctx.emitir('dinero.mueve', { concepto: 'Ayudas a los tuyos', importe: -da });
       entregar(mundo, personaId, da);
       ctx.emitir('vinculo.cambia', { personaId, cercania: Math.round(nota), suceso: true });
       ctx.emitir('persona.efecto', { personaId, felicidad: Math.round(nota / 2) });
-      ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 2 });
-      ctx.emitir('diario.anotar', { texto: `Le has dado ${enMoneda(mundo, da)} a {persona}. ${nota > 6 ? 'No sabía qué decir.' : 'Lo ha agradecido.'}`, tipo: 'dinero', personas: [personaId] });
+      if (!antes) ctx.emitir('persona.efecto', { personaId: mundo.protagonistaId, felicidad: 2 });
+      ctx.emitir('diario.anotar', { texto: `Le has dado ${enMoneda(mundo, da)}${antes ? ' más' : ''} a {persona}. ${nota > 6 ? 'No sabía qué decir.' : antes ? 'Te ha vuelto a dar las gracias.' : 'Lo ha agradecido.'}`, tipo: 'dinero', personas: [personaId] });
     },
     'dinero.prestar'(ctx, { personaId, importe }) {
       const { mundo, azar } = ctx, motivo = motivoNoDinero(mundo, 'prestar', personaId, importe), pone = Math.round(importe);

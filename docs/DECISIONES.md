@@ -1191,6 +1191,9 @@ Pedido por el usuario, que eligió entre tres estilos. Todo suena a madera, tran
 ### D-311. Bodas de hasta 500 invitados
 Pedido por el usuario. Antes el máximo era 180. Se añaden 300 y 500. A partir de 180 cada invitado regala menos, para que llenar la boda no sea una forma de ganar dinero.
 
+### D-312. Dar dinero varias veces al año a la misma persona
+Pedido por el usuario. Antes era una vez al año por persona. Ahora no hay límite, salvo el dinero que tengas. La relación mejora según el total regalado en el año, así que repartirlo en muchas veces no da más que darlo de una. Prestar y pedir siguen igual.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

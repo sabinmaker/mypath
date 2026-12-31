@@ -156,6 +156,15 @@ it('5. Un préstamo cuesta lo que dice, y las ayudas no crean dinero', () => {
   const dado = juego.moverDinero(m, 'dar', alguien, 500);
   expect(m.datos.dinero.efectivo - dado.datos.dinero.efectivo).toBe(500);
   expect(dado.datos.riqueza[alguien]!.ahorros - suyo).toBe(500);
+  // Se puede repetir el mismo año, y repartirlo no da más cercanía que darlo de una vez.
+  let varias = m;
+  m.datos.vinculos.con[alguien]!.cercania = 40;
+  for (let i = 0; i < 10; i++) { expect(motivoNoDinero(varias, 'dar', alguien, 500)).toBeNull(); varias = juego.moverDinero(varias, 'dar', alguien, 500); }
+  expect(m.datos.dinero.efectivo - varias.datos.dinero.efectivo).toBe(5000);
+  const deUna = juego.moverDinero(m, 'dar', alguien, 5000), cerca = (x: typeof m) => x.datos.vinculos.con[alguien]!.cercania;
+  expect(cerca(varias)).toBeGreaterThan(40);
+  expect(cerca(varias)).toBeLessThanOrEqual(cerca(deUna) + 3);
+  expect(motivoNoDinero(varias, 'dar', alguien, varias.datos.dinero.efectivo + 1)).toBeTruthy();
 });
 
 it('12. La bancarrota se lleva lo que hay, deja a cero y permite empezar de nuevo', () => {
