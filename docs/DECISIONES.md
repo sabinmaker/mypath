@@ -525,6 +525,8 @@ El usuario pidió que gastaran menos y que se comprobara que eso no facilitaba l
 Elegido por el usuario (23-12-2026) entre cuatro propuestas, que están en `docs/propuesta-icono/`. Sustituye al árbol en el programa de Windows y es el que sale al añadir el juego a la pantalla de inicio del iPhone. Se dibuja con `plataformas/icono.mjs`.
 
 ### D-98. Los personajes se quedan como están
+Sustituida por D-318.
+
 El usuario valoró pasar a personajes 3D al estilo de su imagen de referencia y decidió dejar los actuales (23-12-2026).
 
 ### D-99. El juego se llama MyPath
@@ -1211,10 +1213,13 @@ Pedido por el usuario: no aportaban nada y cansaban. La bienvenida del bebé ya 
 ### D-317. Las casas ganan valor con los años
 Pedido por el usuario. Antes solo se movían con la economía y siempre volvían al mismo precio. Ahora cada casa sube un 2 % al año desde que se compra, hasta el triple; las crisis y el deterioro siguen restando. La subida se conserva al heredarla o regalarla. Las casas en venta no se encarecen con las décadas, porque los sueldos tampoco suben. En la ficha se ve lo que costó y cuánto ha cambiado.
 
+### D-318. Personajes nuevos, con rasgos más reales
+El usuario pide aplicar la tercera versión de P-06, y solo eso: el entrenador personal (P-08) y viajar sin gastar energía (P-13) siguen guardados. Ojos más pequeños, caras más llenas, labios y rubor suaves, piel con textura, pelo más fino y algo de volumen. El fondo sigue liso. Vale para toda la gente, también en las partidas antiguas: la ficha de rasgos es la misma y solo cambia el dibujo. Respecto a la muestra, los cristales de las gafas son más transparentes para que no tapen los ojos, los poros no se pintan en las fotos pequeñas y el desenfoque se hace con sombras, porque Safari no admite filtros en los lienzos.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas
-Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está aplicado: personajes nuevos (P-06), entrenador personal (P-08) y viajar sin gastar energía (P-13).
+Preparado por el usuario para hacerlo junto cuando él avise. Los personajes nuevos (P-06) ya están (D-318). Sin aplicar, porque el usuario pidió solo las caras: entrenador personal (P-08) y viajar sin gastar energía (P-13).
 
 ### P-13. Viajar sin gastar energía
 **Estado:** aceptado para la versión de las caras nuevas, sin aplicar. Los viajes y los cruceros dejan de gastar energía (hoy, unos 20 puntos cerca y 35 lejos). Siguen el precio, una vez al año por destino y no poder viajar con mala salud. Propuesto con ello: cada viaje del mismo año alegra menos que el anterior, sin el mínimo de ahora, y business y primera clase bajan un poco el estrés en vez de ahorrar energía.
@@ -1229,7 +1234,7 @@ Preparado por el usuario para hacerlo junto cuando él avise. Nada de esto está
 **Estado:** aplazado a una versión futura, junto con los personajes de P-06. Opcional y de pago. La altura y complexión, y pedir cambio de posición, no se han elegido.
 
 ### P-06. Personajes menos infantiles
-**Estado:** diseño elegido, sin aplicar. El usuario se queda con la tercera versión y la añadirá en una versión futura, cuando lo pida: rasgos más reales, sin dejar de ser un dibujo de juego, y con el fondo liso de siempre, sin luces ni sombras. La lámina es `docs/propuesta-personajes/version-3.png` y el código completo está en `docs/propuesta-personajes/version-3/`. La primera (`ejemplo.png`) y la segunda (`version-2.png`) quedan descartadas. Mientras tanto siguen los personajes de D-98.
+**Estado:** aplicada en la 0.69.0 (D-318). El usuario eligió la tercera versión: rasgos más reales, sin dejar de ser un dibujo de juego, y con el fondo liso de siempre, sin luces ni sombras. La lámina es `docs/propuesta-personajes/version-3.png` y el código completo está en `docs/propuesta-personajes/version-3/`. La primera (`ejemplo.png`) y la segunda (`version-2.png`) quedan descartadas.
 
 ### P-04. Propuestas visuales
 **Estado:** elegidas la 3, la 5 y la 8 (D-132 a D-134). Descartadas la 1, la 2, la 6, la 7 y la 9. La 10 no se ha comentado.

@@ -12,7 +12,7 @@ export type Tamano = keyof typeof TAMANOS;
 
 /** Dónde se apoya una corona en esa foto y lo ancha que sale, en tanto por ciento. Va con las cuentas de `dibujar`. */
 export function coronilla(aspecto: Aspecto, sexo: Sexo, edad: number, tamano: Tamano, mide: number) {
-  const [ancho, alto] = TAMANOS[tamano], cuerpo = tamano === 'grande' || tamano === 'busto', { talla } = poseDe(aspecto, sexo, edad), k = (cuerpo ? 0.8 + talla * 0.03 : 1.02) / 500;
+  const [ancho, alto] = TAMANOS[tamano], cuerpo = tamano === 'grande' || tamano === 'busto', { talla } = poseDe(aspecto, sexo, edad), k = (cuerpo ? 0.8 + talla * 0.03 : 1.04) / 500;
   return { top: `${((cuerpo ? 0.415 - talla * 0.085 : 0.455) - 84 * k) * 100}%`, width: `${((mide * k * alto) / ancho) * 100}%` };
 }
 /** Una persona sin fondo, dibujada al momento. */

@@ -18,7 +18,7 @@ export function pintarCuerpo(c: Lienzo, p: Pose, m: Medidas, t: Piel) {
   const k = escalaCuerpo(p.edad), hombre = p.sexo === 'hombre', h = hombre ? tramo(p.edad, 12, 20) : 0, viejo = tramo(p.edad, 62, 90);
   const n = Math.min(m.cuello / Math.max(0.72, k), 52), hombro = 143 + h * 28 + Math.max(0, p.peso) * 16 + p.peso * 5, y = 91 + viejo * 7 - (1 - k) * 12;
   c.save();
-  c.translate(0, m.barbilla - m.nino * 7 - m.bebe * 7); c.scale(k, k);
+  c.translate(0, m.barbilla + 3 - m.nino * 9 - m.bebe * 7); c.scale(k, k);
   // Cuello y escote.
   const cuello: P[] = [[n, -60], [n - 1, -14], [n + 3, 22], [n + 12, 40], [n + 34, 74], [n + 30, 170]];
   contorno(c, [...cuello, ...espejo(cuello).reverse()]); c.fillStyle = tinta(t.base); c.fill();
@@ -26,8 +26,8 @@ export function pintarCuerpo(c: Lienzo, p: Pose, m: Medidas, t: Piel) {
   mancha(c, 6, -16, n * 1.7, 48, t.honda, 0.62); mancha(c, n, 20, 24, 60, t.sombra, 0.7); mancha(c, -n, 14, 15, 46, t.sombra, 0.45);
   mancha(c, -12, 58, 40, 22, t.luz, 0.4);
   for (const s of [-1, 1]) {
-    pincelada(c, curva([[s * (n * 0.8), 4], [s * n * 0.45, 32], [s * 9, 54]]), 4, tinta(t.sombra, 0.5 * (1 - m.nino)));
-    pincelada(c, curva([[s * 11, 58], [s * 42, 54], [s * 86, 58]]), 4.5, tinta(t.sombra, 0.55 * (1 - m.nino * 0.7)));
+    pincelada(c, curva([[s * (n * 0.8), 4], [s * n * 0.45, 32], [s * 9, 54]]), 6, tinta(t.sombra, 0.22 * (1 - m.nino)));
+    pincelada(c, curva([[s * 11, 58], [s * 42, 54], [s * 86, 58]]), 5, tinta(t.sombra, 0.3 * (1 - m.nino * 0.7)));
   }
   if (p.vejez > 0.4) for (let i = 0; i < 2; i++) pincelada(c, curva([[-n * 0.8, 12 + i * 13], [0, 17 + i * 13], [n * 0.8, 12 + i * 13]]), 1.8, tinta(t.honda, 0.32 * p.vejez));
   c.restore();

@@ -21,7 +21,7 @@ export class Peluquero {
   private rizo: number;
   private e: number;
 
-  constructor(private c: Lienzo, private p: Pose, private m: Medidas) {
+  constructor(public c: Lienzo, private p: Pose, private m: Medidas) {
     this.k = p.melena;
     this.d = dado(this.k.semilla + 77);
     const { color, canas, corte } = this.k, l = claridad(color);
@@ -53,7 +53,7 @@ export class Peluquero {
     const tope = largo > 170 && (o.puntas ?? 9) > 2 ? J - Math.round(J * 0.07) : J, filas = (j: number) => Array.from({ length: 13 }, (_, i) => punto(i / 12, j, 0));
     trazar(c, [...hebra(0, 0, 0, tope), ...(tope < J ? Array.from({ length: 15 }, (_, i) => punto(i / 14, i % 2 ? tope - Math.round(J * 0.1) : J - (i * 5) % 3, 0)) : filas(tope)), ...hebra(1, 0, 0, tope).reverse(), ...filas(0).reverse()], true);
     c.fillStyle = tinta(por(this.base, (o.oscuro ?? 1) * 0.6), o.relleno ?? 1); c.fill();
-    const n = Math.round((o.n ?? 60) * Math.min(1, 0.45 + this.k.densidad * 0.55)), w = o.ancho ?? 3.4;
+    const n = Math.round((o.n ?? 60) * 1.9 * Math.min(1, 0.45 + this.k.densidad * 0.55)), w = (o.ancho ?? 3.4) * 0.66;
     for (let i = 0; i < n; i++) {
       const u = Math.min(1, Math.max(0, ((i * 0.618034) % 1) + (d() - 0.5) * 0.05)), clump = Math.floor(u * 7) * 0.75 * (rizo ? 1 : 0), corta = Math.round(d() * (o.puntas ?? (tope < J ? J * 0.13 : 1.6))), t = por(this.tono(), o.oscuro ?? 1);
       const h = hebra(u, clump, 0, J - corta).map(([x, y], j): P => [x + Math.sin(i * 1.7 + (j / J) * 6) * (o.suelto ?? 0.8), y]);
