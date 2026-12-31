@@ -1,4 +1,4 @@
-import { ArrowLeft, BriefcaseBusiness, Compass, Gem, DoorOpen, Moon, Save, Sun, SunMedium, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, Compass, Gem, DoorOpen, Minus, Moon, Save, Sun, SunMedium, UserRound, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cargar, guardar, type Espacio } from '../guardado/almacen';
 import { edadDe, protagonista } from '../motor/consultas';
@@ -55,6 +55,9 @@ type Salida = 'menu' | 'nueva' | 'cerrar';
 
 const semillaNueva = () => crypto.getRandomValues(new Int32Array(1))[0]!;
 
+/** Cuántos años seguidos se puede volver atrás. */
+const ANIOS_ATRAS = 5;
+
 export function App() {
   const [mundo, setMundo] = useState<Mundo | null>(null);
   /** En qué punto de la creación se está. */
@@ -80,6 +83,9 @@ export function App() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [fondo, cambiarFondo] = useFondo(), otroFondo = fondo === 'oscuro' ? 'Fondo claro' : 'Fondo oscuro';
   const contenido = useRef<HTMLDivElement>(null);
+  /** Cómo estaba todo justo antes de cumplir cada uno de los últimos años. */
+  const [antes, setAntes] = useState<Mundo[]>([]);
+  const [volviendo, setVolviendo] = useState(false);
   const [solo, setSolo] = useAutoguardado();
   /** Con el guardado automático, escribe en la ranura de esta vida sin preguntar nada. Dice si ha podido. */
   const guardarSolo = useCallback(async (m: Mundo): Promise<boolean> => {
@@ -127,6 +133,7 @@ export function App() {
   }, [mundo, mirando, guardarSolo]);
 
   const empezar = (opciones: OpcionesVida) => {
+    setAntes([]);
     cambiar(nuevaVida(semillaNueva(), new Date().getFullYear(), opciones));
     setCreando(false);
     ir('anio');
@@ -141,7 +148,7 @@ export function App() {
   const irA = (destino: Salida) => {
     setSalida(null);
     if (destino === 'cerrar') pc?.salir();
-    else { setMomentos([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(false); setPaso(destino === 'nueva' ? 'nueva' : 'menu'); }
+    else { setMomentos([]); setAntes([]); setMundo(null); setFinal(false); setSinGuardar(false); setCreando(false); setPaso(destino === 'nueva' ? 'nueva' : 'menu'); }
   };
   const pedir = async (destino: Salida) => { if (sinGuardar && !(mundo && (await guardarSolo(mundo)))) setSalida(destino); else irA(destino); };
   const alCerrarse = useRef(() => {});
@@ -202,11 +209,12 @@ export function App() {
           alEmpezar={(espacio) => { setRanura(espacio); setCreando('modo'); }}
           alCargar={async (espacio, copia) => {
             setMundo(await cargar(almacen, espacio, copia));
+            setAntes([]);
             setSinGuardar(copia);
             setRanura(espacio);
             ir('anio');
           }}
-          alImportar={(m) => { setRanura(null); setMundo(m); setFinal(false); setSinGuardar(true); ir('anio'); setAviso('Copia abierta. Guárdala en una ranura para conservarla.'); }}
+          alImportar={(m) => { setRanura(null); setAntes([]); setMundo(m); setFinal(false); setSinGuardar(true); ir('anio'); setAviso('Copia abierta. Guárdala en una ranura para conservarla.'); }}
         />
         {dialogos}
       </>
@@ -214,10 +222,17 @@ export function App() {
   }
 
   const viva = !protagonista(mundo).fallecimiento;
-  const seguir = (id: string) => { cambiar(seguirCon(mundo, id)); ir('anio'); };
+  const seguir = (id: string) => { setAntes([]); cambiar(seguirCon(mundo, id)); ir('anio'); };
   if (final && !viva) return <><Final mundo={mundo} alVer={() => { setFinal(false); ir('anio'); }} alSeguir={seguir} alEmpezar={() => pedir('nueva')} />{dialogos}</>;
   const bloqueo = motivoBloqueo(mundo);
-  const avanzar = () => { cambiar(envejecer(mundo)); ir('anio'); };
+  const avanzar = () => { cambiar(envejecer(mundo)); setAntes((x) => [...x, mundo].slice(-ANIOS_ATRAS)); ir('anio'); };
+  const anterior = antes.at(-1);
+  const retroceder = () => {
+    // Con otro azar, para que lo que venga después no esté ya escrito.
+    const vuelve = { ...anterior!, azar: semillaNueva() };
+    setVolviendo(false); setMomentos([]); setAntes((x) => x.slice(0, -1)); setMundo(vuelve); setSinGuardar(true); ir('anio');
+    void guardarSolo(vuelve);
+  };
 
   const sitio = MENU.find((m) => m.dentro.some(([id]) => id === apartado))!;
 
@@ -287,8 +302,20 @@ export function App() {
       {viva && (
         <div className="envejecer">
           {bloqueo && <p id="motivo">{bloqueo}</p>}
+          <div className="botones">
+          {anterior && <button className="atras" onClick={() => setVolviendo(true)} aria-label="Volver al año anterior" title="Volver al año anterior"><Minus aria-hidden size={22} strokeWidth={2.75} /></button>}
           <button data-suena="anio" onClick={avanzar} disabled={!!bloqueo} aria-describedby={bloqueo ? 'motivo' : undefined}>Envejecer un año</button>
+          </div>
         </div>
+      )}
+      {volviendo && anterior && (
+        <Dialogo titulo={`¿Volver a ${anterior.anio}?`} alCerrar={() => setVolviendo(false)}>
+          <p>Tendrás otra vez {edadDe(anterior, protagonista(anterior))} años, justo antes de cumplir el siguiente. Se borra lo que ha pasado en {mundo.anio}, y al envejecer de nuevo pueden ocurrir cosas distintas.</p>
+          <div className="acciones">
+            <button className="boton principal" onClick={retroceder}>Volver a {anterior.anio}</button>
+            <button className="boton suave" onClick={() => setVolviendo(false)}>Cancelar</button>
+          </div>
+        </Dialogo>
       )}
       {dialogos}
     </div>

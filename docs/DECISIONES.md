@@ -1216,6 +1216,9 @@ Pedido por el usuario. Antes solo se movían con la economía y siempre volvían
 ### D-318. Personajes nuevos, con rasgos más reales
 El usuario pide aplicar la tercera versión de P-06, y solo eso: el entrenador personal (P-08) y viajar sin gastar energía (P-13) siguen guardados. Ojos más pequeños, caras más llenas, labios y rubor suaves, piel con textura, pelo más fino y algo de volumen. El fondo sigue liso. Vale para toda la gente, también en las partidas antiguas: la ficha de rasgos es la misma y solo cambia el dibujo. Respecto a la muestra, los cristales de las gafas son más transparentes para que no tapen los ojos, los poros no se pintan en las fotos pequeñas y el desenfoque se hace con sombras, porque Safari no admite filtros en los lienzos.
 
+### D-319. Volver al año anterior
+Pedido por el usuario, que eligió un botón pequeño con un signo menos al lado de «Envejecer un año». Pregunta antes y devuelve la vida al momento justo antes de cumplir el último año; lo hecho durante ese año se queda. Se puede retroceder hasta cinco años seguidos. El azar cambia, así que al envejecer de nuevo puede pasar otra cosa. Con el guardado automático, también se guarda la vuelta. Los años anteriores solo se recuerdan mientras el juego está abierto: el botón aparece al cumplir un año y no sale al cargar una partida, al seguir con un hijo ni cuando el personaje ha muerto.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

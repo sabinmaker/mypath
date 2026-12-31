@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { TEORICO } from '../../src/datos/examenes';
 import { MANDOS, SITUACIONES } from '../../src/datos/practico';
@@ -2531,6 +2532,33 @@ test('el año en el que estás se ve en la pantalla principal', async ({ page },
   await sinDesbordes(page);
   await reveladas(page);
   await page.screenshot({ path: `pruebas/resultados/${info.project.name}-050-anio.png` });
+});
+
+test('se puede volver al año anterior, varias veces, y pregunta antes', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('mypath-autoguardado', 'si'));
+  await abrirCon(page, 'solteria', () => {});
+  await libre(page);
+  await ir(page, 'Este año');
+  const titulo = page.getByRole('heading', { name: /^Este año, 20\d\d$/ }), anio = async () => Number((await titulo.innerText()).slice(-4)), atras = page.getByRole('button', { name: 'Volver al año anterior' });
+  const guardado = async () => { const x = (await page.evaluate(() => localStorage.getItem('mi-vida-1')))!; return deTexto(x.startsWith('gz:') ? gunzipSync(Buffer.from(x.slice(3), 'base64')).toString('utf8') : x).mundo.anio; };
+  const n = await anio();
+  await expect(atras).toHaveCount(0);
+  for (const k of [1, 2]) { await unAnio(page); await expect(titulo).toHaveText(`Este año, ${n + k}`); await libre(page); }
+  await atras.click();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  expect(await anio()).toBe(n + 2);
+  for (const k of [1, 0]) {
+    await atras.click();
+    await page.getByRole('button', { name: `Volver a ${n + k}` }).click();
+    await expect(titulo).toHaveText(`Este año, ${n + k}`);
+    await expect.poll(guardado).toBe(n + k);
+    await expect(envejecer(page)).toBeEnabled();
+  }
+  await expect(atras).toHaveCount(0);
+  await unAnio(page);
+  await expect(titulo).toHaveText(`Este año, ${n + 1}`);
+  await expect(atras).toBeVisible();
+  await sinDesbordes(page);
 });
 
 test('el menú cabe en cualquier ancho de ordenador', async ({ page }, info) => {

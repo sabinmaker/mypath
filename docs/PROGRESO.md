@@ -12,6 +12,7 @@
 - Minijuegos: póker, dardos, ajedrez y práctico de conducir.
 - Corregido: al reunirte con tu pareja tras vivir lejos, los hijos se quedaban en la otra ciudad.
 
+- 0.70.0: volver al año anterior con un botón pequeño, un signo menos, junto a «Envejecer un año» (D-319).
 - 0.69.0: personajes nuevos, con rasgos más reales, para toda la gente del juego (D-318).
 - 0.68.1: las casas ganan valor con los años y su ficha dice cuánto (D-317).
 - 0.68.0: tener un rollo con una amistad aunque los dos tengáis pareja, con sus consecuencias (D-314), y apuestas del casino de hasta un millón (D-315). Lo habitual en los apellidos de un hijo va según el país (D-313) y se quitan los padrinos (D-316).
