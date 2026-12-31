@@ -60,9 +60,28 @@ export function apellidosDePadres(azar: Azar, p: Persona): { padre: string; madr
   return { padre: base(p.apellidos, cultura), madre: sortearApellidos(azar, cultura, 'mujer') };
 }
 
+/** El mismo apellido, aunque uno esté en masculino y otro en femenino: «Karimov» y «Karimova». */
+const mismo = (x: string, y: string, culturas: string[]) => x === y || culturas.some((c) => apellidoSegunSexo(x, c, 'mujer') === apellidoSegunSexo(y, c, 'mujer'));
+/**
+ * Los que llevan los dos progenitores, si al casarse se quedaron con los mismos: así un hijo de «Karimov Smith» y «Karimova Smith»
+ * es Karimov Smith y no Karimov Karimov. `null` si cada uno lleva los suyos.
+ */
+export function apellidosComunes(a: Persona, b: Persona, sexo: Sexo): string[] | null {
+  const culturas = [culturaDe(a), culturaDe(b)], x = a.apellidos.split(' '), y = b.apellidos.split(' ');
+  // Donde se llevan dos, compartir solo el primero es casualidad: García López y García Ruiz tienen hijos García García.
+  const iguales = x.length === y.length || !culturas.some((c) => DOS_APELLIDOS.has(c));
+  if (!iguales || !x.slice(0, y.length).every((uno, i) => mismo(uno, y[i]!, culturas))) return null;
+  // Tal como los lleva quien es de su mismo sexo; si no hay nadie, se pasan a su forma.
+  const largo = x.length >= y.length ? x : y, igual = [a, b].find((p) => p.sexo === sexo && p.apellidos.split(' ').length === largo.length);
+  if (igual) return igual.apellidos.split(' ');
+  return largo.map((uno) => { const c = culturas.find((k) => culturaPorId(k).apellidos.includes(base(uno, k))); return c ? apellidoSegunSexo(base(uno, c), c, sexo) : uno; });
+}
+
 /** Los de un hijo: dos donde es costumbre (el primero de cada uno) y uno en el resto. */
 export function apellidosDe(a: Persona, b: Persona, sexo: Sexo): { apellidos: string; cultura?: string } {
   const [primero, segundo] = b.sexo === 'hombre' && a.sexo === 'mujer' ? [b, a] : [a, b];
+  const comunes = apellidosComunes(a, b, sexo);
+  if (comunes) return { apellidos: comunes.join(' '), ...(primero.cultura && { cultura: primero.cultura }) };
   const cultura = culturaDe(primero), suyo = (p: Persona) => base(p.apellidos.split(' ')[0]!, culturaDe(p));
   return {
     apellidos: DOS_APELLIDOS.has(cultura) ? `${suyo(primero)} ${suyo(segundo)}` : apellidoSegunSexo(suyo(primero), cultura, sexo),

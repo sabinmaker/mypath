@@ -5,6 +5,7 @@ import { aTexto, deTexto } from '../../src/guardado/formato';
 import { edadDe, persona, protagonista } from '../../src/motor/consultas';
 import type { Mundo } from '../../src/motor/tipos';
 import * as juego from '../../src/sistemas';
+import { motor } from '../../src/sistemas';
 import { apellidosPosibles, otroNombre, porNombrar, prefiereBoda } from '../../src/sistemas/apellidos';
 import { deNacimiento, exitoAsistida, fertilidadDe, motivoNoAsistida, porIntento, probabilidadAnual, probabilidadIntento } from '../../src/sistemas/fertilidad';
 import { hijosDe, parejaActual, sangreDe } from '../../src/sistemas/parentesco';
@@ -104,6 +105,35 @@ it('al nacer le pones nombre y apellidos, y tu pareja puede no estar de acuerdo'
     for (const o of d.opciones) { const f = juego.decidir(e, o.id); expect(persona(f, id).nombre).toMatch(o.id === 'insistir' || d.sucesoId.startsWith('apellido') ? /^Zafiro$/ : o.id === 'dos' ? /^Zafiro \S/ : /^(?!Zafiro)/); }
   }
   expect([...vistas].sort()).toEqual(['apellido', 'nombre']);
+});
+
+it('si al casaros juntasteis los apellidos, los hijos llevan los dos y no el mismo repetido', () => {
+  const base = nace(), id = base.datos.apellidos!.porNombrar[0]!, otro = persona(base, id).progenitores.find((x) => x !== base.protagonistaId)!;
+  const con = (yo: [string, string], suyo: [string, string], hijo: 'hombre' | 'mujer', boda: { tuyo: string | null; suyo: string | null } | null = null) => {
+    const m = structuredClone(base), p = protagonista(m), q = persona(m, otro);
+    p.sexo = 'hombre'; q.sexo = 'mujer'; [p.apellidos, p.cultura] = yo; [q.apellidos, q.cultura] = suyo; persona(m, id).sexo = hijo; persona(m, id).cultura = yo[1];
+    m.datos.apellidos!.boda = boda && { con: otro, ...boda };
+    return apellidosPosibles(m, id).map((x) => x.valor);
+  };
+  const juntos = { tuyo: 'Karimov', suyo: 'Smith' };
+  expect(con(['Karimov Smith', 'centroasiatica'], ['Karimova Smith', 'inglesa'], 'hombre', juntos)).toEqual(['Karimov Smith', 'Smith', 'Karimov', 'Smith Karimov']);
+  expect(con(['Karimov Smith', 'centroasiatica'], ['Karimova Smith', 'inglesa'], 'mujer', juntos)[0]).toBe('Karimova Smith');
+  expect(con(['Taylor Smith', 'inglesa'], ['Taylor Smith', 'inglesa'], 'mujer')[0]).toBe('Taylor Smith');
+  // Uno tomó el del otro: solo hay un apellido en casa.
+  expect(con(['Smith', 'espanola'], ['Smith', 'inglesa'], 'hombre', { tuyo: 'García López', suyo: null })).toEqual(['Smith']);
+  expect(con(['García López', 'espanola'], ['García López', 'inglesa'], 'mujer', { tuyo: null, suyo: 'Smith' })).toEqual(['García López']);
+  // Tras un divorcio, uno recupera el suyo y el otro no.
+  expect(con(['Taylor', 'inglesa'], ['Taylor Smith', 'inglesa'], 'hombre')[0]).toBe('Taylor Smith');
+  // Coincidir en el primero donde se llevan dos no es compartirlos.
+  expect(con(['García López', 'espanola'], ['García Ruiz', 'espanola'], 'hombre')[0]).toBe('García García');
+  expect(con(['García López', 'espanola'], ['Ruiz Gil', 'espanola'], 'hombre')[0]).toBe('García Ruiz');
+  // Con la boda de verdad, en todas las combinaciones.
+  for (let i = 0; i < 12; i++) {
+    let m = structuredClone(base); m.semilla += i * 7717; m.datos.sucesos.pendiente = null; m.datos.sucesos.cola = []; m.datos.apellidos!.boda = null;
+    [protagonista(m).apellidos, protagonista(m).cultura] = ['Karimov', 'centroasiatica']; [persona(m, otro).apellidos, persona(m, otro).cultura] = ['Smith', 'inglesa'];
+    m = motor.enviar(m, 'apellidos.boda', { con: otro, que: (['dos', 'toma', 'tomas'] as const)[i % 3]! });
+    for (const { valor } of apellidosPosibles(m, id)) { const [x, y] = valor.split(' '); expect(y?.replace(/a$/, '')).not.toBe(x!.replace(/a$/, '')); }
+  }
 });
 
 it('si no eliges, se queda con el que le habían puesto', () => {

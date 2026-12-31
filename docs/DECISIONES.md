@@ -1194,6 +1194,9 @@ Pedido por el usuario. Antes el máximo era 180. Se añaden 300 y 500. A partir 
 ### D-312. Dar dinero varias veces al año a la misma persona
 Pedido por el usuario. Antes era una vez al año por persona. Ahora no hay límite, salvo el dinero que tengas. La relación mejora según el total regalado en el año, así que repartirlo en muchas veces no da más que darlo de una. Prestar y pedir siguen igual.
 
+### D-313. Los hijos de quien juntó los apellidos
+Fallo encontrado por el usuario. Tras una boda en la que los dos pasan a llamarse «A B», al hijo se le proponía el primero de cada uno, es decir, «A A». Ahora, si los padres llevan los mismos apellidos, el hijo lleva esos mismos («A B»), y también puede llevarlos al revés o solo uno. Si uno tomó el del otro, el hijo lleva el de la familia. Donde cada persona tiene dos apellidos, coincidir solo en el primero sigue dando «García García», como en la realidad.
+
 ## Pendientes
 
 ### Lista de la versión de las caras nuevas

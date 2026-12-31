@@ -4,7 +4,7 @@ import { Azar } from '../motor/azar';
 import { edadDe, nombreCompleto, persona, protagonista } from '../motor/consultas';
 import type { Contexto, Mundo, Persona, Sistema, Sexo } from '../motor/tipos';
 import { aparte, azarDe } from './aparte';
-import { apellidosDe, culturaDe, culturaPrincipal, sortearNombre } from './nombres';
+import { apellidosComunes, apellidosDe, culturaDe, culturaPrincipal, sortearNombre } from './nombres';
 import { limpiarNombre } from './identidad';
 import { limitar } from './salud';
 import { gemeloDe, hijosDe } from './parentesco';
@@ -50,7 +50,10 @@ export interface OpcionApellidos { valor: string; de: 'tu' | 'otro' | 'dos'; hab
 export function apellidosPosibles(mundo: Mundo, id: string): OpcionApellidos[] {
   const h = persona(mundo, id), yo = protagonista(mundo), suyo = h.progenitores.find((x) => x !== yo.id), otro = suyo ? mundo.personas[suyo] : undefined;
   if (!otro) return [{ valor: h.apellidos, de: 'tu', habitual: true }];
-  const a = conSexo(yo, h.sexo), b = conSexo(otro, h.sexo), habitual = apellidosDe(yo, otro, h.sexo).apellidos;
+  // Si al casaros os quedasteis con los mismos, el primero es el tuyo y el segundo el suyo.
+  const comunes = apellidosComunes(yo, otro, h.sexo), boda = mundo.datos.apellidos?.boda, tomado = comunes?.length === 1 || (boda?.con === otro.id && (!boda.tuyo || !boda.suyo));
+  if (comunes && tomado) return [{ valor: comunes.join(' '), de: 'dos', habitual: true }];
+  const [a, b] = comunes?.length === 2 ? comunes as [string, string] : [conSexo(yo, h.sexo), conSexo(otro, h.sexo)], habitual = apellidosDe(yo, otro, h.sexo).apellidos;
   const lista: [string, OpcionApellidos['de']][] = [[`${a} ${b}`, 'dos'], [`${b} ${a}`, 'dos'], [a, 'tu'], [b, 'otro']];
   if (!DOS_APELLIDOS.has(culturaDe(h))) lista.reverse();
   const vistos = new Set<string>(), sale = lista.filter(([v]) => !vistos.has(v) && vistos.add(v)).map(([valor, de]) => ({ valor, de, habitual: valor === habitual }));
